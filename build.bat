@@ -15,6 +15,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
+cd /d "%~dp0APEX"
+
 echo [2/3] Installing dependencies...
 pip install -r requirements.txt pyinstaller
 if errorlevel 1 (
@@ -36,7 +38,7 @@ if errorlevel 1 (
 echo.
 echo ==========================================
 echo   Build complete!
-echo   Your exe is in the "dist" folder.
+echo   Your exe is in: APEX\dist
 echo ==========================================
 echo.
 pause

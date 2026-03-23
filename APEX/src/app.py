@@ -70,7 +70,7 @@ class APEXApp(ctk.CTk):
         self._show_splash()
 
     def _load_icon(self):
-        icon_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "APEX macro Icon.png")
+        icon_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "APEX macro Icon.png")
         if os.path.exists(icon_path):
             try:
                 img = Image.open(icon_path)

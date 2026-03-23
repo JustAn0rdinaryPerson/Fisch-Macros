@@ -41,11 +41,11 @@ def main():
         "--onefile",
         "--windowed",
         "--name", "APEX Fisch Macro",
-        "--icon", "APEX macro Icon.png",
+        "--icon", os.path.join("assets", "APEX macro Icon.png"),
         # Bundle customtkinter assets (themes, etc.)
         "--add-data", f"{ctk_path}{os.pathsep}customtkinter",
         # Bundle the app icon
-        "--add-data", f"APEX macro Icon.png{os.pathsep}.",
+        "--add-data", f"assets{os.sep}APEX macro Icon.png{os.pathsep}assets",
         # Hidden imports that PyInstaller might miss
         "--hidden-import", "pynput.keyboard._xorg",
         "--hidden-import", "pynput.keyboard._win32",
