@@ -25,6 +25,13 @@ if errorlevel 1 (
     exit /b 1
 )
 
+echo Installing optional GPU capture (dxcam)...
+pip install dxcam>=0.3.0 2>nul
+if errorlevel 1 (
+    echo NOTE: dxcam not available for your Python version - using MSS capture instead.
+    echo This is fine, the macro will still work.
+)
+
 echo [3/3] Building executable...
 echo.
 python build.py
