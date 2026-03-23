@@ -4,7 +4,7 @@
 customtkinter>=5.2.0      # Modern tkinter UI widgets (MIT license)
 Pillow>=10.0.0            # Image processing (PSF license)
 mss>=9.0.0                # Fast screen capture (MIT license)
-dxcam>=0.4.0              # GPU-accelerated capture, Windows only (MIT license) [optional]
+dxcam==0.3.0              # GPU-accelerated capture, Windows only (MIT license)
 numpy>=1.24.0             # Array/pixel operations (BSD license)
 pynput>=1.7.6             # Keyboard/mouse control & hotkeys (LGPL)
 requests>=2.31.0          # HTTP for Discord webhooks (Apache 2.0)
