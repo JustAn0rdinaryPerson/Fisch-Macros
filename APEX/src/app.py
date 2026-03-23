@@ -34,6 +34,7 @@ class APEXApp(ctk.CTk):
         # Initialize systems
         self.config = ConfigManager()
         self.capture = ScreenCapture()
+        self.capture.set_mode(self.config.get("capture_mode", "MSS"))
         self.webhook = DiscordWebhook(self.config)
         self.hotkeys = HotkeyManager()
         self.totem_mgr = TotemManager(self.config)
@@ -69,7 +70,7 @@ class APEXApp(ctk.CTk):
         self._show_splash()
 
     def _load_icon(self):
-        icon_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "APEX macro Icon.png")
+        icon_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "APEX macro Icon.png")
         if os.path.exists(icon_path):
             try:
                 img = Image.open(icon_path)
@@ -157,7 +158,7 @@ class APEXApp(ctk.CTk):
         self.content_frame.pack(fill="both", expand=True)
 
         # Create all tab frames
-        self.tab_frames["Main"] = MainTab(self.content_frame, self.config)
+        self.tab_frames["Main"] = MainTab(self.content_frame, self.config, capture=self.capture)
         self.tab_frames["Cast"] = CastTab(self.content_frame, self.config)
         self.tab_frames["Shake"] = ShakeTab(self.content_frame, self.config)
         self.tab_frames["Fish"] = FishTab(self.content_frame, self.config)
