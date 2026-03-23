@@ -9,7 +9,7 @@ from src.ui.widgets import (
 
 
 class MainTab(ctk.CTkScrollableFrame):
-    def __init__(self, parent, config, **kwargs):
+    def __init__(self, parent, config, capture=None, **kwargs):
         super().__init__(
             parent, fg_color=COLORS["bg_dark"],
             scrollbar_button_color=COLORS["scrollbar"],
@@ -17,6 +17,7 @@ class MainTab(ctk.CTkScrollableFrame):
             **kwargs
         )
         self.config = config
+        self.capture = capture
         self._build_ui()
 
     def _build_ui(self):
@@ -122,6 +123,8 @@ class MainTab(ctk.CTkScrollableFrame):
 
     def _on_capture_mode(self, value):
         self.config.set("capture_mode", value)
+        if self.capture:
+            self.capture.set_mode(value)
 
     def _on_hotkey_rebind(self, key_name, new_key):
         self.config.set(f"hotkeys.{key_name}", new_key)
