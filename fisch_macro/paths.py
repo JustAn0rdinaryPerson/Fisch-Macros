@@ -49,5 +49,10 @@ def window_state_file() -> Path:
     return data_dir() / "window_state.json"
 
 
+def learned_file() -> Path:
+    """What the macro has learned about each profile's rod (see core/tuning.py)."""
+    return data_dir() / "learned.json"
+
+
 def debug_dir() -> Path:
     return data_dir() / "debug_screenshots"

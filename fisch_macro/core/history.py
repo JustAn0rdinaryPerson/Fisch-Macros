@@ -22,7 +22,35 @@ CREATE TABLE IF NOT EXISTS sessions (
     stop_reason TEXT NOT NULL DEFAULT '',
     demo INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS catches (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at REAL NOT NULL,
+    profile TEXT NOT NULL,
+    rod TEXT NOT NULL DEFAULT '',
+    enchants TEXT NOT NULL DEFAULT '',
+    ok INTEGER NOT NULL,
+    fish TEXT NOT NULL DEFAULT '',
+    kg REAL,
+    kind TEXT NOT NULL DEFAULT '',
+    reel_s REAL NOT NULL DEFAULT 0,
+    overshoots INTEGER NOT NULL DEFAULT 0,
+    too_slow INTEGER NOT NULL DEFAULT 0,
+    reason TEXT NOT NULL DEFAULT '',
+    demo INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS catches_rod ON catches (rod, fish);
 """
+
+
+@dataclass
+class FishRow:
+    rod: str
+    fish: str
+    caught: int
+    lost: int
+    heaviest_kg: float | None
+    avg_reel_s: float
+    last_at: float
 
 
 @dataclass
@@ -67,6 +95,35 @@ class History:
              stats.failed, stats.best_streak, stats.avg_reel_s, stop_reason, int(demo)))
         self.db.commit()
 
+    def add_catch(self, rec, profile: str, rod: str, enchants: str, demo: bool) -> None:
+        """One reel, kept so the stats can show which fish each rod has caught."""
+        m = rec.mistakes or {}
+        self.db.execute(
+            "INSERT INTO catches (at, profile, rod, enchants, ok, fish, kg, kind, reel_s, overshoots, too_slow,"
+            " reason, demo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (rec.at, profile, rod, enchants, int(rec.ok), rec.fish, rec.kg, rec.kind, rec.reel_s,
+             int(m.get("overshoot", 0)), int(m.get("too slow", 0)), rec.reason, int(demo)))
+        self.db.commit()
+
+    def fish_by_rod(self, profile: str | None = None, since: float | None = None,
+                    include_demo: bool = True) -> list[FishRow]:
+        """Each fish caught with each rod, most caught first. Reels where the name was not read count
+        as "(name not read)"."""
+        sql = ("SELECT rod, CASE WHEN fish = '' THEN '(name not read)' ELSE fish END AS f, SUM(ok), SUM(1 - ok),"
+               " MAX(kg), AVG(CASE WHEN ok = 1 THEN reel_s END), MAX(at) FROM catches WHERE reason != 'shake timeout'")
+        args: list = []
+        if profile:
+            sql += " AND profile = ?"
+            args.append(profile)
+        if since:
+            sql += " AND at >= ?"
+            args.append(since)
+        if not include_demo:
+            sql += " AND demo = 0"
+        sql += " GROUP BY rod, f ORDER BY rod, f = '(name not read)', SUM(ok) DESC, f"
+        return [FishRow(r[0], r[1], int(r[2] or 0), int(r[3] or 0), r[4], float(r[5] or 0), float(r[6] or 0))
+                for r in self.db.execute(sql, args)]
+
     def sessions(self, profile: str | None = None, since: float | None = None,
                  include_demo: bool = True) -> list[SessionRow]:
         sql = "SELECT * FROM sessions WHERE 1=1"
@@ -87,6 +144,7 @@ class History:
 
     def clear(self) -> None:
         self.db.execute("DELETE FROM sessions")
+        self.db.execute("DELETE FROM catches")
         self.db.commit()
 
     def export_csv(self, rows: list[SessionRow], target: Path) -> None:

@@ -12,6 +12,10 @@ class CatchRecord:
     reel_s: float = 0.0
     shake_s: float = 0.0
     reason: str = ""       # why it failed, e.g. "shake timeout"
+    fish: str = ""         # the fish's name, read from the catch message ("" if not read)
+    kg: float | None = None
+    kind: str = ""         # how the fish moved: calm, fast or erratic ("" if not reeled)
+    mistakes: dict = field(default_factory=dict)   # e.g. {"overshoot": 2, "too slow": 1}
 
 
 @dataclass
