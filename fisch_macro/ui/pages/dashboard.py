@@ -201,7 +201,7 @@ class DashboardPage(Page):
 
     # ------------------------------------------------------------- layout
     def _layout_for(self, width: int) -> None:
-        wide = width >= 860
+        wide = width >= 780
         if wide == self._wide:
             return
         self._wide = wide

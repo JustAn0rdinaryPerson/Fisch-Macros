@@ -118,7 +118,7 @@ QLabel#TimerValue {{ font-size: 18px; font-weight: 600; }}
 QLabel#Tip {{ color: {p.text}; background: {p.field}; border-radius: 10px; padding: 8px 10px; font-size: 12px; }}
 QLabel#Banner {{ background: {p.coral}; color: {p.on_accent}; padding: 8px 14px; font-weight: 600; border-radius: 12px; }}
 QLabel#DemoBadge {{ background: transparent; color: {p.sunfish}; border: 1px solid {p.sunfish}; border-radius: 10px; padding: 2px 8px; font-size: 11px; font-weight: 600; }}
-QLabel#Chip {{ border-radius: 14px; padding: 5px 12px; font-weight: 600; background: {p.field}; border: 1px solid {p.glass_border}; color: {p.mist}; }}
+QLabel#Chip {{ border-radius: 15px; padding: 0 14px; min-height: 30px; max-height: 30px; font-weight: 600; background: {p.field}; border: 1px solid {p.glass_border}; color: {p.mist}; }}
 QLabel#Chip[active="true"] {{ color: {p.seafoam_text}; border-color: {p.seafoam}; }}
 QLabel#Chip[failed="true"] {{ color: {p.coral_text}; border-color: {p.coral}; }}
 QLabel#LogView, QPlainTextEdit#LogView {{ font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; color: {p.mist}; }}
@@ -135,9 +135,10 @@ QPushButton#Primary:hover {{ background: {p.seafoam_text}; }}
 QPushButton#Primary:disabled {{ background: {p.field}; color: {p.faint}; }}
 QPushButton#Outline {{ border: 1px solid {p.seafoam}; color: {p.seafoam_text}; }}
 QPushButton#Danger {{ border: 1px solid {p.coral}; color: {p.coral_text}; }}
-QPushButton#Run {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.seafoam_text}, stop:1 {p.seafoam}); color: {p.on_accent}; border: 1px solid {p.glow}; border-radius: 14px; font-weight: 700; font-size: 15px; min-height: 44px; min-width: 110px; }}
+QPushButton#Run {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.seafoam_text}, stop:1 {p.seafoam}); color: {p.on_accent}; border: 1px solid {p.glow}; border-radius: 14px; font-weight: 700; font-size: 15px; min-height: 42px; max-height: 42px; min-width: 120px; padding: 0 18px; }}
 QPushButton#Run[running="true"] {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.coral_text}, stop:1 {p.coral}); border-color: {p.coral_text}; }}
-QPushButton#TopButton {{ min-height: 42px; padding: 0 14px; }}
+QPushButton#TopButton {{ min-height: 42px; max-height: 42px; padding: 0 16px; }}
+QComboBox#TopCombo {{ min-height: 30px; max-height: 30px; }}
 QPushButton#Info {{ min-width: 20px; max-width: 20px; min-height: 20px; max-height: 20px; padding: 0; border-radius: 10px; background: {p.field}; color: {p.seafoam_text}; font-size: 11px; font-weight: 700; }}
 QPushButton#Link {{ background: transparent; border: none; padding: 0 4px; color: {p.seafoam_text}; text-decoration: underline; font-size: 12px; }}
 QPushButton#Nav {{ text-align: left; background: transparent; border: 1px solid transparent; border-radius: 14px; padding: 0 14px; min-height: 42px; color: {p.text}; font-size: 14px; }}
