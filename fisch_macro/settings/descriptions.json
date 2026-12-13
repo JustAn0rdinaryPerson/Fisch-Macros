@@ -78,7 +78,7 @@
         {
           "key": "name", "name": "Rod", "type": "rod", "default": "Flimsy Rod",
           "summary": "The fishing rod you have equipped in game.",
-          "details": "Each rod has its own lure speed, control and resilience, which change how long bites take, how big your reel bar is and how much the fish jumps around. The rod list comes from the Fisch Wiki and lives in rods.json, so it is easy to update when the game adds rods."
+          "details": "Each rod has its own lure speed, control and resilience, which change how long bites take, how big your reel bar is and how much the fish jumps around. The rod list comes from the official Fisch Wiki and lives in rods.json, so it is easy to update when the game adds rods."
         },
         {
           "key": "enchant", "name": "Enchant", "type": "enchant", "default": "",
@@ -93,7 +93,7 @@
         {
           "key": "auto_tune", "name": "Tune settings to rod", "type": "bool", "default": true,
           "summary": "Updates the casting, shake and reel settings when you change rod or enchant.",
-          "details": "The macro works out good starting values from the combined stats, for example a shorter bite wait for fast-lure rods, skipping shake on rods with 100% lure speed or more, and a calmer reel for high-resilience rods. You can still change any value afterwards. Turn this off to keep your own values when you switch rods."
+          "details": "The macro works out good starting values from the combined stats, for example a shorter bite wait for fast-lure rods, a wider dead zone for rods with a big reel bar, and a calmer reel for high-resilience rods. You can still change any value afterwards. Turn this off to keep your own values when you switch rods."
         }
       ]
     },

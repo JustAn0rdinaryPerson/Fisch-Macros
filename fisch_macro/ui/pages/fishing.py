@@ -1,6 +1,8 @@
 """Fishing page: rod and enchant picker with its stats, then casting, shake and reel settings."""
 from __future__ import annotations
 
+import math
+
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QPushButton
 
 from fisch_macro.core import rods
@@ -8,7 +10,7 @@ from fisch_macro.ui.pages.base import Page, SettingsBlock
 from fisch_macro.ui.widgets import Card, label
 
 STAT_ROWS = (
-    ("lure_speed", "Lure speed", "%", "How fast fish bite. 100% or more skips shaking."),
+    ("lure_speed", "Lure speed", "%", "How fast fish bite. Anything above 99% does nothing extra."),
     ("luck", "Luck", "%", "Chance of rarer fish. Does not change how the macro plays."),
     ("control", "Control", "", "Size of your reel bar. Higher is easier to keep on the fish."),
     ("resilience", "Resilience", "%", "How calm the fish is while reeling. Higher means less jumping."),
@@ -17,6 +19,8 @@ STAT_ROWS = (
 
 
 def _fmt(value: float, unit: str) -> str:
+    if math.isinf(value):
+        return ("+" if value > 0 else "-") + "infinite"
     text = f"{value:+g}" if unit else f"{value:+.3g}"
     return f"{text}{unit}"
 
@@ -45,6 +49,7 @@ class RodPanel(Card):
         grid.addWidget(self.max_kg, 3, 2)
         self.body.addLayout(grid)
         self.notes = label("", "Muted", wrap=True)
+        self.notes.setOpenExternalLinks(True)
         self.body.addWidget(self.notes)
         self.suggest_title = label("Suggested settings for this rod", "StatLabel")
         self.body.addWidget(self.suggest_title)
@@ -57,7 +62,7 @@ class RodPanel(Card):
         bar.addWidget(self.apply)
         bar.addStretch(1)
         src = rods.sources()
-        credit = label(f'Rod stats: <a href="https://fisch.fandom.com/wiki/Fishing_Rods">Fisch Wiki</a> '
+        credit = label(f'Stats: <a href="https://fischipedia.org/wiki/Fishing_Rods">official Fisch Wiki</a> '
                        f'({src["rods_retrieved"]}). Edit <code>rods.json</code> when the game changes.', "Faint")
         credit.setOpenExternalLinks(True)
         bar.addWidget(credit)
@@ -73,8 +78,10 @@ class RodPanel(Card):
         self.max_kg.setText("Infinite" if c.rod.max_kg is None else f"{c.rod.max_kg:,g}")
         notes = list(c.notes)
         for e in c.enchants:
-            notes.append(f"{e.name}: {e.effect}")
-        self.notes.setText("\n".join(notes) if notes else "No special abilities.")
+            if not e.affects_reel:
+                notes.append(f"{e.name}: {e.effect}")
+        notes.append(f'<a href="{c.rod.wiki}">{c.rod.name} on the Fisch Wiki</a> (abilities, how to get it)')
+        self.notes.setText("<br>".join(notes))
         sug = rods.suggest(c)
         self.suggestions.setText("\n".join(sug.reasons))
         self.apply.setVisible(not self.ctx.get("rod.auto_tune"))

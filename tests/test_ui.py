@@ -35,7 +35,9 @@ def test_window_smoke(home, qapp):
     ctx.set("general.theme", "shallow_water")
     pump(qapp, 0.05)
     ctx.set("rod.name", "Rapid Rod")
-    assert ctx.get("shake.timeout_s") == 15
+    assert ctx.get("casting.max_wait_s") == 5 * round(60 * 0.11 / 5) or ctx.get("casting.max_wait_s") == 10
+    ctx.set("rod.name", "Steady Rod")
+    assert ctx.get("shake.click_delay_ms") == 20
     ctx.set("rod.enchant", "Hasty")
-    assert ctx.get("shake.timeout_s") == 3
+    assert ctx.get("casting.max_wait_s") == 65  # Steady -60 lure + Hasty +55 = -5 -> 60*1.05 rounded
     w.close()

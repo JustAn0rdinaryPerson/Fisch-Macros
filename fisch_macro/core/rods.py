@@ -9,12 +9,21 @@ lists. They will be tuned once the fishing loop is tested in game.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from functools import lru_cache
 
 from fisch_macro.paths import resource_dir
 
 STAT_KEYS = ("lure_speed", "luck", "control", "resilience", "progress_speed")
+
+
+BASE_BAR = 0.30       # the reel bar is 30% of the track at 0 control (official wiki)
+MAX_LURE = 99         # lure speed above 99% has no extra effect (official wiki)
+
+
+def _f(value) -> float:
+    return math.inf if value == "inf" else float(value)
 
 
 @dataclass(frozen=True)
@@ -26,8 +35,9 @@ class Rod:
     resilience: float
     progress_speed: float
     max_kg: float | None
-    ability: str
+    slashes: bool = False
     big_shake_button: bool = False
+    wiki: str = ""
 
 
 @dataclass(frozen=True)
@@ -41,7 +51,7 @@ class Enchant:
     resilience: float
     progress_speed: float
     effect: str
-    reel_note: str = ""
+    affects_reel: bool = False
 
 
 @dataclass
@@ -67,12 +77,21 @@ def _raw(name: str) -> dict:
     return json.loads((resource_dir() / "data" / name).read_text(encoding="utf-8"))
 
 
+def _stats(d: dict) -> dict:
+    d = dict(d)
+    for key in STAT_KEYS:
+        d[key] = _f(d[key])
+    return d
+
+
+@lru_cache(maxsize=1)
 def rods() -> list[Rod]:
-    return [Rod(**r) for r in _raw("rods.json")["rods"]]
+    return [Rod(**_stats(r)) for r in _raw("rods.json")["rods"]]
 
 
+@lru_cache(maxsize=4)
 def enchants(slot: str | None = None) -> list[Enchant]:
-    items = [Enchant(**e) for e in _raw("enchants.json")["enchants"]]
+    items = [Enchant(**_stats(e)) for e in _raw("enchants.json")["enchants"]]
     return [e for e in items if slot is None or e.slot == slot]
 
 
@@ -85,6 +104,9 @@ def sources() -> dict[str, str]:
 def find_rod(name: str) -> Rod:
     for r in rods():
         if r.name == name:
+            return r
+    for r in rods():
+        if r.name == "Flimsy Rod":
             return r
     return rods()[0]
 
@@ -105,12 +127,19 @@ def combine(rod_name: str, enchant: str = "", secondary: str = "") -> Combined:
     for key in STAT_KEYS:
         setattr(out, key, getattr(rod, key) + sum(getattr(e, key) for e in picked))
     out.control = round(out.control, 3)
+    if rod.slashes:
+        out.notes.append(f"{rod.name} slashes or stuns the fish while reeling.")
+    if rod.big_shake_button:
+        out.notes.append(f"{rod.name} has a bigger shake button.")
     for e in picked:
-        if e.reel_note:
-            out.notes.append(f"{e.name}: {e.reel_note}")
-    if rod.ability:
-        out.notes.insert(0, f"{rod.name}: {rod.ability}")
+        if e.affects_reel:
+            out.notes.append(f"{e.name} changes the reel minigame: {e.effect}")
     return out
+
+
+def bar_fraction(control: float) -> float:
+    """Width of your reel bar as a fraction of the track."""
+    return max(0.05, min(1.0, BASE_BAR + control))
 
 
 def _clamp(value: float, low: float, high: float) -> float:
@@ -122,43 +151,46 @@ def suggest(c: Combined) -> Suggestion:
     reasons: list[str] = []
     values: dict[str, object] = {}
 
-    # Lure speed: how fast fish bite. Faster lure means a shorter wait is enough.
-    lure = max(c.lure_speed, -90)
-    wait = round(_clamp(60 / (1 + lure / 100), 15, 300) / 5) * 5
-    values["casting.max_wait_s"] = int(wait)
-    reasons.append(f"Lure speed {c.lure_speed:+g}%: wait up to {wait} s for a bite.")
+    # Lure speed: lure time is Tbase * (1 - lure/100), capped at 99% (official wiki).
+    lure = min(c.lure_speed, MAX_LURE)
+    factor = (1 - lure / 100) if lure >= 0 else (1 + min(-lure, 400) / 100)
+    wait = int(round(_clamp(60 * factor, 10, 300) / 5) * 5)
+    values["casting.max_wait_s"] = wait
+    capped = " (anything above 99% does nothing extra)" if c.lure_speed > MAX_LURE else ""
+    reasons.append(f"Lure speed {_fmt(c.lure_speed)}%{capped}: wait up to {wait} s for a bite.")
 
-    # Shake: the wiki says lure speed above 99% skips shaking.
-    if c.lure_speed >= 100:
-        values["shake.timeout_s"] = 3
-        reasons.append("Lure speed is 100% or more, so this rod skips shaking: shake timeout set to 3 s.")
-    else:
-        values["shake.timeout_s"] = 15
-        if c.rod.big_shake_button:
-            values["shake.click_delay_ms"] = 20
-            reasons.append("This rod has a bigger shake button, so clicks can be a little quicker.")
+    values["shake.click_delay_ms"] = 20 if c.rod.big_shake_button else 30
+    if c.rod.big_shake_button:
+        reasons.append("Bigger shake button: clicks can come a little sooner.")
 
-    # Control: size of your reel bar. A bigger bar can tolerate a wider dead zone.
-    dead = int(round(_clamp(8 * (1 + c.control * 3), 2, 40)))
+    # Control: the bar is 30% of the track plus control. A wider bar tolerates more drift.
+    bar = bar_fraction(c.control)
+    dead = int(round(_clamp(8 * bar / BASE_BAR, 2, 40)))
     values["reel.dead_zone_px"] = dead
 
     # Resilience: higher means the fish moves less, so the bar can react more gently.
     res = _clamp(c.resilience, -100, 100)
-    sens = 0.5 * (1 - res / 200) * (1 - _clamp(c.control, -0.5, 0.5) * 0.6)
-    values["reel.sensitivity"] = round(_clamp(sens, 0.1, 2.0) / 0.05) * 0.05
-    values["reel.sensitivity"] = round(values["reel.sensitivity"], 2)
+    sens = 0.5 * (1 - res / 200) * (BASE_BAR / bar) ** 0.5
+    values["reel.sensitivity"] = round(round(_clamp(sens, 0.1, 2.0) / 0.05) * 0.05, 2)
 
-    jumpy = c.resilience < 0 or c.control < 0
+    jumpy = c.resilience < 0 or bar < BASE_BAR
     values["reel.controller"] = "pd" if jumpy else "proportional"
     values["reel.prediction"] = 0.4 if jumpy else 0.2
     reasons.append(
-        f"Control {c.control:+g} and resilience {c.resilience:+g}%: "
+        f"Control {c.control:+g} gives a bar {round(bar * 100)}% of the track; resilience {_fmt(c.resilience)}%: "
         f"{'PD controller with more prediction, since the fish is harder to hold' if jumpy else 'proportional controller'}, "
         f"sensitivity {values['reel.sensitivity']}, dead zone {dead} px.")
 
     # Progress speed: how fast the reel fills. Faster fill means a shorter timeout is safe.
-    reel_timeout = int(round(_clamp(45 / (1 + max(c.progress_speed, -50) / 100), 15, 180) / 5) * 5)
+    prog = _clamp(c.progress_speed, -50, 400)
+    reel_timeout = int(round(_clamp(45 / (1 + prog / 100), 15, 180) / 5) * 5)
     values["reel.timeout_s"] = reel_timeout
     if c.progress_speed:
-        reasons.append(f"Progress speed {c.progress_speed:+g}%: reel timeout {reel_timeout} s.")
+        reasons.append(f"Progress speed {_fmt(c.progress_speed)}%: reel timeout {reel_timeout} s.")
     return Suggestion(values, reasons)
+
+
+def _fmt(value: float) -> str:
+    if math.isinf(value):
+        return "+inf" if value > 0 else "-inf"
+    return f"{value:+g}"

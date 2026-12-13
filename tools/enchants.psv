@@ -1,0 +1,98 @@
+Abyssal|regular|0|0|0|0|0|0|20% chance for Abyssal; 80% chance for +30% fish weight; 20% chance for -40% fish weight
+Blessed|regular|5|0|0|0|5|0|+5% Shiny/Sparkling chance; +5% Lure Speed; +5% Progress Speed
+Breezed|regular|20|50|0|0|10|0|+50% Luck, +20% Lure Speed, +10% Progress Speed; doubled during Windy weather
+Chaotic|regular|0|0|0|0|0|1|15% chance per fish movement to slash for +6% progress (0.35 s stun); 12% chance for Chaotic
+Chronos|regular|0|0|0|0|0|1|50% chance per fish movement to freeze the fish for 3 s (2.5 s cooldown)
+Clever|regular|0|0|0|0|0|0|x2.25 XP from all catches
+Controlled|regular|0|0|0.15|0|0|0|+0.15 Control
+Divine|regular|25|50|0|20|0|0|+50% Luck; +20% Resilience; +25% Lure Speed
+Flashline|regular|0|0|0|0|0|0|25% chance for +100% Progress Speed, otherwise +15%
+Ghastly|regular|0|0|0|0|0|0|100% chance for Translucent; 10% chance to duplicate Translucent fish
+Hasty|regular|55|0|0|0|0|0|+55% Lure Speed
+Hunter|regular|0|0|0|0|0|0|+2 Disturbance
+Insight|regular|30|0|0|0|0|0|x1.5 XP; +30% Lure Speed; 30% chance for Purified
+Long|regular|0|0|0|35|15|0|+150 Line Distance; +35% Resilience; +15% Progress Speed
+Lucky|regular|15|25|0|0|0|0|+25% Luck; +15% Lure Speed; +50% mutation chance
+Momentum|regular|0|0|0|0|0|0|Each perfect catch adds 2% Lure Speed, Resilience and Progress Speed (up to 40%); a non-perfect catch removes some
+Mutated|regular|0|0|0|0|0|0|+90% natural mutation chance
+Noir|regular|0|0|0|0|0|0|50% chance for Albino; 50% chance for Darkened; +20% fish weight
+Quality|regular|20|20|0|10|5|0|+20% Luck; +10% Resilience; +20% Lure Speed; +5% Progress Speed
+Resilient|regular|0|0|0|35|0|0|+35% Resilience; +10% fish weight
+Sacrificial|regular|0|0|0|0|0|0|Trades health for extra value (see wiki)
+Scavenger|regular|0|0|0|0|0|0|3x Rare Finds; 3x Enchant Relic; 1.75x Exalted Relic chance
+Scrapper|regular|0|0|0|0|0|0|60% bait preservation; +25% bait effectiveness
+Sea King|regular|0|0|0|0|0|0|+30% fish weight
+Steady|regular|0|0|0.05|0|20|0|+20% Progress Speed; +0.05 Control
+Storming|regular|25|50|0|0|0|0|+50% Luck, +25% Lure Speed, 25% Electric; more during Rain and Stormy weather
+Swift|regular|30|0|0|0|10|0|+30% Lure Speed; +10% Progress Speed
+Unbreakable|regular|0|0|0.1|0|0|0|+10,000 Max Kg; +0.1 Control; +50 Durability
+Wormhole|regular|0|0|0|0|0|0|80% chance to catch fish from a random location
+Anomalous|exalted|0|0|0|0|0|0|20% chance to catch a duplicate fish with Anomalous
+Ferocious|exalted|0|0|0|0|0|0|+4 Disturbance
+Herculean|exalted|0|0|0.2|0|10|0|+25,000 Max Kg; +0.2 Control; +10% Progress Speed
+Immortal|exalted|0|75|0|0|30|0|+75% Luck; +30% Progress Speed
+Mystical|exalted|15|25|0|45|10|0|+25% Luck; +45% Resilience; +15% Lure Speed; +10% Progress Speed
+Piercing|exalted|0|0|0|0|15|1|30% chance per fish movement to slash for +6% progress (0.35 s stun); +15% Progress Speed
+Quantum|exalted|0|0|0|15|0|0|+15% Resilience; 25% chance for Subspace; perfect casts add Subspace chance and starting progress
+Sea Overlord|exalted|0|0|0|0|0|0|+40% fish weight
+Cryogenic|cosmic|0|0|0|0|0|1|20% chance to fully freeze a lured fish in the first second
+Glittered|cosmic|0|0|0|0|0|0|+3% Shiny/Sparkling chance
+Overclocked|cosmic|0|0|0|0|0|0|+5% Forced Progress Speed
+Sea Prince|cosmic|0|0|0|0|0|0|+15% fish weight
+Tenacity|cosmic|0|0|0|0|0|0|Each perfect catch adds 1% Lure Speed, Resilience and Progress Speed (up to 15%)
+Tryhard|cosmic|0|0|-0.1|0|30|0|+30% Progress Speed; -0.1 Control; +50,000 Max Kg
+Vicious|cosmic|0|0|0|0|10|0|+1 Disturbance; +10% Progress Speed
+Wise|cosmic|0|0|0|0|0|0|x1.2 XP from all catches
+Fractured|twisted|0|0|-0.1|0|50|0|+50% Progress Speed; -0.1 Control
+Greed|twisted|-30|0|0|0|-5|0|+50% fish weight; -30% Lure Speed; -5% Progress Speed
+Putrid|twisted|0|-10|0|0|0|0|-10% Luck; 2% chance for Putrid
+Pharaoh's Curse|twisted|0|0|0|0|0|0|25% chance for Sandy
+Rage|twisted|0|-50|0|-20|0|1|25% chance per fish movement to slash for +8% progress (0.25 s stun); -50% Luck; -20% Resilience
+Weak|twisted|0|0|0|0|0|0|-10% Max Kg
+Wobbly|twisted|0|0|-0.05|0|0|0|-0.05 Control
+Blessed Song|quest|0|0|0|0|20|0|+20% True Progress Speed; +20% Progress Speed
+Dune|quest|0|0|0|0|0|0|Infinite Max Kg; fish in Drylands sand; +5% chance to duplicate with Dune
+Invincible|quest|0|0|0|0|0|0|Infinite Max Kg; +200 Durability
+Restricted|quest|0|0|0|0|0|0|Blocks Shiny, Sparkling and mutations; prevents enchanting; may restrict locations
+Crested|miscellaneous|0|0|0|0|0|1|-30% fish movement speed
+Empyrean|miscellaneous|0|0|0|0|30|1|+30% Progress Speed; +10% Forced and True Progress Speed; 15% duplicate chance; periodic slashes
+Steady Crown|sovereign|0|0|0.1|25|25|0|+25% Resilience; +0.1 Control; +25% Progress Speed
+Glimmering Crown|sovereign|0|0|0|0|0|0|+10% Shiny/Sparkling chance; +20% chance to all mutations
+Stonewake Crown|sovereign|0|0|0|35|0|1|+35% Resilience; +20% fish weight; freezes the fish for 1 s on movement (4 s cooldown)
+Immortal Might|sovereign|30|90|0|0|35|0|+90% Luck; +30% Lure Speed; +35% Progress Speed
+Magnitude Might|sovereign|0|0|0.25|35|0|0|+25% fish weight; +0.25 Control; +35% Resilience
+Swift Might|sovereign|55|0|0|0|50|0|+55% Lure Speed; +50% Progress Speed; +10% Forced Progress Speed
+Menacing Spirit|sovereign|0|0|0|0|20|1|+7 Disturbance; +20% Progress Speed; 30% chance per fish movement to slash for +6% progress
+Starforged Spirit|sovereign|0|0|0|15|0|0|+15% Resilience; +5% Forced Progress Speed; +65% fish weight
+Propensity Spirit|sovereign|0|0|0|0|0|1|+15% chance to freeze a lured fish; +15% Sovereign duplicate chance; slashes every 0.8 s
+Frightful (affix)|affix|0|0|0|-10|20|0|+20% Progress Speed; -10% Resilience; 10% chance for Frightful
+Spooky (affix)|affix|0|0|0.05|0|0|0|+0.05 Control; 10% chance for Spooky
+Eerie (affix)|affix|0|0|0|0|5|0|+5% Progress Speed; +5% fish weight; 10% chance for Eerie
+Festive|affix|10|10|0|0|0|0|+10% Lure Speed; +10% Luck; +5% fish weight; 10% chance for a Fischmas mutation
+Santa (affix)|affix|0|0|0|0|15|0|+10% fish weight; +15% Progress Speed; 10% chance for a Fischmas mutation
+Cupid (affix)|affix|5|0|0|0|5|0|+5% Progress Speed; +5% Lure Speed; 10% chance for Sweet
+Valentine's (affix)|affix|0|0|0|5|15|0|+15% Progress Speed; +5% Resilience; 10% chance for Lovely, Sweet or Candy
+Paradise (affix)|affix|0|15|0|0|0|0|+15% Luck; +5% fish weight; 10% chance for Paradise
+Beached (affix)|affix|0|0|0|0|10|0|10% chance for Beached; +10% Progress Speed
+Tropical (affix)|affix|0|0|0|0|0|0|+5% Forced Progress Speed; 10% chance for Tropical
+Sanctified|affix|0|0|0|0|10|0|+10% Progress Speed; +10% True Progress Speed
+Twisted|affix|0|0|-0.1|0|30|0|+30% Progress Speed; -0.1 Control
+Sifting|affix|0|0|0|0|0|0|Infinite Max Kg; fish in Drylands sand
+Unshakeable|affix|0|0|0|0|0|0|Infinite Max Kg; +200 Durability
+Crested (affix)|affix|0|0|0|0|0|1|-15% fish movement speed
+Doomed|limited|0|0|-0.15|0|0|1|10% chance for Doomed; -0.15 Control; 6% chance per second to slash for +20% progress
+Eldritch|limited|0|0|0|0|0|1|10% chance for Eldritch; pulls the fish to the control bar
+Grim|limited|0|0|0|-10|0|0|10% chance for Grim; +15% starting progress; -10% Resilience
+Vile|limited|0|0|0|0|0|0|10% chance for Vile; +10% Forced Progress Speed; -10% fish weight
+Tropical|limited|0|0|0|0|0|1|35% chance per fish movement to slash for +7% progress; 10% chance for Tropical; +10% Forced Progress Speed
+Paradise|limited|0|60|0|0|0|0|10% chance for Paradise; +40% fish weight; +60% Luck
+Beached|limited|0|0|0|0|10|0|10% chance for Beached; +10% Progress Speed
+Valentine's|limited|0|0|0|10|30|0|+10% Resilience; +30% Progress Speed; 45% chance for Lovely, Sweet or Candy
+Cupid|limited|25|0|0|0|30|0|10% chance for Sweet; +25% Lure Speed; +30% Progress Speed
+Santa|limited|0|0|0|0|30|0|+30% fish weight; +30% Progress Speed; 30% chance for a Fischmas mutation
+Gingerbread|limited|0|0|0|0|10|0|10% chance for Gingerbread; +40% fish weight; +10% Progress Speed
+Merry|limited|35|0|0|0|35|0|10% chance for Merry; +35% Progress Speed; +35% Lure Speed
+Peppermint|limited|0|25|0|0|0|1|10% chance for Peppermint; slashes for +1% progress; +25% Luck
+Frightful|limited|0|0|0|-20|50|0|10% chance for Frightful; +50% Progress Speed; -20% Resilience
+Spooky|limited|0|0|0.1|0|0|1|10% chance for Spooky; +0.1 Control; slashes for +3% progress
+Eerie|limited|0|0|0|0|10|0|10% chance for Eerie; +10% Progress Speed; +10% fish weight

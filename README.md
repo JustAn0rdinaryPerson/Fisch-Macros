@@ -24,7 +24,7 @@ Developers: `pip install -r requirements-dev.txt`, then `python -m fisch_macro` 
 **Version 1: fishing only**
 
 - Casts, answers shake prompts (click or keyboard navigation), and plays the reel minigame with a tunable controller. *(Coming next: the app currently runs in demo mode.)*
-- **Rod and enchant picker** with every rod from the Fisch Wiki. The macro combines the rod's lure speed, control, resilience and progress speed with your enchants and tunes the casting, shake and reel settings to match. See [`docs/rods.md`](docs/rods.md).
+- **Rod and enchant picker** with every rod (283) and enchant (98) from the official Fisch Wiki. The macro combines the rod's lure speed, control, resilience and progress speed with your enchants and tunes the casting, shake and reel settings to match. See [`docs/rods.md`](docs/rods.md).
 - Dashboard with catches, success rate, catches per hour, average reel time, streaks, a catches-over-time chart, a success/fail donut, recent catches and a live log.
 - Failsafes: stop after a time or catch limit, after repeated failures, or when nothing is detected; random breaks.
 - Global hotkeys (Start/Stop F6, Pause F7, Emergency stop F8, Cycle window mode F9) that work while Roblox is focused.
@@ -78,7 +78,7 @@ No telemetry, no accounts, no network calls. The repo contains no personal data,
 
 ## Credits
 
-Rod stats from the [Fisch Wiki](https://fisch.fandom.com/wiki/Fishing_Rods) (CC BY-SA). Enchant effects compiled from the Fisch Wiki and [Beebom](https://beebom.com/all-fisch-enchantments-explained). Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Inter](https://fonts.google.com/specimen/Inter), SIL Open Font License. Not affiliated with Roblox or the makers of Fisch.
+Rod stats and enchant effects from the official Fisch Wiki: [Fishing Rods](https://fischipedia.org/wiki/Fishing_Rods) and [Enchanting](https://fischipedia.org/wiki/Enchanting) (CC BY-SA). Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Inter](https://fonts.google.com/specimen/Inter), SIL Open Font License. Not affiliated with Roblox or the makers of Fisch.
 
 ## License
 

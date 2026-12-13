@@ -63,11 +63,10 @@ class AboutPage(Page):
 
         credits = Card("Credits")
         text = label(
-            f'Rod stats from the <a href="https://fisch.fandom.com/wiki/Fishing_Rods">Fisch Wiki</a> '
-            f'(CC BY-SA), retrieved {src["rods_retrieved"]}.<br>'
-            f'Enchant effects compiled from the Fisch Wiki and '
-            f'<a href="https://beebom.com/all-fisch-enchantments-explained">Beebom\'s enchantment list</a>, '
-            f'retrieved {src["enchants_retrieved"]}.<br>'
+            f'Rod stats and enchant effects from the official Fisch Wiki: '
+            f'<a href="https://fischipedia.org/wiki/Fishing_Rods">Fishing Rods</a> and '
+            f'<a href="https://fischipedia.org/wiki/Enchanting">Enchanting</a> (CC BY-SA), '
+            f'retrieved {src["rods_retrieved"]}.<br>'
             'Fonts: Fredoka and Inter, both under the SIL Open Font License.<br>'
             'Not affiliated with Roblox or the makers of Fisch. All sea art in this app is original.', "Muted", wrap=True)
         text.setOpenExternalLinks(True)

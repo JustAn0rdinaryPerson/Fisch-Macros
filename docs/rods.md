@@ -7,10 +7,12 @@ The rod picker on the Fishing page reads two plain JSON files:
 
 ## Sources
 
-- Rods: the Fisch Wiki [Fishing Rods](https://fisch.fandom.com/wiki/Fishing_Rods) page (CC BY-SA 3.0).
-- Enchants: the Fisch Wiki enchanting pages, cross-checked with [Beebom's enchantment list](https://beebom.com/all-fisch-enchantments-explained).
+Both come from the official Fisch Wiki, [fischipedia.org](https://fischipedia.org) (CC BY-SA):
 
-The retrieval date is stored in each file under `_retrieved`. Numbers were copied from the wiki tables; if something looks off in game, the wiki and the game win, so please fix the file.
+- Rods: the infobox on each rod's page, listed under [Fishing Rods](https://fischipedia.org/wiki/Fishing_Rods). Removed and test rods are left out.
+- Enchants: the tables on the [Enchanting](https://fischipedia.org/wiki/Enchanting) page (regular, exalted, cosmic, twisted, quest, sovereign, affixes, limited). Spear and harpoon enchants are left out.
+
+The raw tables are in `tools/rods.psv` and `tools/enchants.psv`; `python tools/import_wiki_data.py` rebuilds the JSON from them. The retrieval date is stored in each JSON file under `_retrieved`. If something looks off in game, the wiki and the game win, so please fix the file.
 
 ## Fields
 
@@ -19,22 +21,22 @@ Rods (`rods.json`):
 | Field | Meaning |
 | --- | --- |
 | `name` | Rod name exactly as in game |
-| `lure_speed` | Percent. How fast fish bite. 100 or more skips the shake step |
+| `lure_speed` | Percent. How fast fish bite; lure time is base x (1 - lure/100), and anything above 99 does nothing extra. `"inf"` means infinite |
 | `luck` | Percent. Rarer fish; does not change how the macro plays |
-| `control` | Fraction of the reel track added to your bar (0.2 = 20% bigger) |
+| `control` | Added to the reel bar's width, which is 30% of the track at 0 control (0.2 makes it 50%) |
 | `resilience` | Percent. Higher means the fish moves less while reeling |
-| `progress_speed` | Percent. Only set for rods whose ability is a flat progress bonus |
+| `progress_speed` | Percent. The rod's flat Progress Speed bonus, if any |
 | `max_kg` | Heaviest fish the rod can hold; `null` means infinite |
-| `ability` | Short text of the rod's passive |
+| `slashes` | `true` if the rod slashes or stuns the fish during the reel minigame |
 | `big_shake_button` | `true` for rods with a larger shake button (Steady Rod) |
+| `wiki` | Link to the rod's wiki page (abilities, how to get it) |
 
-Enchants (`enchants.json`) use the same stat fields plus `category` (regular, exalted, cosmic, quest, twisted, sovereign, sovereign_secondary, limited), `slot` (`primary` for normal enchant relics, `secondary` for cosmic and sovereign secondary enchants), `effect` (the full text) and `reel_note` (anything that changes the reel minigame, such as stabs or freezes). Only flat, always-on bonuses are filled in as numbers; chance or weather based effects stay in the text.
+Enchants (`enchants.json`) use the same stat fields plus `category` (regular, exalted, cosmic, quest, twisted, sovereign, sovereign_secondary, limited), `slot` (`primary` for normal enchant relics, `secondary` for cosmic and sovereign secondary enchants), `effect` (a short summary) and `affects_reel` (`true` if it slashes, stuns or freezes the fish). Only flat, always-on bonuses are filled in as numbers; chance or weather based effects stay in the text.
 
 ## Adding a new rod
 
-1. Open `rods.json` in any text editor.
-2. Copy an existing entry, paste it at the end of the `rods` list, and change the values.
-3. Restart the app. The new rod appears in the picker.
+1. Add a line to `tools/rods.psv` with the stats from the rod's wiki page, then run `python tools/import_wiki_data.py`. Or edit `rods.json` directly: copy an entry and change the values.
+2. Restart the app. The new rod appears in the picker.
 
 The test suite checks that names are unique, so run `python -m pytest` before opening a pull request.
 
@@ -44,10 +46,10 @@ When **Tune settings to rod** is on, picking a rod or enchant updates these sett
 
 | Combined stat | Setting it changes |
 | --- | --- |
-| Lure speed | Max wait for bite (faster lure, shorter wait); 100% or more drops the shake timeout to 3 s |
-| Control | Reel dead zone (a bigger bar tolerates more drift) and sensitivity |
+| Lure speed (capped at 99%) | Max wait for bite: 60 s x (1 - lure/100), at least 10 s |
+| Control | Bar width (30% + control): reel dead zone and sensitivity |
 | Resilience | Reel sensitivity (calmer fish, gentler steering) |
-| Negative control or resilience | Switches the reel controller to PD with more prediction |
+| Negative resilience, or a bar under 30% | Switches the reel controller to PD with more prediction |
 | Progress speed | Reel timeout |
 | Bigger shake button | Shorter shake click delay |
 
