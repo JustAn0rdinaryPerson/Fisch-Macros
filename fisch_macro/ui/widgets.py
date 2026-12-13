@@ -514,6 +514,7 @@ class SettingRow(QFrame):
         outer.addLayout(self.grid)
 
         name_box = QHBoxLayout()
+        name_box.setContentsMargins(0, 0, 0, 0)
         name_box.setSpacing(6)
         name = label(setting.name)
         name.setStyleSheet("font-weight: 600;")
@@ -534,8 +535,8 @@ class SettingRow(QFrame):
         name_box.addWidget(self.reset_link)
         name_w = QWidget()
         name_w.setLayout(name_box)
-        name_w.setMinimumWidth(200)
-        name_w.setMaximumWidth(260)
+        name_w.setMinimumWidth(min(max(200, name_w.sizeHint().width()), 330))
+        name_w.setMaximumWidth(330)
         self.grid.addWidget(name_w, 0, 0)
 
         self.control = self._build_control()
