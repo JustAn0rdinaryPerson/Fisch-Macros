@@ -61,9 +61,27 @@ def test_workflow_actions_are_pinned_to_commits():
         assert re.search(r"@[0-9a-f]{40}$", ref), f"{ref} is not pinned to a commit"
 
 
-def test_app_code_makes_no_network_calls():
+def test_only_the_updater_uses_the_network():
     banned = ("import socket", "urllib", "requests", "http.client", "QNetwork", "websocket")
     for path in (ROOT / "fisch_macro").rglob("*.py"):
+        if path == ROOT / "fisch_macro" / "updater.py":
+            continue
         text = path.read_text(encoding="utf-8")
         for word in banned:
             assert word not in text, f"{word} in {path}"
+
+
+def test_updater_only_knows_github_https_addresses():
+    import re
+    text = (ROOT / "fisch_macro" / "updater.py").read_text(encoding="utf-8")
+    for url in re.findall(r"[a-z]+://[^\s\"']+", text):
+        assert url.startswith(("https://api.github.com/", "https://github.com/")), url
+    assert "verify_mode = ssl.CERT_NONE" not in text and "_create_unverified_context" not in text
+
+
+def test_release_job_is_the_only_one_that_can_write():
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    import re
+    assert len(re.findall(r"^\s+contents: write$", workflow, re.M)) == 1
+    assert "secrets.UPDATE_SIGNING_KEY" in workflow.split("  release:")[1]
+    assert "pull_request_target" not in workflow

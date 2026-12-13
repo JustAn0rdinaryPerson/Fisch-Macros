@@ -21,3 +21,4 @@ logs/
 .vscode/
 .idea/
 .local/
+fisch_macro/_build_info.py

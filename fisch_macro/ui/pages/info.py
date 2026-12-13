@@ -42,13 +42,20 @@ class AboutPage(Page):
             "An open source fishing macro for the Roblox game Fisch, with a stats dashboard. "
             "It only looks at the screen and presses inputs: it never reads or changes game memory, "
             "never needs admin rights, and never asks for your Roblox login.", "Muted", wrap=True))
-        card.body.addWidget(label("License: MIT. No telemetry, no accounts, no network calls.", "Muted", wrap=True))
+        card.body.addWidget(label(
+            "License: MIT. No telemetry and no accounts. The only connection it makes is the update check: "
+            "it asks GitHub (over HTTPS) for this app's newest release and only installs one signed by the "
+            "project. Turn it off in General.", "Muted", wrap=True))
         row = QHBoxLayout()
         repo = QPushButton("Open the GitHub repo")
         repo.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(REPO_URL)))
         updates = QPushButton("Check for updates")
         updates.setObjectName("Outline")
-        updates.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(REPO_URL + "/releases")))
+        manager = getattr(ctx, "updater", None)
+        if manager is not None:
+            updates.clicked.connect(lambda: manager.check(manual=True))
+        else:
+            updates.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(REPO_URL + "/releases")))
         row.addWidget(repo)
         row.addWidget(updates)
         row.addStretch(1)

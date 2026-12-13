@@ -67,6 +67,15 @@ compact_on_start = true
 # (Warning).
 log_level = "info"
 
+# Check for updates: Looks for a newer version when the app opens and every
+# few hours, and offers a one-click update. This is the only time the app goes
+# online. It only asks GitHub, over a secure connection, for this project's
+# newest release, sends nothing about you, and only installs updates signed by
+# the project. Turn it off to never connect; you can still check by hand on
+# the About page.
+# Default true. true or false.
+check_for_updates = true
+
 [window]
 # WINDOW: Where the app sits on your screen.
 

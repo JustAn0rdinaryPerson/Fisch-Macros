@@ -5,8 +5,9 @@ on:
     branches: [main]
   pull_request:
 
-# Least privilege: the jobs only read the code. Third-party actions are pinned to exact commits
-# and Python packages are checked against the hashes in requirements-dev.lock.
+# Least privilege: the jobs only read the code, except the release job (contents: write).
+# Third-party actions are pinned to exact commits and Python packages are checked against
+# the hashes in the .lock files.
 permissions:
   contents: read
 
@@ -28,6 +29,8 @@ jobs:
   build:
     needs: test
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +39,24 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --require-hashes -r requirements-dev.lock
+      - name: Set version
+        id: version
+        shell: python
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          # major.minor from BASE_VERSION, patch = this workflow's run number (always goes up).
+          import os, re, pathlib
+          text = pathlib.Path("fisch_macro/__init__.py").read_text(encoding="utf-8")
+          major, minor = re.search(r'BASE_VERSION = "(\d+)\.(\d+)\.\d+"', text).groups()
+          run = os.environ["RUN_NUMBER"]
+          assert run.isdigit()
+          version = f"{major}.{minor}.{run}"
+          pathlib.Path("fisch_macro/_build_info.py").write_text(
+              f'"""Written by CI."""\nVERSION = "{version}"\n', encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"version={version}\n")
+          print("Version", version)
       - name: Build exe
         run: >
           python -m PyInstaller --noconfirm --clean --windowed --name FischyMacro
@@ -44,7 +65,65 @@ jobs:
           --add-data "fisch_macro/data;fisch_macro/data"
           --add-data "fisch_macro/assets;fisch_macro/assets"
           FischyMacro.pyw
+      - name: Build installer
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # Inno Setup 6 comes preinstalled on GitHub's Windows images.
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 is not installed on this runner" }
+          & $iscc "/DAppVersion=$env:APP_VERSION" installer\FischyMacro.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: FischyMacro-windows
           path: dist/FischyMacro
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: FischyMacro-installer
+          path: dist/installer/FischyMacro-Setup-${{ steps.version.outputs.version }}.exe
+          if-no-files-found: error
+
+  # Every merge to main becomes a signed GitHub Release that the in-app updater picks up.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --require-hashes -r tools/release-requirements.lock
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: FischyMacro-installer
+          path: release
+      - name: Sign update.json
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          RELEASE_NOTES: ${{ github.event.head_commit.message }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: python -I tools/sign_release.py "release/FischyMacro-Setup-$VERSION.exe" "$VERSION" release
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          printf '%s\n\n%s\n' "$RELEASE_NOTES" \
+            "Download **FischyMacro-Setup-$VERSION.exe** below and run it. Already installed? The app updates itself." \
+            > notes.md
+          # Same installer under a fixed name, so .../releases/latest/download/FischyMacro-Setup.exe always works.
+          cp "release/FischyMacro-Setup-$VERSION.exe" release/FischyMacro-Setup.exe
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Fischy Macro $VERSION" --notes-file notes.md --latest \
+            "release/FischyMacro-Setup-$VERSION.exe" release/FischyMacro-Setup.exe release/update.json release/update.json.sig

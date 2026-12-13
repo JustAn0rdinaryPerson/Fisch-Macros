@@ -13,4 +13,10 @@ if not exist .venv\Scripts\python.exe (
     FischyMacro.pyw || (pause & exit /b 1)
 echo.
 echo Done: dist\FischyMacro\FischyMacro.exe
+set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
+if exist "%ISCC%" (
+    "%ISCC%" installer\FischyMacro.iss && echo Installer: dist\installer\
+) else (
+    echo Install Inno Setup 6 to also build the setup .exe: https://jrsoftware.org/isdl.php
+)
 pause

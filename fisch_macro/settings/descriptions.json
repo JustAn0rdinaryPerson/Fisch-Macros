@@ -45,6 +45,11 @@
           "options": [["debug", "Debug"], ["info", "Info"], ["warning", "Warning"]],
           "summary": "How much detail the live log shows.",
           "details": "Info shows each cast and catch. Debug shows every detection step and is the one to use when you report a bug. Warning shows only problems."
+        },
+        {
+          "key": "check_for_updates", "name": "Check for updates", "type": "bool", "default": true,
+          "summary": "Looks for a newer version when the app opens and every few hours, and offers a one-click update.",
+          "details": "This is the only time the app goes online. It only asks GitHub, over a secure connection, for this project's newest release, sends nothing about you, and only installs updates signed by the project. Turn it off to never connect; you can still check by hand on the About page."
         }
       ]
     },
