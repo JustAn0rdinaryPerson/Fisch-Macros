@@ -1,9 +1,23 @@
+# Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 *.egg-info/
-*.spec
-dist/
+.venv/
+venv/
+
+# Build output
 build/
+dist/
+*.spec
+
+# Local user data (never commit)
+settings.toml
+history.db
+debug_screenshots/
 logs/
-.apex_fisch/
+.env
+
+# Editor and tool settings
+.vscode/
+.idea/
+.local/

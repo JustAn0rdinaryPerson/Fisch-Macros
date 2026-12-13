@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fisch macro main window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#041a2e}
+a{color:#7ff0dc}a:hover{color:#b8fbef}
+input[type=range]{accent-color:#4fe3c8;width:100%}
+select,input[type=number],input[type=text]{background:#062a47;color:#e8f7ff;border:1px solid #1d6496;border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}
+button{font:inherit;cursor:pointer}
+h1,.fd{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:.2px}
+</style>
+</helmet>
+<div style="width: 1120px; height: 740px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #e8f7ff; background: #041a2e; display: flex; flex-direction: column; border: 1px solid #145079; border-radius: 10px; overflow: hidden">
+
+  <div style="height: 34px; background: #021120; display: flex; align-items: center; padding: 0 14px; font-size: 12px; color: #9cc7e0; gap: 8px">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4fe3c8" stroke-width="2" aria-hidden="true"><path d="M3 12c4-6 10-6 14 0-4 6-10 6-14 0z"/><path d="M17 12l4-3v6z"/></svg>
+    <span class="fd" style="flex-grow: 1; color: #c6e2f2">Fisch Macro v0.1</span>
+    <span>— ▢ ✕</span>
+  </div>
+
+  <div style="height: 64px; background: #06243d; display: flex; align-items: center; gap: 14px; padding: 0 20px">
+    <button onClick="{{ toggleRun }}" style="height: 44px; min-width: 120px; border: none; border-radius: 8px; font-weight: 700; font-size: 15px; background: {{ runBg }}; color: #032033">{{ runLabel }}</button>
+    <button style="height: 44px; padding: 0 16px; border: 1px solid #1d6496; border-radius: 8px; background: transparent; color: #e8f7ff; font-size: 14px">Pause</button>
+    <span style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: {{ chipBg }}; color: {{ chipFg }}">{{ stateLabel }}</span>
+    <span style="flex-grow: 1"></span>
+    <div style="display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: #9cc7e0">
+      <span>Session</span><span style="font-size: 18px; color: #e8f7ff; font-weight: 600; font-variant-numeric: tabular-nums">{{ timer }}</span>
+    </div>
+    <label style="display: flex; flex-direction: column; font-size: 12px; color: #9cc7e0; gap: 2px">Profile
+      <select><option>Default</option><option>Rapid rod</option><option>Mythical hunt</option></select>
+    </label>
+    <a href="Compact.dc.html" style="height: 44px; padding: 0 12px; border: 1px solid #1d6496; border-radius: 8px; color: #9cc7e0; font-size: 13px; display: flex; align-items: center; text-decoration: none">Compact corner</a>
+  </div>
+
+  <svg width="100%" height="14" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true" style="display: block; background: #06243d"><path d="M0 9 Q25 3 50 9 T100 9 T150 9 T200 9 T250 9 T300 9 T350 9 T400 9" fill="none" stroke="#4fe3c8" stroke-opacity=".5" stroke-width="1.2"/></svg>
+  <div style="flex-grow: 1; display: flex; min-height: 0; margin-top: -1px">
+    <nav style="width: 190px; background: #052038; border-right: 1px solid #145079; padding: 14px 10px; display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{ nav }}" as="item" hint-placeholder-count="9">
+        <button onClick="{{ item.pick }}" style="text-align: left; height: 40px; padding: 0 12px; border: none; border-radius: 999px; font-size: 14px; background: {{ item.bg }}; color: {{ item.fg }}; font-weight: {{ item.weight }}">{{ item.label }}</button>
+      </sc-for>
+      <span style="flex-grow: 1"></span>
+      <span style="font-size: 11px; color: #85b4d1; padding: 0 12px">Emergency stop: F8</span>
+      <svg width="100%" height="92" viewBox="0 0 170 92" aria-hidden="true" style="display: block; margin: 0 -10px -14px; width: calc(100% + 20px)"><g transform="translate(0 22)"><g transform="translate(120 -6) scale(-0.8 0.8)"><ellipse cx="0" cy="0" rx="10" ry="5.5" fill="#ffd166"/><path d="M8 0 L16 -6 L16 6z" fill="#ffd166"/><circle cx="-5" cy="-1.5" r="1.2" fill="#032033"/></g><path d="M18 70 C10 56.8 26 43.6 18 26" fill="none" stroke="#2f9e6e" stroke-width="4" stroke-linecap="round"/><path d="M30 70 C22 61.0 38 52.0 30 40" fill="none" stroke="#3fb87f" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#ff7f6b" stroke-width="4" stroke-linecap="round"><path d="M70 66 V40"/><path d="M70 54 L60 42 V34"/><path d="M70 48 L80 38 V30"/><path d="M60 42 L54 36"/></g><path d="M112 66 L98 44 Q112 32 126 44 Z" fill="#ff9fb2" opacity=".85"/><path d="M150 70 C142 58.6 158 47.2 150 32" fill="none" stroke="#3fb87f" stroke-width="4" stroke-linecap="round"/><polygon points="95.0,55.0 96.8,59.6 101.7,59.8 97.9,62.9 99.1,67.7 95.0,65.0 90.9,67.7 92.1,62.9 88.3,59.8 93.2,59.6" fill="#ff9f6b"/><path d="M0 58 Q40 50 85 57 T170 56 V70 H0z" fill="#b8925a"/><path d="M0 64 Q45 60 90 64 T170 63 V70 H0z" fill="#9c7744"/></g></svg>
+          </nav>
+
+    <main style="flex-grow: 1; padding: 20px 24px; overflow: auto; min-width: 0; position: relative; padding-bottom: 84px; background: linear-gradient(180deg, #06243d 0%, #031628 100%)">
+      <svg width="100%" height="76" viewBox="0 0 900 76" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; opacity: .8"><g transform="translate(0 6)"><path d="M30 70 C22 55.6 38 41.2 30 22" fill="none" stroke="#2f9e6e" stroke-width="4" stroke-linecap="round"/><path d="M44 70 C36 59.8 52 49.6 44 36" fill="none" stroke="#3fb87f" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#ff7f6b" stroke-width="4" stroke-linecap="round"><path d="M90 66 V40"/><path d="M90 54 L80 42 V34"/><path d="M90 48 L100 38 V30"/><path d="M80 42 L74 36"/></g><path d="M140 66 L126 44 Q140 32 154 44 Z" fill="#ff9fb2" opacity=".85"/><path d="M230 70 C222 58.0 238 46.0 230 30" fill="none" stroke="#2f9e6e" stroke-width="4" stroke-linecap="round"/><polygon points="270.0,55.0 271.8,59.6 276.7,59.8 272.9,62.9 274.1,67.7 270.0,65.0 265.9,67.7 267.1,62.9 263.3,59.8 268.2,59.6" fill="#ff9f6b"/><g fill="none" stroke="#ff9fb2" stroke-width="4" stroke-linecap="round"><path d="M420 66 V40"/><path d="M420 54 L410 42 V34"/><path d="M420 48 L430 38 V30"/><path d="M410 42 L404 36"/></g><path d="M470 70 C462 54.4 478 38.8 470 18" fill="none" stroke="#3fb87f" stroke-width="4" stroke-linecap="round"/><path d="M484 70 C476 59.2 492 48.400000000000006 484 34" fill="none" stroke="#2f9e6e" stroke-width="4" stroke-linecap="round"/><path d="M600 66 L586 44 Q600 32 614 44 Z" fill="#ff7f6b" opacity=".85"/><polygon points="660.0,56.0 661.8,60.6 666.7,60.8 662.9,63.9 664.1,68.7 660.0,66.0 655.9,68.7 657.1,63.9 653.3,60.8 658.2,60.6" fill="#ffd166"/><path d="M760 70 C752 56.2 768 42.400000000000006 760 24" fill="none" stroke="#2f9e6e" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#ff7f6b" stroke-width="4" stroke-linecap="round"><path d="M820 66 V40"/><path d="M820 54 L810 42 V34"/><path d="M820 48 L830 38 V30"/><path d="M810 42 L804 36"/></g><path d="M870 70 C862 58.6 878 47.2 870 32" fill="none" stroke="#3fb87f" stroke-width="4" stroke-linecap="round"/><path d="M0 58 Q60 50 120 57 T240 56 T360 58 T480 55 T600 58 T720 55 T840 57 T900 56 V76 H0z" fill="#b8925a"/><path d="M0 64 Q80 60 160 64 T320 63 T480 65 T640 62 T800 64 T900 63 V76 H0z" fill="#9c7744"/></g></svg>
+      <svg width="150" height="60" viewBox="0 0 150 60" aria-hidden="true" style="position: absolute; right: 90px; top: 64px; pointer-events: none; opacity: .55"><g transform="translate(30 20) scale(1.1 1.1)"><ellipse cx="0" cy="0" rx="10" ry="5.5" fill="#ffd166"/><path d="M8 0 L16 -6 L16 6z" fill="#ffd166"/><circle cx="-5" cy="-1.5" r="1.2" fill="#032033"/></g><g transform="translate(60 38) scale(0.8 0.8)"><ellipse cx="0" cy="0" rx="10" ry="5.5" fill="#7ff0dc"/><path d="M8 0 L16 -6 L16 6z" fill="#7ff0dc"/><circle cx="-5" cy="-1.5" r="1.2" fill="#032033"/></g><g transform="translate(120 26) scale(-0.9 0.9)"><ellipse cx="0" cy="0" rx="10" ry="5.5" fill="#ff9fb2"/><path d="M8 0 L16 -6 L16 6z" fill="#ff9fb2"/><circle cx="-5" cy="-1.5" r="1.2" fill="#032033"/></g></svg>
+      <svg width="70" height="120" viewBox="0 0 70 120" aria-hidden="true" style="position: absolute; right: 18px; bottom: 80px; opacity: .35; pointer-events: none"><circle cx="40" cy="104" r="9" fill="none" stroke="#7ff0dc" stroke-width="1.5"/><circle cx="22" cy="74" r="6" fill="none" stroke="#7ff0dc" stroke-width="1.5"/><circle cx="46" cy="46" r="4" fill="none" stroke="#7ff0dc" stroke-width="1.5"/><circle cx="30" cy="20" r="3" fill="none" stroke="#7ff0dc" stroke-width="1.5"/></svg>
+
+      <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: baseline; gap: 10px"><h1 style="margin: 0; font-size: 22px">Dashboard</h1><span style="font-size: 12px; color: #85b4d1">Sample data</span></div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{ stats }}" as="s" hint-placeholder-count="5">
+              <div style="background: #0a3355; border: 1px solid #145079; border-radius: 14px; padding: 14px">
+                <div style="font-size: 12px; color: #9cc7e0">{{ s.label }}</div>
+                <div style="font-size: 26px; font-weight: 700; margin-top: 4px">{{ s.value }}</div>
+                <div style="font-size: 12px; color: #7ff0dc; margin-top: 2px">{{ s.sub }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px">
+            <div style="background: #0a3355; border: 1px solid #145079; border-radius: 14px; padding: 14px">
+              <div style="font-size: 14px; margin-bottom: 8px" class="fd">Catches per 10 minutes</div>
+              <svg width="100%" height="150" viewBox="0 0 520 150" preserveAspectRatio="none" role="img" aria-label="Line chart of catches per 10 minutes, rising from 4 to 9">
+                <line x1="0" y1="140" x2="520" y2="140" stroke="#145079"/><line x1="0" y1="90" x2="520" y2="90" stroke="#0d3a5e"/><line x1="0" y1="40" x2="520" y2="40" stroke="#0d3a5e"/>
+                <polyline fill="none" stroke="#4fe3c8" stroke-width="2.5" points="0,110 58,100 116,104 174,84 232,90 290,70 348,74 406,58 464,62 520,50"/>
+              </svg>
+            </div>
+            <div style="background: #0a3355; border: 1px solid #145079; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+              <div style="font-size: 13px; font-weight: 600">Success vs failed</div>
+              <div style="display: flex; align-items: center; gap: 14px">
+                <svg width="110" height="110" viewBox="0 0 42 42" role="img" aria-label="Donut: 87 percent success, 13 percent failed">
+                  <circle cx="21" cy="21" r="15.9" fill="none" stroke="#ff9f6b" stroke-width="6"/>
+                  <circle cx="21" cy="21" r="15.9" fill="none" stroke="#4fe3c8" stroke-width="6" stroke-dasharray="87 13" stroke-dashoffset="25"/>
+                </svg>
+                <div style="font-size: 13px; display: flex; flex-direction: column; gap: 6px"><span style="color: #7ff0dc">Caught 142</span><span style="color: #ffc48f">Failed 21</span><span style="color: #9cc7e0">Shake timeouts 4</span></div>
+              </div>
+            </div>
+          </div>
+          <div style="background: #0a3355; border: 1px solid #145079; border-radius: 14px; padding: 14px">
+            <div style="font-size: 14px; margin-bottom: 8px" class="fd">Live log</div>
+            <div style="font-family: Consolas, monospace; font-size: 12px; color: #b7d8ea; display: flex; flex-direction: column; gap: 4px">
+              <sc-for list="{{ log }}" as="l" hint-placeholder-count="5"><span>{{ l }}</span></sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isFishing }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
+          <h1 style="margin: 0; font-size: 22px">Fishing</h1>
+          <p style="margin: 0; font-size: 12px; color: #85b4d1">Every setting has a short description. Press the i button for tips.</p>
+          <sc-for list="{{ fishingGroups }}" as="g" hint-placeholder-count="2">
+          <div style="font-size: 15px; color: #7ff0dc; margin-top: 6px" class="fd">{{ g.title }}</div>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #0a3355; border: 1px solid #145079; border-radius: 12px">
+              <div style="display: grid; grid-template-columns: 230px 1fr 90px; gap: 12px; align-items: center; font-size: 13px">
+                <div style="display: flex; align-items: center; gap: 6px"><span style="font-weight: 600">{{ it.name }}</span><button onClick="{{ it.toggle }}" aria-label="More about {{ it.name }}" title="More info" style="width: 22px; height: 22px; border-radius: 999px; border: 1px solid #1d6496; background: #062a47; color: #7ff0dc; font-size: 12px; font-weight: 700; padding: 0">i</button></div>
+                <sc-if value="{{ it.isRange }}" hint-placeholder-val="{{ true }}"><input type="range" min="{{ it.min }}" max="{{ it.max }}" value="{{ it.value }}" aria-label="{{ it.name }}"></sc-if>
+                <sc-if value="{{ it.isSelect }}" hint-placeholder-val="{{ false }}"><select aria-label="{{ it.name }}"><sc-for list="{{ it.options }}" as="o" hint-placeholder-count="2"><option>{{ o }}</option></sc-for></select></sc-if>
+                <sc-if value="{{ it.isRange }}" hint-placeholder-val="{{ true }}"><input type="number" value="{{ it.value }}" aria-label="{{ it.name }} value"></sc-if>
+              </div>
+              <div style="font-size: 12px; color: #9cc7e0">{{ it.desc }}</div>
+              <sc-if value="{{ it.open }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; color: #c6e2f2; background: #062a47; border-radius: 8px; padding: 8px 10px; line-height: 1.45">{{ it.tip }}</div></sc-if>
+            </div>
+          </sc-for>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isDetection }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <h1 style="margin: 0; font-size: 22px">Detection</h1>
+          <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px">
+            <div style="background: #021426; border: 1px dashed #1d6496; border-radius: 10px; height: 300px; position: relative">
+              <div style="position: absolute; left: 12px; top: 10px; font-size: 12px; color: #85b4d1">Live preview of capture region</div>
+              <div style="position: absolute; left: 15%; right: 15%; bottom: 60px; height: 26px; border: 2px solid #4fe3c8; border-radius: 4px"></div>
+              <div style="position: absolute; left: 44%; bottom: 60px; width: 22%; height: 26px; background: rgba(45,212,191,.25)"></div>
+              <div style="position: absolute; left: 52%; bottom: 64px; width: 10px; height: 18px; background: #ff9f6b; border-radius: 2px"></div>
+              <div style="position: absolute; left: 15%; bottom: 34px; font-size: 11px; color: #7ff0dc">reel bar found · fish at 0.54</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px">
+              <label style="display: flex; flex-direction: column; gap: 4px">Resolution preset<select><option>1920 × 1080</option><option>2560 × 1440</option><option>1366 × 768</option><option>Custom</option></select></label>
+              <button style="height: 40px; border-radius: 8px; border: 1px solid #4fe3c8; background: transparent; color: #7ff0dc">Pick region on screen</button>
+              <label style="display: grid; grid-template-columns: 1fr 70px; gap: 8px; align-items: center">Color tolerance<input type="number" value="20"></label>
+              <label style="display: grid; grid-template-columns: 1fr 70px; gap: 8px; align-items: center">Capture rate (fps)<input type="number" value="60"></label>
+              <label style="display: flex; gap: 8px; align-items: center"><input type="checkbox">Save debug screenshots on failure</label>
+              <button style="height: 40px; border-radius: 8px; border: none; background: #4fe3c8; color: #032033; font-weight: 600">Test detection</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSafety }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
+          <h1 style="margin: 0; font-size: 22px">Safety</h1>
+          <p style="margin: 0; font-size: 12px; color: #85b4d1">Every setting has a short description. Press the i button for tips.</p>
+          <sc-for list="{{ safetyGroups }}" as="g" hint-placeholder-count="2">
+          <div style="font-size: 15px; color: #7ff0dc; margin-top: 6px" class="fd">{{ g.title }}</div>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #0a3355; border: 1px solid #145079; border-radius: 12px">
+              <div style="display: grid; grid-template-columns: 230px 1fr 90px; gap: 12px; align-items: center; font-size: 13px">
+                <div style="display: flex; align-items: center; gap: 6px"><span style="font-weight: 600">{{ it.name }}</span><button onClick="{{ it.toggle }}" aria-label="More about {{ it.name }}" title="More info" style="width: 22px; height: 22px; border-radius: 999px; border: 1px solid #1d6496; background: #062a47; color: #7ff0dc; font-size: 12px; font-weight: 700; padding: 0">i</button></div>
+                <sc-if value="{{ it.isRange }}" hint-placeholder-val="{{ true }}"><input type="range" min="{{ it.min }}" max="{{ it.max }}" value="{{ it.value }}" aria-label="{{ it.name }}"></sc-if>
+                <sc-if value="{{ it.isSelect }}" hint-placeholder-val="{{ false }}"><select aria-label="{{ it.name }}"><sc-for list="{{ it.options }}" as="o" hint-placeholder-count="2"><option>{{ o }}</option></sc-for></select></sc-if>
+                <sc-if value="{{ it.isRange }}" hint-placeholder-val="{{ true }}"><input type="number" value="{{ it.value }}" aria-label="{{ it.name }} value"></sc-if>
+              </div>
+              <div style="font-size: 12px; color: #9cc7e0">{{ it.desc }}</div>
+              <sc-if value="{{ it.open }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; color: #c6e2f2; background: #062a47; border-radius: 8px; padding: 8px 10px; line-height: 1.45">{{ it.tip }}</div></sc-if>
+            </div>
+          </sc-for>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isHotkeys }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px; max-width: 520px">
+          <h1 style="margin: 0 0 4px; font-size: 22px">Hotkeys</h1>
+          <sc-for list="{{ keys }}" as="k" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; justify-content: space-between; background: #0a3355; border: 1px solid #145079; border-radius: 8px; padding: 0 14px; height: 48px; font-size: 14px"><span>{{ k.label }}</span><button style="min-width: 64px; height: 32px; border-radius: 6px; border: 1px solid #1d6496; background: #062a47; color: #7ff0dc; font-weight: 600">{{ k.key }}</button></div>
+          </sc-for>
+          <span style="font-size: 12px; color: #85b4d1">Click a key, then press the new one.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h1 style="margin: 0; font-size: 22px">{{ pageLabel }}</h1>
+          <p style="margin: 0; font-size: 14px; color: #9cc7e0; max-width: 560px">{{ otherText }}</p>
+        </div>
+      </sc-if>
+
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":740}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { page: 'dash', running: true, open: 'Cast hold time (ms)' }; }
+  renderVals() {
+    const page = this.state.page, running = this.state.running;
+    const open = this.state.open;
+    const mk = (groups) => groups.map((g) => ({ title: g.title, items: g.items.map((it) => ({ ...it, isRange: it.kind === 'range', isSelect: it.kind === 'select', open: open === it.name, toggle: () => this.setState({ open: open === it.name ? null : it.name }) })) }));
+    const fishingGroups = mk([
+      { title: 'Casting', items: [
+        { name: 'Cast hold time (ms)', kind: 'range', min: 100, max: 3000, value: 900, desc: 'How long the mouse is held to charge a cast. Longer holds throw farther.', tip: 'Raise it if your casts land short. Lower it if the power bar overshoots. Default 900 ms.' },
+        { name: 'Random cast jitter (ms)', kind: 'range', min: 0, max: 500, value: 100, desc: 'Adds a small random amount to each timing so casts are not identical.', tip: 'Each timing is changed by up to this many ms, plus or minus. 0 turns it off.' },
+        { name: 'Delay before cast (ms)', kind: 'range', min: 0, max: 10000, value: 1500, desc: 'Pause between finishing a catch and casting again.', tip: 'Gives the game time to show the catch popup and reset your rod. Raise it if casts start too early and fail.' } ] },
+      { title: 'Shake', items: [
+        { name: 'Shake mode', kind: 'select', options: ['Click', 'Navigation'], desc: 'How shake prompts are answered: clicking each button, or keyboard selection plus Enter.', tip: 'Navigation does not move your mouse and is often faster. Use Click if Navigation misses prompts.' },
+        { name: 'Scan interval (ms)', kind: 'range', min: 10, max: 500, value: 50, desc: 'How often the macro looks for a new shake button.', tip: 'Lower reacts quicker but uses more CPU. 30 to 80 ms works for most PCs.' } ] },
+      { title: 'Reel', items: [
+        { name: 'Controller', kind: 'select', options: ['Proportional', 'Simple', 'PD (predictive)'], desc: 'How the macro steers your bar to follow the fish.', tip: 'Simple holds or releases. Proportional holds longer the farther the fish is, which is smoother. PD also predicts where the fish is going, best for fast fish.' },
+        { name: 'Sensitivity', kind: 'range', min: 1, max: 20, value: 5, desc: 'How strongly the bar reacts when the fish moves.', tip: 'Raise it if the bar falls behind the fish. Lower it if the bar overshoots and wobbles.' },
+        { name: 'Dead zone (px)', kind: 'range', min: 0, max: 50, value: 8, desc: 'Ignore the fish when it is this close to the bar center.', tip: 'Stops tiny jittery corrections. Raise it if the bar shakes back and forth.' } ] } ]);
+    const safetyGroups = mk([
+      { title: 'Failsafes', items: [
+        { name: 'Stop if Roblox loses focus', kind: 'select', options: ['On', 'Off'], desc: 'Pauses when you click away from Roblox so it never clicks into another window.', tip: 'Strongly recommended. Without it, clicks could land in Discord or your browser.' },
+        { name: 'Failed catches in a row', kind: 'range', min: 0, max: 50, value: 5, desc: 'Stops if this many fish escape in a row.', tip: 'Many failures in a row usually means detection broke or the game updated. 0 turns it off.' },
+        { name: 'Nothing detected for (s)', kind: 'range', min: 30, max: 600, value: 120, desc: 'Stops if no cast, shake or reel happens for this long.', tip: 'Catches disconnects, deaths and teleports.' } ] },
+      { title: 'Limits', items: [
+        { name: 'Stop after minutes', kind: 'range', min: 0, max: 1440, value: 0, desc: 'Ends the session after this many minutes. 0 means no limit.', tip: 'Handy for leaving it running for a set time.' },
+        { name: 'Stop after catches', kind: 'range', min: 0, max: 10000, value: 0, desc: 'Ends the session after this many fish. 0 means no limit.', tip: 'Use it to stop before your inventory fills up.' } ] } ]);
+    const pages = [['dash','Dashboard'],['fishing','Fishing'],['detection','Detection'],['safety','Safety'],['hotkeys','Hotkeys'],['profiles','Profiles'],['history','History'],['modules','Modules'],['about','About']];
+    const nav = pages.map(([id, label]) => ({ label, bg: id === page ? '#0f4c6e' : 'transparent', fg: id === page ? '#7ff0dc' : '#c6e2f2', weight: id === page ? 600 : 400, pick: () => this.setState({ page: id }) }));
+    const other = { profiles: 'Saved presets per rod or spot. New, duplicate, rename, delete, import/export, and buttons to open the settings file or data folder.', history: 'Every past session with date, duration, catches and success rate, filterable by profile. Export to CSV.', modules: 'Auto Appraise, Auto Sell and Discord Alerts appear here as cards marked Coming soon.', about: 'Version, MIT license, link to the GitHub repo, and a notice that Roblox rules prohibit automation and accounts risk a ban.' };
+    return {
+      nav, pageLabel: (pages.find(p => p[0] === page) || [])[1],
+      isDash: page === 'dash', isFishing: page === 'fishing', isDetection: page === 'detection', isSafety: page === 'safety', isHotkeys: page === 'hotkeys', isOther: !!other[page], fishingGroups, safetyGroups, otherText: other[page] || '',
+      runLabel: running ? 'Stop' : 'Start', runBg: running ? '#ff9f6b' : '#4fe3c8',
+      stateLabel: running ? 'Reeling' : 'Idle', chipBg: running ? '#0f4c6e' : '#0d3a5e', chipFg: running ? '#7ff0dc' : '#9cc7e0',
+      timer: running ? '01:12:40' : '00:00:00',
+      toggleRun: () => this.setState({ running: !running }),
+      stats: [{ label: 'Fish caught', value: '142', sub: '+9 last 10 min' }, { label: 'Success rate', value: '87%', sub: '21 failed' }, { label: 'Catches / hour', value: '117', sub: 'best 131' }, { label: 'Avg reel time', value: '6.4 s', sub: 'shake 2.1 s' }, { label: 'Streak', value: '23', sub: 'best 41' }],
+      log: ['14:52:10  Cast (hold 912 ms)', '14:52:13  Bite detected, shaking', '14:52:15  Shake done (6 clicks)', '14:52:21  Reel complete, fish caught', '14:52:23  Cast (hold 887 ms)'],
+      keys: [{ label: 'Start / Stop', key: 'F6' }, { label: 'Pause / Resume', key: 'F7' }, { label: 'Emergency stop', key: 'F8' }, { label: 'Cycle window mode', key: 'F9' }]
+    };
+  }
+}
+</script>
+</body>
+</html>
