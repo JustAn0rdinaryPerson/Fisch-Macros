@@ -1,0 +1,295 @@
+"""The fishing engine interface, a demo engine, and the session controller.
+
+Phase 1 has no screen reading or input yet. `DemoEngine` walks through the
+same states the real engine will (cast, wait, shake, reel) with made-up
+timings, so the dashboard, failsafes and history can be tried out. It never
+touches the mouse or keyboard.
+
+The real engine will subclass `FishingEngine` and emit the same signals, so
+nothing else in the app has to change. Later modules (auto appraise, auto
+sell, Discord alerts) hook into `SessionController` signals.
+"""
+from __future__ import annotations
+
+import logging
+import random
+import time
+
+from PySide6.QtCore import QObject, QTimer, Signal
+
+from fisch_macro.core import rods
+from fisch_macro.core.state import MacroState
+from fisch_macro.core.stats import CatchRecord, SessionStats
+
+log = logging.getLogger("fisch_macro")
+
+
+class FishingEngine(QObject):
+    """Base class for anything that runs the fishing loop."""
+
+    state_changed = Signal(object)      # MacroState
+    catch_finished = Signal(object)     # CatchRecord
+    activity = Signal()                 # something was detected (resets the idle failsafe)
+
+    demo = False
+
+    def configure(self, profile: dict) -> None:
+        self.profile = profile
+
+    def start(self) -> None: ...
+    def stop(self) -> None: ...
+    def pause(self) -> None: ...
+    def resume(self) -> None: ...
+
+    def release_inputs(self) -> None:
+        """Lets go of any held mouse button or key. Called on every stop."""
+
+
+class DemoEngine(FishingEngine):
+    """Pretends to fish so the app can be clicked through without the game."""
+
+    demo = True
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.profile: dict = {}
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.timeout.connect(self._advance)
+        self._state = MacroState.IDLE
+        self._phase_started = 0.0
+        self._shake_s = 0.0
+        self._remaining_ms = 0
+        self.speed = 4.0  # demo runs faster than real time so stats move
+
+    def _ms(self, ms: float) -> int:
+        jitter = self.profile.get("casting", {}).get("jitter_ms", 0)
+        return max(50, int((ms + random.uniform(-jitter, jitter)) / self.speed))
+
+    def _go(self, state: MacroState, after_ms: float) -> None:
+        self._state = state
+        self._phase_started = time.time()
+        self.state_changed.emit(state)
+        self._timer.start(self._ms(after_ms))
+
+    def start(self) -> None:
+        log.info("Demo mode: no input is sent to the game.")
+        delay = self.profile.get("casting", {}).get("delay_before_ms", 1500)
+        self._go(MacroState.CASTING, delay)
+
+    def stop(self) -> None:
+        self._timer.stop()
+        self._state = MacroState.IDLE
+
+    def pause(self) -> None:
+        self._remaining_ms = max(50, self._timer.remainingTime())
+        self._timer.stop()
+
+    def resume(self) -> None:
+        self.state_changed.emit(self._state)
+        self._timer.start(self._remaining_ms or 200)
+
+    def _odds(self) -> float:
+        r = self.profile.get("rod", {})
+        c = rods.combine(r.get("name", ""), r.get("enchant", ""), r.get("secondary_enchant", ""))
+        return max(0.55, min(0.97, 0.8 + c.control * 0.3 + c.resilience / 400))
+
+    def _advance(self) -> None:
+        p = self.profile
+        if self._state == MacroState.CASTING:
+            hold = p.get("casting", {}).get("hold_ms", 900)
+            log.info("Cast (hold %d ms)", hold + random.randint(-20, 20))
+            self.activity.emit()
+            self._go(MacroState.WAITING, random.uniform(2500, 9000))
+        elif self._state == MacroState.WAITING:
+            log.info("Bite detected, shaking")
+            self.activity.emit()
+            self._shake_s = random.uniform(1.2, 3.5)
+            self._go(MacroState.SHAKING, self._shake_s * 1000)
+        elif self._state == MacroState.SHAKING:
+            if random.random() < 0.03:
+                self._finish(False, "shake timeout", 0.0)
+                return
+            log.info("Shake done (%d clicks)", random.randint(3, 9))
+            self.activity.emit()
+            self._go(MacroState.REELING, random.uniform(3500, 11000))
+        elif self._state == MacroState.REELING:
+            reel_s = (time.time() - self._phase_started) * self.speed
+            ok = random.random() < self._odds()
+            self._finish(ok, "" if ok else "fish escaped", reel_s)
+        elif self._state in (MacroState.CAUGHT, MacroState.FAILED):
+            self._go(MacroState.CASTING, p.get("casting", {}).get("delay_before_ms", 1500))
+
+    def _finish(self, ok: bool, reason: str, reel_s: float) -> None:
+        rec = CatchRecord(time.time(), ok, reel_s=reel_s, shake_s=self._shake_s, reason=reason)
+        if ok:
+            log.info("Reel complete, fish caught (%.1f s)", reel_s)
+        else:
+            log.warning("Catch failed: %s", reason)
+        self.catch_finished.emit(rec)
+        self._go(MacroState.CAUGHT if ok else MacroState.FAILED, 900)
+
+
+class SessionController(QObject):
+    """Runs one engine, keeps session stats and enforces the safety settings."""
+
+    running_changed = Signal(bool)
+    paused_changed = Signal(bool)
+    state_changed = Signal(object)
+    stats_changed = Signal()
+    tick = Signal(float)                # active seconds
+    session_ended = Signal(object, str)  # SessionStats, stop reason
+
+    def __init__(self, engine: FishingEngine, get_profile, parent=None):
+        super().__init__(parent)
+        self.engine = engine
+        engine.setParent(self)
+        self.get_profile = get_profile   # callable -> (profile name, profile values)
+        self.stats = SessionStats()
+        self.running = False
+        self.paused = False
+        self.state = MacroState.IDLE
+        self._last_activity = time.time()
+        self._next_break_at: float | None = None
+        self._break_until: float | None = None
+        self._clock = QTimer(self)
+        self._clock.setInterval(1000)
+        self._clock.timeout.connect(self._on_tick)
+        engine.state_changed.connect(self._on_state)
+        engine.catch_finished.connect(self._on_catch)
+        engine.activity.connect(self._on_activity)
+
+    # ------------------------------------------------------------ controls
+    def toggle(self) -> None:
+        self.stop("stopped by you") if self.running else self.start()
+
+    def start(self) -> None:
+        if self.running:
+            return
+        name, profile = self.get_profile()
+        self.profile = profile
+        self.stats = SessionStats(profile=name, rod=profile.get("rod", {}).get("name", ""))
+        self.stats.resume_clock()
+        self.engine.configure(profile)
+        self.running, self.paused = True, False
+        self._last_activity = time.time()
+        self._schedule_break()
+        self._clock.start()
+        log.info("Session started with profile \"%s\"", name)
+        self.running_changed.emit(True)
+        self.stats_changed.emit()
+        self.engine.start()
+
+    def stop(self, reason: str = "stopped by you") -> None:
+        if not self.running:
+            return
+        self.engine.stop()
+        self.engine.release_inputs()
+        self.stats.pause_clock()
+        self._clock.stop()
+        self.running, self.paused = False, False
+        self._break_until = None
+        self._set_state(MacroState.IDLE)
+        log.info("Session stopped: %s", reason)
+        self.running_changed.emit(False)
+        self.session_ended.emit(self.stats, reason)
+
+    def emergency_stop(self) -> None:
+        log.warning("Emergency stop")
+        self.engine.release_inputs()
+        self.stop("emergency stop")
+
+    def toggle_pause(self) -> None:
+        if not self.running:
+            return
+        if self.paused:
+            self.paused = False
+            if self._break_until:
+                self._break_until = None
+                self._schedule_break()
+            self.stats.resume_clock()
+            self._last_activity = time.time()
+            self.engine.resume()
+            log.info("Resumed")
+        else:
+            self.paused = True
+            self.engine.pause()
+            self.engine.release_inputs()
+            self.stats.pause_clock()
+            self._set_state(MacroState.PAUSED)
+            log.info("Paused")
+        self.paused_changed.emit(self.paused)
+
+    def reset_stats(self) -> None:
+        name, profile = self.get_profile()
+        self.stats = SessionStats(profile=name, rod=profile.get("rod", {}).get("name", ""))
+        if self.running and not self.paused:
+            self.stats.resume_clock()
+        self.stats_changed.emit()
+        self.tick.emit(0.0)
+
+    # ------------------------------------------------------------- signals
+    def _set_state(self, state: MacroState) -> None:
+        self.state = state
+        self.state_changed.emit(state)
+
+    def _on_state(self, state: MacroState) -> None:
+        if self.running and not self.paused:
+            self._set_state(state)
+
+    def _on_activity(self) -> None:
+        self._last_activity = time.time()
+
+    def _on_catch(self, rec: CatchRecord) -> None:
+        self.stats.record(rec)
+        self._last_activity = time.time()
+        self.stats_changed.emit()
+        safety = self.profile.get("safety", {})
+        limit = safety.get("stop_after_catches", 0)
+        if limit and self.stats.caught >= limit:
+            self.stop(f"reached {limit} catches")
+            return
+        max_fail = safety.get("max_failed_in_row", 0)
+        if max_fail and self.stats.failed_in_row >= max_fail:
+            self.stop(f"{max_fail} failed catches in a row")
+
+    def _on_tick(self) -> None:
+        now = time.time()
+        self.tick.emit(self.stats.elapsed(now))
+        if self.paused:
+            return
+        safety = self.profile.get("safety", {})
+        if self._break_until:
+            if now >= self._break_until:
+                self._break_until = None
+                self.stats.resume_clock(now)
+                self._last_activity = now
+                self._schedule_break()
+                log.info("Break over, fishing again")
+                self.engine.resume()
+            return
+        minutes = safety.get("stop_after_minutes", 0)
+        if minutes and self.stats.elapsed(now) >= minutes * 60:
+            self.stop(f"reached {minutes} minutes")
+            return
+        idle = safety.get("idle_timeout_s", 120)
+        if now - self._last_activity >= idle:
+            self.stop(f"nothing detected for {idle} s")
+            return
+        if self._next_break_at and now >= self._next_break_at:
+            lo, hi = sorted((safety.get("break_length_min", 30), safety.get("break_length_max", 120)))
+            length = random.uniform(lo, hi)
+            self._break_until = now + length
+            self.engine.pause()
+            self.engine.release_inputs()
+            self.stats.pause_clock(now)
+            self._set_state(MacroState.BREAK)
+            log.info("Taking a random break for %d s", length)
+
+    def _schedule_break(self) -> None:
+        safety = self.profile.get("safety", {})
+        if not safety.get("breaks_enabled"):
+            self._next_break_at = None
+            return
+        lo, hi = sorted((safety.get("break_every_min", 20), safety.get("break_every_max", 40)))
+        self._next_break_at = time.time() + random.uniform(lo, hi) * 60
