@@ -8,7 +8,8 @@ import logging
 from PySide6.QtCore import QByteArray, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QColor, QGuiApplication, QKeySequence, QPalette, QShortcut
 from PySide6.QtWidgets import (
-    QButtonGroup, QComboBox, QHBoxLayout, QMainWindow, QMenu, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
+    QApplication, QButtonGroup, QComboBox, QHBoxLayout, QMainWindow, QMenu, QPushButton, QStackedWidget,
+    QStyleFactory, QVBoxLayout, QWidget,
 )
 
 from fisch_macro import APP_NAME, __version__, paths
@@ -308,6 +309,9 @@ class MainWindow(QMainWindow):
     def _build(self) -> None:
         pal = self.ctx.palette
         app = QGuiApplication.instance()
+        theme.OUTLINE["on"] = bool(self.ctx.get("general.text_outline"))
+        if not isinstance(app.style(), theme.OutlineStyle):
+            app.setStyle(theme.OutlineStyle(QStyleFactory.create(app.style().name())))
         app.setStyleSheet(theme.stylesheet(pal))
         qpal = app.palette()
         for role in (QPalette.Link, QPalette.LinkVisited):
@@ -347,7 +351,11 @@ class MainWindow(QMainWindow):
 
     # ---------------------------------------------------------- reactions
     def _setting_changed(self, path: str, value) -> None:
-        if path == "general.reduce_decorations":
+        if path == "general.text_outline":
+            theme.OUTLINE["on"] = bool(value)
+            for w in QApplication.allWidgets():
+                w.update()
+        elif path == "general.reduce_decorations":
             self.full.set_decorations(not value)
             self.compact.set_decorations(not value)
         elif path == "window.mode":

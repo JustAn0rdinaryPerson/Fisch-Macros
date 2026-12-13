@@ -15,8 +15,13 @@
           "details": "Deep sea is dark navy and easy on the eyes at night. Shallow water is a lighter turquoise version that is easier to read in a bright room."
         },
         {
+          "key": "text_outline", "name": "Outline light text", "type": "bool", "default": true,
+          "summary": "Draws a thin dark outline around white text so it stays easy to read over the bright water.",
+          "details": "Turn it off for plain text. It only affects light text, so the Shallow water theme's dark text looks the same either way."
+        },
+        {
           "key": "reduce_decorations", "name": "Reduce decorations", "type": "bool", "default": false,
-          "summary": "Hides the seabed, fish and bubbles for a plainer look.",
+          "summary": "Hides the light rays, seabed, fish and bubbles for a plainer look.",
           "details": "Turn this on if the sea life is distracting or the app feels slow on your PC. The fish already stop swimming while the macro runs, to leave CPU for the game."
         },
         {

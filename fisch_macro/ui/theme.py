@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PySide6.QtGui import QFont, QFontDatabase
+from PySide6.QtCore import QPoint
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QPainter, QPalette
+from PySide6.QtWidgets import QProxyStyle
 
 from fisch_macro.paths import resource_dir
 
@@ -180,3 +182,48 @@ QScrollBar:horizontal {{ background: transparent; height: 10px; margin: 2px; }}
 QScrollBar::handle:horizontal {{ background: {p.glass_border}; border-radius: 4px; min-width: 30px; }}
 QMessageBox QLabel {{ color: {p.text}; }}
 """
+
+
+OUTLINE_OFFSETS = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+
+
+def is_light(color: QColor) -> bool:
+    return color.alpha() > 0 and (0.299 * color.red() + 0.587 * color.green() + 0.114 * color.blue()) > 170
+
+
+def outline_pen_color() -> QColor:
+    c = QColor("#000000")
+    c.setAlphaF(0.85)
+    return c
+
+
+def draw_outlined_text(p: QPainter, rect, flags, text: str) -> None:
+    """Draws text with the painter's current pen, with a thin black outline if that pen is light."""
+    pen = p.pen()
+    if OUTLINE["on"] and is_light(pen.color()):
+        p.save()
+        p.setPen(outline_pen_color())
+        for dx, dy in OUTLINE_OFFSETS:
+            p.drawText(rect.translated(dx, dy), flags, text)
+        p.restore()
+    p.drawText(rect, flags, text)
+
+
+OUTLINE = {"on": True}
+
+
+class OutlineStyle(QProxyStyle):
+    """Gives light text in labels, buttons and menus a thin black outline so it reads over the water."""
+
+    def drawItemText(self, p: QPainter, rect, flags, pal: QPalette, enabled: bool, text: str,
+                     role=QPalette.NoRole) -> None:
+        if OUTLINE["on"] and text:
+            color = p.pen().color() if role == QPalette.NoRole else pal.color(
+                QPalette.Active if enabled else QPalette.Disabled, role)
+            if is_light(color):
+                p.save()
+                p.setPen(outline_pen_color())
+                for dx, dy in OUTLINE_OFFSETS:
+                    p.drawText(rect.translated(QPoint(dx, dy)), flags, text)
+                p.restore()
+        super().drawItemText(p, rect, flags, pal, enabled, text, role)

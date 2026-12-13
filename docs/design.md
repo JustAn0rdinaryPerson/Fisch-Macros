@@ -92,7 +92,7 @@ Roblox itself can run full screen or windowed. Detection finds the Roblox window
 
 ## Settings reference
 
-There are 51 settings in 9 groups (the live list is `fisch_macro/settings/descriptions.json`), and each one has a plain-language description written for players, not programmers. Defaults are starting guesses to tune once detection is tested in game. Times are in milliseconds (ms) unless noted; 1000 ms is 1 second.
+There are 52 settings in 9 groups (the live list is `fisch_macro/settings/descriptions.json`), and each one has a plain-language description written for players, not programmers. Defaults are starting guesses to tune once detection is tested in game. Times are in milliseconds (ms) unless noted; 1000 ms is 1 second.
 
 **How descriptions show in the app**
 

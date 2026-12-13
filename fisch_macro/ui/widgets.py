@@ -186,12 +186,12 @@ class LineChart(QWidget):
             p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
             if self.show_axis:
                 p.setPen(QColor(self.pal.faint))
-                p.drawText(QRectF(0, y - 8, left - 6, 16), Qt.AlignRight | Qt.AlignVCenter,
-                           str(round(top * (1 - i / 2))))
+                theme.draw_outlined_text(p, QRectF(0, y - 8, left - 6, 16), Qt.AlignRight | Qt.AlignVCenter,
+                                         str(round(top * (1 - i / 2))))
         if self.show_axis:
             p.setPen(QColor(self.pal.faint))
-            p.drawText(QRectF(r.left(), r.bottom() + 2, 120, 16), Qt.AlignLeft, "2 h ago")
-            p.drawText(QRectF(r.right() - 120, r.bottom() + 2, 120, 16), Qt.AlignRight, "now")
+            theme.draw_outlined_text(p, QRectF(r.left(), r.bottom() + 2, 120, 16), Qt.AlignLeft, "2 h ago")
+            theme.draw_outlined_text(p, QRectF(r.right() - 120, r.bottom() + 2, 120, 16), Qt.AlignRight, "now")
         if len(self.values) < 2:
             return
         n = len(self.values)
@@ -256,7 +256,8 @@ class BarChart(QWidget):
             p.drawRoundedRect(bar, 5, 5)
             if i < len(self.labels):
                 p.setPen(QColor(self.pal.mist))
-                p.drawText(QRectF(cx - slot / 2, r.bottom() + 6, slot, 16), Qt.AlignCenter, self.labels[i])
+                theme.draw_outlined_text(p, QRectF(cx - slot / 2, r.bottom() + 6, slot, 16), Qt.AlignCenter,
+                                         self.labels[i])
 
 
 class SpikeBars(QWidget):
@@ -338,15 +339,15 @@ class RingGauge(QWidget):
         c = r.center()
         p.setPen(QColor(self.pal.text))
         p.setFont(theme.heading_font(max(22, int(side * 0.2))))
-        p.drawText(QRectF(r.left(), c.y() - side * 0.24, r.width(), side * 0.26), Qt.AlignCenter, self.big)
+        theme.draw_outlined_text(p, QRectF(r.left(), c.y() - side * 0.24, r.width(), side * 0.26), Qt.AlignCenter, self.big)
         p.setFont(QFont(theme.BODY_FAMILY, -1))
         f = p.font()
         f.setPixelSize(13)
         p.setFont(f)
         p.setPen(QColor(self.pal.mist))
-        p.drawText(QRectF(r.left(), c.y() + side * 0.03, r.width(), 18), Qt.AlignCenter, self.unit)
+        theme.draw_outlined_text(p, QRectF(r.left(), c.y() + side * 0.03, r.width(), 18), Qt.AlignCenter, self.unit)
         p.setPen(QColor(self.pal.seafoam_text))
-        p.drawText(QRectF(r.left(), c.y() + side * 0.03 + 20, r.width(), 18), Qt.AlignCenter, self.sub)
+        theme.draw_outlined_text(p, QRectF(r.left(), c.y() + side * 0.03 + 20, r.width(), 18), Qt.AlignCenter, self.sub)
 
 
 class GlowProgress(QWidget):
