@@ -1,6 +1,7 @@
 """Reusable widgets: cards, stat tiles, charts, the toggle switch and setting rows."""
 from __future__ import annotations
 
+import html
 import math
 from typing import Any
 
@@ -24,6 +25,20 @@ def label(text: str, name: str = "", wrap: bool = False) -> QLabel:
         lab.setObjectName(name)
     lab.setWordWrap(wrap)
     return lab
+
+
+WIKI_PREFIX = "https://fischipedia.org/wiki/"
+
+
+def safe_wiki_link(url: str, text: str) -> str:
+    """An HTML link to a page on the official Fisch Wiki, or plain escaped text for any other address.
+
+    Labels open links in the browser, so a hand-edited data file must never be able to point one at
+    a local program or another site.
+    """
+    if isinstance(url, str) and url.startswith(WIKI_PREFIX) and not any(c in url for c in '"<>\'\\ '):
+        return f'<a href="{html.escape(url, quote=True)}">{html.escape(text)}</a>'
+    return html.escape(text)
 
 
 def repolish(w: QWidget) -> None:

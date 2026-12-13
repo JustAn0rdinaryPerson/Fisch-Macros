@@ -243,6 +243,7 @@ class FullView(QWidget):
         self.top = TopBar(ctx, window)
         right.addWidget(self.top)
         self.banner = label("", "Banner", wrap=True)
+        self.banner.setTextFormat(Qt.PlainText)  # shows text from the settings file, so never as HTML
         self.banner.hide()
         right.addWidget(self.banner)
         self.pages = QStackedWidget()

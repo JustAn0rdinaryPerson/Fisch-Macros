@@ -1,3 +1,6 @@
+# Top-level packages. Installs use requirements.lock, which pins every package (including
+# the ones these pull in) to an exact version and file hash. After changing this file run:
+#   uv pip compile requirements.txt --generate-hashes --universal --python-version 3.10 -o requirements.lock
 # Pinned so a future release is never pulled in silently.
 PySide6-Essentials==6.12.1
 tomlkit==0.15.3

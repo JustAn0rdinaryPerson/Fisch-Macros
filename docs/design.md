@@ -38,7 +38,7 @@ PySide6 (Qt) is the recommended UI toolkit: it gives a real dashboard look, buil
 **Safety of Python and packages**
 
 - Python itself is safe; the risk is in third-party packages, so the app uses only the widely used ones above.
-- Versions are pinned in `requirements.txt` so a compromised future release is not pulled in silently.
+- Versions and file hashes are pinned in `requirements.lock` and `requirements-dev.lock`, so a compromised or tampered release is never installed silently.
 - PyInstaller .exe files sometimes trigger antivirus false positives. Publishing the source and building releases from GitHub Actions lets anyone verify the .exe.
 - The app never needs admin rights, network access, or your Roblox login.
 
@@ -123,7 +123,7 @@ There are 51 settings in 9 groups (the live list is `fisch_macro/settings/descri
 
 ### Rod and enchants
 
-Added during the build at Gabriel's request: pick the equipped rod, its enchant and secondary enchant, and the macro tunes the casting, shake and reel settings to the combined stats. Data and rules: [`docs/rods.md`](rods.md).
+Added during the build: pick the equipped rod, its enchant and secondary enchant, and the macro tunes the casting, shake and reel settings to the combined stats. Data and rules: [`docs/rods.md`](rods.md).
 
 | Setting | Default | Options | What it does |
 | --- | --- | --- | --- |
