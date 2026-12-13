@@ -46,7 +46,7 @@ PySide6 (Qt) is the recommended UI toolkit: it gives a real dashboard look, buil
 
 The main window is about 1100 × 720 px with a left sidebar of pages, a top status bar that is always visible, and an ocean theme by default. See the mockup in docs/mockup/.
 
-**Ocean theme:** deep-sea navy backgrounds that get darker toward the bottom, seafoam (#4FE3C8) for Start and highlights, coral (#FF9F6B) for Stop and failures, a wavy divider under the top bar, faint bubbles, a seabed strip along the bottom of each page and the sidebar (sand, seaweed, branching coral, sea fans, starfish), a few small fish swimming near the top, pill-shaped nav buttons and rounded cards. Headings use Fredoka, a rounded font; body text uses Inter. The look is original and does not reuse any Fisch art or logos.
+**Ocean theme (underwater glass):** a sunlit underwater scene fills the whole window: light from the surface, light rays, distant fish, rising bubbles and a soft seabed with kelp and coral. The sidebar, top bar and every card are frosted glass that shows a blurred view of the scene behind it, with soft white borders. Cyan (#5FE3F5) is the accent for Start, charts and highlights, with a glow; coral (#FF9F6B) is for Stop and failures. The dashboard has a progress ring, glowing line and bar charts, and a stat strip with round icon badges. Headings use Fredoka SemiBold, a rounded font; body text uses Inter. Everything is painted in code: no image files and no Fisch art or logos.
 
 The sea life is drawn as simple vector shapes kept behind the content at reduced opacity, so text and controls stay readable. A "Reduce decorations" toggle in General hides it, and if the fish and seaweed are animated later, they pause while the macro is running to save CPU for detection.
 
