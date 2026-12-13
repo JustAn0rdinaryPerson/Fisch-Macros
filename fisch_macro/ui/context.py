@@ -161,7 +161,8 @@ class AppContext(QObject):
             self.apply_rod_suggestions()
 
     def rod_combo(self) -> rods.Combined:
-        return rods.combine(self.get("rod.name"), self.get("rod.enchant"), self.get("rod.secondary_enchant"))
+        return rods.combine(self.get("rod.name"), self.get("rod.enchant"), self.get("rod.secondary_enchant"),
+                            self.get("rod.infusion"))
 
     def apply_rod_suggestions(self) -> None:
         sug = rods.suggest(self.rod_combo())

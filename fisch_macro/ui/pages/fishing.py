@@ -77,7 +77,7 @@ class RodPanel(Card):
         c = self.ctx.rod_combo()
         for key, _name, unit, _tip in STAT_ROWS:
             self.values[key].setText(_fmt(getattr(c, key), unit))
-        self.max_kg.setText("Infinite" if c.rod.max_kg is None else f"{c.rod.max_kg:,g}")
+        self.max_kg.setText("Infinite" if c.max_kg is None else f"{c.max_kg:,.6g}")
         # rods.json is meant to be edited by hand, so its text is escaped and only wiki links are made clickable.
         notes = [html.escape(n) for n in c.notes]
         for e in c.enchants:

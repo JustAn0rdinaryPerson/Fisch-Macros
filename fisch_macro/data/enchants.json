@@ -1,7 +1,7 @@
 {
  "_source": "Official Fisch Wiki (fischipedia.org), Enchanting page. CC BY-SA.",
  "_retrieved": "2026-12-13",
- "_notes": "Only flat, always-on stat bonuses are numbers; chance, weather or streak effects stay in the effect text. slot: primary (regular, exalted, twisted, sovereign, limited, quest) or secondary (cosmic enchants and affixes).",
+ "_notes": "Only flat, always-on stat bonuses are numbers; chance, weather or streak effects stay in the effect text. slot: primary, secondary (cosmic enchants, affixes, and limited or quest enchants the wiki lists as Secondary) or both (fits either slot).",
  "enchants": [
   {
    "name": "Abyssal",
@@ -642,7 +642,7 @@
   {
    "name": "Dune",
    "category": "quest",
-   "slot": "primary",
+   "slot": "secondary",
    "lure_speed": 0,
    "luck": 0,
    "control": 0,
@@ -654,7 +654,7 @@
   {
    "name": "Invincible",
    "category": "quest",
-   "slot": "primary",
+   "slot": "secondary",
    "lure_speed": 0,
    "luck": 0,
    "control": 0,
@@ -678,7 +678,7 @@
   {
    "name": "Crested",
    "category": "miscellaneous",
-   "slot": "primary",
+   "slot": "secondary",
    "lure_speed": 0,
    "luck": 0,
    "control": 0,
@@ -1002,7 +1002,7 @@
   {
    "name": "Eldritch",
    "category": "limited",
-   "slot": "primary",
+   "slot": "both",
    "lure_speed": 0,
    "luck": 0,
    "control": 0,
@@ -1026,7 +1026,7 @@
   {
    "name": "Vile",
    "category": "limited",
-   "slot": "primary",
+   "slot": "secondary",
    "lure_speed": 0,
    "luck": 0,
    "control": 0,
@@ -1062,7 +1062,7 @@
   {
    "name": "Beached",
    "category": "limited",
-   "slot": "primary",
+   "slot": "secondary",
    "lure_speed": 0,
    "luck": 0,
    "control": 0,
@@ -1134,7 +1134,7 @@
   {
    "name": "Peppermint",
    "category": "limited",
-   "slot": "primary",
+   "slot": "secondary",
    "lure_speed": 0,
    "luck": 25,
    "control": 0,
@@ -1170,7 +1170,7 @@
   {
    "name": "Eerie",
    "category": "limited",
-   "slot": "primary",
+   "slot": "secondary",
    "lure_speed": 0,
    "luck": 0,
    "control": 0,
@@ -1178,6 +1178,42 @@
    "progress_speed": 10,
    "affects_reel": false,
    "effect": "10% chance for Eerie; +10% Progress Speed; +10% fish weight"
+  },
+  {
+   "name": "Holiday",
+   "category": "limited",
+   "slot": "primary",
+   "lure_speed": 0,
+   "luck": 0,
+   "control": 0,
+   "resilience": 0,
+   "progress_speed": 0,
+   "affects_reel": false,
+   "effect": "+40% Agility; +40% fish weight; 20% chance for Holiday or Ribboned"
+  },
+  {
+   "name": "Northstar",
+   "category": "limited",
+   "slot": "both",
+   "lure_speed": 0,
+   "luck": 0,
+   "control": 0,
+   "resilience": 0,
+   "progress_speed": 0,
+   "affects_reel": true,
+   "effect": "+9% Shiny/Sparkling chance; 10% chance to duplicate with Northstar; drops 3-4 stars on the fish for +5% progress each (+2% if the fish is off the bar)"
+  },
+  {
+   "name": "Ribboned",
+   "category": "limited",
+   "slot": "secondary",
+   "lure_speed": 0,
+   "luck": 0,
+   "control": 0,
+   "resilience": 0,
+   "progress_speed": 10,
+   "affects_reel": false,
+   "effect": "+10% Progress Speed; +15% chance for Ribboned; 15% chance to share a catch with a nearby player"
   }
  ]
 }

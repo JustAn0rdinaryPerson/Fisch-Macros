@@ -22,6 +22,12 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT.parent / "fisch_macro" / "data"
 WIKI = "https://fischipedia.org/wiki/"
 SECONDARY = {"cosmic", "affix"}
+# The Enchanting page's "Type" column for limited and quest enchants that are not primary-only.
+SLOT_OVERRIDES = {
+    "Peppermint": "secondary", "Ribboned": "secondary", "Vile": "secondary", "Beached": "secondary",
+    "Eerie": "secondary", "Dune": "secondary", "Invincible": "secondary", "Crested": "secondary",
+    "Northstar": "both", "Eldritch": "both",
+}
 
 
 def num(text: str):
@@ -60,7 +66,7 @@ def enchants() -> list[dict]:
             continue
         name, cat, lure, luck, control, res, prog, reel, effect = line.split("|")
         out.append({
-            "name": name, "category": cat, "slot": "secondary" if cat in SECONDARY else "primary",
+            "name": name, "category": cat, "slot": SLOT_OVERRIDES.get(name, "secondary" if cat in SECONDARY else "primary"),
             "lure_speed": num(lure), "luck": num(luck), "control": num(control), "resilience": num(res),
             "progress_speed": num(prog), "affects_reel": reel == "1", "effect": effect,
         })
@@ -82,8 +88,8 @@ def main() -> None:
         "_source": "Official Fisch Wiki (fischipedia.org), Enchanting page. CC BY-SA.",
         "_retrieved": today,
         "_notes": "Only flat, always-on stat bonuses are numbers; chance, weather or streak effects stay in "
-                  "the effect text. slot: primary (regular, exalted, twisted, sovereign, limited, quest) or "
-                  "secondary (cosmic enchants and affixes).",
+                  "the effect text. slot: primary, secondary (cosmic enchants, affixes, and limited or quest "
+                  "enchants the wiki lists as Secondary) or both (fits either slot).",
         "enchants": e,
     }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(r)} rods, {len(e)} enchants")
