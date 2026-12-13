@@ -81,3 +81,30 @@ def power_bar(img, fill, x=1130, top=448, length=272, full_green=False):
     if h > 0:
         cv2.rectangle(img, (x, bottom - h), (x + 9, bottom - 1), (245, 250, 250), -1)
     return img
+
+
+def styled_reel(img, style, bar_left=700, bar_w=260, fish_x=None, top=909):
+    """The reel over any scene, with the see-through track and a bar in one of many rod styles."""
+    left, right, h = 571, 1349, 32
+    roi = img[top:top + h, left:right].astype(np.float32)
+    img[top:top + h, left:right] = (roi * 0.28 + 4).astype(np.uint8)
+    b = img[top:top + h, bar_left:bar_left + bar_w]
+    if style == "two_tone":                     # e.g. a purple and gold bar
+        b[:, :bar_w // 2] = (110, 30, 80)
+        b[:, bar_w // 2:] = (40, 170, 220)
+    elif style == "dark_purple":
+        b[:] = (70, 20, 50)
+        cv2.rectangle(img, (bar_left, top), (bar_left + bar_w - 1, top + h - 1), (60, 190, 230), 2)
+    elif style == "gradient":
+        for i in range(bar_w):
+            b[:, i] = (int(255 * i / bar_w), 80, int(255 - 255 * i / bar_w))
+    elif style == "stripes":
+        for i in range(bar_w):
+            b[:, i] = (230, 230, 230) if (i // 10) % 2 else (40, 120, 220)
+    elif style == "glass":
+        b[:] = (b.astype(np.float32) * 0.4 + np.array((200, 160, 90)) * 0.6).astype(np.uint8)
+    else:
+        b[:] = style
+    fx = bar_left + bar_w // 2 + 20 if fish_x is None else fish_x
+    cv2.rectangle(img, (fx - 4, top - 14), (fx + 4, top + h + 13), FISH_LINE, -1)
+    return img
