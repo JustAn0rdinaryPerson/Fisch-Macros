@@ -200,14 +200,30 @@
       "settings": [
         {
           "key": "resolution", "name": "Resolution preset", "type": "choice", "default": "1920x1080",
-          "options": [["1920x1080", "1920 × 1080"], ["2560x1440", "2560 × 1440"], ["3840x2160", "3840 × 2160"], ["1366x768", "1366 × 768"], ["1600x900", "1600 × 900"], ["custom", "Custom"]],
-          "summary": "Tells the macro your screen size so it knows roughly where the game's UI appears.",
-          "details": "Pick the one that matches your monitor. Custom means you set the capture region yourself with Pick region on screen."
+          "options": [["1920x1080", "1920 × 1080 (default)"], ["2560x1440", "2560 × 1440"], ["3840x2160", "3840 × 2160"], ["1366x768", "1366 × 768"], ["1600x900", "1600 × 900"], ["1280x720", "1280 × 720"], ["2560x1080", "2560 × 1080 (ultrawide)"], ["3440x1440", "3440 × 1440 (ultrawide)"], ["custom", "Custom"]],
+          "summary": "The screen size Roblox runs at. Every screen position the macro uses is scaled from 1920 × 1080 to this size.",
+          "details": "Pick the one that matches your monitor (Windows Settings > System > Display > Display resolution). Pick Custom for any other size and type it in Custom width and Custom height."
+        },
+        {
+          "key": "custom_width", "name": "Custom width", "type": "int", "default": 1920, "min": 640, "max": 7680, "step": 1, "unit": "px",
+          "summary": "Your screen width in pixels. Only used when Resolution preset is Custom.",
+          "details": "Find it in Windows Settings > System > Display > Display resolution. It is the first number."
+        },
+        {
+          "key": "custom_height", "name": "Custom height", "type": "int", "default": 1080, "min": 480, "max": 4320, "step": 1, "unit": "px",
+          "summary": "Your screen height in pixels. Only used when Resolution preset is Custom.",
+          "details": "Find it in Windows Settings > System > Display > Display resolution. It is the second number."
+        },
+        {
+          "key": "display_scale", "name": "Windows display scaling", "type": "choice", "default": "100",
+          "options": [["100", "100%"], ["125", "125%"], ["150", "150%"], ["175", "175%"], ["200", "200%"]],
+          "summary": "The Scale setting in Windows display settings, so screen positions land on the right pixels.",
+          "details": "Find it in Windows Settings > System > Display > Scale. If positions are off by a fixed ratio, this is usually the cause."
         },
         {
           "key": "region", "name": "Capture region", "type": "region", "default": [0, 0, 0, 0],
           "summary": "The exact area of the screen the macro watches: x, y, width, height.",
-          "details": "Use Pick region on screen and drag a box over the shake and reel area. Smaller regions are faster. All zeros means the preset's default area is used."
+          "details": "Use Pick region on screen and drag a box over the shake and reel area. Smaller regions are faster. All zeros means the default area for your resolution is used. A region you pick is kept exactly as drawn."
         },
         {
           "key": "shake_color", "name": "Shake button color", "type": "color", "default": "#FFFFFF",

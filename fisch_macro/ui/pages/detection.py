@@ -5,6 +5,7 @@ from PySide6.QtCore import QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QVBoxLayout
 
+from fisch_macro.core.screen import capture_region, screen_size
 from fisch_macro.ui.pages.base import Page, SettingsBlock
 from fisch_macro.ui.region_picker import RegionPicker
 from fisch_macro.ui.widgets import label
@@ -58,6 +59,8 @@ class DetectionPage(Page):
         side.addWidget(label("Test detection, the live preview and the color picker from a screenshot "
                              "come with the fishing loop. You can already set your resolution and "
                              "pick the capture region.", "Faint", wrap=True))
+        self.screen_info = label("", "Faint", wrap=True)
+        side.addWidget(self.screen_info)
         side.addStretch(1)
         row.addLayout(side, 2)
         self.content.addLayout(row)
@@ -67,6 +70,9 @@ class DetectionPage(Page):
         region_row = self.block.rows["detection.region"]
         region_row.pick_button.clicked.connect(self.pick_region)
         self._picker = None
+        self._update_screen_info()
+        ctx.setting_changed.connect(lambda path, _v: path.startswith("detection.") and self._update_screen_info())
+        ctx.values_reloaded.connect(self._update_screen_info)
 
     def pick_region(self) -> None:
         win = self.window()
@@ -81,5 +87,11 @@ class DetectionPage(Page):
 
     def _picked(self, region: list) -> None:
         self.ctx.set("detection.region", region)
-        if self.ctx.get("detection.resolution") != "custom":
-            self.ctx.set("detection.resolution", "custom")
+
+    def _update_screen_info(self) -> None:
+        get = self.ctx.get
+        w, h = screen_size(get)
+        x, y, rw, rh = capture_region(get)
+        source = "picked by you" if any(get("detection.region")) else "default for this resolution"
+        self.screen_info.setText(f"Screen: {w} × {h} at {get('detection.display_scale')}% scaling. "
+                                 f"Watching x {x}, y {y}, {rw} × {rh} ({source}).")

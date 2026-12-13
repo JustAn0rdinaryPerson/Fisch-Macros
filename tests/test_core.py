@@ -63,3 +63,23 @@ def test_history(tmp_path):
 def test_hotkey_parse():
     assert hotkeys.parse("F6") == (0, 0x75)
     assert hotkeys.parse("Ctrl+Shift+K") == (hotkeys.MOD_CONTROL | hotkeys.MOD_SHIFT, ord("K"))
+
+
+def test_screen_scaling():
+    from fisch_macro.core import screen
+    vals = {"detection.resolution": "1920x1080", "detection.custom_width": 1920,
+            "detection.custom_height": 1080, "detection.display_scale": "100",
+            "detection.region": [0, 0, 0, 0]}
+    get = vals.__getitem__
+    assert screen.screen_size(get) == (1920, 1080)
+    assert screen.capture_region(get) == list(screen.DEFAULT_REGION)
+    vals["detection.resolution"] = "2560x1440"
+    assert screen.scale_point(960, 540, screen.screen_size(get)) == (1280, 720)
+    assert screen.capture_region(get) == [613, 187, 1333, 1147]
+    vals["detection.resolution"] = "custom"
+    vals["detection.custom_width"], vals["detection.custom_height"] = 3840, 2160
+    assert screen.scale_region([10, 20, 30, 40], screen.screen_size(get)) == [20, 40, 60, 80]
+    vals["detection.region"] = [1, 2, 3, 4]
+    assert screen.capture_region(get) == [1, 2, 3, 4]
+    vals["detection.display_scale"] = "125"
+    assert screen.display_scale(get) == 1.25

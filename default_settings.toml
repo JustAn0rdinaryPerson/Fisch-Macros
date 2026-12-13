@@ -235,18 +235,41 @@ timeout_s = 45
 # DETECTION: How the macro finds things on screen. Color defaults are starting
 # guesses until detection is tuned in game.
 
-# Resolution preset: Tells the macro your screen size so it knows roughly
-# where the game's UI appears. Pick the one that matches your monitor. Custom
-# means you set the capture region yourself with Pick region on screen.
-# Default "1920x1080". Options: "1920x1080" (1920 × 1080), "2560x1440" (2560 ×
-# 1440), "3840x2160" (3840 × 2160), "1366x768" (1366 × 768), "1600x900" (1600
-# × 900), "custom" (Custom).
+# Resolution preset: The screen size Roblox runs at. Every screen position the
+# macro uses is scaled from 1920 × 1080 to this size. Pick the one that
+# matches your monitor (Windows Settings > System > Display > Display
+# resolution). Pick Custom for any other size and type it in Custom width and
+# Custom height.
+# Default "1920x1080". Options: "1920x1080" (1920 × 1080 (default)),
+# "2560x1440" (2560 × 1440), "3840x2160" (3840 × 2160), "1366x768" (1366 ×
+# 768), "1600x900" (1600 × 900), "1280x720" (1280 × 720), "2560x1080" (2560 ×
+# 1080 (ultrawide)), "3440x1440" (3440 × 1440 (ultrawide)), "custom" (Custom).
 resolution = "1920x1080"
+
+# Custom width: Your screen width in pixels. Only used when Resolution preset
+# is Custom. Find it in Windows Settings > System > Display > Display
+# resolution. It is the first number.
+# Default 1920 px. Range 640 px to 7680 px.
+custom_width = 1920
+
+# Custom height: Your screen height in pixels. Only used when Resolution
+# preset is Custom. Find it in Windows Settings > System > Display > Display
+# resolution. It is the second number.
+# Default 1080 px. Range 480 px to 4320 px.
+custom_height = 1080
+
+# Windows display scaling: The Scale setting in Windows display settings, so
+# screen positions land on the right pixels. Find it in Windows Settings >
+# System > Display > Scale. If positions are off by a fixed ratio, this is
+# usually the cause.
+# Default "100". Options: "100" (100%), "125" (125%), "150" (150%), "175"
+# (175%), "200" (200%).
+display_scale = "100"
 
 # Capture region: The exact area of the screen the macro watches: x, y, width,
 # height. Use Pick region on screen and drag a box over the shake and reel
-# area. Smaller regions are faster. All zeros means the preset's default area
-# is used.
+# area. Smaller regions are faster. All zeros means the default area for your
+# resolution is used. A region you pick is kept exactly as drawn.
 # Default [0, 0, 0, 0].
 region = [0, 0, 0, 0]
 

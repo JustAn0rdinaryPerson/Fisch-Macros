@@ -55,7 +55,7 @@ Every setting has a plain-language description: a line under it in the app, an *
 
 Your settings and stats are stored only on your PC in `%APPDATA%\FischMacro\` (`settings.toml`, `history.db`, `window_state.json` and `logs\`), never in this repo. Edit `settings.toml` in Notepad while the macro is stopped and the app picks it up; if a line has a mistake, the app shows the line number and keeps the last good settings.
 
-Detection assumes 1920x1080 by default, with presets and a region picker for other resolutions.
+Detection is written for 1920x1080 and scales to any screen. Pick your resolution (or type a custom one) and your Windows display scaling under Detection.
 
 ## Project layout
 

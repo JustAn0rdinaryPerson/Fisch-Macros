@@ -70,7 +70,7 @@ The sea life is drawn as simple vector shapes kept behind the content at reduced
 | --- | --- | --- |
 | Dashboard | Catches, success rate, catches per hour, average reel time, current streak; a catches-over-time line chart; a success/fail donut; recent catches table; live log | Start/Stop, Reset session stats |
 | Fishing | Casting, shake and reel settings | Sliders and number fields with a reset-to-default button on each |
-| Detection | Live preview of the captured region with detection boxes drawn on top | Region picker (drag a box over Roblox), resolution preset, color pickers, tolerance sliders, Test detection |
+| Detection | Live preview of the captured region with detection boxes drawn on top | Region picker (drag a box over Roblox), resolution preset or custom size, display scaling, color pickers, tolerance sliders, Test detection |
 | Safety | Failsafes and limits | Toggles and limits, emergency stop key |
 | Hotkeys | All keybinds in one list | Click a row, press the new key |
 | Profiles | Saved presets (e.g. per rod) | New, duplicate, rename, delete, import/export, open settings file |
@@ -92,7 +92,7 @@ Roblox itself can run full screen or windowed. Detection finds the Roblox window
 
 ## Settings reference
 
-There are 48 settings in 9 groups (the live list is `fisch_macro/settings/descriptions.json`), and each one has a plain-language description written for players, not programmers. Defaults are starting guesses to tune once detection is tested in game. Times are in milliseconds (ms) unless noted; 1000 ms is 1 second.
+There are 51 settings in 9 groups (the live list is `fisch_macro/settings/descriptions.json`), and each one has a plain-language description written for players, not programmers. Defaults are starting guesses to tune once detection is tested in game. Times are in milliseconds (ms) unless noted; 1000 ms is 1 second.
 
 **How descriptions show in the app**
 
@@ -243,7 +243,7 @@ Version 1 is the fishing loop; later modules plug into the Modules page and reus
 
 **Open questions**
 
-- [ ] What resolution and window mode do you play at? Default preset assumes 1920×1080 fullscreen.
+- [x] Resolution: 1920×1080 is the default. Users pick another preset or type a custom size, plus Windows display scaling, under Detection. All positions are written for 1920×1080 and scaled (`fisch_macro/core/screen.py`).
 - [ ] Theme: deep sea only, or also a lighter shallow-water version?
 - [ ] Should the window switch to compact corner automatically when started, or only on a hotkey?
 - [ ] Which stats matter most to you on the Dashboard (e.g. fish by rarity, money earned)? Money and rarity need extra screen reading.

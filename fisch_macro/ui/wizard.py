@@ -26,7 +26,7 @@ class FirstRunWizard(QDialog):
         # Step 1: resolution and rod
         s1 = self._step("Your screen and rod",
                         "Pick the resolution Roblox runs at and the rod you fish with. You can change both later.")
-        for path in ("detection.resolution", "rod.name", "rod.enchant"):
+        for path in ("detection.resolution", "detection.display_scale", "rod.name", "rod.enchant"):
             row = SettingRow(schema.setting(path), ctx.palette)
             row.set_value(ctx.get(path))
             row.changed.connect(ctx.set)
@@ -98,8 +98,7 @@ class FirstRunWizard(QDialog):
 
         def open_picker():
             picker = RegionPicker()
-            picker.picked.connect(lambda r: (self.ctx.set("detection.region", r),
-                                             self.ctx.set("detection.resolution", "custom"), self._show_region()))
+            picker.picked.connect(lambda r: (self.ctx.set("detection.region", r), self._show_region()))
             picker.destroyed.connect(self.show)
             picker.show()
             picker.activateWindow()
