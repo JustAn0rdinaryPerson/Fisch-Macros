@@ -24,10 +24,17 @@ active_profile = "Default"
 # water).
 theme = "deep_sea"
 
-# Reduce decorations: Hides the seabed, fish and bubbles for a plainer look.
-# Turn this on if the sea life is distracting or the app feels slow on your
-# PC. The fish already stop swimming while the macro runs, to leave CPU for
-# the game.
+# Outline light text: Draws a thin dark outline around white text so it stays
+# easy to read over the bright water. Turn it off for plain text. It only
+# affects light text, so the Shallow water theme's dark text looks the same
+# either way.
+# Default true. true or false.
+text_outline = true
+
+# Reduce decorations: Hides the light rays, seabed, fish and bubbles for a
+# plainer look. Turn this on if the sea life is distracting or the app feels
+# slow on your PC. The fish already stop swimming while the macro runs, to
+# leave CPU for the game.
 # Default false. true or false.
 reduce_decorations = false
 

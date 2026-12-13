@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import html
+import math
 from typing import Any
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QBrush, QColor, QConicalGradient, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QAbstractButton, QColorDialog, QComboBox, QCompleter, QDoubleSpinBox, QFrame, QGridLayout,
     QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy, QSlider, QSpinBox, QVBoxLayout, QWidget,
@@ -14,7 +15,8 @@ from PySide6.QtWidgets import (
 from fisch_macro.core import hotkeys, rods
 from fisch_macro.core.state import MacroState
 from fisch_macro.settings.schema import Setting
-from fisch_macro.ui import theme
+from fisch_macro.ui import icons, theme
+from fisch_macro.ui.decor import paint_glass
 
 
 def label(text: str, name: str = "", wrap: bool = False) -> QLabel:
@@ -45,15 +47,23 @@ def repolish(w: QWidget) -> None:
 
 
 class Card(QFrame):
+    """A frosted glass card."""
+
+    radius = 18.0
+
     def __init__(self, title: str = "", parent=None):
         super().__init__(parent)
         self.setObjectName("Card")
         self.body = QVBoxLayout(self)
-        self.body.setContentsMargins(14, 12, 14, 14)
+        self.body.setContentsMargins(18, 14, 18, 16)
         self.body.setSpacing(8)
         if title:
             self.title = label(title, "CardTitle")
             self.body.addWidget(self.title)
+
+    def paintEvent(self, _event) -> None:
+        p = QPainter(self)
+        paint_glass(self, p, radius=self.radius)
 
 
 class StatCard(Card):
@@ -109,89 +119,285 @@ class ToggleSwitch(QAbstractButton):
         p.drawEllipse(QPointF(x, 12), 7, 7)
 
 
+def _glow_color(color: str, alpha: float) -> QColor:
+    c = QColor(color)
+    c.setAlphaF(alpha)
+    return c
+
+
+def _smooth_path(pts: list[QPointF]) -> QPainterPath:
+    path = QPainterPath(pts[0])
+    for a, b in zip(pts, pts[1:]):
+        mid = (a.x() + b.x()) / 2
+        path.cubicTo(QPointF(mid, a.y()), QPointF(mid, b.y()), b)
+    return path
+
+
+def glow_stroke(p: QPainter, path: QPainterPath, color: str, width: float) -> None:
+    """A line with a soft glow around it."""
+    p.setBrush(Qt.NoBrush)
+    for extra, alpha in ((10, 0.06), (6, 0.12), (3, 0.22)):
+        pen = QPen(_glow_color(color, alpha), width + extra)
+        pen.setCapStyle(Qt.RoundCap)
+        pen.setJoinStyle(Qt.RoundJoin)
+        p.setPen(pen)
+        p.drawPath(path)
+    pen = QPen(QColor(color), width)
+    pen.setCapStyle(Qt.RoundCap)
+    pen.setJoinStyle(Qt.RoundJoin)
+    p.setPen(pen)
+    p.drawPath(path)
+
+
+def glow_dot(p: QPainter, c: QPointF, color: str, r: float = 4.0) -> None:
+    p.setPen(Qt.NoPen)
+    for rr, alpha in ((r * 3, 0.12), (r * 2, 0.25)):
+        p.setBrush(_glow_color(color, alpha))
+        p.drawEllipse(c, rr, rr)
+    p.setBrush(QColor("#FFFFFF"))
+    p.drawEllipse(c, r * 0.9, r * 0.9)
+
+
 class LineChart(QWidget):
-    """Simple line chart of catches per time bucket."""
+    """Smooth glowing line chart of catches per time bucket."""
 
     def __init__(self, pal: theme.Palette, height: int = 150, show_axis: bool = True, parent=None):
         super().__init__(parent)
         self.pal = pal
-        self.values: list[int] = []
+        self.values: list[float] = []
         self.show_axis = show_axis
         self.setMinimumHeight(height)
 
-    def set_values(self, values: list[int]) -> None:
+    def set_values(self, values: list[float]) -> None:
         self.values = values
         self.update()
 
     def paintEvent(self, _event) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        left = 26 if self.show_axis else 2
-        bottom_pad = 18 if self.show_axis else 2
-        r = QRectF(left, 6, self.width() - left - 4, self.height() - 6 - bottom_pad)
-        top = max(self.values + [4])
-        p.setPen(QPen(QColor(self.pal.grid), 1))
+        left = 26 if self.show_axis else 8
+        bottom_pad = 18 if self.show_axis else 8
+        r = QRectF(left, 10, self.width() - left - 10, self.height() - 10 - bottom_pad)
+        top = max(list(self.values) + [4])
+        grid = _glow_color(self.pal.text, 0.12)
         for i in range(3):
             y = r.top() + r.height() * i / 2
+            p.setPen(QPen(grid, 1, Qt.DashLine if i < 2 else Qt.SolidLine))
             p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
             if self.show_axis:
                 p.setPen(QColor(self.pal.faint))
-                p.drawText(QRectF(0, y - 8, left - 6, 16), Qt.AlignRight | Qt.AlignVCenter,
-                           str(round(top * (1 - i / 2))))
-                p.setPen(QPen(QColor(self.pal.grid), 1))
-        p.setPen(QPen(QColor(self.pal.border), 1))
-        p.drawLine(QPointF(r.left(), r.bottom()), QPointF(r.right(), r.bottom()))
+                theme.draw_outlined_text(p, QRectF(0, y - 8, left - 6, 16), Qt.AlignRight | Qt.AlignVCenter,
+                                         str(round(top * (1 - i / 2))))
         if self.show_axis:
             p.setPen(QColor(self.pal.faint))
-            p.drawText(QRectF(r.left(), r.bottom() + 2, 120, 16), Qt.AlignLeft, "2 h ago")
-            p.drawText(QRectF(r.right() - 120, r.bottom() + 2, 120, 16), Qt.AlignRight, "now")
+            theme.draw_outlined_text(p, QRectF(r.left(), r.bottom() + 2, 120, 16), Qt.AlignLeft, "2 h ago")
+            theme.draw_outlined_text(p, QRectF(r.right() - 120, r.bottom() + 2, 120, 16), Qt.AlignRight, "now")
         if len(self.values) < 2:
             return
         n = len(self.values)
         pts = [QPointF(r.left() + r.width() * i / (n - 1), r.bottom() - r.height() * v / top)
                for i, v in enumerate(self.values)]
-        fill = QPainterPath(QPointF(pts[0].x(), r.bottom()))
-        for pt in pts:
-            fill.lineTo(pt)
+        line = _smooth_path(pts)
+        fill = QPainterPath(line)
         fill.lineTo(pts[-1].x(), r.bottom())
-        c = QColor(self.pal.seafoam)
-        c.setAlphaF(0.15)
+        fill.lineTo(pts[0].x(), r.bottom())
+        fill.closeSubpath()
+        grad = QLinearGradient(0, r.top(), 0, r.bottom())
+        grad.setColorAt(0, _glow_color(self.pal.glow, 0.30))
+        grad.setColorAt(1, _glow_color(self.pal.glow, 0.0))
         p.setPen(Qt.NoPen)
-        p.setBrush(c)
+        p.setBrush(QBrush(grad))
         p.drawPath(fill)
-        p.setPen(QPen(QColor(self.pal.seafoam), 2.5))
-        p.setBrush(Qt.NoBrush)
-        p.drawPolyline(pts)
+        glow_stroke(p, line, self.pal.glow, 2.2)
+        glow_dot(p, pts[-1], self.pal.glow)
 
 
-class Donut(QWidget):
-    def __init__(self, pal: theme.Palette, parent=None):
+class BarChart(QWidget):
+    """Rounded glowing bars with a label under each."""
+
+    def __init__(self, pal: theme.Palette, height: int = 160, parent=None):
         super().__init__(parent)
         self.pal = pal
-        self.ok = 0
-        self.bad = 0
-        self.setFixedSize(110, 110)
+        self.values: list[float] = []
+        self.labels: list[str] = []
+        self.setMinimumHeight(height)
 
-    def set_counts(self, ok: int, bad: int) -> None:
-        self.ok, self.bad = ok, bad
+    def set_values(self, values: list[float], labels: list[str]) -> None:
+        self.values, self.labels = values, labels
         self.update()
 
     def paintEvent(self, _event) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        r = QRectF(12, 12, 86, 86)
-        total = self.ok + self.bad
-        pen = QPen(QColor(self.pal.coral if total else self.pal.grid), 16)
-        pen.setCapStyle(Qt.FlatCap)
-        p.setPen(pen)
-        p.drawArc(r, 0, 360 * 16)
-        if total:
-            pen.setColor(QColor(self.pal.seafoam))
+        n = len(self.values)
+        if not n:
+            return
+        r = QRectF(4, 8, self.width() - 8, self.height() - 30)
+        top = max(list(self.values) + [4])
+        p.setPen(QPen(_glow_color(self.pal.text, 0.12), 1, Qt.DashLine))
+        for i in range(3):
+            y = r.top() + r.height() * i / 2
+            p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
+        slot = r.width() / n
+        bw = max(6.0, min(26.0, slot * 0.45))
+        for i, v in enumerate(self.values):
+            cx = r.left() + slot * (i + 0.5)
+            h = max(4.0, r.height() * v / top) if v else 4.0
+            bar = QRectF(cx - bw / 2, r.bottom() - h, bw, h)
+            grad = QLinearGradient(bar.topLeft(), bar.bottomLeft())
+            grad.setColorAt(0, QColor(self.pal.glow) if v else _glow_color(self.pal.text, 0.18))
+            grad.setColorAt(1, _glow_color(self.pal.seafoam, 0.35) if v else _glow_color(self.pal.text, 0.10))
+            if v:
+                p.setPen(Qt.NoPen)
+                p.setBrush(_glow_color(self.pal.glow, 0.15))
+                p.drawRoundedRect(bar.adjusted(-4, -4, 4, 2), 8, 8)
+            p.setPen(QPen(_glow_color("#FFFFFF", 0.45 if v else 0.1), 1))
+            p.setBrush(QBrush(grad))
+            p.drawRoundedRect(bar, 5, 5)
+            if i < len(self.labels):
+                p.setPen(QColor(self.pal.mist))
+                theme.draw_outlined_text(p, QRectF(cx - slot / 2, r.bottom() + 6, slot, 16), Qt.AlignCenter,
+                                         self.labels[i])
+
+
+class SpikeBars(QWidget):
+    """Thin glowing bars, one per recent catch (like an audio meter)."""
+
+    def __init__(self, pal: theme.Palette, height: int = 56, parent=None):
+        super().__init__(parent)
+        self.pal = pal
+        self.values: list[float] = []
+        self.setMinimumHeight(height)
+
+    def set_values(self, values: list[float]) -> None:
+        self.values = values
+        self.update()
+
+    def paintEvent(self, _event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        slots = 40
+        r = QRectF(2, 2, self.width() - 4, self.height() - 4)
+        step = r.width() / slots
+        top = max(list(self.values) + [1])
+        vals = ([0.0] * slots + list(self.values))[-slots:]
+        for i, v in enumerate(vals):
+            h = max(3.0, r.height() * v / top) if v else 3.0
+            x = r.left() + step * (i + 0.5)
+            pen = QPen(QColor(self.pal.glow) if v else _glow_color(self.pal.text, 0.18), max(2.0, step * 0.4))
+            pen.setCapStyle(Qt.RoundCap)
             p.setPen(pen)
-            p.drawArc(r, 90 * 16, -int(360 * 16 * self.ok / total))
+            p.drawLine(QPointF(x, r.bottom() - 1), QPointF(x, r.bottom() - h + 1))
+
+
+class RingGauge(QWidget):
+    """Large glowing progress ring with a number in the middle."""
+
+    def __init__(self, pal: theme.Palette, size: int = 200, parent=None):
+        super().__init__(parent)
+        self.pal = pal
+        self.fraction = 0.0
+        self.big, self.unit, self.sub = "0", "", ""
+        self.setMinimumSize(size, size)
+
+    def set(self, fraction: float, big: str, unit: str, sub: str = "") -> None:
+        self.fraction = max(0.0, min(1.0, fraction))
+        self.big, self.unit, self.sub = big, unit, sub
+        self.update()
+
+    def paintEvent(self, _event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        side = min(self.width(), self.height()) - 30
+        r = QRectF((self.width() - side) / 2, (self.height() - side) / 2, side, side)
+        track = QPen(_glow_color(self.pal.text, 0.14), 14)
+        p.setPen(track)
+        p.setBrush(Qt.NoBrush)
+        p.drawEllipse(r)
+        inner = r.adjusted(18, 18, -18, -18)
+        p.setPen(QPen(_glow_color(self.pal.text, 0.10), 1))
+        p.drawEllipse(inner)
+        if self.fraction > 0:
+            span = -int(360 * 16 * self.fraction)
+            for extra, alpha in ((14, 0.08), (8, 0.16)):
+                pen = QPen(_glow_color(self.pal.glow, alpha), 14 + extra)
+                pen.setCapStyle(Qt.RoundCap)
+                p.setPen(pen)
+                p.drawArc(r, 90 * 16, span)
+            grad = QConicalGradient(r.center(), 90)
+            grad.setColorAt(0, QColor(self.pal.glow))
+            grad.setColorAt(0.5, QColor(self.pal.seafoam))
+            grad.setColorAt(1, QColor(self.pal.glow))
+            pen = QPen(QBrush(grad), 14)
+            pen.setCapStyle(Qt.RoundCap)
+            p.setPen(pen)
+            p.drawArc(r, 90 * 16, span)
+            ang = math.radians(90 - 360 * self.fraction)
+            end = QPointF(r.center().x() + math.cos(ang) * r.width() / 2,
+                          r.center().y() - math.sin(ang) * r.height() / 2)
+            glow_dot(p, end, self.pal.glow, 3.5)
+        c = r.center()
         p.setPen(QColor(self.pal.text))
-        p.setFont(theme.heading_font(16))
-        p.drawText(r, Qt.AlignCenter, f"{round(100 * self.ok / total)}%" if total else "–")
+        p.setFont(theme.heading_font(max(22, int(side * 0.2))))
+        theme.draw_outlined_text(p, QRectF(r.left(), c.y() - side * 0.24, r.width(), side * 0.26), Qt.AlignCenter, self.big)
+        p.setFont(QFont(theme.BODY_FAMILY, -1))
+        f = p.font()
+        f.setPixelSize(13)
+        p.setFont(f)
+        p.setPen(QColor(self.pal.mist))
+        theme.draw_outlined_text(p, QRectF(r.left(), c.y() + side * 0.03, r.width(), 18), Qt.AlignCenter, self.unit)
+        p.setPen(QColor(self.pal.seafoam_text))
+        theme.draw_outlined_text(p, QRectF(r.left(), c.y() + side * 0.03 + 20, r.width(), 18), Qt.AlignCenter, self.sub)
+
+
+class GlowProgress(QWidget):
+    """A rounded progress bar with a glowing fill."""
+
+    def __init__(self, pal: theme.Palette, parent=None):
+        super().__init__(parent)
+        self.pal = pal
+        self.fraction = 0.0
+        self.setFixedHeight(14)
+
+    def set_fraction(self, f: float) -> None:
+        self.fraction = max(0.0, min(1.0, f))
+        self.update()
+
+    def paintEvent(self, _event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        r = QRectF(1, 3, self.width() - 2, 8)
+        p.setPen(Qt.NoPen)
+        p.setBrush(_glow_color(self.pal.text, 0.14))
+        p.drawRoundedRect(r, 4, 4)
+        if self.fraction > 0:
+            fill = QRectF(r.left(), r.top(), max(8.0, r.width() * self.fraction), r.height())
+            p.setBrush(_glow_color(self.pal.glow, 0.2))
+            p.drawRoundedRect(fill.adjusted(-2, -3, 2, 3), 7, 7)
+            grad = QLinearGradient(fill.topLeft(), fill.topRight())
+            grad.setColorAt(0, QColor(self.pal.seafoam))
+            grad.setColorAt(1, QColor(self.pal.glow))
+            p.setBrush(QBrush(grad))
+            p.drawRoundedRect(fill, 4, 4)
+
+
+class IconBadge(QWidget):
+    """A round glass badge with a line icon, as used in the dashboard's bottom strip."""
+
+    def __init__(self, pal: theme.Palette, icon_name: str, size: int = 46, parent=None):
+        super().__init__(parent)
+        self.pal = pal
+        self.pix = icons.icon(icon_name, pal.text, 22).pixmap(22, 22)
+        self.setFixedSize(size, size)
+
+    def paintEvent(self, _event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        r = QRectF(1, 1, self.width() - 2, self.height() - 2)
+        p.setBrush(_glow_color(self.pal.text, 0.10))
+        p.setPen(QPen(_glow_color(self.pal.glow, 0.6), 1.2))
+        p.drawEllipse(r)
+        p.drawPixmap(int(r.center().x() - 11), int(r.center().y() - 11), self.pix)
 
 
 class HotkeyButton(QPushButton):
@@ -288,6 +494,10 @@ class SettingRow(QFrame):
 
     changed = Signal(str, object)  # setting path, new value
 
+    def paintEvent(self, _event) -> None:
+        p = QPainter(self)
+        paint_glass(self, p, radius=14, strength=0.8)
+
     def __init__(self, setting: Setting, pal: theme.Palette, parent=None):
         super().__init__(parent)
         self.s = setting
@@ -297,7 +507,7 @@ class SettingRow(QFrame):
         self._updating = False
 
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(12, 10, 12, 10)
+        outer.setContentsMargins(16, 12, 16, 12)
         outer.setSpacing(4)
         self.grid = QGridLayout()
         self.grid.setHorizontalSpacing(12)
@@ -414,6 +624,10 @@ class SettingRow(QFrame):
             lay.addStretch(1)
         elif t == "region":
             self.region = []
+            lay.setDirection(QHBoxLayout.TopToBottom)
+            spins = QHBoxLayout()
+            spins.setSpacing(8)
+            lay.addLayout(spins)
             for part in ("x", "y", "width", "height"):
                 sp = QSpinBox()
                 sp.setRange(0, 16000)
@@ -422,11 +636,11 @@ class SettingRow(QFrame):
                 sp.setAccessibleName(f"Capture region {part}")
                 sp.editingFinished.connect(lambda: self._emit([w.value() for w in self.region]))
                 self.region.append(sp)
-                lay.addWidget(sp)
+                spins.addWidget(sp)
+            spins.addStretch(1)
             self.pick_button = QPushButton("Pick region on screen")
             self.pick_button.setObjectName("Outline")
-            lay.addWidget(self.pick_button)
-            lay.addStretch(1)
+            lay.addWidget(self.pick_button, 0, Qt.AlignLeft)
         return box
 
     def _combo_typed(self) -> None:

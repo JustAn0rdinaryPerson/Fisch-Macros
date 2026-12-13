@@ -25,7 +25,7 @@ class Page(QScrollArea):
         self.viewport().setAutoFillBackground(False)
         holder.setAutoFillBackground(False)
         outer = QHBoxLayout(holder)
-        outer.setContentsMargins(24, 20, 24, 88)
+        outer.setContentsMargins(6, 14, 6, 24)
         inner = QWidget()
         inner.setObjectName("Transparent")
         if max_width:

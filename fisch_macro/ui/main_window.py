@@ -6,15 +6,16 @@ import json
 import logging
 
 from PySide6.QtCore import QByteArray, QSize, Qt, QTimer
-from PySide6.QtGui import QAction, QGuiApplication, QKeySequence, QShortcut
+from PySide6.QtGui import QAction, QColor, QGuiApplication, QKeySequence, QPalette, QShortcut
 from PySide6.QtWidgets import (
-    QButtonGroup, QComboBox, QHBoxLayout, QMainWindow, QMenu, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
+    QApplication, QButtonGroup, QComboBox, QHBoxLayout, QMainWindow, QMenu, QPushButton, QStackedWidget,
+    QStyleFactory, QVBoxLayout, QWidget,
 )
 
 from fisch_macro import APP_NAME, __version__, paths
 from fisch_macro.ui import icons, theme
 from fisch_macro.ui.compact import CompactView
-from fisch_macro.ui.decor import SeaBackground, SidebarSeabed, WaveLine
+from fisch_macro.ui.decor import BrandMark, GlassPanel, SeaBackground
 from fisch_macro.ui.pages.dashboard import DashboardPage
 from fisch_macro.ui.pages.detection import DetectionPage
 from fisch_macro.ui.pages.fishing import FishingPage
@@ -41,15 +42,14 @@ def fmt_clock(seconds: float) -> str:
     return f"{s // 3600:02d}:{s % 3600 // 60:02d}:{s % 60:02d}"
 
 
-class TopBar(QWidget):
+class TopBar(GlassPanel):
     def __init__(self, ctx, window, parent=None):
-        super().__init__(parent)
+        super().__init__(ctx.palette, radius=20, parent=parent)
         self.ctx = ctx
         self.setObjectName("TopBar")
-        self.setAttribute(Qt.WA_StyledBackground)
-        self.setFixedHeight(68)
+        self.setFixedHeight(70)
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(20, 10, 20, 10)
+        lay.setContentsMargins(16, 10, 16, 10)
         lay.setSpacing(12)
         c = ctx.controller
         self.run = QPushButton("Start")
@@ -74,13 +74,17 @@ class TopBar(QWidget):
         timer_box.addWidget(self.timer, 0, Qt.AlignRight)
         lay.addLayout(timer_box)
         prof_box = QVBoxLayout()
+        prof_box.setContentsMargins(0, 0, 0, 0)
         prof_box.setSpacing(2)
         prof_box.addWidget(label("Profile", "Muted"))
         self.profile = QComboBox()
         self.profile.setMinimumWidth(130)
         self.profile.activated.connect(lambda _i: ctx.switch_profile(self.profile.currentText()))
         prof_box.addWidget(self.profile)
-        lay.addLayout(prof_box)
+        self.profile_box = QWidget()
+        self.profile_box.setObjectName("Transparent")
+        self.profile_box.setLayout(prof_box)
+        lay.addWidget(self.profile_box)
         self.mode = QPushButton()
         self.mode.setObjectName("TopButton")
         menu = QMenu(self.mode)
@@ -104,6 +108,12 @@ class TopBar(QWidget):
         self.timer.setText(fmt_clock(c.stats.elapsed()))
         self.refresh_profiles()
         self.refresh_rod()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        w = self.width()
+        self.rod.setVisible(w >= 820)
+        self.profile_box.setVisible(w >= 600)
 
     def set_mode_label(self, mode: str) -> None:
         self.mode.setText(dict(MODES)[mode])
@@ -132,24 +142,48 @@ class TopBar(QWidget):
         self.rod.setText(" · ".join(parts))
 
 
-class Sidebar(QWidget):
+class Sidebar(GlassPanel):
     def __init__(self, ctx, on_pick, parent=None):
-        super().__init__(parent)
+        super().__init__(ctx.palette, radius=24, parent=parent)
         self.ctx = ctx
         self.pal = ctx.palette
         self.setObjectName("Sidebar")
-        self.setAttribute(Qt.WA_StyledBackground)
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(10, 14, 10, 0)
+        lay.setContentsMargins(12, 16, 12, 12)
         lay.setSpacing(4)
+
+        brand = QHBoxLayout()
+        brand.setSpacing(10)
+        brand.setContentsMargins(4, 0, 0, 14)
+        self.mark = BrandMark(self.pal, 44)
+        brand.addWidget(self.mark)
+        names = QVBoxLayout()
+        names.setSpacing(0)
+        names.addWidget(label(APP_NAME, "Brand"))
+        names.addWidget(label("Cast, shake, reel.", "Tagline"))
+        self.brand_text = QWidget()
+        self.brand_text.setObjectName("Transparent")
+        self.brand_text.setLayout(names)
+        brand.addWidget(self.brand_text, 1)
+        lay.addLayout(brand)
+
         self.group = QButtonGroup(self)
         self.buttons: list[QPushButton] = []
+        self.dividers: list[QWidget] = []
         for i, (key, text, _cls) in enumerate(PAGES):
+            if key == "general":
+                line = QWidget()
+                line.setFixedHeight(1)
+                line.setStyleSheet(f"background: {self.pal.glass_border};")
+                lay.addSpacing(6)
+                lay.addWidget(line)
+                lay.addSpacing(6)
+                self.dividers.append(line)
             b = QPushButton(text)
             b.setObjectName("Nav")
             b.setCheckable(True)
             b.setCursor(Qt.PointingHandCursor)
-            b.setIcon(icons.icon(key, self.pal.mist))
+            b.setIcon(icons.icon(key, self.pal.text))
             b.setIconSize(QSize(18, 18))
             b.setToolTip(text)
             b.setProperty("full_text", text)
@@ -158,28 +192,37 @@ class Sidebar(QWidget):
             lay.addWidget(b)
         self.group.idClicked.connect(on_pick)
         lay.addStretch(1)
-        self.estop = label("", "Faint")
-        self.estop.setContentsMargins(12, 0, 0, 4)
-        lay.addWidget(self.estop)
-        self.seabed = SidebarSeabed(self.pal)
-        lay.addWidget(self.seabed)
+
+        self.estop_card = GlassPanel(self.pal, radius=18)
+        card = QHBoxLayout(self.estop_card)
+        card.setContentsMargins(10, 10, 10, 10)
+        card.setSpacing(10)
+        card.addWidget(BrandMark(self.pal, 34))
+        texts = QVBoxLayout()
+        texts.setSpacing(0)
+        texts.addWidget(label("Emergency stop", "CardTitle"))
+        self.estop = label("", "Tagline")
+        texts.addWidget(self.estop)
+        card.addLayout(texts, 1)
+        lay.addWidget(self.estop_card)
         self.set_rail(False)
         self.refresh_estop()
         ctx.setting_changed.connect(lambda p, _v: p == "hotkeys.emergency_stop" and self.refresh_estop())
 
     def refresh_estop(self) -> None:
         key = self.ctx.get("hotkeys.emergency_stop") or "none"
-        self.estop.setText(f"Emergency stop: {key}")
+        self.estop.setText(f"Press {key} any time")
 
     def set_rail(self, rail: bool) -> None:
         self.rail = rail
-        self.setFixedWidth(64 if rail else 196)
+        self.setFixedWidth(72 if rail else 224)
         for b in self.buttons:
             b.setText("" if rail else b.property("full_text"))
-        self.estop.setVisible(not rail)
+        self.brand_text.setVisible(not rail)
+        self.estop_card.setVisible(not rail)
 
     def set_decorations(self, on: bool) -> None:
-        self.seabed.setVisible(on)
+        pass
 
 
 class FullView(QWidget):
@@ -187,30 +230,29 @@ class FullView(QWidget):
         super().__init__(parent)
         self.ctx = ctx
         pal = ctx.palette
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(0)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        self.sea = SeaBackground(pal)
+        outer.addWidget(self.sea)
+        body = QHBoxLayout(self.sea)
+        body.setContentsMargins(14, 14, 14, 14)
+        body.setSpacing(14)
+        self.sidebar = Sidebar(ctx, self.show_page)
+        body.addWidget(self.sidebar)
+        right = QVBoxLayout()
+        right.setSpacing(10)
         self.top = TopBar(ctx, window)
-        lay.addWidget(self.top)
-        lay.addWidget(WaveLine(pal))
+        right.addWidget(self.top)
         self.banner = label("", "Banner", wrap=True)
         self.banner.setTextFormat(Qt.PlainText)  # shows text from the settings file, so never as HTML
         self.banner.hide()
-        lay.addWidget(self.banner)
-        body = QHBoxLayout()
-        body.setSpacing(0)
-        self.sidebar = Sidebar(ctx, self.show_page)
-        body.addWidget(self.sidebar)
-        self.sea = SeaBackground(pal)
-        sea_lay = QVBoxLayout(self.sea)
-        sea_lay.setContentsMargins(0, 0, 0, 0)
+        right.addWidget(self.banner)
         self.pages = QStackedWidget()
         self.pages.setObjectName("Transparent")
-        sea_lay.addWidget(self.pages)
         for _key, _text, factory in PAGES:
             self.pages.addWidget(factory(ctx))
-        body.addWidget(self.sea, 1)
-        lay.addLayout(body, 1)
+        right.addWidget(self.pages, 1)
+        body.addLayout(right, 1)
         self.show_page(0)
         ctx.settings_problem.connect(self.show_problem)
 
@@ -266,7 +308,15 @@ class MainWindow(QMainWindow):
     # --------------------------------------------------------------- build
     def _build(self) -> None:
         pal = self.ctx.palette
-        QGuiApplication.instance().setStyleSheet(theme.stylesheet(pal))
+        app = QGuiApplication.instance()
+        theme.OUTLINE["on"] = bool(self.ctx.get("general.text_outline"))
+        if not isinstance(app.style(), theme.OutlineStyle):
+            app.setStyle(theme.OutlineStyle(QStyleFactory.create(app.style().name())))
+        app.setStyleSheet(theme.stylesheet(pal))
+        qpal = app.palette()
+        for role in (QPalette.Link, QPalette.LinkVisited):
+            qpal.setColor(role, QColor(pal.seafoam_text))
+        app.setPalette(qpal)
         self.stack = QStackedWidget()
         self.full = FullView(self.ctx, self)
         self.compact = CompactView(self.ctx, self)
@@ -301,7 +351,11 @@ class MainWindow(QMainWindow):
 
     # ---------------------------------------------------------- reactions
     def _setting_changed(self, path: str, value) -> None:
-        if path == "general.reduce_decorations":
+        if path == "general.text_outline":
+            theme.OUTLINE["on"] = bool(value)
+            for w in QApplication.allWidgets():
+                w.update()
+        elif path == "general.reduce_decorations":
             self.full.set_decorations(not value)
             self.compact.set_decorations(not value)
         elif path == "window.mode":

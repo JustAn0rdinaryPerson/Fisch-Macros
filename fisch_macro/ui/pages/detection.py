@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QBoxLayout, QFrame, QPushButton, QVBoxLayout
 
 from fisch_macro.core.screen import capture_region, screen_size
 from fisch_macro.ui.pages.base import Page, SettingsBlock
@@ -47,7 +47,7 @@ class DetectionPage(Page):
         super().__init__(ctx, "Detection",
                          "How the macro finds the shake buttons and the reel minigame on your screen.",
                          max_width=960, parent=parent)
-        row = QHBoxLayout()
+        row = self.preview_row = QBoxLayout(QBoxLayout.LeftToRight)
         row.setSpacing(16)
         row.addWidget(PreviewMock(self.pal), 3)
         side = QVBoxLayout()
@@ -95,3 +95,8 @@ class DetectionPage(Page):
         source = "picked by you" if any(get("detection.region")) else "default for this resolution"
         self.screen_info.setText(f"Screen: {w} × {h} at {get('detection.display_scale')}% scaling. "
                                  f"Watching x {x}, y {y}, {rw} × {rh} ({source}).")
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        wide = self.viewport().width() >= 820
+        self.preview_row.setDirection(QBoxLayout.LeftToRight if wide else QBoxLayout.TopToBottom)

@@ -41,7 +41,7 @@ The app only looks at pixels and presses inputs. It never reads or edits Roblox 
 
 ## Look and feel
 
-An original ocean theme (no Fisch art or logos): deep-sea navy backgrounds, seafoam `#4FE3C8` for Start and highlights, coral `#FF9F6B` for Stop and failures, a seabed with sand, seaweed, coral, starfish and a few swimming fish, Fredoka headings and Inter body text. A lighter **Shallow water** theme is in General settings, and **Reduce decorations** hides the sea life. The fish stop swimming while the macro runs to save CPU for the game.
+An original underwater glass theme (no Fisch art or logos): a sunlit ocean with light rays, rising bubbles and a soft seabed with kelp and coral, all painted in code, with frosted glass cards, a glass sidebar and top bar, cyan glowing charts and a progress ring. Fredoka headings and Inter body text. A brighter **Shallow water** theme is in General settings, and **Reduce decorations** leaves only the water gradient. Bubbles stop while the macro runs to save CPU for the game.
 
 The window has three modes: full screen, freely resizable windowed (the sidebar turns into an icon rail below 900 px), and a compact always-on-top panel snapped to a screen corner. By default the app switches to compact corner when you press Start and back when you stop.
 
