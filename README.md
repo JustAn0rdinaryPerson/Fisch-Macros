@@ -17,7 +17,7 @@ You need Windows and [Python 3.10 or newer](https://www.python.org/downloads/) (
 
 To make a standalone `.exe`, double-click **`build.bat`**. It creates `dist\FischMacro\FischMacro.exe`; share the whole `dist\FischMacro` folder. Every push to GitHub also builds the exe in GitHub Actions, so anyone can check that a release matches the source.
 
-Developers: `pip install -r requirements-dev.txt`, then `python -m fisch_macro` to run and `python -m pytest` to test.
+Developers: `pip install --require-hashes -r requirements-dev.lock`, then `python -m fisch_macro` to run and `python -m pytest` to test.
 
 ## What it does
 
