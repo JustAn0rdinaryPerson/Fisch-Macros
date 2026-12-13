@@ -92,7 +92,7 @@ Roblox itself can run full screen or windowed. Detection finds the Roblox window
 
 ## Settings reference
 
-There are 40 settings in 8 groups, and each one has a plain-language description written for players, not programmers. Defaults are starting guesses to tune once detection is tested in game. Times are in milliseconds (ms) unless noted; 1000 ms is 1 second.
+There are 48 settings in 9 groups (the live list is `fisch_macro/settings/descriptions.json`), and each one has a plain-language description written for players, not programmers. Defaults are starting guesses to tune once detection is tested in game. Times are in milliseconds (ms) unless noted; 1000 ms is 1 second.
 
 **How descriptions show in the app**
 
@@ -120,6 +120,17 @@ There are 40 settings in 8 groups, and each one has a plain-language description
 | Snap corner | Top right | Top left, Top right, Bottom left, Bottom right, Free | Which corner of the screen the compact view sticks to. Pick the corner where Roblox shows the least important UI. Free lets you drag it anywhere. |
 | Window opacity | 100% | 40–100% | How see-through the macro window is. Lower it to see the game behind the compact view. |
 | Remember size and position | On | On / Off | Reopens the app at the same size, place and mode you left it in. |
+
+### Rod and enchants
+
+Added during the build at Gabriel's request: pick the equipped rod, its enchant and secondary enchant, and the macro tunes the casting, shake and reel settings to the combined stats. Data and rules: [`docs/rods.md`](rods.md).
+
+| Setting | Default | Options | What it does |
+| --- | --- | --- | --- |
+| Rod | Flimsy Rod | Every rod in `rods.json` | The fishing rod you have equipped in game. |
+| Enchant | None | Every primary enchant | The main enchant on your rod. |
+| Secondary enchant | None | Cosmic and sovereign secondary enchants | A secondary enchant, if the rod has one. |
+| Tune settings to rod | On | On / Off | Updates casting, shake and reel settings when you change rod or enchant. |
 
 ### Casting
 

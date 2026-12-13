@@ -2,19 +2,34 @@
 
 An open source Windows desktop app that automates the fishing loop in the Roblox game Fisch (cast, shake, reel) by reading the screen and sending mouse and keyboard input. It comes with a full stats dashboard and settings you can change in the app or by hand in a settings file.
 
-> **Status:** design phase. No app code yet. The plan lives in [`docs/design.md`](docs/design.md) and the UI mockup in [`docs/mockup/`](docs/mockup/).
+> **Status:** dashboard preview (v0.1). The app, settings, rod picker, stats, history and window modes work. Screen reading and input are not built yet, so **Start runs a demo** that simulates catches and never touches your mouse or keyboard. The plan lives in [`docs/design.md`](docs/design.md).
 
 > **Ban risk:** Roblox's Terms of Use prohibit automation. Any account that runs a macro risks a ban. Use it at your own risk.
 
-## What it will do
+![Dashboard](docs/screenshots/dashboard.png)
+
+## Run it
+
+You need Windows and [Python 3.10 or newer](https://www.python.org/downloads/) (tick "Add Python to PATH" when installing).
+
+1. Download the repo (green **Code** button, **Download ZIP**) and unzip it, or `git clone` it.
+2. Double-click **`run.bat`**. The first run sets up a private Python environment in `.venv` (about a minute); after that it opens straight away.
+
+To make a standalone `.exe`, double-click **`build.bat`**. It creates `dist\FischMacro\FischMacro.exe`; share the whole `dist\FischMacro` folder. Every push to GitHub also builds the exe in GitHub Actions, so anyone can check that a release matches the source.
+
+Developers: `pip install -r requirements-dev.txt`, then `python -m fisch_macro` to run and `python -m pytest` to test.
+
+## What it does
 
 **Version 1: fishing only**
 
-- Casts, answers shake prompts (click or keyboard navigation), and plays the reel minigame with a tunable controller.
-- Dashboard with catches, success rate, catches per hour, average reel time, streaks, charts and a live log.
-- Failsafes: stop when Roblox loses focus, after a time or catch limit, after repeated failures, or when nothing is detected.
-- Global hotkeys (Start/Stop F6, Pause F7, Emergency stop F8, Cycle window mode F9).
-- Profiles (for example one per rod) and a history of past sessions.
+- Casts, answers shake prompts (click or keyboard navigation), and plays the reel minigame with a tunable controller. *(Coming next: the app currently runs in demo mode.)*
+- **Rod and enchant picker** with every rod from the Fisch Wiki. The macro combines the rod's lure speed, control, resilience and progress speed with your enchants and tunes the casting, shake and reel settings to match. See [`docs/rods.md`](docs/rods.md).
+- Dashboard with catches, success rate, catches per hour, average reel time, streaks, a catches-over-time chart, a success/fail donut, recent catches and a live log.
+- Failsafes: stop after a time or catch limit, after repeated failures, or when nothing is detected; random breaks.
+- Global hotkeys (Start/Stop F6, Pause F7, Emergency stop F8, Cycle window mode F9) that work while Roblox is focused.
+- Profiles (for example one per rod), import/export, and a history of past sessions with CSV export.
+- First-run setup: resolution, rod, and a drag-a-box capture region picker.
 
 **Later modules**
 
@@ -26,28 +41,45 @@ The app only looks at pixels and presses inputs. It never reads or edits Roblox 
 
 ## Look and feel
 
-An original ocean theme (no Fisch art or logos): deep-sea navy backgrounds, seafoam `#4FE3C8` for Start and highlights, coral `#FF9F6B` for Stop and failures, a seabed strip with sand, seaweed and coral, Fredoka headings and Inter body text. A "Reduce decorations" setting hides the sea life.
+An original ocean theme (no Fisch art or logos): deep-sea navy backgrounds, seafoam `#4FE3C8` for Start and highlights, coral `#FF9F6B` for Stop and failures, a seabed with sand, seaweed, coral, starfish and a few swimming fish, Fredoka headings and Inter body text. A lighter **Shallow water** theme is in General settings, and **Reduce decorations** hides the sea life. The fish stop swimming while the macro runs to save CPU for the game.
 
-The window works in three modes: full screen, freely resizable windowed, and a compact always-on-top panel snapped to a screen corner next to Roblox.
+The window has three modes: full screen, freely resizable windowed (the sidebar turns into an icon rail below 900 px), and a compact always-on-top panel snapped to a screen corner. By default the app switches to compact corner when you press Start and back when you stop.
 
-## Planned tech stack
-
-| Need | Choice |
-| --- | --- |
-| UI and charts | PySide6 + QtCharts |
-| Screen capture | mss |
-| Detection | OpenCV + NumPy |
-| Input | pydirectinput / Win32 SendInput |
-| Hotkeys | keyboard or pynput |
-| Settings file | TOML via tomlkit |
-| Packaging | PyInstaller (.exe) |
-
-Detection is designed around 1920x1080 by default, with presets and a region picker for other resolutions.
+| Fishing settings and rod picker | Compact corner | Shallow water theme |
+| --- | --- | --- |
+| ![Fishing](docs/screenshots/fishing.png) | ![Compact](docs/screenshots/compact.png) | ![Shallow water](docs/screenshots/shallow-water.png) |
 
 ## Settings
 
-Every setting has a plain-language description, shown under it in the app and as a comment in the settings file. Your settings and stats are stored only on your PC in `%APPDATA%\FischMacro\` (`settings.toml` and `history.db`), never in this repo. The full list of settings is in [`docs/design.md`](docs/design.md#settings-reference).
+Every setting has a plain-language description: a line under it in the app, an **i** button with tips, a **Reset** link when it differs from the default, and the same text as a comment in the settings file. All descriptions live in one file, [`fisch_macro/settings/descriptions.json`](fisch_macro/settings/descriptions.json); [`default_settings.toml`](default_settings.toml) shows the full commented file.
+
+Your settings and stats are stored only on your PC in `%APPDATA%\FischMacro\` (`settings.toml`, `history.db`, `window_state.json` and `logs\`), never in this repo. Edit `settings.toml` in Notepad while the macro is stopped and the app picks it up; if a line has a mistake, the app shows the line number and keeps the last good settings.
+
+Detection assumes 1920x1080 by default, with presets and a region picker for other resolutions.
+
+## Project layout
+
+```
+fisch_macro/
+  app.py              start-up
+  core/               engine (demo for now), session + failsafes, stats, history, hotkeys, rod data logic
+  settings/           descriptions.json, settings store (tomlkit), default file generator
+  data/               rods.json, enchants.json
+  modules/            plug-in point for auto appraise, auto sell, Discord alerts
+  ui/                 theme, sea decorations, widgets, pages, compact view, region picker, first-run wizard
+tests/                pytest suite (runs headless)
+```
+
+The real fishing engine will subclass `FishingEngine` in `core/engine.py`; nothing else has to change.
 
 ## Privacy
 
-No telemetry, no accounts, no network calls in version 1. The repo contains no personal data, file paths, screenshots of anyone's screen, or webhook URLs.
+No telemetry, no accounts, no network calls. The repo contains no personal data, file paths, screenshots of anyone's game, or webhook URLs.
+
+## Credits
+
+Rod stats from the [Fisch Wiki](https://fisch.fandom.com/wiki/Fishing_Rods) (CC BY-SA). Enchant effects compiled from the Fisch Wiki and [Beebom](https://beebom.com/all-fisch-enchantments-explained). Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Inter](https://fonts.google.com/specimen/Inter), SIL Open Font License. Not affiliated with Roblox or the makers of Fisch.
+
+## License
+
+[MIT](LICENSE)

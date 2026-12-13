@@ -1,0 +1,60 @@
+import time
+
+from fisch_macro.core import hotkeys, rods
+from fisch_macro.core.history import History
+from fisch_macro.core.stats import CatchRecord, SessionStats
+
+
+def test_rod_data_loads_and_is_unique():
+    names = [r.name for r in rods.rods()]
+    assert len(names) > 100
+    assert len(names) == len(set(names))
+    assert rods.find_rod("Steady Rod").big_shake_button
+    assert rods.enchants("secondary") and rods.enchants("primary")
+
+
+def test_combine_adds_enchant_stats():
+    c = rods.combine("Rapid Rod", "Hasty", "Overclocked")
+    assert c.lure_speed == 89 + 55
+    assert c.progress_speed == 5
+
+
+def test_suggestions_follow_stats():
+    fast = rods.suggest(rods.combine("Rapid Rod", "Hasty")).values
+    slow = rods.suggest(rods.combine("Steady Rod")).values
+    assert fast["casting.max_wait_s"] < slow["casting.max_wait_s"]
+    assert fast["shake.timeout_s"] == 3          # 144% lure speed skips shaking
+    calm = rods.suggest(rods.combine("Abyssal Specter Rod")).values
+    wild = rods.suggest(rods.combine("Midas Rod")).values
+    assert calm["reel.sensitivity"] < wild["reel.sensitivity"]
+    assert wild["reel.controller"] == "pd"
+    from fisch_macro.settings import schema
+    for path, value in {**fast, **slow, **calm, **wild}.items():
+        assert schema.setting(path).coerce(value) == value, path
+
+
+def test_stats():
+    st = SessionStats()
+    now = time.time()
+    for ok in (True, True, False, True):
+        st.record(CatchRecord(now, ok, reel_s=5))
+    assert st.caught == 3 and st.failed == 1
+    assert st.streak == 1 and st.best_streak == 2
+    assert st.buckets(10, 3, now) == [0, 0, 3]
+
+
+def test_history(tmp_path):
+    h = History(tmp_path / "h.db")
+    st = SessionStats(profile="P")
+    st.record(CatchRecord(time.time(), True, 4))
+    h.add(st, "stopped by you", demo=True)
+    rows = h.sessions()
+    assert len(rows) == 1 and rows[0].demo
+    assert h.sessions(include_demo=False) == []
+    h.export_csv(rows, tmp_path / "out.csv")
+    assert "stopped by you" in (tmp_path / "out.csv").read_text()
+
+
+def test_hotkey_parse():
+    assert hotkeys.parse("F6") == (0, 0x75)
+    assert hotkeys.parse("Ctrl+Shift+K") == (hotkeys.MOD_CONTROL | hotkeys.MOD_SHIFT, ord("K"))

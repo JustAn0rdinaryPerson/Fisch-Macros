@@ -1,0 +1,41 @@
+"""Smoke test: the whole window builds, every page shows, modes and the demo run work."""
+import time
+
+
+def pump(app, seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        app.processEvents()
+        time.sleep(0.01)
+
+
+def test_window_smoke(home, qapp):
+    from fisch_macro.ui import theme
+    theme.load_fonts()
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.main_window import PAGES, MainWindow
+
+    ctx = AppContext()
+    w = MainWindow(ctx)
+    w.start()
+    for i in range(len(PAGES)):
+        w.full.show_page(i)
+        pump(qapp, 0.02)
+    ctx.controller.engine.speed = 200
+    ctx.controller.start()
+    pump(qapp, 1.0)
+    assert w.stack.currentIndex() == 1          # compact corner on start
+    ctx.controller.stop()
+    assert w.stack.currentIndex() == 0
+    assert len(ctx.history.sessions()) <= 1
+    for mode in ("fullscreen", "compact", "windowed"):
+        w.set_mode(mode)
+        pump(qapp, 0.05)
+        assert ctx.get("window.mode") == mode
+    ctx.set("general.theme", "shallow_water")
+    pump(qapp, 0.05)
+    ctx.set("rod.name", "Rapid Rod")
+    assert ctx.get("shake.timeout_s") == 15
+    ctx.set("rod.enchant", "Hasty")
+    assert ctx.get("shake.timeout_s") == 3
+    w.close()
