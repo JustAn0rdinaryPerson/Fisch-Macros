@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fisch macro compact corner mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#041a2e}
+a{color:#7ff0dc}a:hover{color:#b8fbef}
+button{font:inherit;cursor:pointer}
+h1,.fd{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:.2px}
+</style>
+</helmet>
+<div style="width: 360px; height: 520px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #e8f7ff; background: #041a2e; border: 1px solid #145079; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+  <div style="height: 30px; background: #021120; display: flex; align-items: center; padding: 0 10px; gap: 8px; font-size: 12px; color: #9cc7e0">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4fe3c8" stroke-width="2" aria-hidden="true"><path d="M3 12c4-6 10-6 14 0-4 6-10 6-14 0z"/><path d="M17 12l4-3v6z"/></svg>
+    <span class="fd" style="flex-grow: 1; color: #c6e2f2">Fisch Macro · top right</span>
+    <a href="Main.dc.html" aria-label="Expand to full window" style="color: #9cc7e0; text-decoration: none; font-size: 14px">⤢</a>
+  </div>
+  <svg width="100%" height="14" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true" style="display: block; background: #06243d"><path d="M0 9 Q25 3 50 9 T100 9 T150 9 T200 9 T250 9 T300 9 T350 9 T400 9" fill="none" stroke="#4fe3c8" stroke-opacity=".5" stroke-width="1.2"/></svg>
+  <div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; flex-grow: 1; position: relative; background: linear-gradient(180deg, #06243d 0%, #031628 100%)">
+    <div style="display: flex; gap: 10px; align-items: center">
+      <button onClick="{{ toggleRun }}" style="height: 44px; flex-grow: 1; border: none; border-radius: 8px; font-weight: 700; font-size: 15px; background: {{ runBg }}; color: #032033">{{ runLabel }}</button>
+      <button style="height: 44px; padding: 0 14px; border: 1px solid #1d6496; border-radius: 8px; background: transparent; color: #e8f7ff">Pause</button>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ chipBg }}; color: {{ chipFg }}">{{ stateLabel }}</span>
+      <span style="font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{ timer }}</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+        <div style="background: #0a3355; border: 1px solid #145079; border-radius: 12px; padding: 10px">
+          <div style="font-size: 11px; color: #9cc7e0">{{ s.label }}</div>
+          <div style="font-size: 20px; font-weight: 700">{{ s.value }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background: #0a3355; border: 1px solid #145079; border-radius: 12px; padding: 10px">
+      <div style="font-size: 11px; color: #9cc7e0; margin-bottom: 4px">Catches per 10 min</div>
+      <svg width="100%" height="60" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Line chart of catches, trending up">
+        <polyline fill="none" stroke="#4fe3c8" stroke-width="2" points="0,46 33,42 66,44 100,34 133,37 166,26 200,28 233,18 266,20 300,12"/>
+      </svg>
+    </div>
+    <div style="font-family: Consolas, monospace; font-size: 11px; color: #b7d8ea; display: flex; flex-direction: column; gap: 3px">
+            <span>14:52:21  Fish caught</span>
+      <span>14:52:23  Cast (hold 887 ms)</span>
+    </div>
+    <span style="flex-grow: 1"></span>
+    <svg width="100%" height="60" viewBox="0 0 360 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; opacity: .7"><g transform="translate(0 -10)"><path d="M20 70 C12 59.2 28 48.400000000000006 20 34" fill="none" stroke="#2f9e6e" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#ff7f6b" stroke-width="4" stroke-linecap="round"><path d="M60 66 V40"/><path d="M60 54 L50 42 V34"/><path d="M60 48 L70 38 V30"/><path d="M50 42 L44 36"/></g><path d="M110 66 L96 44 Q110 32 124 44 Z" fill="#ff9fb2" opacity=".85"/><path d="M250 70 C242 58.0 258 46.0 250 30" fill="none" stroke="#3fb87f" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#ff9fb2" stroke-width="4" stroke-linecap="round"><path d="M300 66 V40"/><path d="M300 54 L290 42 V34"/><path d="M300 48 L310 38 V30"/><path d="M290 42 L284 36"/></g><polygon points="200.0,56.0 201.8,60.6 206.7,60.8 202.9,63.9 204.1,68.7 200.0,66.0 195.9,68.7 197.1,63.9 193.3,60.8 198.2,60.6" fill="#ffd166"/><path d="M340 70 C332 61.0 348 52.0 340 40" fill="none" stroke="#2f9e6e" stroke-width="4" stroke-linecap="round"/><path d="M0 58 Q60 50 120 57 T240 56 T360 58 T480 55 T600 58 T720 55 T840 57 T900 56 V70 H0z" fill="#b8925a"/><path d="M0 64 Q80 60 160 64 T320 63 T480 65 T640 62 T800 64 T900 63 V70 H0z" fill="#9c7744"/></g></svg>
+    <div style="position: relative; font-size: 11px; color: #85b4d1; display: flex; justify-content: space-between"><span>Always on top · 90% opacity</span><span>F8 stop</span></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":520}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { running: true }; }
+  renderVals() {
+    const running = this.state.running;
+    return {
+      runLabel: running ? 'Stop' : 'Start', runBg: running ? '#ff9f6b' : '#4fe3c8',
+      stateLabel: running ? 'Reeling' : 'Idle', chipBg: running ? '#0f4c6e' : '#0d3a5e', chipFg: running ? '#7ff0dc' : '#9cc7e0',
+      timer: running ? '01:12:40' : '00:00:00',
+      toggleRun: () => this.setState({ running: !running }),
+      stats: [{ label: 'Fish caught', value: '142' }, { label: 'Success rate', value: '87%' }, { label: 'Catches / hour', value: '117' }, { label: 'Streak', value: '23' }]
+    };
+  }
+}
+</script>
+</body>
+</html>
