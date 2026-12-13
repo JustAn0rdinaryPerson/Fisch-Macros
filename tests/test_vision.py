@@ -1,77 +1,89 @@
 """Detection, reel control and the input guard, tested on drawn pictures (no game, no real input)."""
-import numpy as np
 import cv2
+import numpy as np
 
+import fakegame as fg
 from fisch_macro.core import vision, win32
+from fisch_macro.core.live_engine import reel_outcome
 from fisch_macro.core.reel import Pwm, ReelController
 
-BG = (120, 80, 30)          # sea blue-ish, BGR
-WHITE = (255, 255, 255)
-BAR = (240, 240, 240)
-FISH = vision.hex_to_bgr("#434B5B")
-
-
-def blank(w=1000, h=860):
-    img = np.zeros((h, w, 3), np.uint8)
-    img[:] = BG
-    return img
+SHAKE, FISH, TOL = "#3E445A", "#454958", 25
 
 
 def test_hex_to_bgr():
-    assert vision.hex_to_bgr("#434B5B") == (0x5B, 0x4B, 0x43)
+    assert vision.hex_to_bgr("#454958") == (0x58, 0x49, 0x45)
 
 
-def test_finds_round_shake_buttons_and_ignores_thin_streaks():
-    img = blank()
-    cv2.circle(img, (300, 200), 50, WHITE, -1)
-    cv2.circle(img, (700, 500), 45, WHITE, -1)
-    cv2.line(img, (50, 700), (900, 700), WHITE, 3)        # a thin white line, not a button
-    cv2.circle(img, (100, 100), 6, WHITE, -1)              # a speck, too small
-    found = vision.find_shake_buttons(img, "#FFFFFF", 20)
-    centers = sorted(b.center for b in found)
-    assert len(centers) == 2
-    assert abs(centers[0][0] - 300) <= 2 and abs(centers[0][1] - 200) <= 2
-    assert abs(centers[1][0] - 700) <= 2
+def test_finds_shake_buttons_anywhere():
+    img = fg.shake_button(fg.shake_button(fg.scene(), 1480, 460), 200, 900)
+    found = sorted(b.center for b in vision.find_shake_buttons(img, SHAKE, TOL))
+    assert len(found) == 2
+    assert abs(found[0][0] - 200) <= 3 and abs(found[0][1] - 900) <= 3
+    assert abs(found[1][0] - 1480) <= 3 and abs(found[1][1] - 460) <= 3
 
 
-def test_no_buttons_on_empty_water():
-    assert vision.find_shake_buttons(blank(), "#FFFFFF", 20) == []
+def test_shake_ignores_small_or_plain_dark_shapes():
+    img = fg.scene()
+    cv2.circle(img, (300, 300), 30, fg.SHAKE_FILL, -1)                  # too small (HUD icon size)
+    cv2.circle(img, (700, 300), 62, fg.SHAKE_FILL, -1)                  # no white ring or text
+    cv2.ellipse(img, (1200, 600), (70, 90), 0, 0, 360, fg.SHAKE_FILL, -1)   # too tall (the penguin pet)
+    assert vision.find_shake_buttons(img, SHAKE, TOL) == []
 
 
-def draw_reel(img, bar_left, bar_w, fish_x, y=760):
-    cv2.rectangle(img, (110, y - 15), (890, y + 15), (40, 40, 40), -1)              # track
-    cv2.rectangle(img, (bar_left, y - 15), (bar_left + bar_w, y + 15), BAR, -1)     # your bar
-    cv2.rectangle(img, (fish_x - 10, y - 12), (fish_x + 10, y + 12), FISH, -1)      # fish
-    return img
+def test_no_shake_buttons_on_empty_scene():
+    assert vision.find_shake_buttons(fg.scene(), SHAKE, TOL) == []
 
 
-def test_reel_fish_inside_bar():
-    r = vision.find_reel(draw_reel(blank(), 400, 234, 500), "#F0F0F0", "#434B5B", 20)
+def test_reel_fish_inside_white_bar():
+    r = vision.find_reel(fg.reel(fg.scene(), 851, 960), FISH, TOL)
     assert r and r.bar_found
-    assert abs(r.fish_x - 500) <= 1
-    assert abs(r.bar_left - 400) <= 2 and abs(r.bar_right - 634) <= 2
+    assert (r.track.left, r.track.right) == (571, 1349)
+    assert abs(r.fish_x - 960) <= 1
+    assert abs(r.bar_left - 851) <= 2 and abs(r.bar_right - 1069) <= 2
     assert r.fish_inside
+    assert abs(r.progress - 0.3) < 0.03
 
 
-def test_reel_fish_right_of_bar():
-    r = vision.find_reel(draw_reel(blank(), 200, 234, 800), "#F0F0F0", "#434B5B", 20)
+def test_reel_tinted_bar_and_fish_outside():
+    r = vision.find_reel(fg.reel(fg.scene(), 700, 1200, bar_color=fg.BROWN), FISH, TOL)
     assert r and r.bar_found and not r.fish_inside
     assert r.error() > 300
 
 
-def test_no_reel_when_nothing_on_screen():
-    assert vision.find_reel(blank(), "#F0F0F0", "#434B5B", 20) is None
+def test_reel_bar_at_the_end_needs_the_known_track():
+    first = vision.find_reel(fg.reel(fg.scene(), 851, 960), FISH, TOL)
+    img = fg.reel(fg.scene(), 571, 700, bar_w=389)       # bar covers the left end of the track
+    r = vision.find_reel(img, FISH, TOL, known=first.track)
+    assert r and r.bar_found and abs(r.bar_left - 571) <= 2
+
+
+def test_no_reel_without_the_fish_line():
+    img = fg.scene()
+    cv2.rectangle(img, (571, 909), (1348, 940), fg.TRACK, -1)      # a dark strip alone is not the reel
+    assert vision.find_reel(img, FISH, TOL) is None
+    assert vision.find_reel(fg.scene(), FISH, TOL) is None
 
 
 def test_reel_scales_with_resolution():
-    big = cv2.resize(draw_reel(blank(), 400, 234, 520), None, fx=1.333, fy=1.333, interpolation=cv2.INTER_NEAREST)
-    r = vision.find_reel(big, "#F0F0F0", "#434B5B", 20, scale=1.333)
+    big = cv2.resize(fg.reel(fg.scene(), 851, 900), None, fx=4 / 3, fy=4 / 3, interpolation=cv2.INTER_NEAREST)
+    r = vision.find_reel(big, FISH, TOL, scale=4 / 3)
     assert r and r.fish_inside
 
 
+def test_full_progress_bar_reads_as_full():
+    r = vision.find_reel(fg.reel(fg.scene(), 851, 960, progress=1.0), FISH, TOL)
+    assert r.progress is None or r.progress > 0.95
+
+
+def test_reel_outcome_from_progress():
+    assert reel_outcome([(9.0, 0.7), (9.5, 0.9), (10.0, 1.0)], 10.0) == (True, 1.0)
+    assert reel_outcome([(9.0, 0.3), (9.5, 0.2), (10.0, 0.1)], 10.0)[0] is False
+    assert reel_outcome([(1.0, 0.95), (9.5, 0.2)], 10.0)[0] is False      # an old high reading does not count
+
+
 def test_annotate_keeps_size():
-    img = draw_reel(blank(), 400, 234, 500)
-    out = vision.annotate(img, [vision.Box(1, 1, 50, 50)], vision.find_reel(img, "#F0F0F0", "#434B5B", 20))
+    img = fg.reel(fg.scene(), 851, 960)
+    out = vision.annotate(img, [vision.Box(1, 1, 50, 50)], vision.find_reel(img, FISH, TOL))
     assert out.shape == img.shape
 
 
@@ -85,7 +97,7 @@ def test_read_image_file_refuses_non_images(tmp_path):
     else:
         raise AssertionError("expected a ValueError")
     good = tmp_path / "ok.png"
-    good.write_bytes(cv2.imencode(".png", blank(20, 10))[1].tobytes())
+    good.write_bytes(cv2.imencode(".png", np.zeros((10, 20, 3), np.uint8))[1].tobytes())
     assert vision.read_image_file(str(good)).shape == (10, 20, 3)
 
 

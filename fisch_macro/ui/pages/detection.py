@@ -37,7 +37,7 @@ class Preview(QFrame):
             p.setPen(QColor(self.pal.faint))
             p.drawText(QRectF(16, 0, w - 32, h), Qt.AlignCenter | Qt.TextWordWrap,
                        "Press Test on screen with Roblox open, or Test a screenshot, to see what the macro finds. "
-                       "Shake buttons and your bar get a cyan box, the fish gets an orange ring.")
+                       "Shake buttons and your bar get a cyan box, the fish line gets an orange line.")
             return
         img = self.image.scaled(w - 8, h - 8, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         p.drawImage((w - img.width()) // 2, (h - img.height()) // 2, img)
@@ -96,9 +96,9 @@ class DetectionPage(Page):
     # ---------------------------------------------------------- testing
     def _detect(self, img, scale: float) -> None:
         get = self.ctx.get
-        tol = get("detection.tolerance")
-        buttons = vision.find_shake_buttons(img, get("detection.shake_color"), tol, scale)
-        reel = vision.find_reel(img, get("detection.bar_color"), get("detection.fish_color"), tol, scale)
+        tol = get("detection.color_tolerance")
+        buttons = vision.find_shake_buttons(img, get("detection.shake_button_color"), tol, scale)
+        reel = vision.find_reel(img, get("detection.fish_line_color"), tol, scale)
         self.preview.show_frame(vision.annotate(img, buttons, reel))
         parts = []
         if buttons:
@@ -109,10 +109,13 @@ class DetectionPage(Page):
                 parts.append(f"Reel minigame found: the fish is {where} your bar "
                              f"(bar {reel.bar_width} px wide).")
             else:
-                parts.append("Found the fish but not your bar. Check Reel bar color and Color tolerance.")
+                parts.append("Found the reel track and the fish line, but not your bar.")
+            if reel.progress is not None:
+                parts.append(f"Progress {round(reel.progress * 100)}%.")
         if not parts:
             parts.append("Nothing found. That is right while waiting for a bite. If a shake button or the "
-                         "reel bar was showing, check the colors and the capture region.")
+                         "reel was showing, try a higher Color tolerance, and check that Roblox runs at the "
+                         "Resolution preset you picked.")
         self.result.setText(" ".join(parts))
 
     def test_screen(self) -> None:

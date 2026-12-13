@@ -36,6 +36,17 @@ REEL_GONE_S = 0.6
 FOCUS_POLL_S = 0.25
 
 
+# The progress bar fills to the end on a catch; an escape drains it first.
+CAUGHT_PROGRESS = 0.75
+
+
+def reel_outcome(progress: list[tuple[float, float]], end: float, window_s: float = 1.5) -> tuple[bool, float]:
+    """(caught, peak progress) from the progress readings in the last moments of a reel."""
+    recent = [p for at, p in progress if at >= end - window_s]
+    peak = max(recent) if recent else 0.0
+    return peak >= CAUGHT_PROGRESS, peak
+
+
 class _Stopped(Exception):
     """The session was stopped."""
 
@@ -161,16 +172,19 @@ class LiveEngine(FishingEngine):
         self._last_frame = img
         return img, region, scale
 
-    def _cycle(self, grabber: Grabber, first: bool) -> None:
-        tol = self._p("detection", "tolerance", 20)
-        shake_color = self._p("detection", "shake_color", "#FFFFFF")
-        bar_color = self._p("detection", "bar_color", "#F0F0F0")
-        fish_color = self._p("detection", "fish_color", "#434B5B")
+    def _colors(self) -> tuple[int, str, str]:
+        d = self.profile.get("detection", {})
+        return (d.get("color_tolerance", 25), d.get("shake_button_color", "#3E445A"),
+                d.get("fish_line_color", "#454958"))
 
-        # If a reel or shake is already on screen (for example after a resume), pick it up there.
+    def _cycle(self, grabber: Grabber, first: bool) -> None:
+        tol, shake_color, fish_color = self._colors()
+
+        # If a reel is already on screen (for example after a resume), pick it up there.
         img, region, scale = self._frame(grabber)
-        if vision.find_reel(img, bar_color, fish_color, tol, scale):
-            self._reel(grabber, 0.0)
+        reel = vision.find_reel(img, fish_color, tol, scale)
+        if reel:
+            self._reel(grabber, 0.0, reel, region, scale)
             return
 
         # ---- cast
@@ -188,42 +202,43 @@ class LiveEngine(FishingEngine):
         log.info("Cast (held %d ms)", hold)
         self.activity.emit()
 
-        # ---- wait for a bite: the first shake button (or the reel bar) means a fish bit
+        # ---- wait for a bite: the first shake button, or the reel itself for rods that skip shaking
         self._go(MacroState.WAITING)
         max_wait = self._p("casting", "max_wait_s", 60)
         scan = self._p("shake", "scan_interval_ms", 50) / 1000
         start = time.monotonic()
-        bitten = False
-        while time.monotonic() - start < max_wait:
+        while True:
+            if time.monotonic() - start >= max_wait:
+                log.info("No bite after %d s, casting again", max_wait)
+                self.activity.emit()
+                return
             self._check()
             img, region, scale = self._frame(grabber)
-            if vision.find_shake_buttons(img, shake_color, tol, scale) or \
-                    vision.find_reel(img, bar_color, fish_color, tol, scale):
-                bitten = True
+            reel = vision.find_reel(img, fish_color, tol, scale)
+            if reel:
+                log.info("Bite, straight to reeling (no shake needed)")
+                self.activity.emit()
+                self._reel(grabber, 0.0, reel, region, scale)
+                return
+            if vision.find_shake_buttons(img, shake_color, tol, scale):
                 break
             self._sleep(scan)
-        if not bitten:
-            log.info("No bite after %d s, casting again", max_wait)
-            self.activity.emit()
-            return
 
         # ---- shake
         log.info("Bite detected, shaking")
         self.activity.emit()
-        shake_s, ok = self._shake(grabber)
-        if not ok:
+        shake_s, reel, region, scale = self._shake(grabber)
+        if reel is None:
             self._finish(False, "shake timeout", 0.0, shake_s)
             return
 
         # ---- reel
-        self._reel(grabber, shake_s)
+        self._reel(grabber, shake_s, reel, region, scale)
 
-    def _shake(self, grabber: Grabber) -> tuple[float, bool]:
+    def _shake(self, grabber: Grabber):
+        """Clicks shake buttons until the reel shows up. Returns (seconds, first reel reading or None, region, scale)."""
         self._go(MacroState.SHAKING)
-        tol = self._p("detection", "tolerance", 20)
-        shake_color = self._p("detection", "shake_color", "#FFFFFF")
-        bar_color = self._p("detection", "bar_color", "#F0F0F0")
-        fish_color = self._p("detection", "fish_color", "#434B5B")
+        tol, shake_color, fish_color = self._colors()
         timeout = self._p("shake", "timeout_s", 15)
         scan = self._p("shake", "scan_interval_ms", 50) / 1000
         delay = self._p("shake", "click_delay_ms", 30) / 1000
@@ -232,6 +247,7 @@ class LiveEngine(FishingEngine):
         clicks = 0
         last_click: tuple[int, int] | None = None
         nav_on = False
+        region, scale = None, 1.0
         try:
             if nav:
                 self.input.tap_key("backslash")   # turn on Roblox UI navigation
@@ -239,24 +255,22 @@ class LiveEngine(FishingEngine):
             while time.monotonic() - start < timeout:
                 self._check()
                 img, region, scale = self._frame(grabber)
-                if vision.find_reel(img, bar_color, fish_color, tol, scale):
+                reel = vision.find_reel(img, fish_color, tol, scale)
+                if reel:
                     log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
-                    return time.monotonic() - start, True
+                    return time.monotonic() - start, reel, region, scale
                 buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
                 if buttons:
+                    cx, cy = buttons[0].center
+                    point = (region[0] + cx, region[1] + cy)
+                    # A button still in the same place right after a click is the old one fading out.
+                    if last_click and abs(point[0] - last_click[0]) < 12 * scale and abs(point[1] - last_click[1]) < 12 * scale:
+                        last_click = None
+                        self._sleep(scan)
+                        continue
                     self._sleep(delay)
-                    if nav:
-                        sent = self.input.tap_key("enter")
-                    else:
-                        cx, cy = buttons[0].center
-                        point = (region[0] + cx, region[1] + cy)
-                        # The same button a moment later is usually the old one fading out; skip it once.
-                        if last_click and abs(point[0] - last_click[0]) < 8 and abs(point[1] - last_click[1]) < 8:
-                            last_click = None
-                            self._sleep(scan)
-                            continue
-                        sent = self.input.click_at(*point)
-                        last_click = point
+                    sent = self.input.tap_key("enter") if nav else self.input.click_at(*point)
+                    last_click = point
                     if sent:
                         clicks += 1
                         self.activity.emit()
@@ -265,21 +279,28 @@ class LiveEngine(FishingEngine):
             if nav_on:
                 self.input.tap_key("backslash")   # turn UI navigation back off
         log.debug("Shake gave up after %d clicks", clicks)
-        return time.monotonic() - start, False
+        return time.monotonic() - start, None, region, scale
 
-    def _reel(self, grabber: Grabber, shake_s: float) -> None:
+    def _reel(self, grabber: Grabber, shake_s: float, first: vision.ReelReading,
+              region: list[int], scale: float) -> None:
+        """Plays the reel minigame. Only the strip around the track is captured, which keeps it fast."""
         self._go(MacroState.REELING)
-        tol = self._p("detection", "tolerance", 20)
-        bar_color = self._p("detection", "bar_color", "#F0F0F0")
-        fish_color = self._p("detection", "fish_color", "#434B5B")
+        tol, _shake_color, fish_color = self._colors()
         timeout = self._p("reel", "timeout_s", 45)
         fps = max(15, min(144, self._p("detection", "fps", 60)))
-        _region, scale = watch_region(self._get)
         ctl = ReelController(self._p("reel", "controller", "proportional"), self._p("reel", "sensitivity", 0.5),
                              self._p("reel", "prediction", 0.2), self._p("reel", "dead_zone_px", 8), scale)
         pwm = Pwm()
+        # The track slides up a little as it appears, so leave room above and below it.
+        t = first.track
+        pad_x, above, below = int(40 * scale), int(120 * scale), int(140 * scale)
+        roi = [region[0] + max(0, t.left - pad_x), region[1] + max(0, t.top - above),
+               t.width + 2 * pad_x, t.bottom - t.top + above + below]
+        known = vision.Track(t.top - (roi[1] - region[1]), t.bottom - (roi[1] - region[1]),
+                             t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]))
         start = last_seen = last_t = time.monotonic()
         frames = inside = 0
+        progress: list[tuple[float, float]] = []   # (time, fill), None read as full (it is solid when done)
         try:
             while True:
                 self._check()
@@ -288,14 +309,17 @@ class LiveEngine(FishingEngine):
                     self.input.mouse_up()
                     self._finish(False, "reel timeout", now - start, shake_s)
                     return
-                img, _region, _scale = self._frame(grabber)
-                r = vision.find_reel(img, bar_color, fish_color, tol, scale)
+                img = grabber.grab(roi)
+                self._last_frame = img
+                r = vision.find_reel(img, fish_color, tol, scale, known)
                 if r is None:
                     self.input.mouse_up()
                     if now - last_seen >= REEL_GONE_S:
                         break
                 else:
                     last_seen = now
+                    known = r.track
+                    progress.append((now, 1.0 if r.progress is None else r.progress))
                     if r.bar_found:
                         frames += 1
                         inside += r.fish_inside
@@ -308,11 +332,9 @@ class LiveEngine(FishingEngine):
         finally:
             self.input.mouse_up()
         reel_s = last_seen - start
-        # The game fills progress while the fish is in your bar and drains it otherwise, so a reel
-        # that kept the fish inside most of the time almost always ends in a catch.
-        share = inside / frames if frames else 0.0
-        ok = frames > 0 and share >= 0.5
-        log.debug("Fish was inside the bar %.0f%% of the time", share * 100)
+        ok, peak = reel_outcome(progress, last_seen)
+        log.debug("Progress peaked at %.0f%% near the end; fish inside the bar %d of %d frames",
+                  peak * 100, inside, frames)
         self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s)
 
     def _finish(self, ok: bool, reason: str, reel_s: float, shake_s: float) -> None:

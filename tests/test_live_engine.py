@@ -1,23 +1,21 @@
 """The real engine's loop, run against a scripted fake screen and a fake mouse."""
 import time
 
-import cv2
-import numpy as np
-
+import fakegame as fg
 from fisch_macro.core import live_engine, win32
 from fisch_macro.core.state import MacroState
 
-FISH = (0x5B, 0x4B, 0x43)
 
-
-def frame(kind, fish_x=500):
-    img = np.zeros((860, 1000, 3), np.uint8)
-    img[:] = (120, 80, 30)
+def frame(kind):
+    img = fg.scene()
     if kind == "shake":
-        cv2.circle(img, (300, 200), 50, (255, 255, 255), -1)
+        fg.shake_button(img, 300, 200)
     elif kind == "reel":
-        cv2.rectangle(img, (400, 745), (634, 775), (240, 240, 240), -1)
-        cv2.rectangle(img, (fish_x - 10, 748), (fish_x + 10, 772), FISH, -1)
+        fg.reel(img, 851, 960, progress=0.6)
+    elif kind == "reel_done":
+        fg.reel(img, 851, 960, progress=1.0)
+    elif kind == "reel_lost":
+        fg.reel(img, 851, 1250, progress=0.1)
     return img
 
 
@@ -29,10 +27,13 @@ class FakeGrabber:
 
     def grab(self, region):
         t = time.monotonic() - self.t0
+        img = frame("none")
         for until, kind in self.script:
             if t < until:
-                return frame(kind)
-        return frame("none")
+                img = frame(kind)
+                break
+        x, y, w, h = region
+        return img[y:y + h, x:x + w]
 
     def close(self):
         pass
@@ -79,9 +80,8 @@ PROFILE = {
     "shake": {"mode": "click", "scan_interval_ms": 20, "click_delay_ms": 0, "timeout_s": 3},
     "reel": {"controller": "proportional", "sensitivity": 0.5, "prediction": 0.2, "dead_zone_px": 8, "timeout_s": 5},
     "detection": {"resolution": "1920x1080", "custom_width": 1920, "custom_height": 1080, "display_scale": "100",
-                  "region": [460, 140, 1000, 860], "follow_window": False, "shake_color": "#FFFFFF",
-                  "bar_color": "#F0F0F0", "fish_color": "#434B5B", "tolerance": 20, "fps": 60,
-                  "debug_screenshots": False},
+                  "region": [0, 0, 0, 0], "follow_window": False, "shake_button_color": "#3E445A",
+                  "fish_line_color": "#454958", "color_tolerance": 25, "fps": 60, "debug_screenshots": False},
 }
 
 
@@ -108,13 +108,21 @@ def run_engine(monkeypatch, script, focused=True, seconds=3.0):
 
 
 def test_full_catch(monkeypatch):
-    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (0.6, "shake"), (1.4, "reel")])
+    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (0.6, "shake"), (1.2, "reel"),
+                                                    (1.6, "reel_done")])
     assert catches and catches[0].ok
     assert states[:4] == [MacroState.CASTING, MacroState.WAITING, MacroState.SHAKING, MacroState.REELING]
     clicks = [e for e in eng.input.events if e[0] == "click"]
-    assert clicks and clicks[0][1:] == (460 + 300, 140 + 200)   # screen position = region origin + button
+    assert clicks and clicks[0][1:] == (300, 200)
     assert eng.input.events[0] == "down"                         # the cast
     assert not eng.input.mouse_held                              # always let go at the end
+
+
+def test_rod_that_skips_shaking_and_a_fish_that_escapes(monkeypatch):
+    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel"), (1.5, "reel_lost")])
+    assert catches and not catches[0].ok and catches[0].reason == "fish escaped"
+    assert MacroState.SHAKING not in states
+    assert not [e for e in eng.input.events if e[0] == "click"]
 
 
 def test_no_input_without_roblox_focus(monkeypatch):

@@ -234,7 +234,7 @@
         {
           "key": "region", "name": "Capture region", "type": "region", "default": [0, 0, 0, 0],
           "summary": "The exact area of the screen the macro watches: x, y, width, height.",
-          "details": "Use Pick region on screen and drag a box over the shake and reel area. Smaller regions are faster. All zeros means the default area for your resolution is used. A region you pick is kept exactly as drawn."
+          "details": "All zeros (the default) watches the whole game, which is what you want: shake buttons can pop up anywhere on screen. Only pick a region if something outside the game keeps confusing detection, and make sure it covers the whole Roblox window. A region you pick is kept exactly as drawn."
         },
         {
           "key": "follow_window", "name": "Follow the Roblox window", "type": "bool", "default": true,
@@ -242,24 +242,19 @@
           "details": "Useful when Roblox runs in a window instead of full screen, or on a second monitor. The default area is fitted to the game part of the window each time the macro looks. A region you picked yourself is always kept exactly as drawn. Turn this off to use the Resolution preset instead."
         },
         {
-          "key": "shake_color", "name": "Shake button color", "type": "color", "default": "#FFFFFF",
-          "summary": "The color the macro looks for to find shake buttons.",
-          "details": "Only change it if a game update or a rod skin changes how the button looks."
+          "key": "shake_button_color", "name": "Shake button color", "type": "color", "default": "#3E445A",
+          "summary": "The dark blue-gray fill of the round SHAKE buttons.",
+          "details": "Measured from the game at 1920 x 1080. The buttons are see-through, so the color shifts a little over snow, water or wood, which Color tolerance allows for. Only change it if a game update changes how the buttons look."
         },
         {
-          "key": "bar_color", "name": "Reel bar color", "type": "color", "default": "#F0F0F0",
-          "summary": "The color of your bar in the reel minigame.",
-          "details": "If the macro cannot find your bar, pick its color from a screenshot of the reel minigame."
+          "key": "fish_line_color", "name": "Fish line color", "type": "color", "default": "#454958",
+          "summary": "The thin dark line in the reel minigame that shows where the fish is.",
+          "details": "Your bar has to follow this line. Your own bar is found by its shape, because the game tints it white, brown, green, red or purple depending on the fish and your rod, so it has no color setting."
         },
         {
-          "key": "fish_color", "name": "Fish marker color", "type": "color", "default": "#434B5B",
-          "summary": "The color of the fish icon the bar has to follow.",
-          "details": "If the macro cannot find the fish, pick its color from a screenshot of the reel minigame."
-        },
-        {
-          "key": "tolerance", "name": "Color tolerance", "type": "int", "default": 20, "min": 0, "max": 100, "step": 1,
-          "summary": "How close a pixel must be to the chosen color to count.",
-          "details": "Raise it if detection misses things in different lighting. Lower it if it detects the wrong objects."
+          "key": "color_tolerance", "name": "Color tolerance", "type": "int", "default": 25, "min": 0, "max": 100, "step": 1,
+          "summary": "How close a pixel must be to the chosen colors to count.",
+          "details": "Raise it if Test on screen misses shake buttons or the fish line in some places, for example in bright snow. Lower it if it finds things that are not there."
         },
         {
           "key": "fps", "name": "Capture rate", "type": "int", "default": 60, "min": 15, "max": 144, "step": 1, "unit": "fps",

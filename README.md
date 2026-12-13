@@ -2,7 +2,7 @@
 
 An open source Windows desktop app that automates the fishing loop in the Roblox game Fisch (cast, shake, reel) by reading the screen and sending mouse and keyboard input. It comes with a full stats dashboard and settings you can change in the app or by hand in a settings file.
 
-> **Status:** v0.2, first version of the real fishing loop. Detection colors and sizes are starting values that still need tuning against the live game, so test with **Detection > Test on screen** first. Set **General > Fishing mode** to **Demo** to try the app without the game. The plan lives in [`docs/design.md`](docs/design.md).
+> **Status:** v0.2, first version of the real fishing loop. Detection is tuned on recordings of the game at 1920x1080 (shake buttons, the reel track, your bar in any tint, the fish line and the progress bar) but has not yet run live, so try **Detection > Test on screen** first. Set **General > Fishing mode** to **Demo** to try the app without the game. The plan lives in [`docs/design.md`](docs/design.md).
 
 > **Ban risk:** Roblox's Terms of Use prohibit automation. Any account that runs a macro risks a ban. Use it at your own risk.
 
@@ -24,6 +24,7 @@ Developers: `pip install --require-hashes -r requirements-dev.lock`, then `pytho
 **Version 1: fishing only**
 
 - Casts, answers shake prompts (click or keyboard navigation), and plays the reel minigame with a tunable controller.
+- Rods that skip shaking (instant lure) go straight from the bite to reeling. Catches and escapes are told apart by the progress bar under the reel.
 - Input only goes out while the macro is running, not paused, and **Roblox is the focused window** (checked right before every click). If you click away, it pauses and lets go of the mouse.
 - **Test detection** on the Detection page: take one picture of the screen, or load a screenshot you saved, and see what the macro finds.
 - **Follow the Roblox window**: in windowed Roblox the watched area is fitted to the game window automatically.

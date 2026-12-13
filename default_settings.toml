@@ -283,9 +283,10 @@ custom_height = 1080
 display_scale = "100"
 
 # Capture region: The exact area of the screen the macro watches: x, y, width,
-# height. Use Pick region on screen and drag a box over the shake and reel
-# area. Smaller regions are faster. All zeros means the default area for your
-# resolution is used. A region you pick is kept exactly as drawn.
+# height. All zeros (the default) watches the whole game, which is what you
+# want: shake buttons can pop up anywhere on screen. Only pick a region if
+# something outside the game keeps confusing detection, and make sure it
+# covers the whole Roblox window. A region you pick is kept exactly as drawn.
 # Default [0, 0, 0, 0].
 region = [0, 0, 0, 0]
 
@@ -298,27 +299,26 @@ region = [0, 0, 0, 0]
 # Default true. true or false.
 follow_window = true
 
-# Shake button color: The color the macro looks for to find shake buttons.
-# Only change it if a game update or a rod skin changes how the button looks.
-# Default "#FFFFFF".
-shake_color = "#FFFFFF"
+# Shake button color: The dark blue-gray fill of the round SHAKE buttons.
+# Measured from the game at 1920 x 1080. The buttons are see-through, so the
+# color shifts a little over snow, water or wood, which Color tolerance allows
+# for. Only change it if a game update changes how the buttons look.
+# Default "#3E445A".
+shake_button_color = "#3E445A"
 
-# Reel bar color: The color of your bar in the reel minigame. If the macro
-# cannot find your bar, pick its color from a screenshot of the reel minigame.
-# Default "#F0F0F0".
-bar_color = "#F0F0F0"
+# Fish line color: The thin dark line in the reel minigame that shows where
+# the fish is. Your bar has to follow this line. Your own bar is found by its
+# shape, because the game tints it white, brown, green, red or purple
+# depending on the fish and your rod, so it has no color setting.
+# Default "#454958".
+fish_line_color = "#454958"
 
-# Fish marker color: The color of the fish icon the bar has to follow. If the
-# macro cannot find the fish, pick its color from a screenshot of the reel
-# minigame.
-# Default "#434B5B".
-fish_color = "#434B5B"
-
-# Color tolerance: How close a pixel must be to the chosen color to count.
-# Raise it if detection misses things in different lighting. Lower it if it
-# detects the wrong objects.
-# Default 20. Range 0 to 100.
-tolerance = 20
+# Color tolerance: How close a pixel must be to the chosen colors to count.
+# Raise it if Test on screen misses shake buttons or the fish line in some
+# places, for example in bright snow. Lower it if it finds things that are not
+# there.
+# Default 25. Range 0 to 100.
+color_tolerance = 25
 
 # Capture rate: How many times per second the macro takes a screenshot. Higher
 # reacts faster in the reel minigame but uses more CPU. Lower it if the game

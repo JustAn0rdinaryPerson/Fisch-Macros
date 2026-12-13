@@ -9,9 +9,10 @@ from typing import Callable
 
 BASE_W, BASE_H = 1920, 1080
 
-# Starting guess for where the shake buttons and reel bar appear at 1920x1080.
-# Tuned once the real fishing loop is built.
-DEFAULT_REGION = (460, 140, 1000, 860)
+# The area watched by default: the whole game. Shake buttons can pop up
+# anywhere on screen; the reel only needs the strip around its track, which
+# the engine crops to once the reel is found.
+DEFAULT_REGION = (0, 0, BASE_W, BASE_H)
 
 
 def screen_size(get: Callable[[str], object]) -> tuple[int, int]:
