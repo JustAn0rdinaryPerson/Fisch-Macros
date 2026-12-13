@@ -194,6 +194,7 @@ class FullView(QWidget):
         lay.addWidget(self.top)
         lay.addWidget(WaveLine(pal))
         self.banner = label("", "Banner", wrap=True)
+        self.banner.setTextFormat(Qt.PlainText)  # shows text from the settings file, so never as HTML
         self.banner.hide()
         lay.addWidget(self.banner)
         body = QHBoxLayout()

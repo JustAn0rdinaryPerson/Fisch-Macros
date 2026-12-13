@@ -17,7 +17,7 @@ You need Windows and [Python 3.10 or newer](https://www.python.org/downloads/) (
 
 To make a standalone `.exe`, double-click **`build.bat`**. It creates `dist\FischMacro\FischMacro.exe`; share the whole `dist\FischMacro` folder. Every push to GitHub also builds the exe in GitHub Actions, so anyone can check that a release matches the source.
 
-Developers: `pip install -r requirements-dev.txt`, then `python -m fisch_macro` to run and `python -m pytest` to test.
+Developers: `pip install --require-hashes -r requirements-dev.lock`, then `python -m fisch_macro` to run and `python -m pytest` to test.
 
 ## What it does
 
@@ -75,6 +75,15 @@ The real fishing engine will subclass `FishingEngine` in `core/engine.py`; nothi
 ## Privacy
 
 No telemetry, no accounts, no network calls. The repo contains no personal data, file paths, screenshots of anyone's game, or webhook URLs.
+
+## Security
+
+- The app never downloads or runs code. It does not use `eval`, `exec`, `pickle` or YAML, and the settings file is plain TOML read as data only, so a bad or shared settings file can at worst reset a value to its default.
+- The only program it starts is Windows Notepad (by its full path) when you click "Open settings file". Links in the app only open the official Fisch Wiki or this repo.
+- Global hotkeys use Windows `RegisterHotKey`, which only reports the keys you set. The app does not record any other keys.
+- Every Python package is pinned to an exact version and file hash (`requirements.lock`, `requirements-dev.lock`), so `run.bat`, `build.bat` and CI refuse a tampered download.
+- CI only has read access to the repo, and its GitHub Actions are pinned to exact commits.
+- Only download the app from this repo's Actions or Releases page. The `.exe` is not code-signed, so Windows SmartScreen may warn the first time.
 
 ## Credits
 

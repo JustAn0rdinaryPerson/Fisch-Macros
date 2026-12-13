@@ -97,9 +97,15 @@ class History:
             for r in rows:
                 w.writerow([time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(r.started_at)),
                             time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(r.ended_at)),
-                            round(r.active_s / 60, 1), r.profile, r.rod, r.caught, r.failed,
+                            round(r.active_s / 60, 1), _cell(r.profile), _cell(r.rod), r.caught, r.failed,
                             round(r.success_rate, 3), round(r.per_hour, 1), r.best_streak,
-                            round(r.avg_reel_s, 2), r.stop_reason, int(r.demo)])
+                            round(r.avg_reel_s, 2), _cell(r.stop_reason), int(r.demo)])
 
     def close(self) -> None:
         self.db.close()
+
+
+def _cell(text: str) -> str:
+    """Stops Excel from treating a text cell as a formula when the CSV is opened (CSV injection)."""
+    text = str(text)
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text

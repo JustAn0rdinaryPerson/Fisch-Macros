@@ -21,6 +21,8 @@ from tomlkit.exceptions import ParseError
 from fisch_macro.settings import generate, schema
 
 PROFILE_NAME = re.compile(r"^[A-Za-z0-9 _\-'()]{1,40}$")
+NOT_NAME_CHARS = re.compile(r"[^A-Za-z0-9 _\-'()]")
+MAX_IMPORT_BYTES = 1_000_000  # a real profile export is a few KB
 
 
 @dataclass
@@ -221,9 +223,16 @@ class SettingsStore:
 
     def import_profile(self, source: Path) -> list[str]:
         """Imports every profile found in a file; renames clashes. Returns the new names."""
-        plain = tomlkit.parse(Path(source).read_text(encoding="utf-8")).unwrap()
+        source = Path(source)
+        if source.stat().st_size > MAX_IMPORT_BYTES:
+            raise ValueError("That file is too big to be a profile export.")
+        plain = tomlkit.parse(source.read_text(encoding="utf-8-sig")).unwrap()
         added = []
-        for name, prof in (plain.get("profiles") or {}).items():
+        for raw_name, prof in (plain.get("profiles") or {}).items():
+            if not isinstance(prof, dict):
+                continue
+            # A shared file may come from anyone, so its profile names get the same rules as names typed in the app.
+            name = NOT_NAME_CHARS.sub("", str(raw_name)).strip()[:30] or "Imported"
             warnings: list[str] = []
             values = {g.key: _read_group(g, prof.get(g.key, {}), g.key, warnings)
                       for g in schema.groups() if g.scope == "profile"}

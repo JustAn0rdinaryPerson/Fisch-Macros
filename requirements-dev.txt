@@ -1,3 +1,6 @@
+# Top-level packages. Installs use requirements-dev.lock, which pins every package (including
+# the ones these pull in) to an exact version and file hash. After changing this file run:
+#   uv pip compile requirements-dev.txt --generate-hashes --universal --python-version 3.10 -o requirements-dev.lock
 -r requirements.txt
 pytest==9.2.0
 pyinstaller==6.22.3
