@@ -214,6 +214,38 @@
       ]
     },
     {
+      "key": "learning",
+      "title": "Self-tuning",
+      "scope": "profile",
+      "page": "fishing",
+      "intro": "The macro watches its own mistakes and slowly dials in the reel and cast for this rod.",
+      "settings": [
+        {
+          "key": "mode", "name": "Self-tuning", "type": "choice", "default": "learn",
+          "options": [["learn", "Learn and use"], ["locked", "Use, but stop changing"], ["off", "Off"]],
+          "summary": "Lets the macro fine-tune the reel and Perfect cast for this rod as it fishes.",
+          "details": "While fishing, the macro notes its mistakes: the bar overshooting the fish, reacting too slowly when the fish darts away, twitching while already on the fish, or a cast that was not Perfect. After each catch it nudges the settings a small step to fix the most common mistake. Calm, fast and jumpy fish each get their own values. Changes always stay within safe limits around your own settings (half to double), and if catches get worse it goes back to the best values it has seen. Learn and use keeps learning. Use, but stop changing keeps what it has learned without changing it further, which is good once the rod is dialed in. Off ignores everything learned and uses your settings exactly. Your settings on this page are never overwritten: the learned values sit on top and can be reset any time."
+        },
+        {
+          "key": "speed", "name": "Learning speed", "type": "choice", "default": "normal",
+          "options": [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]],
+          "summary": "How big each self-tuning step is.",
+          "details": "Slow changes a setting by about 3% after a mistake, Normal about 6% and Fast about 12%. Faster dials a rod in sooner but can swing back and forth more. Calibration always uses the fast speed. A lost fish counts double."
+        },
+        {
+          "key": "read_fish_names", "name": "Read fish names", "type": "bool", "default": true,
+          "summary": "Reads the fish's name and weight from the catch message after each catch.",
+          "details": "Uses the text reader built into Windows 10 and 11, on your PC only, with nothing sent anywhere. The names fill the Fish by rod table in History and let the macro learn how each fish behaves with each rod. Needs a Windows display language with text recognition (English has it). Turn it off to save a moment after each catch."
+        },
+        {
+          "key": "calibration_catches", "name": "Calibration catches", "type": "int", "default": 5,
+          "min": 2, "max": 30, "step": 1, "unit": "fish",
+          "summary": "How many fish the calibration run catches before it stops.",
+          "details": "Calibrate (the button above these settings) fishes this many catches with your rod, measures the shake button, fish line and Perfect cast colors where you fish, and learns fast. Then it saves the measured colors to this profile and stops. More catches give steadier numbers."
+        }
+      ]
+    },
+    {
       "key": "detection",
       "title": "Detection",
       "scope": "profile",

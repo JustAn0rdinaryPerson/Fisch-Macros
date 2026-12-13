@@ -8,6 +8,7 @@ from PySide6.QtCore import QFileSystemWatcher, QObject, QTimer, Signal
 
 from fisch_macro import paths
 from fisch_macro.core import logbus, rods
+from fisch_macro.core.tuning import LearningStore, RodTuner
 from fisch_macro.core.engine import DemoEngine, FishingEngine, SessionController
 from fisch_macro.core.history import History
 from fisch_macro.core.hotkeys import GlobalHotkeys
@@ -25,6 +26,7 @@ class AppContext(QObject):
     palette_changed = Signal(object)
     settings_problem = Signal(str)          # empty string clears the banner
     history_changed = Signal()
+    learned_changed = Signal()              # the self-tuning values changed (a catch, reset, calibration)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -35,7 +37,11 @@ class AppContext(QObject):
         result = self.store.load()
         logbus.setup(self.bus, self.store.get("general.log_level"))
         self.history = History(paths.history_file())
+        self.learning = LearningStore(paths.learned_file())
         self.controller = SessionController(self._make_engine(), self.active_profile, self)
+        self.controller.make_tuner = self._make_tuner
+        self.controller.catch_recorded.connect(self._catch_recorded)
+        self.controller.calibration_ended.connect(self._calibration_ended)
         self._pending_engine = False
         self.controller.session_ended.connect(self._session_ended)
         self.controller.running_changed.connect(self._running_changed)
@@ -70,6 +76,53 @@ class AppContext(QObject):
             self.controller.set_engine(engine)
             log.info("Fishing mode: %s", "demo (no input is sent)" if engine.demo else "real fishing")
         self.controller.stats_changed.emit()
+
+    def _make_tuner(self, name: str, profile: dict, calibrating: bool):
+        if self.controller.engine.demo:
+            return None     # demo catches are made up, so nothing is learned from them
+        return RodTuner(self.learning, name, profile, calibrating)
+
+    def current_tuning(self):
+        """The learned values for the active profile's rod and enchants, or None if nothing yet."""
+        from fisch_macro.core.tuning import combo_key
+        return self.learning.peek(self.store.active_profile, combo_key(self.store.profile_values()))
+
+    def calibrate(self) -> None:
+        """Starts a calibration run: a short session that measures colors and learns fast."""
+        if self.controller.running:
+            return
+        if self.controller.engine.demo:
+            log.warning("Calibration needs Real fishing. Switch Fishing mode in General settings.")
+            return
+        self.controller.start(calibrate=True)
+
+    def reset_learning(self) -> None:
+        from fisch_macro.core.tuning import combo_key
+        self.learning.reset(self.store.active_profile, combo_key(self.store.profile_values()))
+        log.info("Forgot everything learned for %s on profile \"%s\"", self.get("rod.name"), self.store.active_profile)
+        self.learned_changed.emit()
+
+    def _catch_recorded(self, rec) -> None:
+        name, profile = self.controller.stats.profile, self.controller.profile
+        r = profile.get("rod", {})
+        enchants = " + ".join(e for e in (r.get("enchant", ""), r.get("secondary_enchant", "")) if e)
+        self.history.add_catch(rec, name, r.get("name", ""), enchants, self.controller.engine.demo)
+        self.history_changed.emit()
+        self.learned_changed.emit()
+
+    def _calibration_ended(self, tuner, complete: bool) -> None:
+        if not complete:
+            log.info("Calibration stopped early, so no colors were saved. What it learned so far is kept.")
+            self.learned_changed.emit()
+            return
+        colors = tuner.finish_calibration()
+        if colors and tuner.profile_name == self.store.active_profile:
+            self.store.set_many(colors)
+            self.values_reloaded.emit()
+        for path, value in colors.items():
+            log.info("Calibration measured %s: %s", schema.setting(path).name, value)
+        log.info("Calibration finished. Press Start to fish; the macro keeps fine-tuning as it goes.")
+        self.learned_changed.emit()
 
     def get(self, path: str):
         return self.store.get(path)
@@ -189,4 +242,5 @@ class AppContext(QObject):
         if self.controller.running:
             self.controller.stop("app closed")
         self.hotkeys.unregister_all()
+        self.learning.flush()
         self.history.close()

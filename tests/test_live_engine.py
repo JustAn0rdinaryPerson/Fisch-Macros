@@ -88,6 +88,7 @@ PROFILE = {
     "detection": {"resolution": "1920x1080", "custom_width": 1920, "custom_height": 1080, "display_scale": "100",
                   "region": [0, 0, 0, 0], "follow_window": False, "shake_button_color": "#3E445A",
                   "fish_line_color": "#454958", "color_tolerance": 25, "fps": 60, "debug_screenshots": False},
+    "learning": {"mode": "learn", "read_fish_names": False},
 }
 
 
@@ -182,3 +183,29 @@ def test_click_shake_falls_back_to_keyboard_when_the_circle_is_lost(monkeypatch)
     assert catches and catches[0].ok
     keys = [e[1] for e in eng.input.events if e[0] == "key"]
     assert "enter" in keys and keys[0] == "backslash" and keys[-1] == "backslash"
+
+
+def test_reel_is_watched_and_learned_from(monkeypatch, tmp_path):
+    from fisch_macro.core.tuning import LearningStore, RodTuner
+    store = LearningStore(tmp_path / "learned.json")
+    seen = {}
+    real = RodTuner.learn_reel
+
+    def spy(self, rep, caught):
+        seen["rep"], seen["caught"] = rep, caught
+        return real(self, rep, caught)
+
+    monkeypatch.setattr(RodTuner, "learn_reel", spy)
+    tuner = RodTuner(store, "Main", dict(PROFILE, rod={"name": "Flimsy Rod"}))
+    orig = live_engine.LiveEngine.configure
+
+    def configure(self, profile):
+        orig(self, profile)
+        self.tuner = tuner
+
+    monkeypatch.setattr(live_engine.LiveEngine, "configure", configure)
+    _eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.6, "reel"), (2.0, "reel_done")], seconds=4)
+    assert catches and catches[0].ok
+    assert seen["caught"] and seen["rep"].frames > 10
+    assert catches[0].kind == "calm" and catches[0].mistakes == {"overshoot": 0, "too slow": 0}
+    assert seen["rep"].bar_frac > 0.2

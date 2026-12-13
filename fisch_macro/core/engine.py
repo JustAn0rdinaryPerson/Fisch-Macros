@@ -21,6 +21,9 @@ from fisch_macro.core.stats import CatchRecord, SessionStats
 
 log = logging.getLogger("fisch_macro")
 
+# Made-up names so the demo fills the Fish by rod table. Not real fish from the game.
+DEMO_FISH = ("Demo Minnow", "Demo Perch", "Demo Pike", "Demo Eel", "Demo Sunfish")
+
 
 class FishingEngine(QObject):
     """Base class for anything that runs the fishing loop."""
@@ -31,6 +34,7 @@ class FishingEngine(QObject):
     focus_lost = Signal()               # Roblox stopped being the focused window
 
     demo = False
+    tuner = None                        # RodTuner with this rod's learned values, or None
 
     def configure(self, profile: dict) -> None:
         self.profile = profile
@@ -120,7 +124,10 @@ class DemoEngine(FishingEngine):
             self._go(MacroState.CASTING, p.get("casting", {}).get("delay_before_ms", 1500))
 
     def _finish(self, ok: bool, reason: str, reel_s: float) -> None:
-        rec = CatchRecord(time.time(), ok, reel_s=reel_s, shake_s=self._shake_s, reason=reason)
+        fish = random.choice(DEMO_FISH) if reason != "shake timeout" else ""
+        rec = CatchRecord(time.time(), ok, reel_s=reel_s, shake_s=self._shake_s, reason=reason,
+                          fish=fish if ok else "", kg=round(random.uniform(0.5, 40), 1) if ok else None,
+                          kind=random.choice(("calm", "calm", "fast", "erratic")) if fish else "")
         if ok:
             log.info("Reel complete, fish caught (%.1f s)", reel_s)
         else:
@@ -138,11 +145,16 @@ class SessionController(QObject):
     stats_changed = Signal()
     tick = Signal(float)                # active seconds
     session_ended = Signal(object, str)  # SessionStats, stop reason
+    catch_recorded = Signal(object)      # CatchRecord, after the session stats took it
+    calibration_ended = Signal(object, bool)   # RodTuner, finished all its catches
 
     def __init__(self, engine: FishingEngine, get_profile, parent=None):
         super().__init__(parent)
         self.engine: FishingEngine | None = None
         self.get_profile = get_profile   # callable -> (profile name, profile values)
+        self.make_tuner = None           # callable (name, profile, calibrating) -> RodTuner, set by the app
+        self.tuner = None
+        self.calibrating = False
         self.stats = SessionStats()
         self.running = False
         self.paused = False
@@ -178,11 +190,14 @@ class SessionController(QObject):
     def toggle(self) -> None:
         self.stop("stopped by you") if self.running else self.start()
 
-    def start(self) -> None:
+    def start(self, calibrate: bool = False) -> None:
         if self.running:
             return
         name, profile = self.get_profile()
         self.profile = profile
+        self.calibrating = calibrate
+        self.tuner = self.make_tuner(name, profile, calibrate) if self.make_tuner else None
+        self.engine.tuner = self.tuner
         self.stats = SessionStats(profile=name, rod=profile.get("rod", {}).get("name", ""))
         self.stats.resume_clock()
         self.engine.configure(profile)
@@ -190,7 +205,11 @@ class SessionController(QObject):
         self._last_activity = time.time()
         self._schedule_break()
         self._clock.start()
-        log.info("Session started with profile \"%s\"", name)
+        if calibrate:
+            log.info("Calibration started with profile \"%s\": fishing %d catches to measure colors and "
+                     "learn this rod quickly", name, self._calibration_target())
+        else:
+            log.info("Session started with profile \"%s\"", name)
         self.running_changed.emit(True)
         self.stats_changed.emit()
         self.engine.start()
@@ -206,6 +225,9 @@ class SessionController(QObject):
         self._break_until = None
         self._set_state(MacroState.IDLE)
         log.info("Session stopped: %s", reason)
+        if self.calibrating and self.tuner is not None:
+            self.calibration_ended.emit(self.tuner, self.stats.caught >= self._calibration_target())
+        self.calibrating = False
         self.running_changed.emit(False)
         self.session_ended.emit(self.stats, reason)
 
@@ -260,10 +282,17 @@ class SessionController(QObject):
     def _on_activity(self) -> None:
         self._last_activity = time.time()
 
+    def _calibration_target(self) -> int:
+        return int(self.profile.get("learning", {}).get("calibration_catches", 5))
+
     def _on_catch(self, rec: CatchRecord) -> None:
         self.stats.record(rec)
         self._last_activity = time.time()
         self.stats_changed.emit()
+        self.catch_recorded.emit(rec)
+        if self.calibrating and self.stats.caught >= self._calibration_target():
+            self.stop("calibration finished")
+            return
         safety = self.profile.get("safety", {})
         limit = safety.get("stop_after_catches", 0)
         if limit and self.stats.caught >= limit:

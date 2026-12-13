@@ -394,6 +394,7 @@ class PowerBar:
     bottom: int     # bottom of the bar (exclusive)
     fill: float     # 0 to 1, how far the white fill has risen
     green: bool     # the fill has reached the green zone, or the whole bar has turned green
+    zone_color: tuple[int, int, int] | None = None   # (r, g, b) of the Perfect zone, for calibration
 
     @property
     def perfect(self) -> bool:
@@ -451,7 +452,8 @@ def find_power_bar(img: np.ndarray, color: str = "#81FF75", tolerance: int = 25,
             if not 120 * scale <= length <= 450 * scale:
                 continue
             touching = wy <= gy + gh + 3 * scale
-            bar = PowerBar(x0 + gx + gw // 2, y0 + gy, y0 + wy + wh, min(1.0, wh / length), touching)
+            bar = PowerBar(x0 + gx + gw // 2, y0 + gy, y0 + wy + wh, min(1.0, wh / length), touching,
+                           _median_rgb(mid[gy:gy + gh, gx:gx + gw][green[gy:gy + gh, gx:gx + gw]]))
             if best is None or bar.fill > best.fill:
                 best = bar
     return best
@@ -461,6 +463,37 @@ def power_bar_green(img: np.ndarray, color: str, tolerance: int, scale: float = 
     """True when the power bar is in the Perfect zone (white fill at the top, or the bar all green)."""
     bar = find_power_bar(img, color, tolerance, scale)
     return bool(bar and bar.perfect)
+
+
+# ------------------------------------------------------------- calibration
+def _median_rgb(pixels: np.ndarray) -> tuple[int, int, int] | None:
+    """(r, g, b) median of BGR pixels, or None if there are too few to trust."""
+    if pixels.size == 0 or pixels.reshape(-1, pixels.shape[-1]).shape[0] < 8:
+        return None
+    med = np.median(pixels.reshape(-1, pixels.shape[-1])[:, :3], axis=0)
+    return int(med[2]), int(med[1]), int(med[0])
+
+
+def disk_color(img: np.ndarray, box: Box) -> tuple[int, int, int] | None:
+    """The fill color of a shake button: the middle of the disk without its white ring and writing."""
+    h, w = img.shape[:2]
+    x0, y0, x1, y1 = max(0, box.x), max(0, box.y), min(w, box.x + box.w), min(h, box.y + box.h)
+    patch = img[y0:y1, x0:x1, :3]
+    if patch.size == 0:
+        return None
+    yy, xx = np.ogrid[:y1 - y0, :x1 - x0]
+    inner = np.hypot(xx - (box.x + box.w / 2 - x0), yy - (box.y + box.h / 2 - y0)) < min(box.w, box.h) * 0.38
+    body = inner & (patch.max(axis=2) < 200)
+    return _median_rgb(patch[body])
+
+
+def fish_line_color(img: np.ndarray, track: Track, fish_x: float) -> tuple[int, int, int] | None:
+    """The color of the fish line where it sticks out above the track."""
+    x = int(round(fish_x))
+    y1 = max(0, track.top - 2)
+    y0 = max(0, y1 - 6)
+    patch = img[y0:y1, max(0, x - 1): x + 2, :3]
+    return _median_rgb(patch) if patch.size else None
 
 
 # ------------------------------------------------------------- helpers

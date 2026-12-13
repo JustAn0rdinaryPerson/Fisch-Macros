@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import html
 import math
+import time
 
-from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QPushButton
+from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QMessageBox, QPushButton
 
-from fisch_macro.core import rods
+from fisch_macro.core import rods, tuning
 from fisch_macro.ui.pages.base import Page, SettingsBlock
 from fisch_macro.ui.widgets import Card, label, safe_wiki_link
 
@@ -91,6 +92,122 @@ class RodPanel(Card):
         self.apply.setVisible(not self.ctx.get("rod.auto_tune"))
 
 
+class LearningPanel(Card):
+    """What the macro has learned about the rod in use, with Calibrate and Reset."""
+
+    def __init__(self, ctx, parent=None):
+        super().__init__("Self-tuning for this rod", parent)
+        self.ctx = ctx
+        self.status = label("", "Muted", wrap=True)
+        self.body.addWidget(self.status)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(18)
+        grid.setVerticalSpacing(4)
+        for c, text in enumerate(("Fish kind", "Reels", "Caught", "Sensitivity", "Prediction", "Dead zone")):
+            grid.addWidget(label(text, "StatLabel"), 0, c)
+        self.cells: dict[str, list] = {}
+        for r, kind in enumerate(tuning.FISH_KINDS, start=1):
+            row = [label(tuning.KIND_LABELS[kind])] + [label("") for _ in range(5)]
+            for c, w in enumerate(row):
+                grid.addWidget(w, r, c)
+            self.cells[kind] = row
+        self.body.addLayout(grid)
+        self.fish_title = label("Fish caught with this rod", "StatLabel")
+        self.body.addWidget(self.fish_title)
+        self.fish = label("", "Muted", wrap=True)
+        self.body.addWidget(self.fish)
+        bar = QHBoxLayout()
+        self.calibrate = QPushButton("Calibrate")
+        self.calibrate.setObjectName("Primary")
+        self.calibrate.setToolTip("Fishes a few catches to measure this rod's colors and sizes, then stops. "
+                                  "Click into Roblox with the rod equipped after pressing it.")
+        self.calibrate.clicked.connect(ctx.calibrate)
+        reset = QPushButton("Reset learned values")
+        reset.setObjectName("Danger")
+        reset.clicked.connect(self._reset)
+        bar.addWidget(self.calibrate)
+        bar.addWidget(reset)
+        bar.addStretch(1)
+        self.body.addLayout(bar)
+        ctx.learned_changed.connect(self.refresh)
+        ctx.values_reloaded.connect(self.refresh)
+        ctx.setting_changed.connect(lambda path, _v: path.startswith(("rod.", "reel.", "learning.")) and self.refresh())
+        ctx.controller.running_changed.connect(lambda _r: self.refresh())
+        self.refresh()
+
+    def _reset(self) -> None:
+        if QMessageBox.question(self, "Reset learned values",
+                                f"Forget everything the macro learned for {self.ctx.get('rod.name')} on this "
+                                "profile? Your own settings stay as they are.") == QMessageBox.Yes:
+            self.ctx.reset_learning()
+
+    def refresh(self) -> None:
+        st = self.ctx.current_tuning()
+        mode = self.ctx.get("learning.mode")
+        running = self.ctx.controller.running
+        self.calibrate.setEnabled(not running)
+        reel = {"sensitivity": self.ctx.get("reel.sensitivity"), "prediction": self.ctx.get("reel.prediction"),
+                "dead_zone_px": self.ctx.get("reel.dead_zone_px")}
+        parts = []
+        if st is None or not (st.updated_at or st.calibrated_at):
+            parts.append("Nothing learned yet. Press Calibrate for a quick start, or just fish: "
+                         "the macro tunes itself as it goes.")
+        else:
+            if st.calibrated_at:
+                parts.append("Calibrated " + time.strftime("%Y-%m-%d %H:%M", time.localtime(st.calibrated_at)) + ".")
+            if st.cast.casts:
+                parts.append(f"Perfect casts: {st.cast.perfect} of {st.cast.casts} "
+                             f"(lets go after {st.cast.pause_s * 1000:.0f} ms at the top).")
+            if st.bar_frac:
+                expected = rods.bar_fraction(self.ctx.rod_combo().control)
+                text = f"Reel bar measured at {st.bar_frac * 100:.0f}% of the track"
+                if abs(st.bar_frac - expected) > 0.06:
+                    text += (f", but this rod and enchant should give {expected * 100:.0f}%. "
+                             "Check the rod and enchant picked above")
+                parts.append(text + ".")
+        if mode == "locked":
+            parts.append("Learned values are locked: used, but not changed.")
+        elif mode == "off":
+            parts.append("Self-tuning is off: your settings are used exactly.")
+        self.status.setText(" ".join(parts))
+
+        for kind, row in self.cells.items():
+            t = st.reel[kind] if st else None
+            if not t or not t.reels or mode == "off":
+                for w in row[1:]:
+                    w.setText("–")
+                if t and t.reels:
+                    row[1].setText(str(t.reels))
+                continue
+            vals = tuning.RodTuner._apply(reel, t)
+            row[1].setText(str(t.reels))
+            row[2].setText(f"{t.success * 100:.0f}%")
+            row[3].setText(_delta(vals["sensitivity"], reel["sensitivity"]))
+            row[4].setText(_delta(vals["prediction"], reel["prediction"]))
+            row[5].setText(_delta(vals["dead_zone_px"], reel["dead_zone_px"], " px"))
+
+        fish = sorted((st.fish.items() if st else []), key=lambda kv: (-kv[1].caught, kv[0]))
+        if not fish:
+            self.fish.setText("None yet. Names are read from the catch message when Read fish names is on.")
+        else:
+            lines = []
+            for name, f in fish[:12]:
+                kind = max(f.kinds, key=f.kinds.get) if f.kinds else ""
+                extra = f", heaviest {f.heaviest_kg:g} kg" if f.heaviest_kg else ""
+                extra += f", usually {tuning.KIND_LABELS[kind].lower()}" if kind in tuning.KIND_LABELS else ""
+                lines.append(html.escape(f"{name}: {f.caught} caught{extra}"))
+            if len(fish) > 12:
+                lines.append(f"…and {len(fish) - 12} more in History.")
+            self.fish.setText("<br>".join(lines))
+
+
+def _delta(value: float, base: float, unit: str = "") -> str:
+    text = f"{value:g}{unit}"
+    if abs(value - base) > 1e-6:
+        text += f" ({value - base:+.2g})"
+    return text
+
+
 class FishingPage(Page):
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "Fishing", "Every setting has a short description. Press the i button for tips.",
@@ -99,5 +216,7 @@ class FishingPage(Page):
         self.content.addWidget(top)
         self.content.addWidget(RodPanel(ctx))
         self.content.addWidget(SettingsBlock(ctx, ["casting", "shake", "reel"]))
+        self.content.addWidget(LearningPanel(ctx))
+        self.content.addWidget(SettingsBlock(ctx, ["learning"]))
         self.content.addStretch(1)
 
