@@ -1,0 +1,262 @@
+"""Freeze screen: a still picture of the screen to outline the reel bar and pick colors on.
+
+Opened with the Freeze screen hotkey (F10 by default). It takes one picture
+of every screen, shows it full screen, and offers:
+- drag a box around the reel bar's dark track (Reel bar area)
+- drag a box for the area the macro watches (Capture region)
+- an eyedropper for the shake button, fish line and Perfect cast colors
+- what detection finds on the picture, drawn on top
+- saving the picture as a PNG in the app's data folder (never uploaded)
+
+Nothing is clicked or typed in the game while it is open.
+"""
+from __future__ import annotations
+
+import logging
+from datetime import datetime
+
+import numpy as np
+from PySide6.QtCore import QPoint, QRect, QRectF, Qt
+from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter, QPen
+from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QLabel, QPushButton, QWidget
+
+from fisch_macro import paths
+from fisch_macro.core import screen, vision
+
+log = logging.getLogger("fisch_macro")
+
+MODES = [
+    ("reel", "Outline reel bar", "Drag a box tightly around the dark reel track (not the progress bar under it)."),
+    ("region", "Outline watched area", "Drag a box over the whole game. Shake buttons can appear anywhere in it."),
+    ("detection.shake_button_color", "Pick shake color", "Click the dark fill of a SHAKE button (not the white text)."),
+    ("detection.fish_line_color", "Pick fish line color", "Click the thin dark line that marks the fish."),
+    ("casting.perfect_color", "Pick Perfect color", "Click the green of the power bar when it is full."),
+]
+
+
+def grab_all_screens() -> tuple[np.ndarray, int, int]:
+    """One picture of every screen (physical pixels) and the screen position of its top-left corner."""
+    import mss
+    with mss.MSS() as sct:
+        mon = sct.monitors[0]
+        shot = sct.grab(mon)
+        return np.asarray(shot)[:, :, :3].copy(), mon["left"], mon["top"]
+
+
+def sample_color(img: np.ndarray, x: int, y: int, r: int = 2) -> str:
+    """Median color around a pixel, as #RRGGBB."""
+    h, w = img.shape[:2]
+    patch = img[max(0, y - r): min(h, y + r + 1), max(0, x - r): min(w, x + r + 1)].reshape(-1, 3)
+    b, g, rr = (int(v) for v in np.median(patch, axis=0))
+    return f"#{rr:02X}{g:02X}{b:02X}"
+
+
+class SnapshotTool(QWidget):
+    def __init__(self, ctx, img: np.ndarray, origin: tuple[int, int]):
+        super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+        self.ctx = ctx
+        self.setAttribute(Qt.WA_DeleteOnClose)
+        self.img = img
+        self.origin = origin
+        h, w = img.shape[:2]
+        rgb = np.ascontiguousarray(img[:, :, ::-1])
+        self.qimg = QImage(rgb.data, w, h, 3 * w, QImage.Format_RGB888).copy()
+        geo = QRect()
+        for s in QGuiApplication.screens():
+            geo = geo.united(s.geometry())
+        self.setGeometry(geo)
+        self.setMouseTracking(True)
+        self.mode = "reel"
+        self._start: QPoint | None = None
+        self._end: QPoint | None = None
+        self._hover: QPoint | None = None
+        self._found = None
+        self._build_bar()
+        self._detect()
+
+    # ---------------------------------------------------------------- UI
+    def _build_bar(self) -> None:
+        bar = QFrame(self)
+        bar.setObjectName("SnapshotBar")
+        bar.setStyleSheet("#SnapshotBar { background: rgba(6, 30, 52, 230); border-radius: 12px; }"
+                          "QLabel { color: #E8F7FF; } QPushButton { padding: 6px 10px; }")
+        lay = QHBoxLayout(bar)
+        lay.setContentsMargins(12, 8, 12, 8)
+        group = QButtonGroup(self)
+        for i, (key, text, _tip) in enumerate(MODES):
+            b = QPushButton(text)
+            b.setCheckable(True)
+            b.setChecked(i == 0)
+            b.clicked.connect(lambda _c=False, k=key: self._set_mode(k))
+            group.addButton(b)
+            lay.addWidget(b)
+        save = QPushButton("Save picture")
+        save.clicked.connect(self._save)
+        lay.addWidget(save)
+        close = QPushButton("Close (Esc)")
+        close.clicked.connect(self.close)
+        lay.addWidget(close)
+        self.bar = bar
+        self.hint = QLabel(self)
+        self.hint.setTextFormat(Qt.PlainText)
+        self.hint.setStyleSheet("color: #E8F7FF; background: rgba(6, 30, 52, 210); padding: 6px 10px;"
+                                " border-radius: 8px;")
+        self._set_mode("reel")
+        bar.adjustSize()
+        bar.move((self.width() - bar.width()) // 2, 16)
+
+    def _set_mode(self, key: str) -> None:
+        self.mode = key
+        tip = next(t for k, _n, t in MODES if k == key)
+        self.hint.setText(tip + "  Esc closes.")
+        self.hint.adjustSize()
+        self.hint.move((self.width() - self.hint.width()) // 2, 70)
+        self.setCursor(Qt.CrossCursor)
+        self._start = self._end = None
+        self.update()
+
+    # ---------------------------------------------------------- mapping
+    def _scale(self) -> tuple[float, float]:
+        return self.qimg.width() / max(1, self.width()), self.qimg.height() / max(1, self.height())
+
+    def _to_img(self, p: QPoint) -> tuple[int, int]:
+        sx, sy = self._scale()
+        return int(p.x() * sx), int(p.y() * sy)
+
+    def _to_widget(self, x: float, y: float) -> QPoint:
+        sx, sy = self._scale()
+        return QPoint(int(x / sx), int(y / sy))
+
+    # -------------------------------------------------------- detection
+    def _detect(self) -> None:
+        get = self.ctx.get
+        tol = get("detection.color_tolerance")
+        h = self.img.shape[0]
+        sc = screen.screen_size(get)[1] / screen.BASE_H if h > 0 else 1.0
+        buttons = vision.find_shake_buttons(self.img, get("detection.shake_button_color"), tol, sc)
+        known = None
+        rr = list(get("detection.reel_region"))
+        if any(rr):
+            x, y, w, hh = rr[0] - self.origin[0], rr[1] - self.origin[1], rr[2], rr[3]
+            known = vision.Track(y, y + hh, x, x + w)
+        reel = vision.find_reel(self.img, get("detection.fish_line_color"), tol, sc, known)
+        self._found = (buttons, reel)
+        parts = [f"{len(buttons)} shake button(s)" if buttons else "no shake button"]
+        if reel:
+            parts.append("the reel" + ("" if reel.bar_found else " (but not your bar)"))
+        else:
+            parts.append("no reel")
+        log.info("Freeze screen: found %s", ", ".join(parts))
+
+    # ------------------------------------------------------------ paint
+    def paintEvent(self, _event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        p.drawImage(QRectF(self.rect()), self.qimg)
+        p.fillRect(self.rect(), QColor(2, 17, 32, 40))
+        buttons, reel = self._found or ([], None)
+        cyan, orange = QColor("#5FE3F5"), QColor("#FF9F6B")
+        p.setPen(QPen(cyan, 2))
+        for b in buttons:
+            p.drawRect(QRect(self._to_widget(b.x, b.y), self._to_widget(b.x + b.w, b.y + b.h)))
+        if reel:
+            t = reel.track
+            p.setPen(QPen(orange, 2))
+            p.drawRect(QRect(self._to_widget(t.left, t.top), self._to_widget(t.right, t.bottom)))
+            if reel.bar_left is not None:
+                p.setPen(QPen(cyan, 3))
+                p.drawRect(QRect(self._to_widget(reel.bar_left, t.top - 3), self._to_widget(reel.bar_right, t.bottom + 3)))
+            if reel.fish_x is not None:
+                p.setPen(QPen(orange, 4))
+                p.drawLine(self._to_widget(reel.fish_x, t.top - 14), self._to_widget(reel.fish_x, t.bottom + 14))
+        if self._start and self._end and self.mode in ("reel", "region"):
+            p.setPen(QPen(QColor("#4FE3C8"), 2))
+            p.drawRect(QRect(self._start, self._end).normalized())
+        if self._hover and self.mode not in ("reel", "region"):
+            self._paint_loupe(p, self._hover)
+
+    def _paint_loupe(self, p: QPainter, at: QPoint) -> None:
+        x, y = self._to_img(at)
+        size, zoom = 15, 8
+        src = QRect(x - size // 2, y - size // 2, size, size)
+        box = QRect(at + QPoint(24, 24), at + QPoint(24 + size * zoom, 24 + size * zoom))
+        p.drawImage(QRectF(box), self.qimg, QRectF(src))
+        p.setPen(QPen(QColor("#E8F7FF"), 1))
+        p.drawRect(box)
+        c = box.center()
+        p.drawRect(QRect(c - QPoint(zoom // 2, zoom // 2), c + QPoint(zoom // 2, zoom // 2)))
+        h, w = self.img.shape[:2]
+        if 0 <= x < w and 0 <= y < h:
+            p.fillRect(QRect(box.bottomLeft() + QPoint(0, 6), box.bottomRight() + QPoint(0, 30)),
+                       QColor(sample_color(self.img, x, y)))
+            p.drawText(box.bottomLeft() + QPoint(4, 48), sample_color(self.img, x, y))
+
+    # ------------------------------------------------------------ mouse
+    def mousePressEvent(self, e) -> None:
+        pos = e.position().toPoint()
+        if self.mode in ("reel", "region"):
+            self._start = self._end = pos
+        else:
+            x, y = self._to_img(pos)
+            h, w = self.img.shape[:2]
+            if 0 <= x < w and 0 <= y < h:
+                color = sample_color(self.img, x, y)
+                self.ctx.set(self.mode, color)
+                log.info("Picked %s for %s", color, self.mode.split(".")[-1].replace("_", " "))
+                self._detect()
+        self.update()
+
+    def mouseMoveEvent(self, e) -> None:
+        self._hover = e.position().toPoint()
+        if self._start:
+            self._end = self._hover
+        self.update()
+
+    def mouseReleaseEvent(self, e) -> None:
+        if not self._start:
+            return
+        r = QRect(self._start, e.position().toPoint()).normalized()
+        self._start = self._end = None
+        if r.width() < 10 or r.height() < 6:
+            self.update()
+            return
+        x0, y0 = self._to_img(r.topLeft())
+        x1, y1 = self._to_img(r.bottomRight())
+        region = [x0 + self.origin[0], y0 + self.origin[1], x1 - x0, y1 - y0]
+        key = "detection.reel_region" if self.mode == "reel" else "detection.region"
+        self.ctx.set(key, region)
+        log.info("Saved %s: %s", "Reel bar area" if self.mode == "reel" else "Capture region", region)
+        self._detect()
+        self.update()
+
+    def keyPressEvent(self, e) -> None:
+        if e.key() == Qt.Key_Escape:
+            self.close()
+
+    def _save(self) -> None:
+        import cv2
+        folder = paths.debug_dir()
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{datetime.now():%Y%m%d-%H%M%S}-frozen.png"
+        ok, data = cv2.imencode(".png", self.img)
+        if ok:
+            path.write_bytes(data.tobytes())
+            log.info("Saved the frozen picture as %s", path.name)
+            self.hint.setText(f"Saved {path.name} in the app's debug_screenshots folder.")
+            self.hint.adjustSize()
+
+
+def open_snapshot(ctx) -> SnapshotTool | None:
+    """Freezes the screen and opens the tool. Pauses a running session first."""
+    c = ctx.controller
+    if c.running and not c.paused:
+        c.toggle_pause()
+    try:
+        img, left, top = grab_all_screens()
+    except Exception as exc:  # screen capture can fail on locked or remote screens
+        log.warning("Could not take a picture of the screen: %s", exc)
+        return None
+    tool = SnapshotTool(ctx, img, (left, top))
+    tool.show()
+    tool.activateWindow()
+    return tool

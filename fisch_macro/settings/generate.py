@@ -14,7 +14,7 @@ import tomlkit
 from fisch_macro.settings import schema
 
 HEADER = """\
-# Fisch Macro settings
+# Fischy Macro settings
 #
 # You can change everything here in the app, or edit this file by hand in
 # any text editor. Lines starting with # are notes and are ignored.

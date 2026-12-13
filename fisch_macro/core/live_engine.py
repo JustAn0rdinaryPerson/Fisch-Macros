@@ -47,6 +47,10 @@ def reel_outcome(progress: list[tuple[float, float]], end: float, window_s: floa
     return peak >= CAUGHT_PROGRESS, peak
 
 
+PERFECT_MAX_WAIT_S = 4.0     # Perfect cast gives up and lets go after this long
+PERFECT_MIN_FILL = 0.65      # the fill must be at least this high before a pause counts as the top
+PERFECT_PAUSE_S = 0.07       # the fill has stopped rising for this long: it is at the top (it rests ~0.3 s)
+
 class _Stopped(Exception):
     """The session was stopped."""
 
@@ -146,6 +150,8 @@ class LiveEngine(FishingEngine):
         grabber = None
         try:
             grabber = Grabber()
+            region, scale = watch_region(self._get)
+            log.info("Watching the screen at x %d, y %d, %d x %d (sizes scaled x%.2f)", *region, scale)
             first = True
             while not self._stop.is_set():
                 try:
@@ -172,6 +178,14 @@ class LiveEngine(FishingEngine):
         self._last_frame = img
         return img, region, scale
 
+    def _known(self, region: list[int]) -> vision.Track | None:
+        """The Reel bar area set by the user, as a track inside the watched region."""
+        rr = list(self._p("detection", "reel_region", [0, 0, 0, 0]) or [0, 0, 0, 0])
+        if not any(rr):
+            return None
+        x, y = rr[0] - region[0], rr[1] - region[1]
+        return vision.Track(y, y + rr[3], x, x + rr[2])
+
     def _colors(self) -> tuple[int, str, str]:
         d = self.profile.get("detection", {})
         return (d.get("color_tolerance", 25), d.get("shake_button_color", "#3E445A"),
@@ -182,7 +196,7 @@ class LiveEngine(FishingEngine):
 
         # If a reel is already on screen (for example after a resume), pick it up there.
         img, region, scale = self._frame(grabber)
-        reel = vision.find_reel(img, fish_color, tol, scale)
+        reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
         if reel:
             self._reel(grabber, 0.0, reel, region, scale)
             return
@@ -190,16 +204,9 @@ class LiveEngine(FishingEngine):
         # ---- cast
         self._go(MacroState.CASTING)
         if not first:
-            self._sleep(self._jitter(self._p("casting", "delay_before_ms", 1500)) / 1000)
+            self._sleep(self._jitter(self._p("casting", "delay_before_ms", 800)) / 1000)
         self._check()
-        hold = self._jitter(self._p("casting", "hold_ms", 900))
-        if not self.input.mouse_down():
-            raise _Interrupted
-        try:
-            self._sleep(hold / 1000)
-        finally:
-            self.input.mouse_up()
-        log.info("Cast (held %d ms)", hold)
+        self._cast(grabber)
         self.activity.emit()
 
         # ---- wait for a bite: the first shake button, or the reel itself for rods that skip shaking
@@ -210,11 +217,13 @@ class LiveEngine(FishingEngine):
         while True:
             if time.monotonic() - start >= max_wait:
                 log.info("No bite after %d s, casting again", max_wait)
+                if self._p("detection", "debug_screenshots", False):
+                    self._save_debug("no bite seen")
                 self.activity.emit()
                 return
             self._check()
             img, region, scale = self._frame(grabber)
-            reel = vision.find_reel(img, fish_color, tol, scale)
+            reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
             if reel:
                 log.info("Bite, straight to reeling (no shake needed)")
                 self.activity.emit()
@@ -234,6 +243,60 @@ class LiveEngine(FishingEngine):
 
         # ---- reel
         self._reel(grabber, shake_s, reel, region, scale)
+
+    def _cast(self, grabber: Grabber) -> None:
+        mode = self._p("casting", "mode", "perfect")
+        hold = self._jitter(self._p("casting", "hold_ms", 900))
+        if mode == "quick":
+            if not self.input.mouse_down():
+                raise _Interrupted
+            try:
+                self._sleep(self._jitter(60) / 1000)
+            finally:
+                self.input.mouse_up()
+            log.info("Quick cast")
+            return
+        if not self.input.mouse_down():
+            raise _Interrupted
+        start = time.monotonic()
+        green = False
+        seen = False
+        try:
+            if mode == "perfect":
+                color = self._p("casting", "perfect_color", "#81FF75")
+                tol = self._colors()[0]
+                best, best_at = 0.0, time.monotonic()
+                while time.monotonic() - start < PERFECT_MAX_WAIT_S:
+                    self._check()
+                    img, _region, scale = self._frame(grabber)
+                    bar = vision.find_power_bar(img, color, tol, scale)
+                    if bar is None:
+                        time.sleep(0.005)
+                        continue
+                    seen = True
+                    if bar.perfect:
+                        green = True
+                        break
+                    # The fill rises, rests at the top (the Perfect zone) for a moment, then drops.
+                    # Let go as soon as it stops rising near the top, or the moment it starts to drop.
+                    now = time.monotonic()
+                    if bar.fill > best + 0.005:
+                        best, best_at = bar.fill, now
+                    if best >= PERFECT_MIN_FILL and (now - best_at >= PERFECT_PAUSE_S or bar.fill < best - 0.03):
+                        green = True
+                        break
+                    time.sleep(0.003)
+            else:
+                self._sleep(hold / 1000)
+        finally:
+            self.input.mouse_up()
+        held = (time.monotonic() - start) * 1000
+        if mode == "perfect" and not green:
+            log.warning("%s in %d ms, so the cast was let go anyway. Use Freeze screen (F10) while "
+                        "casting to check the power bar is seen.",
+                        "Power bar never reached the top" if seen else "Power bar was not found", held)
+        else:
+            log.info("%s (held %d ms)", "Perfect cast" if green else "Cast", held)
 
     def _shake(self, grabber: Grabber):
         """Clicks shake buttons until the reel shows up. Returns (seconds, first reel reading or None, region, scale)."""
@@ -255,7 +318,7 @@ class LiveEngine(FishingEngine):
             while time.monotonic() - start < timeout:
                 self._check()
                 img, region, scale = self._frame(grabber)
-                reel = vision.find_reel(img, fish_color, tol, scale)
+                reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
                 if reel:
                     log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
                     return time.monotonic() - start, reel, region, scale

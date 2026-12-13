@@ -195,7 +195,7 @@ Added during the build: pick the equipped rod, its enchant and secondary enchant
 
 ## Settings file
 
-Settings live in `%APPDATA%\FischMacro\settings.toml`, outside the install folder, so updates never overwrite them and nothing personal ends up in the repo.
+Settings live in `%APPDATA%\FischyMacro\settings.toml`, outside the install folder, so updates never overwrite them and nothing personal ends up in the repo.
 
 - The repo ships `default_settings.toml` with every setting and a comment explaining it. On first run the app copies it to AppData.
 - Each profile is a `[profiles.<name>]` table in the same file; the active profile is `active_profile = "Default"` at the top.
@@ -224,7 +224,7 @@ emergency_stop = "F8"
 
 The repo contains no personal data, and the app collects none: no telemetry, no accounts, no network calls in version 1.
 
-- No usernames, Roblox IDs, file paths, screenshots of your screen, or webhook URLs are committed. User data lives only in `%APPDATA%\FischMacro`.
+- No usernames, Roblox IDs, file paths, screenshots of your screen, or webhook URLs are committed. User data lives only in `%APPDATA%\FischyMacro`.
 - `.gitignore` excludes `settings.toml`, `history.db`, `debug_screenshots/`, `.env`, and build output.
 - Example screenshots in the README are taken on a clean test account with names cropped.
 - The future Discord webhook URL is stored only in the local settings file, masked in the UI, and never written to logs.

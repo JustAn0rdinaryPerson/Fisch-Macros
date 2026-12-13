@@ -1,4 +1,4 @@
-# Fisch Macro settings
+# Fischy Macro settings
 #
 # You can change everything here in the app, or edit this file by hand in
 # any text editor. Lines starting with # are notes and are ignored.
@@ -123,6 +123,14 @@ emergency_stop = "F8"
 # Default "F9".
 cycle_window = "F9"
 
+# Freeze screen: Freezes a picture of your screen so you can outline the reel
+# bar and pick colors. Press it while the reel minigame, a shake button or the
+# green power bar is showing. On the frozen picture you can drag a box around
+# the reel bar, and use the eyedropper to pick the shake button, fish line or
+# Perfect cast color. Nothing is clicked in the game.
+# Default "F10".
+snapshot = "F10"
+
 # ---------------- Profile: Default ----------------
 
 [profiles.Default.rod]
@@ -161,11 +169,30 @@ auto_tune = true
 [profiles.Default.casting]
 # CASTING: Throwing the line.
 
-# Cast hold time: How long the mouse is held to charge a cast. Longer holds
-# throw farther. Raise it if your casts land short. Lower it if the power bar
-# overshoots. 1000 ms is 1 second.
-# Default 900 ms. Range 100 ms to 3000 ms.
+# Cast style: How the mouse is let go when casting. Perfect cast holds the
+# mouse while the power bar next to your character fills, and lets go the
+# moment the fill reaches the green Perfect zone at the top, for a Perfect
+# cast every time. Quick cast just clicks, so the line goes out instantly
+# without caring about power. Hold for a set time holds for exactly Cast hold
+# time.
+# Default "perfect". Options: "perfect" (Perfect cast), "quick" (Quick cast),
+# "timed" (Hold for a set time).
+mode = "perfect"
+
+# Cast hold time: How long to hold the mouse when Cast style is Hold for a set
+# time. Only used by Hold for a set time. Perfect cast watches the power bar
+# instead (and lets go after 4 seconds if it never sees the bar), and Quick
+# cast just clicks. 1000 ms is 1 second.
+# Default 900 ms. Range 50 ms to 5000 ms.
 hold_ms = 900
+
+# Perfect cast color: The green of the Perfect zone at the top of the power
+# bar. Measured from the game. Perfect cast finds the power bar by this green
+# box at its top and the white fill rising under it. If Perfect cast never
+# finds the bar, use Freeze screen (F10) while casting and pick the green with
+# the eyedropper.
+# Default "#81FF75".
+perfect_color = "#81FF75"
 
 # Random cast jitter: Adds a small random amount to each timing so casts are
 # not identical. Each timing is changed by up to this many milliseconds, plus
@@ -177,8 +204,8 @@ jitter_ms = 100
 # Delay before cast: Pause between finishing a catch and casting again. Gives
 # the game time to show the catch popup and reset your rod. Raise it if casts
 # start too early and fail.
-# Default 1500 ms. Range 0 ms to 10000 ms.
-delay_before_ms = 1500
+# Default 800 ms. Range 0 ms to 10000 ms.
+delay_before_ms = 800
 
 # Max wait for bite: Reels in and casts again if nothing bites in this time.
 # Stops the macro from waiting forever on a bad cast, for example one that
@@ -289,6 +316,14 @@ display_scale = "100"
 # covers the whole Roblox window. A region you pick is kept exactly as drawn.
 # Default [0, 0, 0, 0].
 region = [0, 0, 0, 0]
+
+# Reel bar area: Where the reel bar's dark track is on screen. All zeros finds
+# it on its own. Only set this if Test on screen cannot find the reel. Press
+# Freeze screen (F10) during a reel and drag a box tightly around the dark
+# track (not the progress bar under it). The macro then reads your bar and the
+# fish line inside that box.
+# Default [0, 0, 0, 0].
+reel_region = [0, 0, 0, 0]
 
 # Follow the Roblox window: Places the watched area over the Roblox window,
 # wherever it is and whatever its size. Useful when Roblox runs in a window

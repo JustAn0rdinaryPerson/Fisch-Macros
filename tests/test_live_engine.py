@@ -16,6 +16,8 @@ def frame(kind):
         fg.reel(img, 851, 960, progress=1.0)
     elif kind == "reel_lost":
         fg.reel(img, 851, 1250, progress=0.1)
+    elif kind.startswith("bar"):
+        fg.power_bar(img, float(kind[3:]))
     return img
 
 
@@ -43,10 +45,13 @@ class FakeInput:
     def __init__(self, guard):
         self.guard = guard
         self.events = []
+        self.times = []          # when each down/up happened
         self.mouse_held = False
 
     def mouse_down(self):
         if self.guard():
+            if not self.mouse_held:
+                self.times.append(time.monotonic())
             self.mouse_held = True
             self.events.append("down")
         return self.mouse_held
@@ -54,6 +59,7 @@ class FakeInput:
     def mouse_up(self):
         if self.mouse_held:
             self.events.append("up")
+            self.times.append(time.monotonic())
         self.mouse_held = False
 
     def set_held(self, hold):
@@ -76,7 +82,7 @@ class FakeInput:
 
 
 PROFILE = {
-    "casting": {"hold_ms": 50, "jitter_ms": 0, "delay_before_ms": 0, "max_wait_s": 5},
+    "casting": {"mode": "timed", "hold_ms": 50, "jitter_ms": 0, "delay_before_ms": 0, "max_wait_s": 5},
     "shake": {"mode": "click", "scan_interval_ms": 20, "click_delay_ms": 0, "timeout_s": 3},
     "reel": {"controller": "proportional", "sensitivity": 0.5, "prediction": 0.2, "dead_zone_px": 8, "timeout_s": 5},
     "detection": {"resolution": "1920x1080", "custom_width": 1920, "custom_height": 1080, "display_scale": "100",
@@ -136,3 +142,24 @@ def test_shake_timeout_counts_as_failed(monkeypatch):
     monkeypatch.setitem(globals(), "PROFILE", prof)
     _eng, catches, _ = run_engine(monkeypatch, [(0.2, "none"), (10, "shake")], seconds=3)
     assert catches and not catches[0].ok and catches[0].reason == "shake timeout"
+
+
+def test_perfect_cast_lets_go_when_the_fill_stops_at_the_top(monkeypatch):
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    script = [(0.1, "none"), (0.2, "bar0.3"), (0.3, "bar0.6"), (0.4, "bar0.85"), (1.5, "bar0.85"),
+              (2.0, "bar0.4"), (2.4, "none"), (2.8, "reel"), (3.2, "reel_done")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
+    downs = [e for e in eng.input.events if e in ("down", "up")]
+    assert downs[:2] == ["down", "up"]
+    assert catches and catches[0].ok
+    t_up = eng.input.times[1] - eng.input.times[0]
+    assert 0.35 <= t_up <= 1.2, t_up      # let go during the pause at the top, not after it dropped
+
+
+def test_quick_cast_is_a_short_click(monkeypatch):
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="quick"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel"), (1.4, "reel_done")])
+    assert catches and catches[0].ok
+    assert eng.input.times[1] - eng.input.times[0] < 0.3

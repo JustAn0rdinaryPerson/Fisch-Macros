@@ -65,6 +65,13 @@ class DetectionPage(Page):
                                   "the shake buttons or the reel minigame.")
         self.test_file.clicked.connect(self.test_screenshot)
         side.addWidget(self.test_file)
+        self.freeze_button = QPushButton("Freeze screen")
+        self.freeze_button.setObjectName("Outline")
+        self.freeze_button.setToolTip("Hides this window, freezes a picture of the screen, and lets you outline the "
+                                      "reel bar and pick colors with an eyedropper. The Freeze screen hotkey (F10) "
+                                      "does the same from inside Roblox.")
+        self.freeze_button.clicked.connect(self.freeze)
+        side.addWidget(self.freeze_button)
         self.result = label("", "Muted", wrap=True)
         side.addWidget(self.result)
         self.screen_info = label("", "Faint", wrap=True)
@@ -77,6 +84,9 @@ class DetectionPage(Page):
         self.content.addStretch(1)
         region_row = self.block.rows["detection.region"]
         region_row.pick_button.clicked.connect(self.pick_region)
+        reel_row = self.block.rows["detection.reel_region"]
+        reel_row.pick_button.setText("Outline on a frozen screen")
+        reel_row.pick_button.clicked.connect(self.freeze)
         self._picker = None
         self._update_screen_info()
         ctx.setting_changed.connect(lambda path, _v: path.startswith("detection.") and self._update_screen_info())
@@ -98,7 +108,7 @@ class DetectionPage(Page):
         get = self.ctx.get
         tol = get("detection.color_tolerance")
         buttons = vision.find_shake_buttons(img, get("detection.shake_button_color"), tol, scale)
-        reel = vision.find_reel(img, get("detection.fish_line_color"), tol, scale)
+        reel = vision.find_reel(img, get("detection.fish_line_color"), tol, scale, self._known_track(img))
         self.preview.show_frame(vision.annotate(img, buttons, reel))
         parts = []
         if buttons:
@@ -118,6 +128,14 @@ class DetectionPage(Page):
                          "Resolution preset you picked.")
         self.result.setText(" ".join(parts))
 
+    def _known_track(self, img):
+        """The Reel bar area as a track inside `img`, if one is set and fits (screen-sized pictures only)."""
+        rr = list(self.ctx.get("detection.reel_region"))
+        h, w = img.shape[:2]
+        if not any(rr) or (w, h) != screen_size(self.ctx.get):
+            return None
+        return vision.Track(rr[1], rr[1] + rr[3], rr[0], rr[0] + rr[2])
+
     def test_screen(self) -> None:
         win = self.window()
         win.showMinimized()
@@ -136,6 +154,19 @@ class DetectionPage(Page):
                 self.result.setText(f"Could not take a picture of the screen: {exc}")
             getattr(win, "reapply_mode", win.showNormal)()
         QTimer.singleShot(600, shoot)
+
+    def freeze(self) -> None:
+        win = self.window()
+        win.showMinimized()
+
+        def go():
+            from fisch_macro.ui.snapshot import open_snapshot
+            self._snap = open_snapshot(self.ctx)
+            if self._snap is not None:
+                self._snap.destroyed.connect(lambda: getattr(win, "reapply_mode", win.showNormal)())
+            else:
+                getattr(win, "reapply_mode", win.showNormal)()
+        QTimer.singleShot(600, go)
 
     def test_screenshot(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Pick a screenshot", "", "Images (*.png *.jpg *.jpeg)")

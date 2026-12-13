@@ -297,13 +297,24 @@ class MainWindow(QMainWindow):
         ctx.actions.update({
             "start_stop": ctx.controller.toggle, "pause": ctx.controller.toggle_pause,
             "emergency_stop": ctx.controller.emergency_stop, "cycle_window": self.cycle_mode,
+            "snapshot": self.freeze_screen,
         })
+        self._snapshot = None
         self._local_shortcuts: list[QShortcut] = []
         problems = ctx.register_hotkeys()
         if not ctx.hotkeys.available:
             self._bind_local_shortcuts()
         if problems:
             ctx.settings_problem.emit("Hotkeys: " + "; ".join(problems))
+
+    def freeze_screen(self) -> None:
+        from fisch_macro.ui.snapshot import open_snapshot
+        if self._snapshot is not None:
+            try:
+                self._snapshot.close()
+            except RuntimeError:
+                pass
+        self._snapshot = open_snapshot(self.ctx)
 
     # --------------------------------------------------------------- build
     def _build(self) -> None:

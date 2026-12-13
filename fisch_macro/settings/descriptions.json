@@ -116,9 +116,20 @@
       "intro": "Throwing the line.",
       "settings": [
         {
-          "key": "hold_ms", "name": "Cast hold time", "type": "int", "default": 900, "min": 100, "max": 3000, "step": 10, "unit": "ms",
-          "summary": "How long the mouse is held to charge a cast. Longer holds throw farther.",
-          "details": "Raise it if your casts land short. Lower it if the power bar overshoots. 1000 ms is 1 second."
+          "key": "mode", "name": "Cast style", "type": "choice", "default": "perfect",
+          "options": [["perfect", "Perfect cast"], ["quick", "Quick cast"], ["timed", "Hold for a set time"]],
+          "summary": "How the mouse is let go when casting.",
+          "details": "Perfect cast holds the mouse while the power bar next to your character fills, and lets go the moment the fill reaches the green Perfect zone at the top, for a Perfect cast every time. Quick cast just clicks, so the line goes out instantly without caring about power. Hold for a set time holds for exactly Cast hold time."
+        },
+        {
+          "key": "hold_ms", "name": "Cast hold time", "type": "int", "default": 900, "min": 50, "max": 5000, "step": 10, "unit": "ms",
+          "summary": "How long to hold the mouse when Cast style is Hold for a set time.",
+          "details": "Only used by Hold for a set time. Perfect cast watches the power bar instead (and lets go after 4 seconds if it never sees the bar), and Quick cast just clicks. 1000 ms is 1 second."
+        },
+        {
+          "key": "perfect_color", "name": "Perfect cast color", "type": "color", "default": "#81FF75",
+          "summary": "The green of the Perfect zone at the top of the power bar.",
+          "details": "Measured from the game. Perfect cast finds the power bar by this green box at its top and the white fill rising under it. If Perfect cast never finds the bar, use Freeze screen (F10) while casting and pick the green with the eyedropper."
         },
         {
           "key": "jitter_ms", "name": "Random cast jitter", "type": "int", "default": 100, "min": 0, "max": 500, "step": 10, "unit": "ms",
@@ -126,7 +137,7 @@
           "details": "Each timing is changed by up to this many milliseconds, plus or minus, so the macro never repeats the exact same movement. 0 turns it off."
         },
         {
-          "key": "delay_before_ms", "name": "Delay before cast", "type": "int", "default": 1500, "min": 0, "max": 10000, "step": 100, "unit": "ms",
+          "key": "delay_before_ms", "name": "Delay before cast", "type": "int", "default": 800, "min": 0, "max": 10000, "step": 100, "unit": "ms",
           "summary": "Pause between finishing a catch and casting again.",
           "details": "Gives the game time to show the catch popup and reset your rod. Raise it if casts start too early and fail."
         },
@@ -235,6 +246,11 @@
           "key": "region", "name": "Capture region", "type": "region", "default": [0, 0, 0, 0],
           "summary": "The exact area of the screen the macro watches: x, y, width, height.",
           "details": "All zeros (the default) watches the whole game, which is what you want: shake buttons can pop up anywhere on screen. Only pick a region if something outside the game keeps confusing detection, and make sure it covers the whole Roblox window. A region you pick is kept exactly as drawn."
+        },
+        {
+          "key": "reel_region", "name": "Reel bar area", "type": "region", "default": [0, 0, 0, 0],
+          "summary": "Where the reel bar's dark track is on screen. All zeros finds it on its own.",
+          "details": "Only set this if Test on screen cannot find the reel. Press Freeze screen (F10) during a reel and drag a box tightly around the dark track (not the progress bar under it). The macro then reads your bar and the fish line inside that box."
         },
         {
           "key": "follow_window", "name": "Follow the Roblox window", "type": "bool", "default": true,
@@ -353,6 +369,11 @@
           "key": "cycle_window", "name": "Cycle window mode", "type": "hotkey", "default": "F9",
           "summary": "Switches between full screen, windowed and compact corner.",
           "details": "The same as the window mode button in the top bar."
+        },
+        {
+          "key": "snapshot", "name": "Freeze screen", "type": "hotkey", "default": "F10",
+          "summary": "Freezes a picture of your screen so you can outline the reel bar and pick colors.",
+          "details": "Press it while the reel minigame, a shake button or the green power bar is showing. On the frozen picture you can drag a box around the reel bar, and use the eyedropper to pick the shake button, fish line or Perfect cast color. Nothing is clicked in the game."
         }
       ]
     }

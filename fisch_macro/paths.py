@@ -1,7 +1,7 @@
 """Where the app keeps files.
 
 User data (settings, history, logs, debug screenshots) lives only on the
-user's PC in %APPDATA%\\FischMacro, never next to the code. Tests and
+user's PC in %APPDATA%\\FischyMacro, never next to the code. Tests and
 portable setups can point it elsewhere with the FISCH_MACRO_HOME variable.
 """
 from __future__ import annotations
@@ -23,10 +23,16 @@ def data_dir() -> Path:
     override = os.environ.get("FISCH_MACRO_HOME")
     if override:
         path = Path(override)
-    elif sys.platform == "win32":
-        path = Path(os.environ.get("APPDATA", Path.home())) / "FischMacro"
     else:
-        path = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "FischMacro"
+        base = Path(os.environ.get("APPDATA", Path.home())) if sys.platform == "win32" else \
+            Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+        path = base / "FischyMacro"
+        old = base / "FischMacro"      # the folder's name before the app was renamed
+        if not path.exists() and old.is_dir():
+            try:
+                old.rename(path)
+            except OSError:
+                path = old
     path.mkdir(parents=True, exist_ok=True)
     return path
 

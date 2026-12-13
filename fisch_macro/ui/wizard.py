@@ -13,7 +13,7 @@ class FirstRunWizard(QDialog):
     def __init__(self, ctx, parent=None):
         super().__init__(parent)
         self.ctx = ctx
-        self.setWindowTitle("Welcome to Fisch Macro")
+        self.setWindowTitle("Welcome to Fischy Macro")
         self.setMinimumSize(620, 460)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(24, 20, 24, 20)

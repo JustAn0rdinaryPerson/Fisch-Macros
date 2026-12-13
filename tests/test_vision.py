@@ -130,3 +130,35 @@ def test_no_roblox_window_off_windows():
     if not win32.IS_WINDOWS:
         assert win32.foreground_roblox() is None
         assert win32.client_rect(None) is None
+
+
+def test_reel_over_a_dark_scene_with_a_wide_bar():
+    img = fg.dark_reel(fg.dark_scene(), bar_left=571, fish_x=1096)
+    r = vision.find_reel(img, "#454958", 25)
+    assert r is not None
+    assert (r.track.left, r.track.right) == (571, 1349)
+    assert abs(r.fish_x - 1096) <= 2
+
+
+def test_shake_button_over_a_dark_scene():
+    img = fg.dark_shake_button(fg.dark_scene(), 645, 206)
+    found = vision.find_shake_buttons(img, "#3E445A", 25)
+    assert len(found) == 1 and abs(found[0].center[0] - 645) <= 4
+
+
+def test_no_reel_or_shake_in_a_plain_dark_scene():
+    img = fg.dark_scene()
+    assert vision.find_reel(img, "#454958", 25) is None
+    assert vision.find_shake_buttons(img, "#3E445A", 25) == []
+    assert vision.find_power_bar(img) is None
+
+
+def test_power_bar_filling_is_not_perfect_yet():
+    bar = vision.find_power_bar(fg.power_bar(fg.dark_scene(), 0.6))
+    assert bar is not None and not bar.perfect
+    assert 0.5 <= bar.fill <= 0.7
+
+
+def test_power_bar_at_the_green_zone_is_perfect():
+    assert vision.find_power_bar(fg.power_bar(fg.dark_scene(), 0.96)).perfect
+    assert vision.find_power_bar(fg.power_bar(fg.scene(), 1.0, full_green=True)).perfect

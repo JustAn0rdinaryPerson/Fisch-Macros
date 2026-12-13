@@ -27,8 +27,8 @@ SHAKE_MAX_SIDE = 150
 # Reel track: ~778 px long and ~32 px tall.
 TRACK_MIN_LEN = 400
 TRACK_MAX_LEN = 1100
-TRACK_MIN_H = 14
-TRACK_MAX_H = 60
+TRACK_MIN_H = 24
+TRACK_MAX_H = 44
 DARK = 70             # brightest channel of a track pixel
 BAR_MIN_WIDTH = 40
 
@@ -51,6 +51,24 @@ def _dark(img: np.ndarray) -> np.ndarray:
     """True where the brightest channel is below DARK (fast OpenCV version of img.max(axis=2) < DARK)."""
     b, g, r = cv2.split(np.ascontiguousarray(img[:, :, :3]))
     return cv2.max(cv2.max(b, g), r) < DARK
+
+
+def _track_dark(img: np.ndarray, scale: float = 1.0) -> np.ndarray:
+    """True where a pixel is dark AND clearly darker than the screen a track-height above or below it.
+    The track is see-through, so over a dark scene (a cave at night) it is only darker than what is
+    around it, never "black" by a fixed number."""
+    b, g, r = cv2.split(np.ascontiguousarray(img[:, :, :3]))
+    v = cv2.max(cv2.max(b, g), r)
+    off = max(2, int(round(34 * scale)))
+    h = v.shape[0]
+    up = np.empty_like(v)
+    down = np.empty_like(v)
+    up[off:] = v[:-off]
+    up[:off] = 0
+    down[:h - off] = v[off:]
+    down[h - off:] = 0
+    around = cv2.max(up, down).astype(np.int16)
+    return (v < DARK) & (v.astype(np.int16) * 4 + 12 <= around * 3)
 
 
 def _runs(flags: np.ndarray, max_gap: int = 0) -> list[tuple[int, int]]:
@@ -83,8 +101,8 @@ class Box:
         return self.x + self.w // 2, self.y + self.h // 2
 
 
-def find_shake_buttons(img: np.ndarray, color: str, tolerance: int, scale: float = 1.0) -> list[Box]:
-    """Fully shown shake buttons (filled circles of the button color with white writing), biggest first."""
+def _filled_disks(img: np.ndarray, color: str, tolerance: int, scale: float) -> list[Box]:
+    """Disks of the button color (the look measured from the game over water)."""
     mask = color_mask(img, color, tolerance)
     k = max(3, int(9 * scale)) | 1
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
@@ -104,6 +122,55 @@ def find_shake_buttons(img: np.ndarray, color: str, tolerance: int, scale: float
         if not 0.01 <= white <= 0.25:                               # has the white ring and SHAKE text
             continue
         found.append(Box(x, y, w, h))
+    return found
+
+
+def _ringed_disks(img: np.ndarray, scale: float) -> list[Box]:
+    """Buttons found by their thin light ring around a darker middle. The button is see-through, so
+    over a dark scene its color is not the measured one, but the ring and SHAKE text always show."""
+    b, g, r = cv2.split(np.ascontiguousarray(img[:, :, :3]))
+    v = cv2.max(cv2.max(b, g), r)
+    k = max(3, int(5 * scale)) | 1
+    light = cv2.morphologyEx(v, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))) > 35
+    light = cv2.dilate(light.astype(np.uint8), np.ones((3, 3), np.uint8))
+    ring_lo, ring_hi = (SHAKE_MIN_SIDE - 16) * scale, (SHAKE_MAX_SIDE - 10) * scale
+    found: list[Box] = []
+    contours, _ = cv2.findContours(light, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    for c in contours:
+        x, y, w, h = cv2.boundingRect(c)
+        if not (ring_lo <= w <= ring_hi and ring_lo <= h <= ring_hi and 0.88 <= w / h <= 1.14):
+            continue
+        pts = c.reshape(-1, 2).astype(np.float32)
+        cx, cy = x + w / 2, y + h / 2
+        dist = np.hypot(pts[:, 0] - cx, pts[:, 1] - cy)
+        rad = (w + h) / 4
+        if np.abs(dist - rad).max() > 0.12 * rad:                  # the outline is a circle
+            continue
+        yy, xx = np.ogrid[:h, :w]
+        dd = np.hypot(xx + 0.5 - w / 2, yy + 0.5 - h / 2)
+        patch = img[y:y + h, x:x + w, :3]
+        inner = dd < rad * 0.85
+        lit = light[y:y + h, x:x + w] > 0
+        if not 0.03 <= lit[inner].mean() <= 0.35:                  # the SHAKE writing, not a filled light blob
+            continue
+        middle = v[y:y + h, x:x + w][inner & ~lit]
+        if middle.size == 0 or np.percentile(middle, 75) > 150:     # a dark middle
+            continue
+        spread = patch[inner & ~lit].std(axis=0).max()
+        if spread > 28:                                             # an even color, not a busy picture
+            continue
+        pad = int(round(6 * scale))
+        found.append(Box(x - pad, y - pad, w + 2 * pad, h + 2 * pad))
+    return found
+
+
+def find_shake_buttons(img: np.ndarray, color: str, tolerance: int, scale: float = 1.0) -> list[Box]:
+    """Fully shown shake buttons (round, with a white ring and SHAKE writing), biggest first."""
+    found = _filled_disks(img, color, tolerance, scale)
+    for box in _ringed_disks(img, scale):
+        cx, cy = box.center
+        if all(abs(cx - f.center[0]) > f.w / 2 or abs(cy - f.center[1]) > f.h / 2 for f in found):
+            found.append(box)
     found.sort(key=lambda b: b.w * b.h, reverse=True)
     return found
 
@@ -122,42 +189,49 @@ class Track:
 
 
 def find_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) -> Track | None:
-    """The reel track: a long near-black band. `known` is the track found earlier in the same reel,
-    which keeps it found while your bar covers one end of it."""
-    dark = _dark(img)
-    min_run = (100 if known else 150) * scale
-    rows = dark.sum(axis=1) >= min_run
+    """The reel track: a long dark see-through band. Your bar can hide a big part of it, so it is
+    found as one or two dark pieces on the same rows. `known` is the track found earlier in the
+    same reel, which keeps it found while your bar covers one end of it."""
+    y_off = 0
     if known:   # it only slides a little up or down once shown
-        near = np.zeros_like(rows)
-        near[max(0, known.top - int(40 * scale)): known.bottom + int(40 * scale)] = True
-        rows &= near
+        y_off = max(0, known.top - int(40 * scale))
+        img = img[y_off: known.bottom + int(40 * scale)]
+    dark = _track_dark(img, scale).astype(np.uint8)
+    min_h = max(3, int(TRACK_MIN_H * scale * 0.7)) | 1   # odd kernels keep edges in place
+    dark = cv2.morphologyEx(dark, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (max(3, int(30 * scale)) | 1, 1)))
+    dark = cv2.morphologyEx(dark, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, min_h)))
+    n, _, stats, _ = cv2.connectedComponentsWithStats(dark, connectivity=4)
+    pieces = []
+    for i in range(1, n):
+        x, y, w, h, area = (int(v) for v in stats[i])
+        if TRACK_MIN_H * scale <= h <= TRACK_MAX_H * scale and w >= 30 * scale and area >= 0.6 * w * h:
+            pieces.append((x, y, w, h, area))
     best: Track | None = None
-    for a, b in _runs(rows, max_gap=1):
-        hgt = b - a
-        if not TRACK_MIN_H * scale <= hgt <= TRACK_MAX_H * scale:
-            continue
-        core = dark[a + hgt // 4: b - hgt // 4]
+    best_cover = 0
+    tol = max(3, int(6 * scale))
+    for x, y, w, h, area in pieces:
+        group = [p for p in pieces if abs(p[1] - y) <= tol and abs(p[1] + p[3] - (y + h)) <= tol]
+        x0 = min(p[0] for p in group)
+        x1 = max(p[0] + p[2] for p in group)
+        cover = sum(p[2] for p in group)
+        top = int(np.median([p[1] for p in group]))
+        bottom = int(np.median([p[1] + p[3] for p in group]))
         if known:
-            x0, x1 = known.left, known.right
-            if core[:, x0:x1].mean() < 0.15:
+            if cover < 0.15 * known.width or x1 < known.left or x0 > known.right:
                 continue
+            cand = Track(top + y_off, bottom + y_off, known.left, known.right)
         else:
-            cols = np.flatnonzero(core.mean(axis=0) > 0.5)
-            if cols.size == 0:
+            # The track sits in the middle of the game window, so a bar hiding one end of it
+            # does not hide how long it is.
+            cx = img.shape[1] / 2
+            x0, x1 = int(min(x0, 2 * cx - x1)), int(max(x1, 2 * cx - x0))
+            if not TRACK_MIN_LEN * scale <= x1 - x0 <= TRACK_MAX_LEN * scale or cover < 0.25 * (x1 - x0):
                 continue
-            x0, x1 = int(cols.min()), int(cols.max()) + 1
-            if not TRACK_MIN_LEN * scale <= x1 - x0 <= TRACK_MAX_LEN * scale:
+            if len(group) > 3 or x0 < 0 or x1 > img.shape[1] or (top + bottom) / 2 < 0.6 * img.shape[0]:
                 continue
-            if core[:, x0:x1].mean() < 0.5:
-                continue
-            # The track has clean ends: just past them it is not dark.
-            mid = a + hgt // 2
-            pad, far = int(6 * scale), int(30 * scale)
-            outside = np.concatenate([dark[mid, max(0, x0 - far): max(0, x0 - pad)], dark[mid, x1 + pad: x1 + far]])
-            if outside.size and outside.mean() > 0.5:
-                continue
-        if best is None or hgt > best.bottom - best.top:
-            best = Track(a, b, x0, x1)
+            cand = Track(top, bottom, x0, x1)
+        if cover > best_cover:
+            best, best_cover = cand, cover
     return best
 
 
@@ -260,6 +334,83 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
     bar = find_bar(img, track, scale)
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
                        find_progress(img, track, scale))
+
+
+# ------------------------------------------------------------------ cast
+@dataclass
+class PowerBar:
+    x: int
+    top: int        # top of the bar (top of the green Perfect zone)
+    bottom: int     # bottom of the bar (exclusive)
+    fill: float     # 0 to 1, how far the white fill has risen
+    green: bool     # the fill has reached the green zone, or the whole bar has turned green
+
+    @property
+    def perfect(self) -> bool:
+        return self.green
+
+
+def _vertical_parts(mask: np.ndarray, min_h: int, scale: float) -> list[tuple[int, int, int, int]]:
+    """(x, y, w, h) of thin upright pieces of a mask."""
+    m = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_OPEN,
+                         cv2.getStructuringElement(cv2.MORPH_RECT, (1, max(3, min_h) | 1)))
+    n, _, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+    out = []
+    for i in range(1, n):
+        x, y, w, h, area = (int(v) for v in st[i])
+        if 3 * scale <= w <= 18 * scale and area >= 0.6 * w * h:
+            out.append((x, y, w, h))
+    return out
+
+
+def find_power_bar(img: np.ndarray, color: str = "#81FF75", tolerance: int = 25,
+                   scale: float = 1.0) -> PowerBar | None:
+    """The cast power bar: a thin upright bar (~10 x 275 px) next to your character, with a green
+    Perfect zone at the top and a white fill that rises from the bottom while you hold the mouse.
+    When the fill reaches the green zone the whole bar flashes green: that is the moment to let go."""
+    h, w = img.shape[:2]
+    y0, x0 = int(h * 0.15), int(w * 0.2)
+    mid = np.ascontiguousarray(img[y0: int(h * 0.85), x0: int(w * 0.8), :3])
+    b, g, r = cv2.split(mid)
+    hi = cv2.max(cv2.max(b, g), r)
+    lo = cv2.min(cv2.min(b, g), r)
+    white = (lo >= 185) & (cv2.subtract(hi, lo) <= 35)
+    g16 = g.astype(np.int16)
+    green = ((g16 >= 110) & (g16 >= r.astype(np.int16) + 45) & (g16 >= b.astype(np.int16) + 40)) | \
+        (color_mask(mid, color, tolerance) > 0)
+
+    for gx, gy, gw, gh in _vertical_parts(green, int(100 * scale), scale):
+        if 140 * scale <= gh <= 450 * scale:            # the whole bar is green: full
+            return PowerBar(x0 + gx + gw // 2, y0 + gy, y0 + gy + gh, 1.0, True)
+    # The Perfect zone: a small green box (filled or just outlined) at the top of the bar.
+    zones = []
+    n, _, st, _ = cv2.connectedComponentsWithStats(green.astype(np.uint8), connectivity=8)
+    for i in range(1, n):
+        x, y, bw, bh, area = (int(v) for v in st[i])
+        if 5 * scale <= bw <= 18 * scale and 4 * scale <= bh <= 60 * scale and area >= 0.25 * bw * bh:
+            zones.append((x, y, bw, bh))
+    whites = _vertical_parts(white, int(8 * scale), scale)
+    best: PowerBar | None = None
+    for gx, gy, gw, gh in zones:
+        for wx, wy, ww, wh in whites:                   # white fill under this green zone
+            if wx > gx + gw or gx > wx + ww or abs(ww - gw) > 6 * scale:
+                continue
+            if wy < gy + gh - 3 * scale or wh < 8 * scale:
+                continue
+            length = wy + wh - gy
+            if not 120 * scale <= length <= 450 * scale:
+                continue
+            touching = wy <= gy + gh + 3 * scale
+            bar = PowerBar(x0 + gx + gw // 2, y0 + gy, y0 + wy + wh, min(1.0, wh / length), touching)
+            if best is None or bar.fill > best.fill:
+                best = bar
+    return best
+
+
+def power_bar_green(img: np.ndarray, color: str, tolerance: int, scale: float = 1.0) -> bool:
+    """True when the power bar is in the Perfect zone (white fill at the top, or the bar all green)."""
+    bar = find_power_bar(img, color, tolerance, scale)
+    return bool(bar and bar.perfect)
 
 
 # ------------------------------------------------------------- helpers
