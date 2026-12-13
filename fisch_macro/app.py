@@ -25,9 +25,13 @@ def main(argv: list[str] | None = None) -> int:
     from fisch_macro.ui.main_window import MainWindow
     from fisch_macro.ui.wizard import FirstRunWizard
 
+    from fisch_macro.ui.updates import UpdateManager
+
     ctx = AppContext()
+    ctx.updater = UpdateManager(ctx, ctx)
     window = MainWindow(ctx)
     window.start()
+    ctx.updater.start()
     ctx.startup_messages()
     if window.first_run:
         FirstRunWizard(ctx, window).exec()

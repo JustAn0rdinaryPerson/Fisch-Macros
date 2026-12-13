@@ -247,6 +247,9 @@ class FullView(QWidget):
         self.banner.setTextFormat(Qt.PlainText)  # shows text from the settings file, so never as HTML
         self.banner.hide()
         right.addWidget(self.banner)
+        if getattr(ctx, "updater", None) is not None:
+            from fisch_macro.ui.updates import UpdateBar
+            right.addWidget(UpdateBar(ctx, ctx.updater))
         self.pages = QStackedWidget()
         self.pages.setObjectName("Transparent")
         for _key, _text, factory in PAGES:

@@ -8,14 +8,24 @@ An open source Windows desktop app that automates the fishing loop in the Roblox
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
-## Run it
+## Install
+
+1. Download **[FischyMacro-Setup.exe](https://github.com/JustAn0rdinaryPerson/Fisch-Macros/releases/latest/download/FischyMacro-Setup.exe)** (always the newest version; every version is on the [Releases](https://github.com/JustAn0rdinaryPerson/Fisch-Macros/releases) page).
+2. Run it. Windows may show "Windows protected your PC" because the app is not code-signed (that costs money): click **More info**, then **Run anyway**.
+3. Pick where to install it (or keep the default) and whether you want a desktop shortcut. No Python needed, no admin rights needed.
+
+**Updates:** when you open the app it checks for a newer version. If there is one, a bar shows **Update now**: one click downloads it, checks it, installs it over the old one and reopens the app. Your settings, profiles and history stay where they are (`%APPDATA%\FischyMacro`). Turn the check off under **General > Check for updates**; **About > Check for updates** still works by hand.
+
+To uninstall, use **Settings > Apps** in Windows. Your settings stay in `%APPDATA%\FischyMacro` in case you reinstall; delete that folder to remove them too.
+
+## Run from source
 
 You need Windows and [Python 3.10 or newer](https://www.python.org/downloads/) (tick "Add Python to PATH" when installing).
 
 1. Download the repo (green **Code** button, **Download ZIP**) and unzip it, or `git clone` it.
 2. Double-click **`run.bat`**. The first run sets up a private Python environment in `.venv` (about a minute); after that it opens straight away.
 
-To make a standalone `.exe`, double-click **`build.bat`**. It creates `dist\FischyMacro\FischyMacro.exe`; share the whole `dist\FischyMacro` folder. Every push to GitHub also builds the exe in GitHub Actions, so anyone can check that a release matches the source.
+To make a standalone `.exe`, double-click **`build.bat`**. It creates `dist\FischyMacro\FischyMacro.exe`, and the setup file in `dist\installer\` if [Inno Setup 6](https://jrsoftware.org/isdl.php) is installed. Every pull request builds both in GitHub Actions, and every merge to `main` publishes them as a signed release (see [Releases and updates](#releases-and-updates)).
 
 Developers: `pip install --require-hashes -r requirements-dev.lock`, then `python -m fisch_macro` to run and `python -m pytest` to test.
 
@@ -71,11 +81,14 @@ Detection is written for 1920x1080 and scales to any screen. Pick your resolutio
 ```
 fisch_macro/
   app.py              start-up
+  updater.py          update check, signature check, download and install (the only network code)
   core/               real engine (live_engine.py), vision, reel controller, Windows input, demo engine, session + failsafes, stats, history, hotkeys, rod data logic
   settings/           descriptions.json, settings store (tomlkit), default file generator
   data/               rods.json, enchants.json
   modules/            plug-in point for auto appraise, auto sell, Discord alerts
   ui/                 theme, sea decorations, widgets, pages, compact view, region picker, first-run wizard
+installer/            Inno Setup script for FischyMacro-Setup.exe
+tools/                wiki data import, release signing (sign_release.py)
 tests/                pytest suite (runs headless)
 ```
 
@@ -83,17 +96,35 @@ Both engines subclass `FishingEngine` in `core/engine.py`. The real one (`core/l
 
 ## Privacy
 
-No telemetry, no accounts, no network calls. The repo contains no personal data, file paths, screenshots of anyone's game, or webhook URLs.
+No telemetry and no accounts. The only network use is the update check, which asks GitHub for this repo's newest release and sends nothing about you (just a `FischyMacro-Updater/<version>` user agent). It can be turned off. The repo contains no personal data, file paths, screenshots of anyone's game, or webhook URLs.
 
 ## Security
 
-- The app never downloads or runs code. It does not use `eval`, `exec`, `pickle` or YAML, and the settings file is plain TOML read as data only, so a bad or shared settings file can at worst reset a value to its default.
+- Apart from the updater (below), the app never downloads or runs code. It does not use `eval`, `exec`, `pickle` or YAML, and the settings file is plain TOML read as data only, so a bad or shared settings file can at worst reset a value to its default.
 - The only program it starts is Windows Notepad (by its full path) when you click "Open settings file". Links in the app only open the official Fisch Wiki or this repo.
 - Mouse and keyboard input uses Windows `SendInput` and is sent only while Roblox (checked by its program name, not just the window title) is the focused window. Screen capture reads only the area the macro watches and keeps pictures in memory; debug screenshots are saved only if you turn them on.
 - Global hotkeys use Windows `RegisterHotKey`, which only reports the keys you set. The app does not record any other keys.
 - Every Python package is pinned to an exact version and file hash (`requirements.lock`, `requirements-dev.lock`), so `run.bat`, `build.bat` and CI refuse a tampered download.
 - CI only has read access to the repo, and its GitHub Actions are pinned to exact commits.
-- Only download the app from this repo's Actions or Releases page. The `.exe` is not code-signed, so Windows SmartScreen may warn the first time.
+- Only download the app from this repo's Releases page. The `.exe` and setup are not code-signed, so Windows SmartScreen may warn the first time.
+
+### Releases and updates
+
+Every merge to `main` runs the tests, builds the app and installer in GitHub Actions, and publishes release `v0.1.<build number>` with three files: `FischyMacro-Setup-<version>.exe`, `update.json` (version, file name, size and SHA-256 of the installer) and `update.json.sig`, an **Ed25519 signature** of `update.json`. The private key is the `UPDATE_SIGNING_KEY` repository secret, which only the release job can read (pull requests never see it); the matching public key is built into the app (`PUBLIC_KEY` in [`fisch_macro/updater.py`](fisch_macro/updater.py)).
+
+What the updater does, and what it protects against:
+
+| Threat | Protection |
+| --- | --- |
+| Someone on your network (fake Wi-Fi, a proxy) changes the download | HTTPS only, TLS 1.2+, certificate and host name always checked, no option to skip. The installer's SHA-256 must match the signed value. |
+| A redirect to another site | Every address, including each redirect, must be `https` on port 443 and one of `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`. Only the HTTPS handler is loaded, so `http:`, `file:` and `ftp:` can't be used at all. |
+| A fake or edited release on GitHub (for example a leaked GitHub token or a bad workflow) | The app only accepts `update.json` signed by the project key, so a matching hash on the release page is not enough. |
+| Going back to an old, buggy version (downgrade) | The signed version must be newer than yours and equal the release tag. |
+| Huge or endless downloads, hanging connections | Size caps on every request (the installer may not exceed its signed size) and 20-second time limits. |
+| Swapping the file on disk after it was checked | It is saved in a new private folder under `%APPDATA%\FischyMacro\updates`, with a fixed file name pattern (never taken from the server), and hashed again right before it runs. |
+| Privacy | Nothing about you is sent, and the check can be turned off. |
+
+Not covered: if the signing key itself leaks, an attacker could sign updates, so keep it private (a new key means everyone reinstalls once). Code-signing the `.exe` with a paid certificate would also remove the SmartScreen warning.
 
 ## Credits
 
