@@ -29,7 +29,11 @@ TRACK_MIN_LEN = 400
 TRACK_MAX_LEN = 1100
 TRACK_MIN_H = 24
 TRACK_MAX_H = 44
-DARK = 70             # brightest channel of a track pixel
+DARK = 70             # brightest channel of a dark pixel (progress bar)
+TRACK_DARK = 70       # brightest channel of a track pixel
+TRACK_DARK_BRIGHT = 105   # second try for bright scenes (snow): the see-through track is ~70 there
+TRACK_K = 0.28        # the track shows the scene behind it at about this brightness
+TRACK_K_MIN, TRACK_K_MAX = 0.15, 0.45
 BAR_MIN_WIDTH = 40
 
 
@@ -53,7 +57,7 @@ def _dark(img: np.ndarray) -> np.ndarray:
     return cv2.max(cv2.max(b, g), r) < DARK
 
 
-def _track_dark(img: np.ndarray, scale: float = 1.0) -> np.ndarray:
+def _track_dark(img: np.ndarray, scale: float = 1.0, limit: int = TRACK_DARK) -> np.ndarray:
     """True where a pixel is dark AND clearly darker than the screen a track-height above or below it.
     The track is see-through, so over a dark scene (a cave at night) it is only darker than what is
     around it, never "black" by a fixed number."""
@@ -68,7 +72,7 @@ def _track_dark(img: np.ndarray, scale: float = 1.0) -> np.ndarray:
     down[:h - off] = v[off:]
     down[h - off:] = 0
     around = cv2.max(up, down).astype(np.int16)
-    return (v < DARK) & (v.astype(np.int16) * 4 + 12 <= around * 3)
+    return (v < limit) & (v.astype(np.int16) * 4 + 12 <= around * 3)
 
 
 def _runs(flags: np.ndarray, max_gap: int = 0) -> list[tuple[int, int]]:
@@ -239,6 +243,11 @@ class Track:
 
 
 def find_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) -> Track | None:
+    """The reel track (see _find_track), with a second try made for very bright scenes."""
+    return _find_track(img, scale, known, TRACK_DARK) or _find_track(img, scale, known, TRACK_DARK_BRIGHT)
+
+
+def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int) -> Track | None:
     """The reel track: a long dark see-through band. Your bar can hide a big part of it, so it is
     found as one or two dark pieces on the same rows. `known` is the track found earlier in the
     same reel, which keeps it found while your bar covers one end of it."""
@@ -246,7 +255,7 @@ def find_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) 
     if known:   # it only slides a little up or down once shown
         y_off = max(0, known.top - int(40 * scale))
         img = img[y_off: known.bottom + int(40 * scale)]
-    dark = _track_dark(img, scale).astype(np.uint8)
+    dark = _track_dark(img, scale, limit).astype(np.uint8)
     min_h = max(3, int(TRACK_MIN_H * scale * 0.7)) | 1   # odd kernels keep edges in place
     dark = cv2.morphologyEx(dark, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (max(3, int(30 * scale)) | 1, 1)))
     dark = cv2.morphologyEx(dark, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, min_h)))
@@ -277,7 +286,7 @@ def find_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) 
             x0, x1 = int(min(x0, 2 * cx - x1)), int(max(x1, 2 * cx - x0))
             if not TRACK_MIN_LEN * scale <= x1 - x0 <= TRACK_MAX_LEN * scale or cover < 0.25 * (x1 - x0):
                 continue
-            if len(group) > 3 or x0 < 0 or x1 > img.shape[1] or (top + bottom) / 2 < 0.6 * img.shape[0]:
+            if len(group) > 10 or x0 < 0 or x1 > img.shape[1] or (top + bottom) / 2 < 0.6 * img.shape[0]:
                 continue
             cand = Track(top, bottom, x0, x1)
         if cover > best_cover:
@@ -307,15 +316,81 @@ def find_fish(img: np.ndarray, track: Track, color: str, tolerance: int, scale: 
 
 
 def find_bar(img: np.ndarray, track: Track, scale: float = 1.0) -> tuple[int, int] | None:
-    """(left, right) of your bar: the longest stretch of the track that is not dark."""
-    q = (track.bottom - track.top) // 4
-    band = img[track.top + q: track.bottom - q, track.left:track.right, :3]
-    light = ~(_dark(band).mean(axis=0) > 0.5)
-    runs = [r for r in _runs(light, max_gap=int(4 * scale)) if r[1] - r[0] >= BAR_MIN_WIDTH * scale]
-    if not runs:
+    """(left, right) of your bar, whatever its color or style.
+
+    The track is see-through: each column of it is the scene just above or below it, darkened by
+    the same amount. Your bar is drawn on top, so its columns stop following that rule. Columns
+    are marked as bar where they break it, and where that cannot tell (a bar about as dark as the
+    track), the bar's two upright edges are used instead."""
+    h = img.shape[0]
+    th = track.bottom - track.top
+    q = max(1, th // 4)
+    band = img[track.top + q: track.bottom - q, track.left:track.right, :3].astype(np.float32)
+    if band.shape[0] == 0 or band.shape[1] < BAR_MIN_WIDTH * scale:
         return None
-    a, z = max(runs, key=lambda r: r[1] - r[0])
-    return track.left + a, track.left + z
+    off, depth = max(2, int(4 * scale)), max(3, int(10 * scale))
+    above = img[max(0, track.top - off - depth): max(0, track.top - off), track.left:track.right, :3]
+    below = img[min(h, track.bottom + off): min(h, track.bottom + off + depth), track.left:track.right, :3]
+    ref_rows = np.concatenate([above, below], axis=0).astype(np.float32)
+    if ref_rows.shape[0] == 0:
+        return None
+    ref = np.median(ref_rows, axis=0)                      # scene around each column
+    col = np.median(band, axis=0)                          # what the track shows in each column
+    # How much the track darkens the scene: the game's constant, re-measured on the columns that
+    # follow it best (the darkest relative to their surroundings), and kept in a sane range.
+    ratio = (col.sum(axis=1) + 6) / (ref.sum(axis=1) + 6)
+    sane = ratio[(ratio >= TRACK_K_MIN) & (ratio <= TRACK_K_MAX)]
+    k = float(np.median(sane)) if sane.size >= 0.1 * ratio.size else TRACK_K
+    expected = ref * k + 4
+    brighter = (col - expected).max(axis=1)
+    # Your bar casts a soft shadow on the track, so a little darker than expected is not the bar;
+    # only much darker is (a black bar over a bright scene).
+    darker = (expected - col).max(axis=1) - 0.3 * expected.max(axis=1)
+    res = np.maximum(brighter, darker)
+    # Where the scene above and below the track differ, what is behind the track is less certain.
+    unsure = np.zeros(col.shape[0], np.float32)
+    if above.shape[0] and below.shape[0]:
+        unsure = np.abs(np.median(above.astype(np.float32), axis=0)
+                        - np.median(below.astype(np.float32), axis=0)).max(axis=1) * k * 0.5
+    tol = 14 + 0.12 * expected.max(axis=1) + unsure
+    # Over a darkish scene the track is near-black, so anything clearly lit on it is the bar too.
+    bar = (res > tol) | ((col.max(axis=1) >= DARK) & (expected.max(axis=1) < DARK - 25))
+    runs = [r for r in _runs(bar, max_gap=int(6 * scale)) if r[1] - r[0] >= BAR_MIN_WIDTH * scale]
+    if runs:
+        a, z = max(runs, key=lambda r: r[1] - r[0])
+        if z - a < 0.97 * band.shape[1]:
+            return track.left + a, track.left + z
+    return _bar_by_edges(band, ref_rows, track, scale)
+
+
+def _bar_by_edges(band: np.ndarray, ref_rows: np.ndarray, track: Track, scale: float) -> tuple[int, int] | None:
+    """A bar about as dark as the track: find its two upright edges (a sharp change all the way
+    down the track that the scene around it does not have) and take the pair that encloses the
+    most different stretch."""
+    w = band.shape[1]
+    step = np.abs(np.diff(band, axis=1)).max(axis=2)        # rows x (w - 1)
+    tall = np.percentile(step, 30, axis=0)                  # strong in most rows: a real upright edge
+    scene = np.abs(np.diff(np.median(ref_rows, axis=0), axis=0)).max(axis=1) * 0.5
+    edge = tall - scene
+    pad = int(4 * scale)
+    edge[:pad] = 0
+    edge[-pad:] = 0
+    cand = [int(i) + 1 for i in np.argsort(edge)[::-1][:10] if edge[i] > 12]
+    cand = sorted(set(cand) | {0, w})
+    col = np.median(band, axis=0)
+    best, best_score = None, 0.0
+    for i, a in enumerate(cand):
+        for z in cand[i + 1:]:
+            if not BAR_MIN_WIDTH * scale <= z - a <= 0.9 * w:
+                continue
+            inside = col[a:z].mean(axis=0)
+            outside = np.concatenate([col[:a], col[z:]]).mean(axis=0)
+            score = float(np.abs(inside - outside).max())
+            if score > best_score:
+                best, best_score = (a, z), score
+    if best is None or best_score < 8:
+        return None
+    return track.left + best[0], track.left + best[1]
 
 
 def find_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | None:

@@ -1,6 +1,7 @@
 """Detection, reel control and the input guard, tested on drawn pictures (no game, no real input)."""
 import cv2
 import numpy as np
+import pytest
 
 import fakegame as fg
 from fisch_macro.core import vision, win32
@@ -162,3 +163,24 @@ def test_power_bar_filling_is_not_perfect_yet():
 def test_power_bar_at_the_green_zone_is_perfect():
     assert vision.find_power_bar(fg.power_bar(fg.dark_scene(), 0.96)).perfect
     assert vision.find_power_bar(fg.power_bar(fg.scene(), 1.0, full_green=True)).perfect
+
+
+def _scenes():
+    bright = np.full((1080, 1920, 3), 235, np.uint8)
+    return {"water": fg.scene(), "cave": fg.dark_scene(), "snow": bright}
+
+
+@pytest.mark.parametrize("style", ["two_tone", "dark_purple", "gradient", "stripes", "glass",
+                                   (241, 241, 241), (55, 63, 94), (50, 50, 200), (160, 60, 140)])
+def test_bar_found_whatever_its_color_or_style(style):
+    for name, scene in _scenes().items():
+        r = vision.find_reel(fg.styled_reel(scene, style), FISH, TOL)
+        assert r is not None and r.bar_found, (style, name)
+        assert abs(r.bar_left - 700) <= 8 and abs(r.bar_right - 960) <= 8, (style, name, r)
+
+
+def test_bar_shadow_on_the_track_is_not_the_bar():
+    img = fg.styled_reel(fg.scene(), (241, 241, 241), bar_left=760, bar_w=300)
+    img[915:937, 720:760] = (img[915:937, 720:760] * 0.6).astype(np.uint8)    # soft shadow left of it
+    r = vision.find_reel(img, FISH, TOL)
+    assert abs(r.bar_left - 760) <= 8
