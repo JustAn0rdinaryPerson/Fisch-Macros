@@ -130,6 +130,7 @@ class ProfilesPage(Page):
         name = self._ask_name("Rename profile", old)
         if name:
             self.ctx.store.rename_profile(old, name)
+            self.ctx.learning.rename_profile(old, name)
             self.ctx.profiles_changed.emit()
 
     def _delete(self) -> None:

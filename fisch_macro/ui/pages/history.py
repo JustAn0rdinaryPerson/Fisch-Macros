@@ -13,6 +13,7 @@ from fisch_macro.ui.pages.base import Page
 from fisch_macro.ui.widgets import Card, label
 
 RANGES = [("All time", None), ("Today", 0), ("Last 7 days", 7), ("Last 30 days", 30)]
+FISH_COLUMNS = ["Rod", "Fish", "Caught", "Lost", "Heaviest", "Avg reel", "Last caught"]
 COLUMNS = ["Started", "Length", "Profile", "Rod", "Caught", "Failed", "Success", "Per hour", "Best streak",
            "Stopped because"]
 
@@ -62,6 +63,23 @@ class HistoryPage(Page):
         self.empty = label("No sessions yet. Press Start to try the demo, then Stop: the session shows up here.",
                            "Faint", wrap=True)
         self.content.addWidget(self.empty)
+
+        fish_card = Card("Fish by rod")
+        fish_card.body.addWidget(label(
+            "Every fish each rod has caught, read from the catch message (Read fish names in Fishing settings). "
+            "Uses the same filters as above.", "Muted", wrap=True))
+        self.fish_table = QTableWidget(0, len(FISH_COLUMNS))
+        self.fish_table.setHorizontalHeaderLabels(FISH_COLUMNS)
+        self.fish_table.verticalHeader().hide()
+        self.fish_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.fish_table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.fish_table.setShowGrid(False)
+        self.fish_table.setAlternatingRowColors(True)
+        self.fish_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.fish_table.horizontalHeader().setStretchLastSection(True)
+        self.fish_table.setMinimumHeight(240)
+        fish_card.body.addWidget(self.fish_table)
+        self.content.addWidget(fish_card)
         self.content.addStretch(1)
 
         for w in (self.profile, self.range):
@@ -108,6 +126,17 @@ class HistoryPage(Page):
         self.totals.setText(f"{len(self._rows)} sessions · {caught} fish caught · {failed} failed · "
                             f"{hours:.1f} hours fishing")
         self.empty.setVisible(not self._rows)
+        fish = self.ctx.history.fish_by_rod(self.profile.currentData(), since, self.demo.isChecked())
+        self.fish_table.setRowCount(len(fish))
+        for r, f in enumerate(fish):
+            cells = [f.rod, f.fish, str(f.caught), str(f.lost),
+                     f"{f.heaviest_kg:g} kg" if f.heaviest_kg else "", f"{f.avg_reel_s:.1f} s" if f.avg_reel_s else "",
+                     time.strftime("%Y-%m-%d %H:%M", time.localtime(f.last_at))]
+            for c, text in enumerate(cells):
+                item = QTableWidgetItem(text)
+                if c in (2, 3, 4, 5):
+                    item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                self.fish_table.setItem(r, c, item)
 
     def _export(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "Export history", "fisch_history.csv", "CSV files (*.csv)")
