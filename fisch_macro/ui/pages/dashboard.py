@@ -191,6 +191,7 @@ class DashboardPage(Page):
         ctx.controller.stats_changed.connect(self.refresh)
         ctx.controller.tick.connect(lambda _s: self.refresh(tick=True))
         ctx.controller.running_changed.connect(lambda _r: self._sync_badge())
+        ctx.controller.stats_changed.connect(self._sync_badge)
         ctx.setting_changed.connect(lambda path, _v: path == "safety.stop_after_catches" and self.refresh())
         self._sync_badge()
         self.refresh()

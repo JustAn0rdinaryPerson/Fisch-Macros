@@ -4,3 +4,7 @@
 # Pinned so a future release is never pulled in silently.
 PySide6-Essentials==6.12.1
 tomlkit==0.15.3
+mss==10.2.0
+opencv-python-headless==5.1.0.95
+numpy==2.2.6; python_version < "3.12"
+numpy==2.5.5; python_version >= "3.12"

@@ -1,0 +1,427 @@
+"""The real fishing engine: watches the screen and plays cast, shake and reel.
+
+Runs on its own thread so the dashboard stays smooth. It talks to the rest of
+the app only through the `FishingEngine` signals, which Qt delivers safely to
+the main thread.
+
+Safety rules, all enforced here:
+- Input goes out only while the engine is running, not paused, and Roblox is
+  the focused window (checked right before every click or key press).
+- Every stop, pause, break and focus loss lets go of the mouse.
+- Each step has a timeout so the engine never waits forever.
+- Nothing is sent over the network and nothing is saved except optional
+  debug screenshots in the app's own data folder.
+"""
+from __future__ import annotations
+
+import logging
+import random
+import threading
+import time
+from datetime import datetime
+
+from fisch_macro import paths
+from fisch_macro.core import vision, win32
+from fisch_macro.core.capture import Grabber, watch_region
+from fisch_macro.core.engine import FishingEngine
+from fisch_macro.core.reel import Pwm, ReelController
+from fisch_macro.core.state import MacroState
+from fisch_macro.core.stats import CatchRecord
+
+log = logging.getLogger("fisch_macro")
+
+# How long the reel minigame must be gone before the catch counts as over.
+REEL_GONE_S = 0.6
+# How long to wait before trying again after a pause or focus loss.
+FOCUS_POLL_S = 0.25
+
+
+# The progress bar fills to the end on a catch; an escape drains it first.
+CAUGHT_PROGRESS = 0.75
+
+
+def reel_outcome(progress: list[tuple[float, float]], end: float, window_s: float = 1.5) -> tuple[bool, float]:
+    """(caught, peak progress) from the progress readings in the last moments of a reel."""
+    recent = [p for at, p in progress if at >= end - window_s]
+    peak = max(recent) if recent else 0.0
+    return peak >= CAUGHT_PROGRESS, peak
+
+
+PERFECT_MAX_WAIT_S = 4.0     # Perfect cast gives up and lets go after this long
+PERFECT_MIN_FILL = 0.65      # the fill must be at least this high before a pause counts as the top
+PERFECT_PAUSE_S = 0.07       # the fill has stopped rising for this long: it is at the top (it rests ~0.3 s)
+
+class _Stopped(Exception):
+    """The session was stopped."""
+
+
+class _Interrupted(Exception):
+    """Paused, on a break or Roblox lost focus: start the cycle over afterwards."""
+
+
+class LiveEngine(FishingEngine):
+    demo = False
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.profile: dict = {}
+        self._thread: threading.Thread | None = None
+        self._stop = threading.Event()
+        self._paused = threading.Event()
+        self._running = threading.Event()
+        self.input = win32.Input(self._may_send)
+        self._last_frame = None
+        self._focus_reported = False
+
+    # ------------------------------------------------------------ controls
+    def start(self) -> None:
+        if not win32.IS_WINDOWS:
+            log.warning("Real fishing only works on Windows. Switch to Demo in Settings to try the app.")
+        self._stop.clear()
+        self._paused.clear()
+        self._running.set()
+        self._thread = threading.Thread(target=self._run, name="fishing", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._running.clear()
+        self._stop.set()
+        self.input.release_all()
+        t = self._thread
+        if t and t.is_alive() and t is not threading.current_thread():
+            t.join(timeout=2)
+        self._thread = None
+
+    def pause(self) -> None:
+        self._paused.set()
+        self.input.release_all()
+
+    def resume(self) -> None:
+        self._paused.clear()
+        self._focus_reported = False
+
+    def release_inputs(self) -> None:
+        self.input.release_all()
+
+    # ------------------------------------------------------------ helpers
+    def _may_send(self) -> bool:
+        return (self._running.is_set() and not self._stop.is_set() and not self._paused.is_set()
+                and win32.foreground_roblox() is not None)
+
+    def _p(self, group: str, key: str, default=None):
+        return self.profile.get(group, {}).get(key, default)
+
+    def _get(self, path: str):
+        group, key = path.split(".", 1)
+        return self._p(group, key)
+
+    def _jitter(self, ms: float) -> float:
+        j = self._p("casting", "jitter_ms", 0) or 0
+        return max(0.0, ms + random.uniform(-j, j))
+
+    def _check(self) -> None:
+        if self._stop.is_set():
+            raise _Stopped
+        if self._paused.is_set():
+            raise _Interrupted
+        if win32.foreground_roblox() is None:
+            self.input.release_all()
+            if not self._focus_reported:
+                self._focus_reported = True
+                log.warning("Roblox is not the focused window, so no input is sent.")
+                self.focus_lost.emit()
+            raise _Interrupted
+        self._focus_reported = False
+
+    def _sleep(self, seconds: float) -> None:
+        end = time.monotonic() + max(0.0, seconds)
+        while True:
+            self._check()
+            left = end - time.monotonic()
+            if left <= 0:
+                return
+            time.sleep(min(left, 0.02))
+
+    def _go(self, state: MacroState) -> None:
+        self.state_changed.emit(state)
+
+    # ------------------------------------------------------------ main loop
+    def _run(self) -> None:
+        grabber = None
+        try:
+            grabber = Grabber()
+            region, scale = watch_region(self._get)
+            log.info("Watching the screen at x %d, y %d, %d x %d (sizes scaled x%.2f)", *region, scale)
+            first = True
+            while not self._stop.is_set():
+                try:
+                    if self._paused.is_set():
+                        time.sleep(0.1)
+                        continue
+                    self._cycle(grabber, first)
+                    first = False
+                except _Interrupted:
+                    self.input.release_all()
+                    time.sleep(FOCUS_POLL_S)
+        except _Stopped:
+            pass
+        except Exception:  # never leave the mouse held because of a bug
+            log.exception("The fishing loop hit an error and stopped")
+        finally:
+            self.input.release_all()
+            if grabber:
+                grabber.close()
+
+    def _frame(self, grabber: Grabber):
+        region, scale = watch_region(self._get)
+        img = grabber.grab(region)
+        self._last_frame = img
+        return img, region, scale
+
+    def _known(self, region: list[int]) -> vision.Track | None:
+        """The Reel bar area set by the user, as a track inside the watched region."""
+        rr = list(self._p("detection", "reel_region", [0, 0, 0, 0]) or [0, 0, 0, 0])
+        if not any(rr):
+            return None
+        x, y = rr[0] - region[0], rr[1] - region[1]
+        return vision.Track(y, y + rr[3], x, x + rr[2])
+
+    def _colors(self) -> tuple[int, str, str]:
+        d = self.profile.get("detection", {})
+        return (d.get("color_tolerance", 25), d.get("shake_button_color", "#3E445A"),
+                d.get("fish_line_color", "#454958"))
+
+    def _cycle(self, grabber: Grabber, first: bool) -> None:
+        tol, shake_color, fish_color = self._colors()
+
+        # If a reel is already on screen (for example after a resume), pick it up there.
+        img, region, scale = self._frame(grabber)
+        reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+        if reel:
+            self._reel(grabber, 0.0, reel, region, scale)
+            return
+
+        # ---- cast
+        self._go(MacroState.CASTING)
+        if not first:
+            self._sleep(self._jitter(self._p("casting", "delay_before_ms", 800)) / 1000)
+        self._check()
+        self._cast(grabber)
+        self.activity.emit()
+
+        # ---- wait for a bite: the first shake button, or the reel itself for rods that skip shaking
+        self._go(MacroState.WAITING)
+        max_wait = self._p("casting", "max_wait_s", 60)
+        scan = self._p("shake", "scan_interval_ms", 50) / 1000
+        start = time.monotonic()
+        while True:
+            if time.monotonic() - start >= max_wait:
+                log.info("No bite after %d s, casting again", max_wait)
+                if self._p("detection", "debug_screenshots", False):
+                    self._save_debug("no bite seen")
+                self.activity.emit()
+                return
+            self._check()
+            img, region, scale = self._frame(grabber)
+            reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+            if reel:
+                log.info("Bite, straight to reeling (no shake needed)")
+                self.activity.emit()
+                self._reel(grabber, 0.0, reel, region, scale)
+                return
+            if vision.find_shake_buttons(img, shake_color, tol, scale):
+                break
+            self._sleep(scan)
+
+        # ---- shake
+        log.info("Bite detected, shaking")
+        self.activity.emit()
+        shake_s, reel, region, scale = self._shake(grabber)
+        if reel is None:
+            self._finish(False, "shake timeout", 0.0, shake_s)
+            return
+
+        # ---- reel
+        self._reel(grabber, shake_s, reel, region, scale)
+
+    def _cast(self, grabber: Grabber) -> None:
+        mode = self._p("casting", "mode", "perfect")
+        hold = self._jitter(self._p("casting", "hold_ms", 900))
+        if mode == "quick":
+            if not self.input.mouse_down():
+                raise _Interrupted
+            try:
+                self._sleep(self._jitter(60) / 1000)
+            finally:
+                self.input.mouse_up()
+            log.info("Quick cast")
+            return
+        if not self.input.mouse_down():
+            raise _Interrupted
+        start = time.monotonic()
+        green = False
+        seen = False
+        try:
+            if mode == "perfect":
+                color = self._p("casting", "perfect_color", "#81FF75")
+                tol = self._colors()[0]
+                best, best_at = 0.0, time.monotonic()
+                while time.monotonic() - start < PERFECT_MAX_WAIT_S:
+                    self._check()
+                    img, _region, scale = self._frame(grabber)
+                    bar = vision.find_power_bar(img, color, tol, scale)
+                    if bar is None:
+                        time.sleep(0.005)
+                        continue
+                    seen = True
+                    if bar.perfect:
+                        green = True
+                        break
+                    # The fill rises, rests at the top (the Perfect zone) for a moment, then drops.
+                    # Let go as soon as it stops rising near the top, or the moment it starts to drop.
+                    now = time.monotonic()
+                    if bar.fill > best + 0.005:
+                        best, best_at = bar.fill, now
+                    if best >= PERFECT_MIN_FILL and (now - best_at >= PERFECT_PAUSE_S or bar.fill < best - 0.03):
+                        green = True
+                        break
+                    time.sleep(0.003)
+            else:
+                self._sleep(hold / 1000)
+        finally:
+            self.input.mouse_up()
+        held = (time.monotonic() - start) * 1000
+        if mode == "perfect" and not green:
+            log.warning("%s in %d ms, so the cast was let go anyway. Use Freeze screen (F10) while "
+                        "casting to check the power bar is seen.",
+                        "Power bar never reached the top" if seen else "Power bar was not found", held)
+        else:
+            log.info("%s (held %d ms)", "Perfect cast" if green else "Cast", held)
+
+    def _shake(self, grabber: Grabber):
+        """Clicks shake buttons until the reel shows up. Returns (seconds, first reel reading or None, region, scale)."""
+        self._go(MacroState.SHAKING)
+        tol, shake_color, fish_color = self._colors()
+        timeout = self._p("shake", "timeout_s", 15)
+        scan = self._p("shake", "scan_interval_ms", 50) / 1000
+        delay = self._p("shake", "click_delay_ms", 30) / 1000
+        nav = self._p("shake", "mode", "click") == "navigation"
+        start = time.monotonic()
+        clicks = 0
+        last_click: tuple[int, int] | None = None
+        nav_on = False
+        region, scale = None, 1.0
+        try:
+            if nav:
+                self.input.tap_key("backslash")   # turn on Roblox UI navigation
+                nav_on = True
+            while time.monotonic() - start < timeout:
+                self._check()
+                img, region, scale = self._frame(grabber)
+                reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+                if reel:
+                    log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
+                    return time.monotonic() - start, reel, region, scale
+                buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
+                if buttons:
+                    cx, cy = buttons[0].center
+                    point = (region[0] + cx, region[1] + cy)
+                    # A button still in the same place right after a click is the old one fading out.
+                    if last_click and abs(point[0] - last_click[0]) < 12 * scale and abs(point[1] - last_click[1]) < 12 * scale:
+                        last_click = None
+                        self._sleep(scan)
+                        continue
+                    self._sleep(delay)
+                    sent = self.input.tap_key("enter") if nav else self.input.click_at(*point)
+                    last_click = point
+                    if sent:
+                        clicks += 1
+                        self.activity.emit()
+                self._sleep(scan)
+        finally:
+            if nav_on:
+                self.input.tap_key("backslash")   # turn UI navigation back off
+        log.debug("Shake gave up after %d clicks", clicks)
+        return time.monotonic() - start, None, region, scale
+
+    def _reel(self, grabber: Grabber, shake_s: float, first: vision.ReelReading,
+              region: list[int], scale: float) -> None:
+        """Plays the reel minigame. Only the strip around the track is captured, which keeps it fast."""
+        self._go(MacroState.REELING)
+        tol, _shake_color, fish_color = self._colors()
+        timeout = self._p("reel", "timeout_s", 45)
+        fps = max(15, min(144, self._p("detection", "fps", 60)))
+        ctl = ReelController(self._p("reel", "controller", "proportional"), self._p("reel", "sensitivity", 0.5),
+                             self._p("reel", "prediction", 0.2), self._p("reel", "dead_zone_px", 8), scale)
+        pwm = Pwm()
+        # The track slides up a little as it appears, so leave room above and below it.
+        t = first.track
+        pad_x, above, below = int(40 * scale), int(120 * scale), int(140 * scale)
+        roi = [region[0] + max(0, t.left - pad_x), region[1] + max(0, t.top - above),
+               t.width + 2 * pad_x, t.bottom - t.top + above + below]
+        known = vision.Track(t.top - (roi[1] - region[1]), t.bottom - (roi[1] - region[1]),
+                             t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]))
+        start = last_seen = last_t = time.monotonic()
+        frames = inside = 0
+        progress: list[tuple[float, float]] = []   # (time, fill), None read as full (it is solid when done)
+        try:
+            while True:
+                self._check()
+                now = time.monotonic()
+                if now - start > timeout:
+                    self.input.mouse_up()
+                    self._finish(False, "reel timeout", now - start, shake_s)
+                    return
+                img = grabber.grab(roi)
+                self._last_frame = img
+                r = vision.find_reel(img, fish_color, tol, scale, known)
+                if r is None:
+                    self.input.mouse_up()
+                    if now - last_seen >= REEL_GONE_S:
+                        break
+                else:
+                    last_seen = now
+                    known = r.track
+                    progress.append((now, 1.0 if r.progress is None else r.progress))
+                    if r.bar_found:
+                        frames += 1
+                        inside += r.fish_inside
+                        amount = ctl.update(r.error(), r.bar_width, now - last_t, r.bar_center)
+                        self.input.set_held(pwm.step(amount))
+                    if frames % max(1, fps // 2) == 0:
+                        self.activity.emit()
+                last_t = now
+                time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
+        finally:
+            self.input.mouse_up()
+        reel_s = last_seen - start
+        ok, peak = reel_outcome(progress, last_seen)
+        log.debug("Progress peaked at %.0f%% near the end; fish inside the bar %d of %d frames",
+                  peak * 100, inside, frames)
+        self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s)
+
+    def _finish(self, ok: bool, reason: str, reel_s: float, shake_s: float) -> None:
+        if ok:
+            log.info("Reel complete, fish caught (%.1f s)", reel_s)
+        else:
+            log.warning("Catch failed: %s", reason)
+            if self._p("detection", "debug_screenshots", False):
+                self._save_debug(reason)
+        self.catch_finished.emit(CatchRecord(time.time(), ok, reel_s=reel_s, shake_s=shake_s, reason=reason))
+        self._go(MacroState.CAUGHT if ok else MacroState.FAILED)
+
+    def _save_debug(self, reason: str) -> None:
+        img = self._last_frame
+        if img is None:
+            return
+        try:
+            import cv2
+            folder = paths.debug_dir()
+            folder.mkdir(parents=True, exist_ok=True)
+            name = f"{datetime.now():%Y%m%d-%H%M%S}-{reason.replace(' ', '-')}.png"
+            ok, data = cv2.imencode(".png", img)
+            if ok:
+                (folder / name).write_bytes(data.tobytes())
+                log.info("Saved a debug screenshot: %s", name)
+        except OSError as exc:
+            log.warning("Could not save a debug screenshot: %s", exc)

@@ -8,7 +8,7 @@ from PySide6.QtCore import QFileSystemWatcher, QObject, QTimer, Signal
 
 from fisch_macro import paths
 from fisch_macro.core import logbus, rods
-from fisch_macro.core.engine import DemoEngine, SessionController
+from fisch_macro.core.engine import DemoEngine, FishingEngine, SessionController
 from fisch_macro.core.history import History
 from fisch_macro.core.hotkeys import GlobalHotkeys
 from fisch_macro.settings import schema
@@ -35,7 +35,8 @@ class AppContext(QObject):
         result = self.store.load()
         logbus.setup(self.bus, self.store.get("general.log_level"))
         self.history = History(paths.history_file())
-        self.controller = SessionController(DemoEngine(), self.active_profile, self)
+        self.controller = SessionController(self._make_engine(), self.active_profile, self)
+        self._pending_engine = False
         self.controller.session_ended.connect(self._session_ended)
         self.controller.running_changed.connect(self._running_changed)
         self.hotkeys = GlobalHotkeys()
@@ -51,6 +52,24 @@ class AppContext(QObject):
     # ------------------------------------------------------------ helpers
     def active_profile(self):
         return self.store.active_profile, self.store.profile_values()
+
+    def _make_engine(self) -> FishingEngine:
+        if self.store.get("general.engine") == "demo":
+            return DemoEngine()
+        from fisch_macro.core.live_engine import LiveEngine
+        return LiveEngine()
+
+    def apply_engine_mode(self) -> None:
+        """Uses the engine picked in Fishing mode. Waits for the session to stop if one is running."""
+        if self.controller.running:
+            self._pending_engine = True
+            return
+        self._pending_engine = False
+        engine = self._make_engine()
+        if type(engine) is not type(self.controller.engine):
+            self.controller.set_engine(engine)
+            log.info("Fishing mode: %s", "demo (no input is sent)" if engine.demo else "real fishing")
+        self.controller.stats_changed.emit()
 
     def get(self, path: str):
         return self.store.get(path)
@@ -78,6 +97,8 @@ class AppContext(QObject):
             self.palette_changed.emit(self.palette)
         elif path == "general.log_level":
             logbus.set_level(self.store.get(path))
+        elif path == "general.engine":
+            self.apply_engine_mode()
         elif path.startswith("hotkeys."):
             self.register_hotkeys()
         elif path.startswith("rod.") and path != "rod.auto_tune":
@@ -148,6 +169,7 @@ class AppContext(QObject):
             self.palette_changed.emit(new_palette)
         logbus.set_level(self.store.get("general.log_level"))
         self.register_hotkeys()
+        self.apply_engine_mode()
         self.values_reloaded.emit()
         self.profiles_changed.emit()
 
@@ -155,6 +177,9 @@ class AppContext(QObject):
     def _running_changed(self, running: bool) -> None:
         if not running and self._pending_reload:
             self.reload_from_disk()
+        if not running and (self._pending_engine or
+                            (self.store.get("general.engine") == "demo") != self.controller.engine.demo):
+            self.apply_engine_mode()
 
     def _session_ended(self, stats, reason: str) -> None:
         self.history.add(stats, reason, demo=self.controller.engine.demo)

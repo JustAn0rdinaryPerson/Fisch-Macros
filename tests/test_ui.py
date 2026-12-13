@@ -16,6 +16,9 @@ def test_window_smoke(home, qapp):
     from fisch_macro.ui.main_window import PAGES, MainWindow
 
     ctx = AppContext()
+    assert not ctx.controller.engine.demo        # real fishing is the default
+    ctx.set("general.engine", "demo")
+    assert ctx.controller.engine.demo
     w = MainWindow(ctx)
     w.start()
     for i in range(len(PAGES)):
@@ -41,3 +44,21 @@ def test_window_smoke(home, qapp):
     ctx.set("rod.enchant", "Hasty")
     assert ctx.get("casting.max_wait_s") == 65  # Steady -60 lure + Hasty +55 = -5 -> 60*1.05 rounded
     w.close()
+
+
+
+def test_freeze_screen_tool(home, qapp):
+    import fakegame as fg
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.snapshot import SnapshotTool, sample_color
+
+    img = fg.reel(fg.scene(), 851, 960)
+    fg.shake_button(img, 300, 200)
+    assert sample_color(img, 300, 150) == "#3E445A"
+    ctx = AppContext()
+    tool = SnapshotTool(ctx, img, (0, 0))
+    tool.show()
+    pump(qapp, 0.1)
+    tool._set_mode("detection.shake_button_color")
+    tool.close()
+    pump(qapp, 0.1)

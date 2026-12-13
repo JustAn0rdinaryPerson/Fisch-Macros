@@ -36,7 +36,7 @@ class CompactView(QWidget):
         lay.setSpacing(10)
 
         head = QHBoxLayout()
-        title = label("Fisch Macro", "CardTitle")
+        title = label("Fischy Macro", "CardTitle")
         head.addWidget(title)
         head.addStretch(1)
         self.demo = label("Demo", "DemoBadge")
@@ -95,6 +95,7 @@ class CompactView(QWidget):
         c.state_changed.connect(self.chip.set_state)
         c.tick.connect(self._tick)
         c.stats_changed.connect(self.refresh)
+        c.stats_changed.connect(lambda: self.demo.setVisible(c.engine.demo))
         ctx.bus.line.connect(self._log)
         self._running(c.running)
         self.chip.set_state(c.state)

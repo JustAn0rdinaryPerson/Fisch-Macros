@@ -1,0 +1,165 @@
+"""The real engine's loop, run against a scripted fake screen and a fake mouse."""
+import time
+
+import fakegame as fg
+from fisch_macro.core import live_engine, win32
+from fisch_macro.core.state import MacroState
+
+
+def frame(kind):
+    img = fg.scene()
+    if kind == "shake":
+        fg.shake_button(img, 300, 200)
+    elif kind == "reel":
+        fg.reel(img, 851, 960, progress=0.6)
+    elif kind == "reel_done":
+        fg.reel(img, 851, 960, progress=1.0)
+    elif kind == "reel_lost":
+        fg.reel(img, 851, 1250, progress=0.1)
+    elif kind.startswith("bar"):
+        fg.power_bar(img, float(kind[3:]))
+    return img
+
+
+class FakeGrabber:
+    script: list = []
+
+    def __init__(self):
+        self.t0 = time.monotonic()
+
+    def grab(self, region):
+        t = time.monotonic() - self.t0
+        img = frame("none")
+        for until, kind in self.script:
+            if t < until:
+                img = frame(kind)
+                break
+        x, y, w, h = region
+        return img[y:y + h, x:x + w]
+
+    def close(self):
+        pass
+
+
+class FakeInput:
+    def __init__(self, guard):
+        self.guard = guard
+        self.events = []
+        self.times = []          # when each down/up happened
+        self.mouse_held = False
+
+    def mouse_down(self):
+        if self.guard():
+            if not self.mouse_held:
+                self.times.append(time.monotonic())
+            self.mouse_held = True
+            self.events.append("down")
+        return self.mouse_held
+
+    def mouse_up(self):
+        if self.mouse_held:
+            self.events.append("up")
+            self.times.append(time.monotonic())
+        self.mouse_held = False
+
+    def set_held(self, hold):
+        self.mouse_down() if hold else self.mouse_up()
+
+    def click_at(self, x, y, press_ms=25):
+        if not self.guard():
+            return False
+        self.events.append(("click", x, y))
+        return True
+
+    def tap_key(self, name, press_ms=30):
+        if not self.guard():
+            return False
+        self.events.append(("key", name))
+        return True
+
+    def release_all(self):
+        self.mouse_up()
+
+
+PROFILE = {
+    "casting": {"mode": "timed", "hold_ms": 50, "jitter_ms": 0, "delay_before_ms": 0, "max_wait_s": 5},
+    "shake": {"mode": "click", "scan_interval_ms": 20, "click_delay_ms": 0, "timeout_s": 3},
+    "reel": {"controller": "proportional", "sensitivity": 0.5, "prediction": 0.2, "dead_zone_px": 8, "timeout_s": 5},
+    "detection": {"resolution": "1920x1080", "custom_width": 1920, "custom_height": 1080, "display_scale": "100",
+                  "region": [0, 0, 0, 0], "follow_window": False, "shake_button_color": "#3E445A",
+                  "fish_line_color": "#454958", "color_tolerance": 25, "fps": 60, "debug_screenshots": False},
+}
+
+
+def run_engine(monkeypatch, script, focused=True, seconds=3.0):
+    from PySide6.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(win32, "foreground_roblox", lambda: 1 if focused else None)
+    FakeGrabber.script = script
+    monkeypatch.setattr(live_engine, "Grabber", FakeGrabber)
+    eng = live_engine.LiveEngine()
+    eng.input = FakeInput(eng._may_send)
+    catches, states = [], []
+    eng.catch_finished.connect(catches.append)
+    eng.state_changed.connect(states.append)
+    eng.configure(PROFILE)
+    eng.start()
+    end = time.monotonic() + seconds
+    while time.monotonic() < end and not catches:
+        app.processEvents()
+        time.sleep(0.02)
+    eng.stop()
+    app.processEvents()
+    return eng, catches, states
+
+
+def test_full_catch(monkeypatch):
+    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (0.6, "shake"), (1.2, "reel"),
+                                                    (1.6, "reel_done")])
+    assert catches and catches[0].ok
+    assert states[:4] == [MacroState.CASTING, MacroState.WAITING, MacroState.SHAKING, MacroState.REELING]
+    clicks = [e for e in eng.input.events if e[0] == "click"]
+    assert clicks and clicks[0][1:] == (300, 200)
+    assert eng.input.events[0] == "down"                         # the cast
+    assert not eng.input.mouse_held                              # always let go at the end
+
+
+def test_rod_that_skips_shaking_and_a_fish_that_escapes(monkeypatch):
+    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel"), (1.5, "reel_lost")])
+    assert catches and not catches[0].ok and catches[0].reason == "fish escaped"
+    assert MacroState.SHAKING not in states
+    assert not [e for e in eng.input.events if e[0] == "click"]
+
+
+def test_no_input_without_roblox_focus(monkeypatch):
+    eng, catches, _ = run_engine(monkeypatch, [(5, "shake")], focused=False, seconds=0.8)
+    assert eng.input.events == []
+    assert catches == []
+
+
+def test_shake_timeout_counts_as_failed(monkeypatch):
+    prof = dict(PROFILE, shake=dict(PROFILE["shake"], timeout_s=1))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    _eng, catches, _ = run_engine(monkeypatch, [(0.2, "none"), (10, "shake")], seconds=3)
+    assert catches and not catches[0].ok and catches[0].reason == "shake timeout"
+
+
+def test_perfect_cast_lets_go_when_the_fill_stops_at_the_top(monkeypatch):
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    script = [(0.1, "none"), (0.2, "bar0.3"), (0.3, "bar0.6"), (0.4, "bar0.85"), (1.5, "bar0.85"),
+              (2.0, "bar0.4"), (2.4, "none"), (2.8, "reel"), (3.2, "reel_done")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
+    downs = [e for e in eng.input.events if e in ("down", "up")]
+    assert downs[:2] == ["down", "up"]
+    assert catches and catches[0].ok
+    t_up = eng.input.times[1] - eng.input.times[0]
+    assert 0.35 <= t_up <= 1.2, t_up      # let go during the pause at the top, not after it dropped
+
+
+def test_quick_cast_is_a_short_click(monkeypatch):
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="quick"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel"), (1.4, "reel_done")])
+    assert catches and catches[0].ok
+    assert eng.input.times[1] - eng.input.times[0] < 0.3

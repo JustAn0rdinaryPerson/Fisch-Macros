@@ -37,7 +37,7 @@ class AboutPage(Page):
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "About", max_width=760, parent=parent)
         src = rods.sources()
-        card = Card(f"Fisch Macro {__version__}")
+        card = Card(f"Fischy Macro {__version__}")
         card.body.addWidget(label(
             "An open source fishing macro for the Roblox game Fisch, with a stats dashboard. "
             "It only looks at the screen and presses inputs: it never reads or changes game memory, "

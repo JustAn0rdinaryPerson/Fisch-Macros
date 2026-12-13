@@ -75,7 +75,7 @@ def test_screen_scaling():
     assert screen.capture_region(get) == list(screen.DEFAULT_REGION)
     vals["detection.resolution"] = "2560x1440"
     assert screen.scale_point(960, 540, screen.screen_size(get)) == (1280, 720)
-    assert screen.capture_region(get) == [613, 187, 1333, 1147]
+    assert screen.capture_region(get) == [0, 0, 2560, 1440]
     vals["detection.resolution"] = "custom"
     vals["detection.custom_width"], vals["detection.custom_height"] = 3840, 2160
     assert screen.scale_region([10, 20, 30, 40], screen.screen_size(get)) == [20, 40, 60, 80]

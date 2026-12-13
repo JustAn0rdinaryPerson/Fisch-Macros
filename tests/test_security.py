@@ -59,3 +59,11 @@ def test_workflow_actions_are_pinned_to_commits():
     assert uses
     for ref in uses:
         assert re.search(r"@[0-9a-f]{40}$", ref), f"{ref} is not pinned to a commit"
+
+
+def test_app_code_makes_no_network_calls():
+    banned = ("import socket", "urllib", "requests", "http.client", "QNetwork", "websocket")
+    for path in (ROOT / "fisch_macro").rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        for word in banned:
+            assert word not in text, f"{word} in {path}"

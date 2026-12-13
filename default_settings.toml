@@ -1,4 +1,4 @@
-# Fisch Macro settings
+# Fischy Macro settings
 #
 # You can change everything here in the app, or edit this file by hand in
 # any text editor. Lines starting with # are notes and are ignored.
@@ -23,6 +23,15 @@ active_profile = "Default"
 # Default "deep_sea". Options: "deep_sea" (Deep sea), "shallow_water" (Shallow
 # water).
 theme = "deep_sea"
+
+# Fishing mode: Real fishing plays the game for you. Demo only pretends, so
+# you can try the app without Roblox. Real fishing watches your screen and
+# clicks for you, but only while Roblox is the focused window. Demo makes up
+# casts and catches to fill in the dashboard and never touches your mouse or
+# keyboard. Demo sessions are marked in History. Changes apply the next time
+# you press Start.
+# Default "live". Options: "live" (Real fishing), "demo" (Demo (test mode)).
+engine = "live"
 
 # Outline light text: Draws a thin dark outline around white text so it stays
 # easy to read over the bright water. Turn it off for plain text. It only
@@ -114,6 +123,14 @@ emergency_stop = "F8"
 # Default "F9".
 cycle_window = "F9"
 
+# Freeze screen: Freezes a picture of your screen so you can outline the reel
+# bar and pick colors. Press it while the reel minigame, a shake button or the
+# green power bar is showing. On the frozen picture you can drag a box around
+# the reel bar, and use the eyedropper to pick the shake button, fish line or
+# Perfect cast color. Nothing is clicked in the game.
+# Default "F10".
+snapshot = "F10"
+
 # ---------------- Profile: Default ----------------
 
 [profiles.Default.rod]
@@ -152,11 +169,30 @@ auto_tune = true
 [profiles.Default.casting]
 # CASTING: Throwing the line.
 
-# Cast hold time: How long the mouse is held to charge a cast. Longer holds
-# throw farther. Raise it if your casts land short. Lower it if the power bar
-# overshoots. 1000 ms is 1 second.
-# Default 900 ms. Range 100 ms to 3000 ms.
+# Cast style: How the mouse is let go when casting. Perfect cast holds the
+# mouse while the power bar next to your character fills, and lets go the
+# moment the fill reaches the green Perfect zone at the top, for a Perfect
+# cast every time. Quick cast just clicks, so the line goes out instantly
+# without caring about power. Hold for a set time holds for exactly Cast hold
+# time.
+# Default "perfect". Options: "perfect" (Perfect cast), "quick" (Quick cast),
+# "timed" (Hold for a set time).
+mode = "perfect"
+
+# Cast hold time: How long to hold the mouse when Cast style is Hold for a set
+# time. Only used by Hold for a set time. Perfect cast watches the power bar
+# instead (and lets go after 4 seconds if it never sees the bar), and Quick
+# cast just clicks. 1000 ms is 1 second.
+# Default 900 ms. Range 50 ms to 5000 ms.
 hold_ms = 900
+
+# Perfect cast color: The green of the Perfect zone at the top of the power
+# bar. Measured from the game. Perfect cast finds the power bar by this green
+# box at its top and the white fill rising under it. If Perfect cast never
+# finds the bar, use Freeze screen (F10) while casting and pick the green with
+# the eyedropper.
+# Default "#81FF75".
+perfect_color = "#81FF75"
 
 # Random cast jitter: Adds a small random amount to each timing so casts are
 # not identical. Each timing is changed by up to this many milliseconds, plus
@@ -168,8 +204,8 @@ jitter_ms = 100
 # Delay before cast: Pause between finishing a catch and casting again. Gives
 # the game time to show the catch popup and reset your rod. Raise it if casts
 # start too early and fail.
-# Default 1500 ms. Range 0 ms to 10000 ms.
-delay_before_ms = 1500
+# Default 800 ms. Range 0 ms to 10000 ms.
+delay_before_ms = 800
 
 # Max wait for bite: Reels in and casts again if nothing bites in this time.
 # Stops the macro from waiting forever on a bad cast, for example one that
@@ -274,33 +310,50 @@ custom_height = 1080
 display_scale = "100"
 
 # Capture region: The exact area of the screen the macro watches: x, y, width,
-# height. Use Pick region on screen and drag a box over the shake and reel
-# area. Smaller regions are faster. All zeros means the default area for your
-# resolution is used. A region you pick is kept exactly as drawn.
+# height. All zeros (the default) watches the whole game, which is what you
+# want: shake buttons can pop up anywhere on screen. Only pick a region if
+# something outside the game keeps confusing detection, and make sure it
+# covers the whole Roblox window. A region you pick is kept exactly as drawn.
 # Default [0, 0, 0, 0].
 region = [0, 0, 0, 0]
 
-# Shake button color: The color the macro looks for to find shake buttons.
-# Only change it if a game update or a rod skin changes how the button looks.
-# Default "#FFFFFF".
-shake_color = "#FFFFFF"
+# Reel bar area: Where the reel bar's dark track is on screen. All zeros finds
+# it on its own. Only set this if Test on screen cannot find the reel. Press
+# Freeze screen (F10) during a reel and drag a box tightly around the dark
+# track (not the progress bar under it). The macro then reads your bar and the
+# fish line inside that box.
+# Default [0, 0, 0, 0].
+reel_region = [0, 0, 0, 0]
 
-# Reel bar color: The color of your bar in the reel minigame. If the macro
-# cannot find your bar, pick its color from a screenshot of the reel minigame.
-# Default "#F0F0F0".
-bar_color = "#F0F0F0"
+# Follow the Roblox window: Places the watched area over the Roblox window,
+# wherever it is and whatever its size. Useful when Roblox runs in a window
+# instead of full screen, or on a second monitor. The default area is fitted
+# to the game part of the window each time the macro looks. A region you
+# picked yourself is always kept exactly as drawn. Turn this off to use the
+# Resolution preset instead.
+# Default true. true or false.
+follow_window = true
 
-# Fish marker color: The color of the fish icon the bar has to follow. If the
-# macro cannot find the fish, pick its color from a screenshot of the reel
-# minigame.
-# Default "#434B5B".
-fish_color = "#434B5B"
+# Shake button color: The dark blue-gray fill of the round SHAKE buttons.
+# Measured from the game at 1920 x 1080. The buttons are see-through, so the
+# color shifts a little over snow, water or wood, which Color tolerance allows
+# for. Only change it if a game update changes how the buttons look.
+# Default "#3E445A".
+shake_button_color = "#3E445A"
 
-# Color tolerance: How close a pixel must be to the chosen color to count.
-# Raise it if detection misses things in different lighting. Lower it if it
-# detects the wrong objects.
-# Default 20. Range 0 to 100.
-tolerance = 20
+# Fish line color: The thin dark line in the reel minigame that shows where
+# the fish is. Your bar has to follow this line. Your own bar is found by its
+# shape, because the game tints it white, brown, green, red or purple
+# depending on the fish and your rod, so it has no color setting.
+# Default "#454958".
+fish_line_color = "#454958"
+
+# Color tolerance: How close a pixel must be to the chosen colors to count.
+# Raise it if Test on screen misses shake buttons or the fish line in some
+# places, for example in bright snow. Lower it if it finds things that are not
+# there.
+# Default 25. Range 0 to 100.
+color_tolerance = 25
 
 # Capture rate: How many times per second the macro takes a screenshot. Higher
 # reacts faster in the reel minigame but uses more CPU. Lower it if the game

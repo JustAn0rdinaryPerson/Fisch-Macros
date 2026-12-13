@@ -13,11 +13,11 @@ def main(argv: list[str] | None = None) -> int:
     if sys.platform == "win32":
         import ctypes
         # Own taskbar icon instead of Python's, and crisp text with display scaling.
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("FischMacro.App")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("FischyMacro.App")
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(argv if argv is not None else sys.argv)
     app.setApplicationName(APP_NAME)
-    app.setOrganizationName("FischMacro")
+    app.setOrganizationName("FischyMacro")
 
     from fisch_macro.ui import theme
     theme.load_fonts()

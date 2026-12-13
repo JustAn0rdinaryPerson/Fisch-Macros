@@ -1,13 +1,11 @@
 """The fishing engine interface, a demo engine, and the session controller.
 
-Phase 1 has no screen reading or input yet. `DemoEngine` walks through the
-same states the real engine will (cast, wait, shake, reel) with made-up
-timings, so the dashboard, failsafes and history can be tried out. It never
-touches the mouse or keyboard.
-
-The real engine will subclass `FishingEngine` and emit the same signals, so
-nothing else in the app has to change. Later modules (auto appraise, auto
-sell, Discord alerts) hook into `SessionController` signals.
+`LiveEngine` (core/live_engine.py) is the real one. `DemoEngine` walks
+through the same states (cast, wait, shake, reel) with made-up timings, so
+the dashboard, failsafes and history can be tried without the game. It never
+touches the mouse or keyboard. Both emit the same signals, so nothing else in
+the app cares which one runs. Later modules (auto appraise, auto sell,
+Discord alerts) hook into `SessionController` signals.
 """
 from __future__ import annotations
 
@@ -30,6 +28,7 @@ class FishingEngine(QObject):
     state_changed = Signal(object)      # MacroState
     catch_finished = Signal(object)     # CatchRecord
     activity = Signal()                 # something was detected (resets the idle failsafe)
+    focus_lost = Signal()               # Roblox stopped being the focused window
 
     demo = False
 
@@ -142,8 +141,7 @@ class SessionController(QObject):
 
     def __init__(self, engine: FishingEngine, get_profile, parent=None):
         super().__init__(parent)
-        self.engine = engine
-        engine.setParent(self)
+        self.engine: FishingEngine | None = None
         self.get_profile = get_profile   # callable -> (profile name, profile values)
         self.stats = SessionStats()
         self.running = False
@@ -155,9 +153,26 @@ class SessionController(QObject):
         self._clock = QTimer(self)
         self._clock.setInterval(1000)
         self._clock.timeout.connect(self._on_tick)
+        self.set_engine(engine)
+
+    def set_engine(self, engine: FishingEngine) -> None:
+        """Swaps the engine (real or demo). Only while stopped."""
+        if self.running:
+            raise RuntimeError("stop the session before switching engines")
+        old = self.engine
+        if old is not None:
+            for sig in (old.state_changed, old.catch_finished, old.activity, old.focus_lost):
+                try:
+                    sig.disconnect()
+                except (RuntimeError, TypeError):
+                    pass
+            old.deleteLater()
+        self.engine = engine
+        engine.setParent(self)
         engine.state_changed.connect(self._on_state)
         engine.catch_finished.connect(self._on_catch)
         engine.activity.connect(self._on_activity)
+        engine.focus_lost.connect(self._on_focus_lost)
 
     # ------------------------------------------------------------ controls
     def toggle(self) -> None:
@@ -236,6 +251,11 @@ class SessionController(QObject):
     def _on_state(self, state: MacroState) -> None:
         if self.running and not self.paused:
             self._set_state(state)
+
+    def _on_focus_lost(self) -> None:
+        if self.running and not self.paused and self.profile.get("safety", {}).get("stop_on_focus_loss", True):
+            log.warning("Roblox lost focus, pausing. Click back into Roblox and press Pause again to carry on.")
+            self.toggle_pause()
 
     def _on_activity(self) -> None:
         self._last_activity = time.time()

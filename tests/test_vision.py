@@ -1,0 +1,164 @@
+"""Detection, reel control and the input guard, tested on drawn pictures (no game, no real input)."""
+import cv2
+import numpy as np
+
+import fakegame as fg
+from fisch_macro.core import vision, win32
+from fisch_macro.core.live_engine import reel_outcome
+from fisch_macro.core.reel import Pwm, ReelController
+
+SHAKE, FISH, TOL = "#3E445A", "#454958", 25
+
+
+def test_hex_to_bgr():
+    assert vision.hex_to_bgr("#454958") == (0x58, 0x49, 0x45)
+
+
+def test_finds_shake_buttons_anywhere():
+    img = fg.shake_button(fg.shake_button(fg.scene(), 1480, 460), 200, 900)
+    found = sorted(b.center for b in vision.find_shake_buttons(img, SHAKE, TOL))
+    assert len(found) == 2
+    assert abs(found[0][0] - 200) <= 3 and abs(found[0][1] - 900) <= 3
+    assert abs(found[1][0] - 1480) <= 3 and abs(found[1][1] - 460) <= 3
+
+
+def test_shake_ignores_small_or_plain_dark_shapes():
+    img = fg.scene()
+    cv2.circle(img, (300, 300), 30, fg.SHAKE_FILL, -1)                  # too small (HUD icon size)
+    cv2.circle(img, (700, 300), 62, fg.SHAKE_FILL, -1)                  # no white ring or text
+    cv2.ellipse(img, (1200, 600), (70, 90), 0, 0, 360, fg.SHAKE_FILL, -1)   # too tall (the penguin pet)
+    assert vision.find_shake_buttons(img, SHAKE, TOL) == []
+
+
+def test_no_shake_buttons_on_empty_scene():
+    assert vision.find_shake_buttons(fg.scene(), SHAKE, TOL) == []
+
+
+def test_reel_fish_inside_white_bar():
+    r = vision.find_reel(fg.reel(fg.scene(), 851, 960), FISH, TOL)
+    assert r and r.bar_found
+    assert (r.track.left, r.track.right) == (571, 1349)
+    assert abs(r.fish_x - 960) <= 1
+    assert abs(r.bar_left - 851) <= 2 and abs(r.bar_right - 1069) <= 2
+    assert r.fish_inside
+    assert abs(r.progress - 0.3) < 0.03
+
+
+def test_reel_tinted_bar_and_fish_outside():
+    r = vision.find_reel(fg.reel(fg.scene(), 700, 1200, bar_color=fg.BROWN), FISH, TOL)
+    assert r and r.bar_found and not r.fish_inside
+    assert r.error() > 300
+
+
+def test_reel_bar_at_the_end_needs_the_known_track():
+    first = vision.find_reel(fg.reel(fg.scene(), 851, 960), FISH, TOL)
+    img = fg.reel(fg.scene(), 571, 700, bar_w=389)       # bar covers the left end of the track
+    r = vision.find_reel(img, FISH, TOL, known=first.track)
+    assert r and r.bar_found and abs(r.bar_left - 571) <= 2
+
+
+def test_no_reel_without_the_fish_line():
+    img = fg.scene()
+    cv2.rectangle(img, (571, 909), (1348, 940), fg.TRACK, -1)      # a dark strip alone is not the reel
+    assert vision.find_reel(img, FISH, TOL) is None
+    assert vision.find_reel(fg.scene(), FISH, TOL) is None
+
+
+def test_reel_scales_with_resolution():
+    big = cv2.resize(fg.reel(fg.scene(), 851, 900), None, fx=4 / 3, fy=4 / 3, interpolation=cv2.INTER_NEAREST)
+    r = vision.find_reel(big, FISH, TOL, scale=4 / 3)
+    assert r and r.fish_inside
+
+
+def test_full_progress_bar_reads_as_full():
+    r = vision.find_reel(fg.reel(fg.scene(), 851, 960, progress=1.0), FISH, TOL)
+    assert r.progress is None or r.progress > 0.95
+
+
+def test_reel_outcome_from_progress():
+    assert reel_outcome([(9.0, 0.7), (9.5, 0.9), (10.0, 1.0)], 10.0) == (True, 1.0)
+    assert reel_outcome([(9.0, 0.3), (9.5, 0.2), (10.0, 0.1)], 10.0)[0] is False
+    assert reel_outcome([(1.0, 0.95), (9.5, 0.2)], 10.0)[0] is False      # an old high reading does not count
+
+
+def test_annotate_keeps_size():
+    img = fg.reel(fg.scene(), 851, 960)
+    out = vision.annotate(img, [vision.Box(1, 1, 50, 50)], vision.find_reel(img, FISH, TOL))
+    assert out.shape == img.shape
+
+
+def test_read_image_file_refuses_non_images(tmp_path):
+    bad = tmp_path / "x.png"
+    bad.write_bytes(b"not a picture")
+    try:
+        vision.read_image_file(str(bad))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected a ValueError")
+    good = tmp_path / "ok.png"
+    good.write_bytes(cv2.imencode(".png", np.zeros((10, 20, 3), np.uint8))[1].tobytes())
+    assert vision.read_image_file(str(good)).shape == (10, 20, 3)
+
+
+def test_controllers_push_toward_the_fish():
+    for kind in ("simple", "proportional", "pd"):
+        c = ReelController(kind, 0.5, 0.2, 8)
+        assert c.update(200, 200, 1 / 60, 400) > 0.5      # fish right: hold more
+        c.reset()
+        assert c.update(-200, 200, 1 / 60, 400) < 0.5     # fish left: hold less
+        c.reset()
+        assert c.update(3, 200, 1 / 60, 400) == 0.5       # inside the dead zone: hover
+
+
+def test_pwm_duty():
+    p = Pwm()
+    held = sum(p.step(0.3) for _ in range(100))
+    assert 28 <= held <= 32
+    assert p.step(1.0) and not p.step(0.0)
+
+
+def test_input_sends_nothing_when_guard_fails():
+    inp = win32.Input(lambda: False)
+    assert inp.mouse_down() is False
+    assert not inp.mouse_held
+    assert inp.click_at(10, 10) is False
+    assert inp.tap_key("enter") is False
+
+
+def test_no_roblox_window_off_windows():
+    if not win32.IS_WINDOWS:
+        assert win32.foreground_roblox() is None
+        assert win32.client_rect(None) is None
+
+
+def test_reel_over_a_dark_scene_with_a_wide_bar():
+    img = fg.dark_reel(fg.dark_scene(), bar_left=571, fish_x=1096)
+    r = vision.find_reel(img, "#454958", 25)
+    assert r is not None
+    assert (r.track.left, r.track.right) == (571, 1349)
+    assert abs(r.fish_x - 1096) <= 2
+
+
+def test_shake_button_over_a_dark_scene():
+    img = fg.dark_shake_button(fg.dark_scene(), 645, 206)
+    found = vision.find_shake_buttons(img, "#3E445A", 25)
+    assert len(found) == 1 and abs(found[0].center[0] - 645) <= 4
+
+
+def test_no_reel_or_shake_in_a_plain_dark_scene():
+    img = fg.dark_scene()
+    assert vision.find_reel(img, "#454958", 25) is None
+    assert vision.find_shake_buttons(img, "#3E445A", 25) == []
+    assert vision.find_power_bar(img) is None
+
+
+def test_power_bar_filling_is_not_perfect_yet():
+    bar = vision.find_power_bar(fg.power_bar(fg.dark_scene(), 0.6))
+    assert bar is not None and not bar.perfect
+    assert 0.5 <= bar.fill <= 0.7
+
+
+def test_power_bar_at_the_green_zone_is_perfect():
+    assert vision.find_power_bar(fg.power_bar(fg.dark_scene(), 0.96)).perfect
+    assert vision.find_power_bar(fg.power_bar(fg.scene(), 1.0, full_green=True)).perfect

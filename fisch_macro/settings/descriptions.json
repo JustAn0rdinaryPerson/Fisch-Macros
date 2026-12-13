@@ -15,6 +15,12 @@
           "details": "Deep sea is dark navy and easy on the eyes at night. Shallow water is a lighter turquoise version that is easier to read in a bright room."
         },
         {
+          "key": "engine", "name": "Fishing mode", "type": "choice", "default": "live",
+          "options": [["live", "Real fishing"], ["demo", "Demo (test mode)"]],
+          "summary": "Real fishing plays the game for you. Demo only pretends, so you can try the app without Roblox.",
+          "details": "Real fishing watches your screen and clicks for you, but only while Roblox is the focused window. Demo makes up casts and catches to fill in the dashboard and never touches your mouse or keyboard. Demo sessions are marked in History. Changes apply the next time you press Start."
+        },
+        {
           "key": "text_outline", "name": "Outline light text", "type": "bool", "default": true,
           "summary": "Draws a thin dark outline around white text so it stays easy to read over the bright water.",
           "details": "Turn it off for plain text. It only affects light text, so the Shallow water theme's dark text looks the same either way."
@@ -110,9 +116,20 @@
       "intro": "Throwing the line.",
       "settings": [
         {
-          "key": "hold_ms", "name": "Cast hold time", "type": "int", "default": 900, "min": 100, "max": 3000, "step": 10, "unit": "ms",
-          "summary": "How long the mouse is held to charge a cast. Longer holds throw farther.",
-          "details": "Raise it if your casts land short. Lower it if the power bar overshoots. 1000 ms is 1 second."
+          "key": "mode", "name": "Cast style", "type": "choice", "default": "perfect",
+          "options": [["perfect", "Perfect cast"], ["quick", "Quick cast"], ["timed", "Hold for a set time"]],
+          "summary": "How the mouse is let go when casting.",
+          "details": "Perfect cast holds the mouse while the power bar next to your character fills, and lets go the moment the fill reaches the green Perfect zone at the top, for a Perfect cast every time. Quick cast just clicks, so the line goes out instantly without caring about power. Hold for a set time holds for exactly Cast hold time."
+        },
+        {
+          "key": "hold_ms", "name": "Cast hold time", "type": "int", "default": 900, "min": 50, "max": 5000, "step": 10, "unit": "ms",
+          "summary": "How long to hold the mouse when Cast style is Hold for a set time.",
+          "details": "Only used by Hold for a set time. Perfect cast watches the power bar instead (and lets go after 4 seconds if it never sees the bar), and Quick cast just clicks. 1000 ms is 1 second."
+        },
+        {
+          "key": "perfect_color", "name": "Perfect cast color", "type": "color", "default": "#81FF75",
+          "summary": "The green of the Perfect zone at the top of the power bar.",
+          "details": "Measured from the game. Perfect cast finds the power bar by this green box at its top and the white fill rising under it. If Perfect cast never finds the bar, use Freeze screen (F10) while casting and pick the green with the eyedropper."
         },
         {
           "key": "jitter_ms", "name": "Random cast jitter", "type": "int", "default": 100, "min": 0, "max": 500, "step": 10, "unit": "ms",
@@ -120,7 +137,7 @@
           "details": "Each timing is changed by up to this many milliseconds, plus or minus, so the macro never repeats the exact same movement. 0 turns it off."
         },
         {
-          "key": "delay_before_ms", "name": "Delay before cast", "type": "int", "default": 1500, "min": 0, "max": 10000, "step": 100, "unit": "ms",
+          "key": "delay_before_ms", "name": "Delay before cast", "type": "int", "default": 800, "min": 0, "max": 10000, "step": 100, "unit": "ms",
           "summary": "Pause between finishing a catch and casting again.",
           "details": "Gives the game time to show the catch popup and reset your rod. Raise it if casts start too early and fail."
         },
@@ -228,27 +245,32 @@
         {
           "key": "region", "name": "Capture region", "type": "region", "default": [0, 0, 0, 0],
           "summary": "The exact area of the screen the macro watches: x, y, width, height.",
-          "details": "Use Pick region on screen and drag a box over the shake and reel area. Smaller regions are faster. All zeros means the default area for your resolution is used. A region you pick is kept exactly as drawn."
+          "details": "All zeros (the default) watches the whole game, which is what you want: shake buttons can pop up anywhere on screen. Only pick a region if something outside the game keeps confusing detection, and make sure it covers the whole Roblox window. A region you pick is kept exactly as drawn."
         },
         {
-          "key": "shake_color", "name": "Shake button color", "type": "color", "default": "#FFFFFF",
-          "summary": "The color the macro looks for to find shake buttons.",
-          "details": "Only change it if a game update or a rod skin changes how the button looks."
+          "key": "reel_region", "name": "Reel bar area", "type": "region", "default": [0, 0, 0, 0],
+          "summary": "Where the reel bar's dark track is on screen. All zeros finds it on its own.",
+          "details": "Only set this if Test on screen cannot find the reel. Press Freeze screen (F10) during a reel and drag a box tightly around the dark track (not the progress bar under it). The macro then reads your bar and the fish line inside that box."
         },
         {
-          "key": "bar_color", "name": "Reel bar color", "type": "color", "default": "#F0F0F0",
-          "summary": "The color of your bar in the reel minigame.",
-          "details": "If the macro cannot find your bar, pick its color from a screenshot of the reel minigame."
+          "key": "follow_window", "name": "Follow the Roblox window", "type": "bool", "default": true,
+          "summary": "Places the watched area over the Roblox window, wherever it is and whatever its size.",
+          "details": "Useful when Roblox runs in a window instead of full screen, or on a second monitor. The default area is fitted to the game part of the window each time the macro looks. A region you picked yourself is always kept exactly as drawn. Turn this off to use the Resolution preset instead."
         },
         {
-          "key": "fish_color", "name": "Fish marker color", "type": "color", "default": "#434B5B",
-          "summary": "The color of the fish icon the bar has to follow.",
-          "details": "If the macro cannot find the fish, pick its color from a screenshot of the reel minigame."
+          "key": "shake_button_color", "name": "Shake button color", "type": "color", "default": "#3E445A",
+          "summary": "The dark blue-gray fill of the round SHAKE buttons.",
+          "details": "Measured from the game at 1920 x 1080. The buttons are see-through, so the color shifts a little over snow, water or wood, which Color tolerance allows for. Only change it if a game update changes how the buttons look."
         },
         {
-          "key": "tolerance", "name": "Color tolerance", "type": "int", "default": 20, "min": 0, "max": 100, "step": 1,
-          "summary": "How close a pixel must be to the chosen color to count.",
-          "details": "Raise it if detection misses things in different lighting. Lower it if it detects the wrong objects."
+          "key": "fish_line_color", "name": "Fish line color", "type": "color", "default": "#454958",
+          "summary": "The thin dark line in the reel minigame that shows where the fish is.",
+          "details": "Your bar has to follow this line. Your own bar is found by its shape, because the game tints it white, brown, green, red or purple depending on the fish and your rod, so it has no color setting."
+        },
+        {
+          "key": "color_tolerance", "name": "Color tolerance", "type": "int", "default": 25, "min": 0, "max": 100, "step": 1,
+          "summary": "How close a pixel must be to the chosen colors to count.",
+          "details": "Raise it if Test on screen misses shake buttons or the fish line in some places, for example in bright snow. Lower it if it finds things that are not there."
         },
         {
           "key": "fps", "name": "Capture rate", "type": "int", "default": 60, "min": 15, "max": 144, "step": 1, "unit": "fps",
@@ -347,6 +369,11 @@
           "key": "cycle_window", "name": "Cycle window mode", "type": "hotkey", "default": "F9",
           "summary": "Switches between full screen, windowed and compact corner.",
           "details": "The same as the window mode button in the top bar."
+        },
+        {
+          "key": "snapshot", "name": "Freeze screen", "type": "hotkey", "default": "F10",
+          "summary": "Freezes a picture of your screen so you can outline the reel bar and pick colors.",
+          "details": "Press it while the reel minigame, a shake button or the green power bar is showing. On the frozen picture you can drag a box around the reel bar, and use the eyedropper to pick the shake button, fish line or Perfect cast color. Nothing is clicked in the game."
         }
       ]
     }

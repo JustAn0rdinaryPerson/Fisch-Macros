@@ -41,7 +41,7 @@ def test_out_of_range_and_wrong_type_are_fixed(tmp_path):
     store = SettingsStore(path)
     result = store.load()
     assert result.ok
-    assert store.get("casting.hold_ms") == 3000
+    assert store.get("casting.hold_ms") == 5000
     assert store.get("general.theme") == "deep_sea"
     assert len(result.warnings) == 2
 
