@@ -22,3 +22,9 @@ logs/
 .idea/
 .local/
 fisch_macro/_build_info.py
+
+# Update signing key: lives only in the UPDATE_SIGNING_KEY GitHub secret and the owner's backup
+_PRIVATE*/
+*SIGNING_KEY*
+*.key
+*.pem
