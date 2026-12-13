@@ -123,7 +123,7 @@ There are 51 settings in 9 groups (the live list is `fisch_macro/settings/descri
 
 ### Rod and enchants
 
-Added during the build at Gabriel's request: pick the equipped rod, its enchant and secondary enchant, and the macro tunes the casting, shake and reel settings to the combined stats. Data and rules: [`docs/rods.md`](rods.md).
+Added during the build: pick the equipped rod, its enchant and secondary enchant, and the macro tunes the casting, shake and reel settings to the combined stats. Data and rules: [`docs/rods.md`](rods.md).
 
 | Setting | Default | Options | What it does |
 | --- | --- | --- | --- |

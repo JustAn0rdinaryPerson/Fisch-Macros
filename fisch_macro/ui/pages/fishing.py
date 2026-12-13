@@ -1,13 +1,14 @@
 """Fishing page: rod and enchant picker with its stats, then casting, shake and reel settings."""
 from __future__ import annotations
 
+import html
 import math
 
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QPushButton
 
 from fisch_macro.core import rods
 from fisch_macro.ui.pages.base import Page, SettingsBlock
-from fisch_macro.ui.widgets import Card, label
+from fisch_macro.ui.widgets import Card, label, safe_wiki_link
 
 STAT_ROWS = (
     ("lure_speed", "Lure speed", "%", "How fast fish bite. Anything above 99% does nothing extra."),
@@ -76,11 +77,14 @@ class RodPanel(Card):
         for key, _name, unit, _tip in STAT_ROWS:
             self.values[key].setText(_fmt(getattr(c, key), unit))
         self.max_kg.setText("Infinite" if c.rod.max_kg is None else f"{c.rod.max_kg:,g}")
-        notes = list(c.notes)
+        # rods.json is meant to be edited by hand, so its text is escaped and only wiki links are made clickable.
+        notes = [html.escape(n) for n in c.notes]
         for e in c.enchants:
             if not e.affects_reel:
-                notes.append(f"{e.name}: {e.effect}")
-        notes.append(f'<a href="{c.rod.wiki}">{c.rod.name} on the Fisch Wiki</a> (abilities, how to get it)')
+                notes.append(html.escape(f"{e.name}: {e.effect}"))
+        link = safe_wiki_link(c.rod.wiki, f"{c.rod.name} on the Fisch Wiki")
+        if link:
+            notes.append(f"{link} (abilities, how to get it)")
         self.notes.setText("<br>".join(notes))
         sug = rods.suggest(c)
         self.suggestions.setText("\n".join(sug.reasons))

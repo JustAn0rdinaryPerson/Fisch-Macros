@@ -1,8 +1,10 @@
 """Profiles page: saved presets, for example one per rod."""
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
@@ -19,9 +21,12 @@ def open_settings_file() -> None:
     """Opens settings.toml in Notepad on Windows (.toml often has no default app), else the default editor."""
     path = str(paths.settings_file())
     if sys.platform == "win32":
-        subprocess.Popen(["notepad.exe", path])
-    else:
-        QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+        # Full path to the real Notepad, so a file called notepad.exe placed next to the app is never run instead.
+        notepad = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "notepad.exe"
+        if notepad.is_file():
+            subprocess.Popen([str(notepad), path], shell=False)
+            return
+    QDesktopServices.openUrl(QUrl.fromLocalFile(path))
 
 
 class ProfilesPage(Page):

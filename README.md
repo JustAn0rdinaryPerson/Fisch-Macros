@@ -76,6 +76,15 @@ The real fishing engine will subclass `FishingEngine` in `core/engine.py`; nothi
 
 No telemetry, no accounts, no network calls. The repo contains no personal data, file paths, screenshots of anyone's game, or webhook URLs.
 
+## Security
+
+- The app never downloads or runs code. It does not use `eval`, `exec`, `pickle` or YAML, and the settings file is plain TOML read as data only, so a bad or shared settings file can at worst reset a value to its default.
+- The only program it starts is Windows Notepad (by its full path) when you click "Open settings file". Links in the app only open the official Fisch Wiki or this repo.
+- Global hotkeys use Windows `RegisterHotKey`, which only reports the keys you set. The app does not record any other keys.
+- Every Python package is pinned to an exact version and file hash (`requirements.lock`, `requirements-dev.lock`), so `run.bat`, `build.bat` and CI refuse a tampered download.
+- CI only has read access to the repo, and its GitHub Actions are pinned to exact commits.
+- Only download the app from this repo's Actions or Releases page. The `.exe` is not code-signed, so Windows SmartScreen may warn the first time.
+
 ## Credits
 
 Rod stats and enchant effects from the official Fisch Wiki: [Fishing Rods](https://fischipedia.org/wiki/Fishing_Rods) and [Enchanting](https://fischipedia.org/wiki/Enchanting) (CC BY-SA). Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Inter](https://fonts.google.com/specimen/Inter), SIL Open Font License. Not affiliated with Roblox or the makers of Fisch.
