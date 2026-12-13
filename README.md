@@ -24,7 +24,7 @@ Developers: `pip install --require-hashes -r requirements-dev.lock`, then `pytho
 **Version 1: fishing only**
 
 - Three cast styles: **Perfect cast** (holds while the power bar fills and lets go in the green zone at the top), **Quick cast** (an instant click, power doesn't matter) and **Hold for a set time**.
-- Casts, answers shake prompts (click or keyboard navigation), and plays the reel minigame with a tunable controller.
+- Casts, answers shake prompts (click, with a keyboard backup when a circle is not seen, or Navigation mode, which presses Enter and never needs to see the circle), and plays the reel minigame with a tunable controller.
 - Rods that skip shaking (instant lure) go straight from the bite to reeling. Catches and escapes are told apart by the progress bar under the reel.
 - Input only goes out while the macro is running, not paused, and **Roblox is the focused window** (checked right before every click). If you click away, it pauses and lets go of the mouse.
 - **Test detection** on the Detection page: take one picture of the screen, or load a screenshot you saved, and see what the macro finds.

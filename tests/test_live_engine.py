@@ -163,3 +163,22 @@ def test_quick_cast_is_a_short_click(monkeypatch):
     eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel"), (1.4, "reel_done")])
     assert catches and catches[0].ok
     assert eng.input.times[1] - eng.input.times[0] < 0.3
+
+
+def test_navigation_shake_needs_no_circle(monkeypatch):
+    prof = dict(PROFILE, shake=dict(PROFILE["shake"], mode="navigation"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    # The circle is never drawn: Enter presses alone get to the reel.
+    eng, catches, _ = run_engine(monkeypatch, [(1.2, "none"), (1.6, "reel"), (2.0, "reel_done")])
+    assert catches and catches[0].ok
+    keys = [e[1] for e in eng.input.events if e[0] == "key"]
+    assert keys[0] == "backslash" and keys.count("enter") >= 3 and keys[-1] == "backslash"
+    assert not [e for e in eng.input.events if e[0] == "click"]
+
+
+def test_click_shake_falls_back_to_keyboard_when_the_circle_is_lost(monkeypatch):
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (0.5, "shake"), (2.6, "none"), (3.0, "reel"),
+                                               (3.4, "reel_done")], seconds=5)
+    assert catches and catches[0].ok
+    keys = [e[1] for e in eng.input.events if e[0] == "key"]
+    assert "enter" in keys and keys[0] == "backslash" and keys[-1] == "backslash"

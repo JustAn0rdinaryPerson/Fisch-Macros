@@ -47,6 +47,9 @@ def reel_outcome(progress: list[tuple[float, float]], end: float, window_s: floa
     return peak >= CAUGHT_PROGRESS, peak
 
 
+NAV_SETTLE_S = 0.4          # Navigation shake: wait this long after the cast before turning navigation on
+NAV_PRESS_MIN_S = 0.08      # Navigation shake: at most one Enter per this long
+SHAKE_LOST_S = 1.5          # Click shake: no button seen this long, so also try backslash + Enter
 PERFECT_MAX_WAIT_S = 4.0     # Perfect cast gives up and lets go after this long
 PERFECT_MIN_FILL = 0.65      # the fill must be at least this high before a pause counts as the top
 PERFECT_PAUSE_S = 0.07       # the fill has stopped rising for this long: it is at the top (it rests ~0.3 s)
@@ -209,6 +212,13 @@ class LiveEngine(FishingEngine):
         self._cast(grabber)
         self.activity.emit()
 
+        if self._p("shake", "mode", "click") == "navigation":
+            self._go(MacroState.WAITING)
+            shake_s, reel, region, scale = self._shake_by_keyboard(grabber)
+            if reel is not None:
+                self._reel(grabber, shake_s, reel, region, scale)
+            return
+
         # ---- wait for a bite: the first shake button, or the reel itself for rods that skip shaking
         self._go(MacroState.WAITING)
         max_wait = self._p("casting", "max_wait_s", 60)
@@ -298,6 +308,58 @@ class LiveEngine(FishingEngine):
         else:
             log.info("%s (held %d ms)", "Perfect cast" if green else "Cast", held)
 
+    def _shake_by_keyboard(self, grabber: Grabber):
+        """Navigation shake: turns on Roblox UI navigation (backslash), which selects the shake button
+        for you, and presses Enter until the reel shows up. It never has to see the button, so the
+        background does not matter. Returns (seconds shaking, first reel reading or None, region, scale)."""
+        tol, shake_color, fish_color = self._colors()
+        max_wait = self._p("casting", "max_wait_s", 60)
+        timeout = self._p("shake", "timeout_s", 15)
+        scan = self._p("shake", "scan_interval_ms", 50) / 1000
+        every = max(NAV_PRESS_MIN_S, self._p("shake", "click_delay_ms", 30) / 1000)
+        start = time.monotonic()
+        first_seen: float | None = None
+        presses = 0
+        last_press = 0.0
+        region, scale = None, 1.0
+        nav_on = False
+        try:
+            self._sleep(NAV_SETTLE_S)            # let the cast animation finish first
+            if not self.input.tap_key("backslash"):
+                raise _Interrupted
+            nav_on = True
+            while True:
+                now = time.monotonic()
+                if now - start >= max_wait or (first_seen and now - first_seen >= timeout):
+                    break
+                self._check()
+                img, region, scale = self._frame(grabber)
+                reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+                if reel:
+                    log.info("Shake done (%d presses)", presses)
+                    self.activity.emit()
+                    return (now - first_seen if first_seen else 0.0), reel, region, scale
+                if first_seen is None and vision.find_shake_buttons(img, shake_color, tol, scale):
+                    first_seen = now           # only for the stats and the status: Enter goes out anyway
+                    self._go(MacroState.SHAKING)
+                    log.info("Bite detected, shaking")
+                if now - last_press >= every:
+                    if self.input.tap_key("enter"):
+                        presses += 1
+                    last_press = now
+                self._sleep(scan)
+        finally:
+            if nav_on:
+                self.input.tap_key("backslash")   # turn UI navigation back off
+        if first_seen:
+            self._finish(False, "shake timeout", 0.0, time.monotonic() - first_seen)
+        else:
+            log.info("No bite after %d s, casting again", max_wait)
+            if self._p("detection", "debug_screenshots", False):
+                self._save_debug("no bite seen")
+            self.activity.emit()
+        return 0.0, None, region, scale
+
     def _shake(self, grabber: Grabber):
         """Clicks shake buttons until the reel shows up. Returns (seconds, first reel reading or None, region, scale)."""
         self._go(MacroState.SHAKING)
@@ -311,6 +373,8 @@ class LiveEngine(FishingEngine):
         last_click: tuple[int, int] | None = None
         nav_on = False
         region, scale = None, 1.0
+        last_seen = start
+        last_backup = 0.0
         try:
             if nav:
                 self.input.tap_key("backslash")   # turn on Roblox UI navigation
@@ -323,6 +387,18 @@ class LiveEngine(FishingEngine):
                     log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
                     return time.monotonic() - start, reel, region, scale
                 buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
+                now = time.monotonic()
+                if buttons:
+                    last_seen = now
+                elif not nav and now - last_seen >= SHAKE_LOST_S and now - last_backup >= 0.25:
+                    # The button is there but not seen (odd background, effects on top): fall back
+                    # to the game's keyboard navigation, which selects it for us.
+                    if not nav_on:
+                        log.info("Shake button not seen for %.1f s, also trying keyboard navigation", SHAKE_LOST_S)
+                        nav_on = bool(self.input.tap_key("backslash"))
+                    if nav_on and self.input.tap_key("enter"):
+                        clicks += 1
+                    last_backup = now
                 if buttons:
                     cx, cy = buttons[0].center
                     point = (region[0] + cx, region[1] + cy)

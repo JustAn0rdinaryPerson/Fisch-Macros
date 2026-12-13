@@ -164,10 +164,60 @@ def _ringed_disks(img: np.ndarray, scale: float) -> list[Box]:
     return found
 
 
+def _hough_disks(img: np.ndarray, scale: float) -> list[Box]:
+    """Last try: round outlines found with a Hough circle search (works when the ring is broken by
+    the mouse pointer or touches other bright things), checked for an even middle with writing."""
+    b, g, r = cv2.split(np.ascontiguousarray(img[:, :, :3]))
+    v = cv2.max(cv2.max(b, g), r)
+    small = cv2.resize(v, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+    rmin, rmax = int(SHAKE_MIN_SIDE * scale / 4), int(SHAKE_MAX_SIDE * scale / 4) + 1
+    circles = cv2.HoughCircles(cv2.GaussianBlur(small, (3, 3), 0), cv2.HOUGH_GRADIENT, dp=1,
+                               minDist=rmin * 2, param1=80, param2=28, minRadius=rmin, maxRadius=rmax)
+    found: list[Box] = []
+    if circles is None:
+        return found
+    h, w = v.shape
+    for cx, cy, rad in circles[0][:12]:
+        cx, cy, rad = cx * 2, cy * 2, rad * 2
+        x0, y0, x1, y1 = int(cx - rad), int(cy - rad), int(cx + rad), int(cy + rad)
+        if x0 < 0 or y0 < 0 or x1 > w or y1 > h:
+            continue
+        patch = img[y0:y1, x0:x1, :3]
+        pv = v[y0:y1, x0:x1]
+        yy, xx = np.ogrid[:y1 - y0, :x1 - x0]
+        dd = np.hypot(xx + 0.5 - rad, yy + 0.5 - rad)
+        inner = dd < rad * 0.78
+        lit = pv > np.median(pv[inner]) + 60
+        if not 0.03 <= lit[inner].mean() <= 0.3:                   # the SHAKE writing
+            continue
+        body = inner & ~cv2.dilate(lit.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+        if body.sum() < 50 or patch[body].std(axis=0).max() > 22:   # an even color behind the writing
+            continue
+        if np.percentile(pv[body], 75) > 150:                       # a dark middle
+            continue
+        ys, xs = np.nonzero(lit & inner)
+        band = (np.abs(ys + 0.5 - rad) < rad * 0.25) & (np.abs(xs + 0.5 - rad) < rad * 0.75)
+        if band.mean() < 0.7 or (xs < rad).mean() < 0.25 or (xs > rad).mean() < 0.25:
+            continue                                                # writing across the middle
+        ring_lit = (dd > rad * 0.8) & (dd < rad * 1.0) & (pv > np.median(pv[body]) + 35)
+        ang = np.arctan2(*np.nonzero(ring_lit)[::-1] - rad + 0.5)
+        if np.unique((ang / (2 * np.pi) * 36).astype(int)).size < 24:
+            continue                                                # a thin light ring most of the way round
+        edge = (dd > rad * 1.08) & (dd < rad * 1.25)
+        if edge.any() and abs(float(np.median(pv[edge])) - float(np.median(pv[body]))) < 12 and \
+                patch[edge].std(axis=0).max() <= 22:
+            continue                                                # no edge: not a disk, just a flat area
+        found.append(Box(x0, y0, x1 - x0, y1 - y0))
+    return found
+
+
 def find_shake_buttons(img: np.ndarray, color: str, tolerance: int, scale: float = 1.0) -> list[Box]:
     """Fully shown shake buttons (round, with a white ring and SHAKE writing), biggest first."""
     found = _filled_disks(img, color, tolerance, scale)
-    for box in _ringed_disks(img, scale):
+    extra = _ringed_disks(img, scale)
+    if not found and not extra:
+        extra = _hough_disks(img, scale)
+    for box in extra:
         cx, cy = box.center
         if all(abs(cx - f.center[0]) > f.w / 2 or abs(cy - f.center[1]) > f.h / 2 for f in found):
             found.append(box)
