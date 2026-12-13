@@ -18,7 +18,8 @@ from datetime import datetime
 import numpy as np
 from PySide6.QtCore import QPoint, QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter, QPen
-from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QLabel, QPushButton, QWidget
+from PySide6.QtGui import QCursor
+from PySide6.QtWidgets import QButtonGroup, QFrame, QGridLayout, QLabel, QPushButton, QWidget
 
 from fisch_macro import paths
 from fisch_macro.core import screen, vision
@@ -80,37 +81,59 @@ class SnapshotTool(QWidget):
         bar.setObjectName("SnapshotBar")
         bar.setStyleSheet("#SnapshotBar { background: rgba(6, 30, 52, 230); border-radius: 12px; }"
                           "QLabel { color: #E8F7FF; } QPushButton { padding: 6px 10px; }")
-        lay = QHBoxLayout(bar)
+        lay = QGridLayout(bar)
         lay.setContentsMargins(12, 8, 12, 8)
+        lay.setSpacing(6)
         group = QButtonGroup(self)
+        buttons = []
         for i, (key, text, _tip) in enumerate(MODES):
             b = QPushButton(text)
             b.setCheckable(True)
             b.setChecked(i == 0)
             b.clicked.connect(lambda _c=False, k=key: self._set_mode(k))
             group.addButton(b)
-            lay.addWidget(b)
+            buttons.append(b)
         save = QPushButton("Save picture")
         save.clicked.connect(self._save)
-        lay.addWidget(save)
         close = QPushButton("Close (Esc)")
         close.clicked.connect(self.close)
-        lay.addWidget(close)
+        buttons += [save, close]
         self.bar = bar
         self.hint = QLabel(self)
         self.hint.setTextFormat(Qt.PlainText)
+        self.hint.setWordWrap(True)
         self.hint.setStyleSheet("color: #E8F7FF; background: rgba(6, 30, 52, 210); padding: 6px 10px;"
                                 " border-radius: 8px;")
-        self._set_mode("reel")
+        # Keep the toolbar on one screen (the one with the mouse), in as many rows as it needs.
+        area = self._home_screen()
+        cols = len(buttons)
+        while cols > 1:
+            for i, b in enumerate(buttons):
+                lay.addWidget(b, i // cols, i % cols)
+            bar.adjustSize()
+            if bar.sizeHint().width() <= area.width() - 40:
+                break
+            for b in buttons:
+                lay.removeWidget(b)
+            cols -= 1
         bar.adjustSize()
-        bar.move((self.width() - bar.width()) // 2, 16)
+        bar.move(area.x() + (area.width() - bar.width()) // 2, area.y() + 16)
+        self._set_mode("reel")
+
+    def _home_screen(self) -> QRect:
+        """The screen under the mouse (else the main one), in this window's coordinates."""
+        scr = QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
+        g = scr.availableGeometry() if scr else QRect(0, 0, self.width(), self.height())
+        return g.translated(-self.geometry().x(), -self.geometry().y())
 
     def _set_mode(self, key: str) -> None:
         self.mode = key
         tip = next(t for k, _n, t in MODES if k == key)
         self.hint.setText(tip + "  Esc closes.")
+        area = self._home_screen()
+        self.hint.setMaximumWidth(max(200, area.width() - 40))
         self.hint.adjustSize()
-        self.hint.move((self.width() - self.hint.width()) // 2, 70)
+        self.hint.move(area.x() + (area.width() - self.hint.width()) // 2, self.bar.y() + self.bar.height() + 10)
         self.setCursor(Qt.CrossCursor)
         self._start = self._end = None
         self.update()

@@ -216,11 +216,14 @@ max_wait_s = 60
 [profiles.Default.shake]
 # SHAKE: Answering the shake prompts after a bite.
 
-# Shake mode: How shake prompts are answered: clicking each button, or
-# keyboard selection plus Enter. Click moves the mouse to each shake button
-# and clicks it. Navigation uses the game's keyboard UI selection and presses
-# Enter, which does not move your mouse and is often faster. Use Click if
-# Navigation misses prompts.
+# Shake mode: Click finds and clicks each shake circle. Navigation presses
+# Enter and never needs to see the circle. Click looks for each shake circle
+# on screen and clicks it; if it cannot see a circle for 1.5 seconds while
+# shaking, it also tries backslash + Enter as a backup. Navigation turns on
+# Roblox's keyboard UI navigation (backslash) after the cast, which selects
+# the shake button for you, and keeps pressing Enter until the reel shows up,
+# so it works on any background. It only turns navigation back off once the
+# reel appears. Try Navigation if Click gets stuck on shakes.
 # Default "click". Options: "click" (Click), "navigation" (Navigation).
 mode = "click"
 
@@ -230,7 +233,8 @@ mode = "click"
 scan_interval_ms = 50
 
 # Click delay: Short wait after finding a shake button before clicking it.
-# Raise it if clicks land before the button is ready and get ignored.
+# Raise it if clicks land before the button is ready and get ignored. In
+# Navigation mode it is the time between Enter presses (at least 80 ms).
 # Default 30 ms. Range 0 ms to 500 ms.
 click_delay_ms = 30
 

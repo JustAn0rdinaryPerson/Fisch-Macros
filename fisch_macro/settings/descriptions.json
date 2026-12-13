@@ -158,8 +158,8 @@
         {
           "key": "mode", "name": "Shake mode", "type": "choice", "default": "click",
           "options": [["click", "Click"], ["navigation", "Navigation"]],
-          "summary": "How shake prompts are answered: clicking each button, or keyboard selection plus Enter.",
-          "details": "Click moves the mouse to each shake button and clicks it. Navigation uses the game's keyboard UI selection and presses Enter, which does not move your mouse and is often faster. Use Click if Navigation misses prompts."
+          "summary": "Click finds and clicks each shake circle. Navigation presses Enter and never needs to see the circle.",
+          "details": "Click looks for each shake circle on screen and clicks it; if it cannot see a circle for 1.5 seconds while shaking, it also tries backslash + Enter as a backup. Navigation turns on Roblox's keyboard UI navigation (backslash) after the cast, which selects the shake button for you, and keeps pressing Enter until the reel shows up, so it works on any background. It only turns navigation back off once the reel appears. Try Navigation if Click gets stuck on shakes."
         },
         {
           "key": "scan_interval_ms", "name": "Scan interval", "type": "int", "default": 50, "min": 10, "max": 500, "step": 5, "unit": "ms",
@@ -169,7 +169,7 @@
         {
           "key": "click_delay_ms", "name": "Click delay", "type": "int", "default": 30, "min": 0, "max": 500, "step": 5, "unit": "ms",
           "summary": "Short wait after finding a shake button before clicking it.",
-          "details": "Raise it if clicks land before the button is ready and get ignored."
+          "details": "Raise it if clicks land before the button is ready and get ignored. In Navigation mode it is the time between Enter presses (at least 80 ms)."
         },
         {
           "key": "timeout_s", "name": "Shake timeout", "type": "int", "default": 15, "min": 3, "max": 60, "step": 1, "unit": "s",
