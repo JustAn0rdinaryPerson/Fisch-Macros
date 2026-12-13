@@ -2,7 +2,7 @@
 
 An open source Windows desktop app that automates the fishing loop in the Roblox game Fisch (cast, shake, reel) by reading the screen and sending mouse and keyboard input. It comes with a full stats dashboard and settings you can change in the app or by hand in a settings file.
 
-> **Status:** dashboard preview (v0.1). The app, settings, rod picker, stats, history and window modes work. Screen reading and input are not built yet, so **Start runs a demo** that simulates catches and never touches your mouse or keyboard. The plan lives in [`docs/design.md`](docs/design.md).
+> **Status:** v0.2, first version of the real fishing loop. Detection colors and sizes are starting values that still need tuning against the live game, so test with **Detection > Test on screen** first. Set **General > Fishing mode** to **Demo** to try the app without the game. The plan lives in [`docs/design.md`](docs/design.md).
 
 > **Ban risk:** Roblox's Terms of Use prohibit automation. Any account that runs a macro risks a ban. Use it at your own risk.
 
@@ -23,7 +23,10 @@ Developers: `pip install --require-hashes -r requirements-dev.lock`, then `pytho
 
 **Version 1: fishing only**
 
-- Casts, answers shake prompts (click or keyboard navigation), and plays the reel minigame with a tunable controller. *(Coming next: the app currently runs in demo mode.)*
+- Casts, answers shake prompts (click or keyboard navigation), and plays the reel minigame with a tunable controller.
+- Input only goes out while the macro is running, not paused, and **Roblox is the focused window** (checked right before every click). If you click away, it pauses and lets go of the mouse.
+- **Test detection** on the Detection page: take one picture of the screen, or load a screenshot you saved, and see what the macro finds.
+- **Follow the Roblox window**: in windowed Roblox the watched area is fitted to the game window automatically.
 - **Rod and enchant picker** with every rod (283) and enchant (98) from the official Fisch Wiki. The macro combines the rod's lure speed, control, resilience and progress speed with your enchants and tunes the casting, shake and reel settings to match. See [`docs/rods.md`](docs/rods.md).
 - Dashboard with catches, success rate, catches per hour, average reel time, streaks, a catches-over-time chart, a success/fail donut, recent catches and a live log.
 - Failsafes: stop after a time or catch limit, after repeated failures, or when nothing is detected; random breaks.
@@ -62,7 +65,7 @@ Detection is written for 1920x1080 and scales to any screen. Pick your resolutio
 ```
 fisch_macro/
   app.py              start-up
-  core/               engine (demo for now), session + failsafes, stats, history, hotkeys, rod data logic
+  core/               real engine (live_engine.py), vision, reel controller, Windows input, demo engine, session + failsafes, stats, history, hotkeys, rod data logic
   settings/           descriptions.json, settings store (tomlkit), default file generator
   data/               rods.json, enchants.json
   modules/            plug-in point for auto appraise, auto sell, Discord alerts
@@ -70,7 +73,7 @@ fisch_macro/
 tests/                pytest suite (runs headless)
 ```
 
-The real fishing engine will subclass `FishingEngine` in `core/engine.py`; nothing else has to change.
+Both engines subclass `FishingEngine` in `core/engine.py`. The real one (`core/live_engine.py`) runs on its own thread and uses `core/vision.py` (OpenCV), `core/capture.py` (mss), `core/reel.py` (bar controller) and `core/win32.py` (focus check and `SendInput`, through ctypes).
 
 ## Privacy
 
@@ -80,6 +83,7 @@ No telemetry, no accounts, no network calls. The repo contains no personal data,
 
 - The app never downloads or runs code. It does not use `eval`, `exec`, `pickle` or YAML, and the settings file is plain TOML read as data only, so a bad or shared settings file can at worst reset a value to its default.
 - The only program it starts is Windows Notepad (by its full path) when you click "Open settings file". Links in the app only open the official Fisch Wiki or this repo.
+- Mouse and keyboard input uses Windows `SendInput` and is sent only while Roblox (checked by its program name, not just the window title) is the focused window. Screen capture reads only the area the macro watches and keeps pictures in memory; debug screenshots are saved only if you turn them on.
 - Global hotkeys use Windows `RegisterHotKey`, which only reports the keys you set. The app does not record any other keys.
 - Every Python package is pinned to an exact version and file hash (`requirements.lock`, `requirements-dev.lock`), so `run.bat`, `build.bat` and CI refuse a tampered download.
 - CI only has read access to the repo, and its GitHub Actions are pinned to exact commits.

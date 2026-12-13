@@ -2,44 +2,45 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import QBoxLayout, QFrame, QPushButton, QVBoxLayout
+from PySide6.QtGui import QColor, QImage, QPainter
+from PySide6.QtWidgets import QBoxLayout, QFileDialog, QFrame, QPushButton, QVBoxLayout
 
+from fisch_macro.core import screen, vision
 from fisch_macro.core.screen import capture_region, screen_size
 from fisch_macro.ui.pages.base import Page, SettingsBlock
 from fisch_macro.ui.region_picker import RegionPicker
 from fisch_macro.ui.widgets import label
 
 
-class PreviewMock(QFrame):
-    """Placeholder for the live preview: shows what the detection overlay will look like."""
+class Preview(QFrame):
+    """Shows the last tested picture with what detection found drawn on it."""
 
     def __init__(self, pal, parent=None):
         super().__init__(parent)
         self.pal = pal
         self.setObjectName("Preview")
         self.setMinimumHeight(240)
+        self.image: QImage | None = None
+
+    def show_frame(self, bgr) -> None:
+        h, w = bgr.shape[:2]
+        rgb = bgr[:, :, ::-1].copy()
+        self.image = QImage(rgb.data, w, h, 3 * w, QImage.Format_RGB888).copy()
+        self.update()
 
     def paintEvent(self, event) -> None:
         super().paintEvent(event)
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
         w, h = self.width(), self.height()
-        p.setPen(QColor(self.pal.faint))
-        p.drawText(QRectF(12, 8, w - 24, 20), Qt.AlignLeft, "Live preview of the capture region")
-        p.drawText(QRectF(12, 28, w - 24, 20), Qt.AlignLeft, "Example only: the real preview arrives with the fishing loop.")
-        track = QRectF(w * 0.15, h - 86, w * 0.7, 26)
-        p.setPen(QPen(QColor(self.pal.seafoam), 2))
-        p.setBrush(Qt.NoBrush)
-        p.drawRoundedRect(track, 4, 4)
-        bar = QColor(self.pal.seafoam)
-        bar.setAlphaF(0.25)
-        p.fillRect(QRectF(w * 0.44, h - 86, w * 0.22, 26), bar)
-        p.setPen(Qt.NoPen)
-        p.setBrush(QColor(self.pal.coral))
-        p.drawRoundedRect(QRectF(w * 0.52, h - 82, 10, 18), 2, 2)
-        p.setPen(QColor(self.pal.seafoam_text))
-        p.drawText(QRectF(w * 0.15, h - 54, w * 0.7, 20), Qt.AlignLeft, "reel bar found · fish at 0.54")
+        if self.image is None:
+            p.setPen(QColor(self.pal.faint))
+            p.drawText(QRectF(16, 0, w - 32, h), Qt.AlignCenter | Qt.TextWordWrap,
+                       "Press Test on screen with Roblox open, or Test a screenshot, to see what the macro finds. "
+                       "Shake buttons and your bar get a cyan box, the fish gets an orange ring.")
+            return
+        img = self.image.scaled(w - 8, h - 8, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        p.drawImage((w - img.width()) // 2, (h - img.height()) // 2, img)
 
 
 class DetectionPage(Page):
@@ -49,16 +50,23 @@ class DetectionPage(Page):
                          max_width=960, parent=parent)
         row = self.preview_row = QBoxLayout(QBoxLayout.LeftToRight)
         row.setSpacing(16)
-        row.addWidget(PreviewMock(self.pal), 3)
+        self.preview = Preview(self.pal)
+        row.addWidget(self.preview, 3)
         side = QVBoxLayout()
-        self.test = QPushButton("Test detection")
+        self.test = QPushButton("Test on screen")
         self.test.setObjectName("Primary")
-        self.test.setEnabled(False)
-        self.test.setToolTip("Detection is built in the next step, together with the fishing loop.")
+        self.test.setToolTip("Hides this window for a moment, takes one picture of the area the macro watches "
+                             "and shows what it found. Nothing is clicked.")
+        self.test.clicked.connect(self.test_screen)
         side.addWidget(self.test)
-        side.addWidget(label("Test detection, the live preview and the color picker from a screenshot "
-                             "come with the fishing loop. You can already set your resolution and "
-                             "pick the capture region.", "Faint", wrap=True))
+        self.test_file = QPushButton("Test a screenshot")
+        self.test_file.setObjectName("Outline")
+        self.test_file.setToolTip("Runs detection on a full-screen screenshot you saved, for example one of "
+                                  "the shake buttons or the reel minigame.")
+        self.test_file.clicked.connect(self.test_screenshot)
+        side.addWidget(self.test_file)
+        self.result = label("", "Muted", wrap=True)
+        side.addWidget(self.result)
         self.screen_info = label("", "Faint", wrap=True)
         side.addWidget(self.screen_info)
         side.addStretch(1)
@@ -84,6 +92,68 @@ class DetectionPage(Page):
             self._picker.show()
             self._picker.activateWindow()
         QTimer.singleShot(350, open_picker)
+
+    # ---------------------------------------------------------- testing
+    def _detect(self, img, scale: float) -> None:
+        get = self.ctx.get
+        tol = get("detection.tolerance")
+        buttons = vision.find_shake_buttons(img, get("detection.shake_color"), tol, scale)
+        reel = vision.find_reel(img, get("detection.bar_color"), get("detection.fish_color"), tol, scale)
+        self.preview.show_frame(vision.annotate(img, buttons, reel))
+        parts = []
+        if buttons:
+            parts.append(f"Found {len(buttons)} shake button{'s' if len(buttons) > 1 else ''}.")
+        if reel:
+            if reel.bar_found:
+                where = "inside" if reel.fish_inside else ("right of" if reel.error() > 0 else "left of")
+                parts.append(f"Reel minigame found: the fish is {where} your bar "
+                             f"(bar {reel.bar_width} px wide).")
+            else:
+                parts.append("Found the fish but not your bar. Check Reel bar color and Color tolerance.")
+        if not parts:
+            parts.append("Nothing found. That is right while waiting for a bite. If a shake button or the "
+                         "reel bar was showing, check the colors and the capture region.")
+        self.result.setText(" ".join(parts))
+
+    def test_screen(self) -> None:
+        win = self.window()
+        win.showMinimized()
+
+        def shoot():
+            try:
+                from fisch_macro.core.capture import Grabber, watch_region
+                region, scale = watch_region(self.ctx.get)
+                g = Grabber()
+                try:
+                    img = g.grab(region).copy()
+                finally:
+                    g.close()
+                self._detect(img, scale)
+            except Exception as exc:  # show capture problems instead of crashing the app
+                self.result.setText(f"Could not take a picture of the screen: {exc}")
+            getattr(win, "reapply_mode", win.showNormal)()
+        QTimer.singleShot(600, shoot)
+
+    def test_screenshot(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Pick a screenshot", "", "Images (*.png *.jpg *.jpeg)")
+        if path:
+            self.run_on_file(path)
+
+    def run_on_file(self, path: str) -> None:
+        try:
+            img = vision.read_image_file(path)
+        except (OSError, ValueError) as exc:
+            self.result.setText(str(exc))
+            return
+        h, w = img.shape[:2]
+        # A full-screen screenshot: look at the same area the macro would, fitted to the picture's size.
+        picked = list(self.ctx.get("detection.region"))
+        if any(picked) and (w, h) == screen_size(self.ctx.get):
+            x, y, rw, rh = picked
+        else:
+            x, y, rw, rh = screen.scale_region(screen.DEFAULT_REGION, (w, h))
+        crop = img[max(0, y): y + rh, max(0, x): x + rw]
+        self._detect(crop if crop.size else img, h / screen.BASE_H)
 
     def _picked(self, region: list) -> None:
         self.ctx.set("detection.region", region)

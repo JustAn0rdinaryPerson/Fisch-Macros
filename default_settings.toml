@@ -24,6 +24,15 @@ active_profile = "Default"
 # water).
 theme = "deep_sea"
 
+# Fishing mode: Real fishing plays the game for you. Demo only pretends, so
+# you can try the app without Roblox. Real fishing watches your screen and
+# clicks for you, but only while Roblox is the focused window. Demo makes up
+# casts and catches to fill in the dashboard and never touches your mouse or
+# keyboard. Demo sessions are marked in History. Changes apply the next time
+# you press Start.
+# Default "live". Options: "live" (Real fishing), "demo" (Demo (test mode)).
+engine = "live"
+
 # Outline light text: Draws a thin dark outline around white text so it stays
 # easy to read over the bright water. Turn it off for plain text. It only
 # affects light text, so the Shallow water theme's dark text looks the same
@@ -279,6 +288,15 @@ display_scale = "100"
 # resolution is used. A region you pick is kept exactly as drawn.
 # Default [0, 0, 0, 0].
 region = [0, 0, 0, 0]
+
+# Follow the Roblox window: Places the watched area over the Roblox window,
+# wherever it is and whatever its size. Useful when Roblox runs in a window
+# instead of full screen, or on a second monitor. The default area is fitted
+# to the game part of the window each time the macro looks. A region you
+# picked yourself is always kept exactly as drawn. Turn this off to use the
+# Resolution preset instead.
+# Default true. true or false.
+follow_window = true
 
 # Shake button color: The color the macro looks for to find shake buttons.
 # Only change it if a game update or a rod skin changes how the button looks.

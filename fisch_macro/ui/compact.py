@@ -95,6 +95,7 @@ class CompactView(QWidget):
         c.state_changed.connect(self.chip.set_state)
         c.tick.connect(self._tick)
         c.stats_changed.connect(self.refresh)
+        c.stats_changed.connect(lambda: self.demo.setVisible(c.engine.demo))
         ctx.bus.line.connect(self._log)
         self._running(c.running)
         self.chip.set_state(c.state)

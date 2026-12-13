@@ -48,9 +48,10 @@ class FirstRunWizard(QDialog):
 
         # Step 3: test detection
         s3 = self._step("Test detection",
-                        "This version is the dashboard preview: screen reading comes in the next update, so there "
-                        "is nothing to test yet. Press Start to watch the demo fill in the dashboard. Demo mode "
-                        "never touches your mouse or keyboard.")
+                        "On the Detection page, Test on screen shows what the macro sees, and Test a screenshot "
+                        "checks a picture you saved of the shake buttons or reel minigame. When things are found, "
+                        "click into Roblox and press Start (F6). The macro only clicks while Roblox is the "
+                        "focused window. To try the app without the game, set Fishing mode to Demo.")
         s3.layout().addStretch(1)
 
         nav = QHBoxLayout()

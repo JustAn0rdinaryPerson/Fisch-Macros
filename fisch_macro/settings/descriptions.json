@@ -15,6 +15,12 @@
           "details": "Deep sea is dark navy and easy on the eyes at night. Shallow water is a lighter turquoise version that is easier to read in a bright room."
         },
         {
+          "key": "engine", "name": "Fishing mode", "type": "choice", "default": "live",
+          "options": [["live", "Real fishing"], ["demo", "Demo (test mode)"]],
+          "summary": "Real fishing plays the game for you. Demo only pretends, so you can try the app without Roblox.",
+          "details": "Real fishing watches your screen and clicks for you, but only while Roblox is the focused window. Demo makes up casts and catches to fill in the dashboard and never touches your mouse or keyboard. Demo sessions are marked in History. Changes apply the next time you press Start."
+        },
+        {
           "key": "text_outline", "name": "Outline light text", "type": "bool", "default": true,
           "summary": "Draws a thin dark outline around white text so it stays easy to read over the bright water.",
           "details": "Turn it off for plain text. It only affects light text, so the Shallow water theme's dark text looks the same either way."
@@ -229,6 +235,11 @@
           "key": "region", "name": "Capture region", "type": "region", "default": [0, 0, 0, 0],
           "summary": "The exact area of the screen the macro watches: x, y, width, height.",
           "details": "Use Pick region on screen and drag a box over the shake and reel area. Smaller regions are faster. All zeros means the default area for your resolution is used. A region you pick is kept exactly as drawn."
+        },
+        {
+          "key": "follow_window", "name": "Follow the Roblox window", "type": "bool", "default": true,
+          "summary": "Places the watched area over the Roblox window, wherever it is and whatever its size.",
+          "details": "Useful when Roblox runs in a window instead of full screen, or on a second monitor. The default area is fitted to the game part of the window each time the macro looks. A region you picked yourself is always kept exactly as drawn. Turn this off to use the Resolution preset instead."
         },
         {
           "key": "shake_color", "name": "Shake button color", "type": "color", "default": "#FFFFFF",

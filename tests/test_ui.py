@@ -16,6 +16,9 @@ def test_window_smoke(home, qapp):
     from fisch_macro.ui.main_window import PAGES, MainWindow
 
     ctx = AppContext()
+    assert not ctx.controller.engine.demo        # real fishing is the default
+    ctx.set("general.engine", "demo")
+    assert ctx.controller.engine.demo
     w = MainWindow(ctx)
     w.start()
     for i in range(len(PAGES)):
