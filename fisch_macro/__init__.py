@@ -2,7 +2,7 @@
 
 # Releases get their version from the build (CI writes fisch_macro/_build_info.py with
 # major.minor from BASE_VERSION plus the build number). Running from source shows BASE_VERSION.
-BASE_VERSION = "0.1.0"
+BASE_VERSION = "0.2.0"
 try:
     from fisch_macro._build_info import VERSION as __version__
 except ImportError:

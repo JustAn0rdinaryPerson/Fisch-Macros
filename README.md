@@ -110,7 +110,7 @@ No telemetry and no accounts. The only network use is the update check, which as
 
 ### Releases and updates
 
-Every merge to `main` runs the tests, builds the app and installer in GitHub Actions, and publishes release `v0.1.<build number>` with three files: `FischyMacro-Setup-<version>.exe`, `update.json` (version, file name, size and SHA-256 of the installer) and `update.json.sig`, an **Ed25519 signature** of `update.json`. The private key is the `UPDATE_SIGNING_KEY` repository secret, which only the release job can read (pull requests never see it); the matching public key is built into the app (`PUBLIC_KEY` in [`fisch_macro/updater.py`](fisch_macro/updater.py)).
+Every merge to `main` runs the tests, builds the app and installer in GitHub Actions, and publishes release `v0.2.<build number>` with three files: `FischyMacro-Setup-<version>.exe`, `update.json` (version, file name, size and SHA-256 of the installer) and `update.json.sig`, an **Ed25519 signature** of `update.json`. The private key is the `UPDATE_SIGNING_KEY` repository secret, which only the release job can read (pull requests never see it); the matching public key is built into the app (`PUBLIC_KEY` in [`fisch_macro/updater.py`](fisch_macro/updater.py)).
 
 What the updater does, and what it protects against:
 
