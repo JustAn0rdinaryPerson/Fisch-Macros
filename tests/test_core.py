@@ -52,7 +52,7 @@ def test_history(tmp_path):
     assert len(rows) == 1 and rows[0].demo
     assert h.sessions(include_demo=False) == []
     h.export_csv(rows, tmp_path / "out.csv")
-    assert "stopped by you" in (tmp_path / "out.csv").read_text()
+    assert "stopped by you" in (tmp_path / "out.csv").read_text(encoding="utf-8")
 
 
 def test_hotkey_parse():

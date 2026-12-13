@@ -10,9 +10,10 @@ from __future__ import annotations
 import copy
 import hashlib
 import re
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import tomlkit
 from tomlkit.exceptions import ParseError
@@ -39,14 +40,14 @@ class SettingsStore:
         self.last_error = ""
         self.warnings: list[str] = []
         self._last_written_hash = ""
-        self._listeners: list[Callable[[], None]] = []
+        self._encoding_note = ""
 
     # ------------------------------------------------------------- loading
     def load(self) -> LoadResult:
         if not self.path.exists():
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self._write_text(generate.default_text())
-        text = self.path.read_text(encoding="utf-8")
+        text = self._read_text()
         try:
             doc = tomlkit.parse(text)
         except ParseError as exc:
@@ -58,13 +59,25 @@ class SettingsStore:
         self.doc = doc
         self.last_error = ""
         self._read_values(doc)
+        if self._encoding_note:
+            self.warnings.append(self._encoding_note)
         self._last_written_hash = _hash(text)
         return LoadResult(True, warnings=list(self.warnings))
+
+    def _read_text(self) -> str:
+        """Reads the file as UTF-8 (with or without BOM); falls back to Windows-1252 for old Notepad saves."""
+        raw = self.path.read_bytes()
+        self._encoding_note = ""
+        try:
+            return raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            self._encoding_note = "settings.toml was not saved as UTF-8, so it was read as Windows-1252."
+            return raw.decode("cp1252", errors="replace")
 
     def changed_on_disk(self) -> bool:
         """True if the file was edited by something other than this store."""
         try:
-            return _hash(self.path.read_text(encoding="utf-8")) != self._last_written_hash
+            return _hash(self._read_text()) != self._last_written_hash
         except OSError:
             return False
 
@@ -141,10 +154,18 @@ class SettingsStore:
         self._write_text(tomlkit.dumps(self.doc))
 
     def _write_text(self, text: str) -> None:
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(text, encoding="utf-8")
-        tmp.replace(self.path)
         self._last_written_hash = _hash(text)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(text, encoding="utf-8", newline="\n")
+        # On Windows the target can be briefly locked (antivirus, indexer, an editor reading it).
+        for attempt in range(10):
+            try:
+                tmp.replace(self.path)
+                return
+            except PermissionError:
+                time.sleep(0.05 * (attempt + 1))
+        self.path.write_text(text, encoding="utf-8", newline="\n")
+        tmp.unlink(missing_ok=True)
 
     def _table(self, *keys: str):
         node = self.doc
