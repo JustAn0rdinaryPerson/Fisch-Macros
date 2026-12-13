@@ -168,13 +168,13 @@ enchant = ""
 secondary_enchant = ""
 
 # Mella infusion: The percentage Mella added to this rod at the Infusion Altar
-# (the essence and fish offering). 0 if you never infused it. Mella in the
-# Sunken Reliquary changes all of a rod's base stats (luck, lure speed,
-# control, resilience, progress speed and max kg) by one percentage: -5% to
-# +25% for essences plus an Exotic and a Secret fish, +15% to +25% for a
-# Divine Secret, or +30% with a Siren's Tear. Enchants are not infused. Use
-# the number she told you, e.g. 18 for "improved your rod by 18%" or -3 for
-# "hindered". A new infusion replaces the old one.
+# (the essence and fish offering). 0 if you never infused it. Mella, the
+# mermaid in the Sunken Reliquary at Tide Falls, changes all of a rod's base
+# stats (luck, lure speed, control, resilience, progress speed and max kg) by
+# one percentage: -5% to +25% for essences plus an Exotic and a Secret fish,
+# +15% to +25% for a Divine Secret, or +30% with a Siren's Tear. Enchants are
+# not infused. Use the number she told you, e.g. 18 for "improved your rod by
+# 18%" or -3 for "hindered". A new infusion replaces the old one.
 # Default 0 %. Range -5 % to 30 %.
 infusion = 0
 
