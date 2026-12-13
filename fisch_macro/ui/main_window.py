@@ -139,6 +139,8 @@ class TopBar(GlassPanel):
         for key in ("rod.enchant", "rod.secondary_enchant"):
             if self.ctx.get(key):
                 parts.append(self.ctx.get(key))
+        if self.ctx.get("rod.infusion"):
+            parts.append(f"{self.ctx.get('rod.infusion'):+d}% infused")
         self.rod.setText(" · ".join(parts))
 
 

@@ -96,3 +96,6 @@ Peppermint|limited|0|25|0|0|0|1|10% chance for Peppermint; slashes for +1% progr
 Frightful|limited|0|0|0|-20|50|0|10% chance for Frightful; +50% Progress Speed; -20% Resilience
 Spooky|limited|0|0|0.1|0|0|1|10% chance for Spooky; +0.1 Control; slashes for +3% progress
 Eerie|limited|0|0|0|0|10|0|10% chance for Eerie; +10% Progress Speed; +10% fish weight
+Holiday|limited|0|0|0|0|0|0|+40% Agility; +40% fish weight; 20% chance for Holiday or Ribboned
+Northstar|limited|0|0|0|0|0|1|+9% Shiny/Sparkling chance; 10% chance to duplicate with Northstar; drops 3-4 stars on the fish for +5% progress each (+2% if the fish is off the bar)
+Ribboned|limited|0|0|0|0|10|0|+10% Progress Speed; +15% chance for Ribboned; 15% chance to share a catch with a nearby player

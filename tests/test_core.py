@@ -83,3 +83,19 @@ def test_screen_scaling():
     assert screen.capture_region(get) == [1, 2, 3, 4]
     vals["detection.display_scale"] = "125"
     assert screen.display_scale(get) == 1.25
+
+
+def test_event_enchant_slots_and_infusion():
+    from fisch_macro.core import rods
+    secondary = {e.name for e in rods.enchants("secondary")}
+    primary = {e.name for e in rods.enchants("primary")}
+    assert {"Peppermint", "Ribboned", "Northstar", "Eldritch"} <= secondary
+    assert "Peppermint" not in primary and {"Holiday", "Northstar", "Merry"} <= primary
+    plain = rods.combine("Steady Rod", "", "Peppermint")
+    infused = rods.combine("Steady Rod", "", "Peppermint", 20)
+    base = rods.find_rod("Steady Rod")
+    assert infused.luck == round(base.luck * 1.2 + 25, 2)
+    assert infused.control == round(base.control * 1.2, 3)
+    assert plain.luck == base.luck + 25
+    assert rods.combine("Steady Rod", infusion=99).infusion == rods.INFUSION_MAX
+    assert any("infusion" in n for n in infused.notes)

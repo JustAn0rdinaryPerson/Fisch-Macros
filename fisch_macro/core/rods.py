@@ -63,6 +63,8 @@ class Combined:
     control: float = 0
     resilience: float = 0
     progress_speed: float = 0
+    max_kg: float | None = None
+    infusion: int = 0
     notes: list[str] = field(default_factory=list)
 
 
@@ -92,7 +94,7 @@ def rods() -> list[Rod]:
 @lru_cache(maxsize=4)
 def enchants(slot: str | None = None) -> list[Enchant]:
     items = [Enchant(**_stats(e)) for e in _raw("enchants.json")["enchants"]]
-    return [e for e in items if slot is None or e.slot == slot]
+    return [e for e in items if slot is None or e.slot in (slot, "both")]
 
 
 def sources() -> dict[str, str]:
@@ -120,13 +122,31 @@ def find_enchant(name: str) -> Enchant | None:
     return None
 
 
-def combine(rod_name: str, enchant: str = "", secondary: str = "") -> Combined:
+INFUSION_MIN, INFUSION_MAX = -5, 30
+
+
+def infuse(value: float, percent: float) -> float:
+    """A rod base stat after Mella's infusion: every affected stat changes by the same percentage."""
+    return value * (1 + percent / 100)
+
+
+def combine(rod_name: str, enchant: str = "", secondary: str = "", infusion: float = 0) -> Combined:
+    """The rod's stats with its infusion (base stats only, as on the wiki) plus both enchants."""
     rod = find_rod(rod_name)
     picked = [e for e in (find_enchant(enchant), find_enchant(secondary)) if e]
-    out = Combined(rod, picked)
+    pct = max(INFUSION_MIN, min(INFUSION_MAX, int(infusion or 0)))
+    out = Combined(rod, picked, infusion=pct)
     for key in STAT_KEYS:
-        setattr(out, key, getattr(rod, key) + sum(getattr(e, key) for e in picked))
+        base = infuse(getattr(rod, key), pct)
+        setattr(out, key, base + sum(getattr(e, key) for e in picked))
+    for key in ("lure_speed", "luck", "resilience", "progress_speed"):
+        if not math.isinf(getattr(out, key)):
+            setattr(out, key, round(getattr(out, key), 2))
     out.control = round(out.control, 3)
+    out.max_kg = None if rod.max_kg is None else infuse(rod.max_kg, pct)
+    if pct:
+        word = "improved" if pct > 0 else "hindered"
+        out.notes.append(f"Mella's infusion {word} {rod.name}'s base stats by {pct:+d}% (enchants are not infused).")
     if rod.slashes:
         out.notes.append(f"{rod.name} slashes or stuns the fish while reeling.")
     if rod.big_shake_button:

@@ -103,8 +103,13 @@
         },
         {
           "key": "secondary_enchant", "name": "Secondary enchant", "type": "enchant2", "default": "",
-          "summary": "A cosmic or sovereign secondary enchant, if your rod has one.",
-          "details": "Secondary enchants come from cosmic relics and sovereign upgrades. Their stat bonuses add on top of the main enchant."
+          "summary": "A secondary enchant (cosmic, affix or a secondary event enchant like Peppermint), if your rod has one.",
+          "details": "Secondary enchants come from cosmic relics, sovereign affixes and some event relics. Their stat bonuses add on top of the main enchant."
+        },
+        {
+          "key": "infusion", "name": "Mella infusion", "type": "int", "default": 0, "min": -5, "max": 30, "step": 1, "unit": "%",
+          "summary": "The percentage Mella added to this rod at the Infusion Altar (the essence and fish offering). 0 if you never infused it.",
+          "details": "Mella in the Sunken Reliquary changes all of a rod's base stats (luck, lure speed, control, resilience, progress speed and max kg) by one percentage: -5% to +25% for essences plus an Exotic and a Secret fish, +15% to +25% for a Divine Secret, or +30% with a Siren's Tear. Enchants are not infused. Use the number she told you, e.g. 18 for \"improved your rod by 18%\" or -3 for \"hindered\". A new infusion replaces the old one."
         },
         {
           "key": "auto_tune", "name": "Tune settings to rod", "type": "bool", "default": true,
