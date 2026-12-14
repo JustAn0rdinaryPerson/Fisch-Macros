@@ -15,6 +15,7 @@ Safety rules, all enforced here:
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 import random
 import threading
 import time
@@ -53,8 +54,6 @@ NAV_SETTLE_S = 0.4          # Navigation shake: wait this long after the cast be
 NAV_PRESS_MIN_S = 0.08      # Navigation shake: at most one Enter per this long
 SHAKE_LOST_S = 1.5          # Click shake: no button seen this long, so also try backslash + Enter
 PERFECT_MAX_WAIT_S = 4.0     # Perfect cast gives up and lets go after this long
-PERFECT_MIN_FILL = 0.65      # the fill must be at least this high before a pause counts as the top
-PERFECT_PAUSE_S = 0.07       # the fill has stopped rising for this long: it is at the top (it rests ~0.3 s)
 PERFECT_CHECK_S = 0.5        # after letting go, watch this long for the bar to flash green (a Perfect cast)
 READ_NAME_S = 1.5            # after a catch, try this long to read the fish's name from the catch message
 
@@ -113,6 +112,7 @@ class LiveEngine(FishingEngine):
         self._running = threading.Event()
         self.input = win32.Input(self._may_send)
         self._last_frame = None
+        self._bad_reel_region_said = False
         # The frame before the latest one, with where and when it was grabbed: the screen just
         # before a reel showed, used to tell the reel's bar from a bright, busy scene behind it.
         self._prev_full: tuple[object, list[int], float] | None = None
@@ -253,6 +253,15 @@ class LiveEngine(FishingEngine):
         if not any(rr):
             return None
         x, y = rr[0] - region[0], rr[1] - region[1]
+        _, scale = watch_region(self._get)
+        # A Reel bar area drawn somewhere a reel never is (too tall, or up in the top half of the
+        # screen) made the macro "find" reels in the scene there. Ignore it and say so once.
+        if rr[3] > 2 * vision.TRACK_MAX_H * scale or y + rr[3] / 2 < 0.6 * region[3]:
+            if not self._bad_reel_region_said:
+                self._bad_reel_region_said = True
+                log.warning("The Reel bar area set for this profile (%s) is not where a reel shows, so it is "
+                            "ignored. Clear it, or draw it again over the reel with Freeze screen (F10).", rr)
+            return None
         return vision.Track(y, y + rr[3], x, x + rr[2])
 
     def _view(self, img, readings: list, held: list, ended: bool = False) -> None:
@@ -392,39 +401,38 @@ class LiveEngine(FishingEngine):
         seen = False
         saved = False
         trigger = ""
-        pause_s = self.tuner.perfect_pause_s(PERFECT_PAUSE_S) if self.tuner else PERFECT_PAUSE_S
         color = self._p("casting", "perfect_color", "#81FF75")
         tol = self._colors()[0]
         try:
             if mode == "perfect":
-                best, best_at = 0.0, time.monotonic()
+                # Let go only once the white fill touches the green Perfect zone. The fill's speed
+                # changes from cast to cast, and it often rests for a moment just under the zone
+                # (then drops, or climbs on into it), so no timing rule can stand in for seeing it.
+                # Once the bar is found, only its own small area is captured, which keeps it quick.
+                spot: list[int] | None = None
+                misses = 0
                 while time.monotonic() - start < PERFECT_MAX_WAIT_S:
                     self._check()
-                    img, _region, scale = self._frame(grabber)
-                    bar = vision.find_power_bar(img, color, tol, scale)
+                    bar, img = self._power_bar_reading(grabber, spot, color, tol)
                     if bar is None:
+                        misses += 1
+                        if spot is not None and misses >= 3:
+                            spot = None          # lost it: look over the whole screen again
                         if not seen and not saved and time.monotonic() - start >= CAST_BAR_WAIT_S:
                             saved = True
                             self._save_debug("power bar not found", img)
-                        time.sleep(0.005)
+                        time.sleep(0.002)
                         continue
+                    misses = 0
                     seen = True
-                    if self.tuner and self.tuner.calibrating and bar.zone_color is not None:
-                        self.tuner.sample("casting.perfect_color", bar.zone_color)
+                    if spot is None:
+                        spot = self._power_bar_spot(bar)
                     if bar.perfect:
                         green = True
                         trigger = "green"
                         break
-                    # The fill rises, rests at the top (the Perfect zone) for a moment, then drops.
-                    # Let go as soon as it stops rising near the top, or the moment it starts to drop.
-                    now = time.monotonic()
-                    if bar.fill > best + 0.005:
-                        best, best_at = bar.fill, now
-                    if best >= PERFECT_MIN_FILL and (now - best_at >= pause_s or bar.fill < best - 0.03):
-                        green = True
-                        trigger = "drop" if bar.fill < best - 0.03 else "pause"
-                        break
-                    time.sleep(0.003)
+                    if self.tuner and self.tuner.calibrating and bar.zone_color is not None:
+                        self.tuner.sample("casting.perfect_color", bar.zone_color)
             else:
                 self._sleep(hold / 1000)
         finally:
@@ -443,6 +451,29 @@ class LiveEngine(FishingEngine):
                 note = self.tuner.learn_cast(perfect, trigger)
                 if note:
                     log.info("Learning: %s", note)
+
+    def _power_bar_spot(self, bar: vision.PowerBar) -> list[int]:
+        """A small screen area around a power bar found in the full region (screen coordinates)."""
+        region, scale = watch_region(self._get)
+        pad = int(40 * scale)
+        x0 = region[0] + max(0, bar.x - pad)
+        y0 = region[1] + max(0, bar.top - pad)
+        return [x0, y0, 2 * pad, bar.bottom - bar.top + 2 * pad]
+
+    def _power_bar_reading(self, grabber: Grabber, spot: list[int] | None, color: str, tol: int):
+        """(power bar or None, the image looked at). With a spot, only that area is captured and
+        searched; the reading comes back in the watched region's coordinates."""
+        if spot is None:
+            img, _region, scale = self._frame(grabber)
+            return vision.find_power_bar(img, color, tol, scale), img
+        region, scale = watch_region(self._get)
+        img = grabber.grab(spot)
+        self._last_frame = img
+        bar = vision.find_power_bar(img, color, tol, scale, whole=True)
+        if bar is not None:
+            dx, dy = spot[0] - region[0], spot[1] - region[1]
+            bar = replace(bar, x=bar.x + dx, top=bar.top + dy, bottom=bar.bottom + dy)
+        return bar, img
 
     def _cast_result(self, grabber: Grabber, color: str, tol: int) -> bool | None:
         """Watches the power bar just after letting go: it flashes green on a Perfect cast.

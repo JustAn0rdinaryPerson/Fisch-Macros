@@ -332,17 +332,19 @@ def _track_by_edges(img: np.ndarray, scale: float) -> Track | None:
     up[3:-3] = (v[:-6] + v[1:-5] + v[2:-4]) / 3       # mean of the 3 rows above (offset 1..3)
     dn[3:-3] = (v[4:-2] + v[5:-1] + v[6:]) / 3        # mean of the 3 rows below
     thr = np.maximum(10.0, 0.12 * np.maximum(up, dn))
-    top_edge = (up - dn) > thr
-    if top_edge.sum(axis=1).max() * step < 120 * scale:
-        return None
-    bot_edge = (dn - up) > thr
+    darker = (up - dn) > thr                     # the screen turns darker going down
+    lighter = (dn - up) > thr
     best, best_n = None, 0
-    for th in range(int(TRACK_MIN_H * scale), int(TRACK_MAX_H * scale) + 1):
-        both = top_edge[:-th] & bot_edge[th:]
-        counts = both.sum(axis=1)
-        y = int(np.argmax(counts))
-        if counts[y] > best_n:
-            best, best_n = (y, th, both[y]), int(counts[y])
+    # A dark tinted band (darker inside), or a pale one that lightens the scene (Nico's Yarncaster).
+    for top_edge, bot_edge in ((darker, lighter), (lighter, darker)):
+        if top_edge.sum(axis=1).max() * step < 120 * scale:
+            continue
+        for th in range(int(TRACK_MIN_H * scale), int(TRACK_MAX_H * scale) + 1):
+            both = top_edge[:-th] & bot_edge[th:]
+            counts = both.sum(axis=1)
+            y = int(np.argmax(counts))
+            if counts[y] > best_n:
+                best, best_n = (y, th, both[y]), int(counts[y])
     if best is None or best_n * step < 120 * scale:
         return None
     y, th, cols = best
@@ -718,6 +720,9 @@ def find_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | 
         framed = _framed_progress(region, scale)
     if framed is not None:
         return framed
+    pastel = _pastel_progress(region, scale)
+    if pastel is not None:
+        return pastel
     dark = _dark(region)
     ys = np.flatnonzero(dark.sum(axis=1) >= 40 * scale)
     if ys.size == 0:
@@ -728,6 +733,29 @@ def find_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | 
     left = int(min(dcols.min(), bcols.min())) if bcols.size else int(dcols.min())
     right = int(dcols.max()) + 1
     return float(bright[left:right].sum() / max(1, right - left))
+
+
+def _pastel_progress(region: np.ndarray, scale: float) -> float | None:
+    """A progress bar with no dark part (Nico's Yarncaster): pure white fill over a light pastel
+    gradient. The fill is the white run from the left end of the long light band."""
+    lo = region.min(axis=2)
+    hi = region.max(axis=2)
+    light = hi >= 180
+    rows = np.flatnonzero(light.mean(axis=1) >= 0.45)
+    if rows.size < 3:
+        return None
+    y = int(rows[len(rows) // 2])
+    runs = [r for r in _runs(light[y], max_gap=2) if abs((r[1] - r[0]) - PROGRESS_W * scale) <= 0.12 * PROGRESS_W * scale]
+    if not runs:
+        return None                 # not the progress bar's length: snow or a glow, not a bar
+    a, z = max(runs, key=lambda r: r[1] - r[0])
+    white = lo[y, a:z] >= 245
+    n = 0
+    while n < white.size and white[n:n + 3].any():
+        n += 1
+    if n >= 0.98 * (z - a):
+        return None                 # all white: a full bar turns solid, read as None like the others
+    return float(n / max(1, z - a))
 
 
 def _framed_progress(region: np.ndarray, scale: float) -> float | None:
@@ -880,9 +908,36 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
             return None
     if background is not None and known is None and not track.solid:
         track = _track_ends_by_background(img, background, track, scale)
-    bar = find_bar(img, track, scale, bar_hint, background, fish)
+    bar = None if track.solid else _bar_by_overhang(img, track, scale, fish)
+    if bar is None:
+        bar = find_bar(img, track, scale, bar_hint, background, fish)
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
                        find_progress(img, track, scale))
+
+
+def _bar_by_overhang(img: np.ndarray, track: Track, scale: float = 1.0,
+                     fish_x: float | None = None) -> tuple[int, int] | None:
+    """Your bar on rods that draw it taller than the track (Nico's Yarncaster: a framed bar that
+    sticks out ~8 px above and below a pale track). Its columns differ from the scene just above
+    and just below the track, both at once; on other rods the bar is the track's height."""
+    near_a, far_a = track.top - max(3, int(4 * scale)), track.top - int(14 * scale)
+    near_b, far_b = track.bottom + max(2, int(3 * scale)), track.bottom + int(13 * scale)
+    if far_a < 0 or far_b >= img.shape[0]:
+        return None
+    seg = img[:, track.left:track.right, :3].astype(np.int16)
+
+    def odd(near: int, far: int) -> np.ndarray:
+        rows = range(near - 1, near + 2)
+        return np.sum([np.abs(seg[r] - seg[far]).max(axis=1) > 40 for r in rows], axis=0) >= 2
+
+    both = odd(near_a, far_a) & odd(near_b, far_b)
+    fish_col = None if fish_x is None else fish_x - track.left
+    runs = _bar_runs(both, scale, fish_col)
+    runs = [r for r in runs if r[1] - r[0] >= 0.12 * track.width]
+    if not runs:
+        return None
+    a, z = max(runs, key=lambda r: r[1] - r[0])
+    return track.left + a, track.left + z
 
 
 def _track_ends_by_background(img: np.ndarray, background: np.ndarray, track: Track, scale: float) -> Track:
@@ -937,6 +992,7 @@ def _castbound_plain(hsv: np.ndarray) -> np.ndarray:
 
 
 CASTBOUND_TRACK_W = 776   # px at 1920x1080
+PROGRESS_W = 428          # px at 1920x1080: the progress bar under a single reel (x 745-1173)
 
 
 def find_castbound_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) -> Track | None:
@@ -1046,6 +1102,13 @@ def find_gradient_progress(img: np.ndarray, track: Track, scale: float = 1.0) ->
     a, b = max(runs, key=lambda r: r[1] - r[0]) if runs else (0, 0)
     if b - a < 0.3 * region.shape[1]:
         return None
+    # The progress bar is always PROGRESS_W long and centered under the track. Its unfilled part
+    # can fade into the scene, so a band much shorter than that is the fill alone: measure
+    # against the real length instead.
+    full = int(PROGRESS_W * scale)
+    if b - a < 0.9 * full:
+        a = max(0, region.shape[1] // 2 - full // 2)
+        b = min(region.shape[1], a + full)
     lit = fill[rows, a:b].mean(axis=0) >= 0.5
     f = _runs(lit, max_gap=int(12 * scale))      # bridge a decoration rod crossing the fill
     if not f or f[0][0] > 8 * scale:
@@ -1059,7 +1122,9 @@ def find_castbound(img: np.ndarray, track: Track, scale: float = 1.0) -> ReelRea
     fish = find_castbound_fish(img, track, scale)
     if fish is None:
         return None
-    bar = find_castbound_bar(img, track, scale)
+    # The bar's light frame sticks out above and below the track: that finds it even where a glow
+    # in the scene washes out the track's own color (it was read far too wide there).
+    bar = _bar_by_overhang(img, track, scale, fish) or find_castbound_bar(img, track, scale)
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
                        find_gradient_progress(img, track, scale))
 
@@ -1122,13 +1187,15 @@ def _vertical_parts(mask: np.ndarray, min_h: int, scale: float) -> list[tuple[in
 
 
 def find_power_bar(img: np.ndarray, color: str = "#81FF75", tolerance: int = 25,
-                   scale: float = 1.0) -> PowerBar | None:
+                   scale: float = 1.0, whole: bool = False) -> PowerBar | None:
     """The cast power bar: a thin upright bar (~10 x 275 px) next to your character, with a green
     Perfect zone at the top and a white fill that rises from the bottom while you hold the mouse.
     When the fill reaches the green zone the whole bar flashes green: that is the moment to let go."""
     h, w = img.shape[:2]
-    y0, x0 = int(h * 0.15), int(w * 0.2)
-    mid = np.ascontiguousarray(img[y0: int(h * 0.85), x0: int(w * 0.8), :3])
+    # The bar is never near the screen's edges; `whole` searches all of a small capture around it.
+    y0, x0 = (0, 0) if whole else (int(h * 0.15), int(w * 0.2))
+    y1, x1 = (h, w) if whole else (int(h * 0.85), int(w * 0.8))
+    mid = np.ascontiguousarray(img[y0:y1, x0:x1, :3])
     b, g, r = cv2.split(mid)
     hi = cv2.max(cv2.max(b, g), r)
     lo = cv2.min(cv2.min(b, g), r)

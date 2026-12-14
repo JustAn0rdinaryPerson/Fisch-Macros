@@ -95,3 +95,13 @@ def test_pale_tinted_track_with_a_pink_fish(name):
     r = v.find_reel(img, FISH, 25)
     assert r is not None and abs(r.fish_x - 958) <= 3
     assert r.bar_left is not None and abs(r.bar_left - 770) <= 8 and abs(r.bar_right - 1140) <= 8
+
+
+@pytest.mark.parametrize("name", ["night", "sparkles"])
+def test_yarncaster_style_reel(name):
+    for bar_left, fish_x in ((571, 1095), (700, 760)):
+        img = hs.yarn_reel(hs.SCENES[name](0), bar_left=bar_left, fish_x=fish_x, progress=0.2)
+        r = v.find_reel(img, FISH, 25)
+        assert r is not None and abs(r.fish_x - fish_x) <= 3, r
+        assert r.bar_left is not None and abs(r.bar_left - bar_left) <= 8 and abs(r.bar_right - (bar_left + 316)) <= 8, r
+        assert r.progress is not None and abs(r.progress - 0.2) <= 0.03, r
