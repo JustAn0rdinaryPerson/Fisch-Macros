@@ -36,6 +36,7 @@ class AppContext(QObject):
         self.store = SettingsStore(paths.settings_file())
         result = self.store.load()
         logbus.setup(self.bus, self.store.get("general.log_level"))
+        self._migrate()
         self.history = History(paths.history_file())
         self.learning = LearningStore(paths.learned_file())
         self.controller = SessionController(self._make_engine(), self.active_profile, self)
@@ -84,6 +85,33 @@ class AppContext(QObject):
         if self.controller.engine.demo:
             return None     # demo catches are made up, so nothing is learned from them
         return RodTuner(self.learning, name, profile, calibrating)
+
+    def _migrate(self) -> None:
+        """One-time changes for settings saved by older versions. Each runs once (see migrations.json)."""
+        import json
+        path = paths.data_dir() / "migrations.json"
+        try:
+            done = set(json.loads(path.read_text("utf-8")))
+        except (OSError, ValueError, TypeError):
+            done = set()
+        if "smart-controller" not in done:
+            # Rod tuning used to pick Proportional or PD. Smart replaces both; Simple, picked by hand, stays.
+            changed = False
+            for name in self.store.profile_names():
+                reel = self.store.profiles[name].get("reel", {})
+                if reel.get("controller") in ("proportional", "pd"):
+                    reel["controller"] = "smart"
+                    self.store._table("profiles", name, "reel")["controller"] = "smart"
+                    log.info("Profile \"%s\" now uses the Smart reel controller", name)
+                    changed = True
+            if changed:
+                self.store.save()
+            done.add("smart-controller")
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(sorted(done)), "utf-8")
+        except OSError as exc:
+            log.warning("Could not save migrations.json: %s", exc)
 
     def current_tuning(self):
         """The learned values for the active profile's rod and enchants, or None if nothing yet."""

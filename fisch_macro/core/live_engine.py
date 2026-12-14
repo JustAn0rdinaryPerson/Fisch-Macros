@@ -58,9 +58,7 @@ PERFECT_PAUSE_S = 0.07       # the fill has stopped rising for this long: it is 
 PERFECT_CHECK_S = 0.5        # after letting go, watch this long for the bar to flash green (a Perfect cast)
 READ_NAME_S = 1.5            # after a catch, try this long to read the fish's name from the catch message
 
-CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing means the game was not ready
-CAST_RETRIES = 2
-CAST_RETRY_WAIT_S = 0.6
+CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing: save a debug picture
 CATCH_LOOK_S = 1.2           # after a reel, look this long for "You just caught a ..."
 SCAN_FRAMES = (12, 24, 36)   # reel frames on which the bar is scanned (colors and width) for this rod
 
@@ -296,6 +294,7 @@ class LiveEngine(FishingEngine):
                 self._watch(img, scale)
             if reel:
                 log.info("Bite, straight to reeling (no shake needed)")
+                self._save_debug("reel start", img)
                 self.activity.emit()
                 self._reel(grabber, 0.0, reel, region, scale)
                 return
@@ -314,7 +313,7 @@ class LiveEngine(FishingEngine):
         # ---- reel
         self._reel(grabber, shake_s, reel, region, scale)
 
-    def _cast(self, grabber: Grabber, attempt: int = 0) -> None:
+    def _cast(self, grabber: Grabber) -> None:
         mode = self._p("casting", "mode", "perfect")
         hold = self._jitter(self._p("casting", "hold_ms", 900))
         if mode == "quick":
@@ -331,6 +330,7 @@ class LiveEngine(FishingEngine):
         start = time.monotonic()
         green = False
         seen = False
+        saved = False
         trigger = ""
         pause_s = self.tuner.perfect_pause_s(PERFECT_PAUSE_S) if self.tuner else PERFECT_PAUSE_S
         color = self._p("casting", "perfect_color", "#81FF75")
@@ -343,8 +343,9 @@ class LiveEngine(FishingEngine):
                     img, _region, scale = self._frame(grabber)
                     bar = vision.find_power_bar(img, color, tol, scale)
                     if bar is None:
-                        if not seen and time.monotonic() - start >= CAST_BAR_WAIT_S and attempt < CAST_RETRIES:
-                            break       # the game did not start a cast (still busy): let go, try again
+                        if not seen and not saved and time.monotonic() - start >= CAST_BAR_WAIT_S:
+                            saved = True
+                            self._save_debug("power bar not found", img)
                         time.sleep(0.005)
                         continue
                     seen = True
@@ -369,11 +370,6 @@ class LiveEngine(FishingEngine):
         finally:
             self.input.mouse_up()
         held = (time.monotonic() - start) * 1000
-        if mode == "perfect" and not seen and attempt < CAST_RETRIES:
-            log.info("The power bar did not show up (the game was still busy), casting again")
-            self._sleep(CAST_RETRY_WAIT_S)
-            self._cast(grabber, attempt + 1)
-            return
         if mode == "perfect" and not green:
             log.warning("%s in %d ms, so the cast was let go anyway. Use Freeze screen (F10) while "
                         "casting to check the power bar is seen.",
@@ -433,6 +429,7 @@ class LiveEngine(FishingEngine):
                 reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
                 if reel:
                     log.info("Shake done (%d presses)", presses)
+                    self._save_debug("reel start", img)
                     self.activity.emit()
                     return (now - first_seen if first_seen else 0.0), reel, region, scale
                 self._watch(img, scale)
@@ -482,6 +479,7 @@ class LiveEngine(FishingEngine):
                 reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
                 if reel:
                     log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
+                    self._save_debug("reel start", img)
                     return time.monotonic() - start, reel, region, scale
                 self._watch(img, scale)
                 buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
@@ -524,6 +522,9 @@ class LiveEngine(FishingEngine):
         """Plays the reel minigame. Only the strip around the track is captured, which keeps it fast."""
         self._go(MacroState.REELING)
         tol, _shake_color, fish_color = self._colors()
+        log.debug("Reel found: track x %d-%d y %d-%d, fish at %s, bar %s-%s, progress %s",
+                  first.track.left, first.track.right, first.track.top, first.track.bottom, first.fish_x,
+                  first.bar_left, first.bar_right, None if first.progress is None else f"{first.progress:.2f}")
         timeout = self._p("reel", "timeout_s", 45)
         fps = max(15, min(144, self._p("detection", "fps", 60)))
         params = self.tuner.reel_params(None) if self.tuner else {
@@ -700,8 +701,11 @@ class LiveEngine(FishingEngine):
             kind=report.kind if report else "", mistakes=report.mistakes if report else {}))
         self._go(MacroState.CAUGHT if ok else MacroState.FAILED)
 
-    def _save_debug(self, reason: str) -> None:
-        img = self._last_frame
+    def _save_debug(self, reason: str, img=None) -> None:
+        """Saves a picture for finding problems, when Save debug screenshots is on."""
+        if not self._p("detection", "debug_screenshots", False):
+            return
+        img = self._last_frame if img is None else img
         if img is None:
             return
         try:
