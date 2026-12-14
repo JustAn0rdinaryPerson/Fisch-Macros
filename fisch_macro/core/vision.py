@@ -33,10 +33,12 @@ DARK = 70             # brightest channel of a dark pixel (progress bar)
 TRACK_DARK = 70       # brightest channel of a track pixel
 TRACK_DARK_BRIGHT = 105   # second try for bright scenes (snow): the see-through track is ~70 there
 TRACK_FLAT_STEP = 3    # most a solid track's color changes from one row to the next
+FRAME_STEP = 18        # how much brighter a framed track's edge line is than what is next to it
 TRACK_K = 0.28        # the track shows the scene behind it at about this brightness
 TRACK_K_MIN, TRACK_K_MAX = 0.15, 0.45
 BAR_MIN_WIDTH = 40
 SOLID_BAR_DIFF = 6      # how much a column must differ from a solid track's color to be your bar
+FISH_NOTCH = 25         # how much darker the fish line is than its outline, on a solid track
 HINT_TOLERANCE = 28     # how close a pixel must be to a scanned bar color
 
 
@@ -86,7 +88,11 @@ def _track_flat(img: np.ndarray, scale: float = 1.0, limit: int = TRACK_DARK_BRI
     v = cv2.max(cv2.max(b, g), r)
     step = np.zeros(v.shape, np.uint8)
     step[1:] = cv2.absdiff(v[1:], v[:-1])
-    return (step <= TRACK_FLAT_STEP) & (v < limit)
+    # Also flat from side to side, so where the track ends against a plain patch of screen of
+    # another shade it is cut off from it instead of running on into it.
+    side = np.zeros(v.shape, np.uint8)
+    side[:, 1:] = cv2.absdiff(v[:, 1:], v[:, :-1])
+    return (step <= TRACK_FLAT_STEP) & (side <= TRACK_FLAT_STEP) & (v < limit)
 
 
 def _runs(flags: np.ndarray, max_gap: int = 0) -> list[tuple[int, int]]:
@@ -260,8 +266,33 @@ class Track:
 def find_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) -> Track | None:
     """The reel track (see _find_track), with a second try made for very bright scenes and a third
     for rods with a solid, framed track (Astraeus Serenade) that is not see-through."""
+    solid = _find_track(img, scale, known, TRACK_DARK_BRIGHT, _track_flat)
+    if solid is not None and _framed(img, solid, scale):
+        # A thin light line along both edges: this rod draws its own framed track, and the scene
+        # around it can fool the see-through search (a dark patch under its glow looks like a track).
+        return solid
     return (_find_track(img, scale, known, TRACK_DARK) or _find_track(img, scale, known, TRACK_DARK_BRIGHT)
-            or _find_track(img, scale, known, TRACK_DARK_BRIGHT, _track_flat))
+            or solid)
+
+
+def _framed(img: np.ndarray, track: Track, scale: float = 1.0) -> bool:
+    """True if a thin light line runs along the top and bottom edges of the track: brighter than
+    the track inside it and than the screen a few pixels further out."""
+    b, g, r = cv2.split(np.ascontiguousarray(img[:, track.left:track.right, :3]))
+    v = cv2.max(cv2.max(b, g), r).astype(np.int16)
+    h = v.shape[0]
+    reach, gap = max(2, int(3 * scale)), max(2, int(2 * scale))
+    inside = v[(track.top + track.bottom) // 2]
+    for edge, sign in ((track.top, -1), (track.bottom - 1, 1)):
+        thin = np.zeros(v.shape[1], bool)
+        for d in range(0, reach + 1):
+            row, beyond = edge + sign * d, edge + sign * (d + gap)
+            if not (0 <= row < h and 0 <= beyond < h):
+                return False
+            thin |= (v[row] >= inside + FRAME_STEP) & (v[row] >= v[beyond] + FRAME_STEP)
+        if thin.mean() < 0.6:
+            return False
+    return True
 
 
 def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int,
@@ -289,6 +320,11 @@ def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int,
     tol = max(3, int(6 * scale))
     for x, y, w, h, area in pieces:
         group = [p for p in pieces if abs(p[1] - y) <= tol and abs(p[1] + p[3] - (y + h)) <= tol]
+        if solid:
+            # A solid track's glow can join a piece to the screen just above or below it, so
+            # there pieces that cover the same rows count too.
+            group = [p for p in pieces
+                     if min(p[1] + p[3], y + h) - max(p[1], y) >= 0.8 * h and p[3] <= h + 2 * tol]
         x0 = min(p[0] for p in group)
         x1 = max(p[0] + p[2] for p in group)
         cover = sum(p[2] for p in group)
@@ -332,6 +368,32 @@ def find_fish(img: np.ndarray, track: Track, color: str, tolerance: int, scale: 
         return None
     a, z = max(runs, key=lambda r: score[r[0]:r[1]].sum())
     return track.left + (a + z) / 2
+
+
+def _fish_on_solid_track(img: np.ndarray, track: Track, scale: float = 1.0) -> float | None:
+    """x of the fish on a solid, framed track (Astraeus Serenade): a dark line with a thin light
+    outline on each side, running from above the track to below it. The bar's own sparkle sticks
+    out too, but it is one bright spike, not a dark line between two light ones."""
+    y0, y1 = max(0, track.top - int(12 * scale)), min(img.shape[0], track.bottom + int(8 * scale))
+    b, g, r = cv2.split(np.ascontiguousarray(img[y0:y1, track.left:track.right, :3]))
+    val = cv2.max(cv2.max(b, g), r).astype(np.int16)
+    n = val.shape[1]
+    near, far = max(2, int(4 * scale)), max(3, int(8 * scale))
+    pad = np.pad(val, ((0, 0), (far, far)), mode="edge")
+    # Light on both sides at (nearly) the same distance: the outline of a line, not two things
+    # that happen to sit either side of a dark gap.
+    notch = np.zeros(val.shape, bool)
+    for d in range(near, far + 1):
+        for e in (d - 1, d, d + 1):
+            if near <= e <= far:
+                lit = np.minimum(pad[:, far - d: far - d + n], pad[:, far + e: far + e + n])
+                notch |= (lit - val) >= FISH_NOTCH
+    score = notch.mean(axis=0)
+    runs = [z for z in _runs(score >= 0.7, max_gap=1) if z[1] - z[0] <= 12 * scale]
+    if not runs:
+        return None
+    a, z = max(runs, key=lambda z: score[z[0]:z[1]].sum())
+    return track.left + (a + z - 1) / 2
 
 
 def find_bar(img: np.ndarray, track: Track, scale: float = 1.0,
@@ -576,7 +638,9 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
     track = find_track(img, scale, known)
     if track is None:
         return None
-    fish = find_fish(img, track, fish_color, tolerance, scale)
+    fish = _fish_on_solid_track(img, track, scale) if track.solid else None
+    if fish is None:
+        fish = find_fish(img, track, fish_color, tolerance, scale)
     if fish is None:
         return None
     bar = find_bar(img, track, scale, bar_hint)
@@ -753,12 +817,14 @@ def read_image_file(path: str, max_bytes: int = 40_000_000) -> np.ndarray:
 
 
 # ------------------------------------------------------------- catch message
-CATCH_NAME_HUE = (100, 130)      # OpenCV hue of the fish name in "You just caught a <name>" (blue)
+# (hue range, least saturation) of the fish name in "You just caught a <name>", tried in turn:
+# a strong blue (most fish), then a pale gray-teal (Crackfin Minnow: hue ~92, saturation ~65).
+CATCH_NAME_COLORS = (((100, 130), 120), ((80, 100), 50))
 
 
 def find_catch_message(img: np.ndarray, scale: float = 1.0) -> bool:
     """True when "You just caught a <fish>" is on screen: a line of white writing with the fish's
-    name in blue, under the middle of the screen. It only shows for a catch, never for a fish that
+    name in blue or teal, under the middle of the screen. It only shows for a catch, never for a fish that
     got away, so it settles caught or lost even when the reel ends in a blink."""
     h, w = img.shape[:2]
     y0, y1 = int(h * 0.70), int(h * 0.90)
@@ -766,10 +832,20 @@ def find_catch_message(img: np.ndarray, scale: float = 1.0) -> bool:
     part = np.ascontiguousarray(img[y0:y1, x0:x1, :3])
     if part.size == 0:
         return False
-    hsv = cv2.cvtColor(part, cv2.COLOR_BGR2HSV)
-    hue, sat, val = cv2.split(hsv)
-    blue = (hue >= CATCH_NAME_HUE[0]) & (hue <= CATCH_NAME_HUE[1]) & (sat >= 120) & (val >= 150)
-    white = cv2.min(cv2.min(part[:, :, 0], part[:, :, 1]), part[:, :, 2]) >= 205
+    hue, sat, val = cv2.split(cv2.cvtColor(part, cv2.COLOR_BGR2HSV))
+    # The writing has a dark outline. Snow, ice and pale water can share its colors, but not that.
+    k = max(3, int(5 * scale)) | 1
+    outlined = cv2.dilate((val < 90).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_RECT, (k, k))) > 0
+    white = (cv2.min(cv2.min(part[:, :, 0], part[:, :, 1]), part[:, :, 2]) >= 205) & outlined
+    for (lo, hi), least_sat in CATCH_NAME_COLORS:
+        name = (hue >= lo) & (hue <= hi) & (sat >= least_sat) & (val >= 150) & outlined
+        if _catch_line(name, white, scale):
+            return True
+    return False
+
+
+def _catch_line(blue: np.ndarray, white: np.ndarray, scale: float) -> bool:
+    """A line of name-colored writing with white writing just left of it (see find_catch_message)."""
     rows = blue.sum(axis=1)
     need = 40 * scale * scale
     for a, z in _runs(rows >= 4 * scale, max_gap=int(3 * scale)):

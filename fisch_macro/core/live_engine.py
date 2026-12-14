@@ -59,6 +59,7 @@ PERFECT_CHECK_S = 0.5        # after letting go, watch this long for the bar to 
 READ_NAME_S = 1.5            # after a catch, try this long to read the fish's name from the catch message
 
 CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing: save a debug picture
+REEL_RESUMES = 3             # times one reel may be lost for a moment and picked back up
 CATCH_LOOK_S = 1.2           # after a reel, look this long for "You just caught a ..."
 SCAN_FRAMES = (12, 24, 36)   # reel frames on which the bar is scanned (colors and width) for this rod
 
@@ -274,6 +275,12 @@ class LiveEngine(FishingEngine):
             # Part of the wait already went by watching for the catch message.
             wait = self._jitter(self._p("casting", "delay_before_ms", 800)) / 1000
             self._sleep(max(0.0, wait - (time.monotonic() - self._ended_at)))
+            # Never cast into a reel that is still going.
+            img, region, scale = self._frame(grabber)
+            reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+            if reel:
+                self._reel(grabber, 0.0, reel, region, scale)
+                return
         self._check()
         self.tracker.set_phase("casting")
         self._cast(grabber)
@@ -530,7 +537,7 @@ class LiveEngine(FishingEngine):
         return time.monotonic() - start, None, region, scale
 
     def _reel(self, grabber: Grabber, shake_s: float, first: vision.ReelReading,
-              region: list[int], scale: float) -> None:
+              region: list[int], scale: float, resumed: int = 0) -> None:
         """Plays the reel minigame. Only the strip around the track is captured, which keeps it fast."""
         if self._dual():
             self._reel_dual(grabber, shake_s, first, region, scale)
@@ -629,7 +636,13 @@ class LiveEngine(FishingEngine):
         reel_s = last_seen - start
         ok, peak = reel_outcome(progress, last_seen)
         # "You just caught a ..." only shows for a catch: it settles it, also when the reel ended in a blink.
-        caught_msg = False if ok else self._watch_catch_message(grabber, region, scale)
+        caught_msg, back = (False, None) if ok else self._watch_catch_message(grabber, region, scale)
+        if back is not None and resumed < REEL_RESUMES:
+            # The reel is still on screen: it was only lost for a moment (a flash, the bar's glow).
+            # Carry on with it instead of calling the fish lost and casting in the middle of it.
+            log.info("Lost sight of the reel for a moment, picking it back up")
+            self._reel(grabber, shake_s, back, region, scale, resumed + 1)
+            return
         if caught_msg:
             log.info("Caught (the catch message showed, the reel ended at %.0f%%)", peak * 100)
         ok = ok or caught_msg
@@ -729,7 +742,7 @@ class LiveEngine(FishingEngine):
         sides = [reel_outcome(progress[i], seen[i]) if seen[i] else (False, 0.0) for i in range(2)]
         ok = sides[0][0] and sides[1][0]
         log.debug("Waraxe reels ended: left %.0f%%, right %.0f%%", sides[0][1] * 100, sides[1][1] * 100)
-        if not ok and self._watch_catch_message(grabber, region, scale):
+        if not ok and self._watch_catch_message(grabber, region, scale)[0]:
             log.info("Caught (the catch message showed)")
             ok = True
         self.tracker.reel_ended(caught=ok)
@@ -739,16 +752,22 @@ class LiveEngine(FishingEngine):
             self.tuner.record_fish(fish, kg, ok, None)
         self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, None, fish, kg)
 
-    def _watch_catch_message(self, grabber: Grabber, region: list[int], scale: float) -> bool:
-        """Looks for the catch message for a moment after a reel ends."""
+    def _watch_catch_message(self, grabber: Grabber, region: list[int],
+                             scale: float) -> tuple[bool, vision.ReelReading | None]:
+        """Looks for the catch message for a moment after a reel ends. Returns (caught, reel): reel
+        is set if the reel turns out to be still on screen."""
+        tol, _shake_color, fish_color = self._colors()
         end = time.monotonic() + CATCH_LOOK_S
         while time.monotonic() < end:
             self._check()
             img = grabber.grab(region)
             if vision.find_catch_message(img, scale):
-                return True
+                return True, None
+            reel = vision.find_reel(img, fish_color, tol, scale)
+            if reel is not None:
+                return False, reel
             self._sleep(0.05)
-        return False
+        return False, None
 
     def _use_kind(self, ctl, kind: str, scale: float) -> None:
         """Switches to the reel values learned for this kind of fish."""

@@ -122,3 +122,15 @@ def test_no_clicking_while_the_fish_sits_at_an_end():
             toggles += i > 120 and new != held
             held = new
         assert toggles == 0 and abs(fish - x) <= half
+
+
+def test_catch_message_with_a_pale_teal_name():
+    assert vision.find_catch_message(fg.catch_message(fg.dark_scene(), "Crackfin Minnow", fg.PALE_TEAL))
+    assert vision.find_catch_message(fg.catch_message(fg.scene(), "Crackfin Minnow", fg.PALE_TEAL))
+
+
+def test_pale_snow_next_to_white_is_not_a_catch_message():
+    img = fg.scene()
+    img[820:900, 500:1400] = fg.PALE_TEAL              # pale ice...
+    img[840:870, 600:880] = (250, 250, 250)            # ...beside white snow, with no dark outline
+    assert not vision.find_catch_message(img)

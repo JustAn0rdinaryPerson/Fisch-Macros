@@ -59,7 +59,7 @@ def dark_reel(img, bar_left, fish_x, bar_w=390, bar_color=(42, 47, 82), top=909)
     return img
 
 
-def framed_reel(img, bar_left, fish_x, bar_w=510, progress=0.15, top=909):
+def framed_reel(img, bar_left, fish_x, bar_w=510, progress=0.15, top=909, sparkle=True):
     """A solid, framed reel like the Astraeus Serenade's (drawn from Gabriel's F10 picture): an
     opaque dark purple track with thin light lines on top and bottom, a gold-edged purple bar with
     a soft vertical shading, a capsule fish line, and a pink progress fill inside a thin frame."""
@@ -71,8 +71,15 @@ def framed_reel(img, bar_left, fish_x, bar_w=510, progress=0.15, top=909):
         cv2.line(img, (bar_left, y), (bar_left + bar_w - 1, y), (48 + lift, 25 + lift, 36 + lift), 1)
     cv2.rectangle(img, (bar_left, top - 7), (bar_left + bar_w - 1, top - 6), (137, 181, 206), -1)
     cv2.rectangle(img, (bar_left, bottom + 5), (bar_left + bar_w - 1, bottom + 6), (137, 181, 206), -1)
-    cv2.rectangle(img, (fish_x - 5, top - 16), (fish_x + 5, bottom + 15), (200, 200, 220), -1)
-    cv2.rectangle(img, (fish_x - 4, top - 15), (fish_x + 4, bottom + 14), (100, 75, 88), -1)
+    if sparkle:   # a soft, glowing four-pointed glint at the bar's center, which is not the fish
+        cx, cy = bar_left + bar_w // 2, (top + bottom) // 2
+        glint = np.zeros_like(img)
+        cv2.line(glint, (cx, top - 30), (cx, bottom + 30), (250, 235, 245), 2)
+        cv2.line(glint, (cx - 40, cy), (cx + 40, cy), (250, 235, 245), 2)
+        img[:] = cv2.add(img, cv2.multiply(cv2.GaussianBlur(glint, (0, 0), 3), (3, 3, 3, 0)))
+    # The fish: a dark line with a thin light outline, from above the track to below it.
+    cv2.rectangle(img, (fish_x - 5, top - 16), (fish_x + 5, bottom + 15), (95, 120, 140), -1)
+    cv2.rectangle(img, (fish_x - 4, top - 15), (fish_x + 4, bottom + 14), (50, 30, 40), -1)
     px0, px1, py = 747, 1173, bottom + 29
     cv2.rectangle(img, (px0, py), (px1 - 1, py + 10), (223, 223, 223), -1)            # frame
     cv2.rectangle(img, (px0 - 1, py + 1), (px1, py + 9), (45, 25, 32), -1)
@@ -132,13 +139,17 @@ def styled_reel(img, style, bar_left=700, bar_w=260, fish_x=None, top=909):
     return img
 
 
-def catch_message(img, name="Christmas Tree Trout"):
+PALE_TEAL = (191, 187, 142)      # BGR of a pale gray-teal fish name (Crackfin Minnow)
+
+
+def catch_message(img, name="Christmas Tree Trout", color=(201, 91, 79)):
     """ "You just caught a <name> at 2.3kg!" in white with the name in blue, under the middle."""
     y = 875
-    cv2.putText(img, "You just caught a", (620, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (20, 20, 20), 6)
-    cv2.putText(img, "You just caught a", (620, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (250, 250, 250), 2)
-    cv2.putText(img, name, (900, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (20, 20, 20), 6)
-    cv2.putText(img, name, (900, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (201, 91, 79), 3)
+    for text, x, fill, width in (("You just caught a", 620, (250, 250, 250), 2), (name, 900, color, 3)):
+        for dx in (-2, 0, 2):            # the game's dark outline around every letter
+            for dy in (-2, 0, 2):
+                cv2.putText(img, text, (x + dx, y + dy), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (20, 20, 20), width)
+        cv2.putText(img, text, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, fill, width)
     return img
 
 
