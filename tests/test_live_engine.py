@@ -151,8 +151,8 @@ def run_engine(monkeypatch, script, focused=True, seconds=3.0):
 
 
 def test_full_catch(monkeypatch):
-    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (0.6, "shake"), (1.2, "reel"),
-                                                    (1.6, "reel_done")])
+    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (0.9, "shake"), (1.5, "reel"),
+                                                    (1.9, "reel_done")])
     assert catches and catches[0].ok
     assert states[:4] == [MacroState.CASTING, MacroState.WAITING, MacroState.SHAKING, MacroState.REELING]
     clicks = [e for e in eng.input.events if e[0] == "click"]
@@ -217,8 +217,8 @@ def test_navigation_shake_needs_no_circle(monkeypatch):
 
 
 def test_click_shake_falls_back_to_keyboard_when_the_circle_is_lost(monkeypatch):
-    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (0.5, "shake"), (2.6, "none"), (3.0, "reel"),
-                                               (3.4, "reel_done")], seconds=5)
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (0.8, "shake"), (2.9, "none"), (3.3, "reel"),
+                                               (3.7, "reel_done")], seconds=5.5)
     assert catches and catches[0].ok
     keys = [e[1] for e in eng.input.events if e[0] == "key"]
     assert "enter" in keys and keys[0] == "backslash" and keys[-1] == "backslash"
