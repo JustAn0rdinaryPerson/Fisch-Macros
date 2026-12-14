@@ -169,3 +169,38 @@ def waraxe_reels(img, left=(196, 600), right=(196, 600), progress=(0.2, 0.2), to
         if fill > 0:
             cv2.rectangle(img, (px0, py + 1), (px0 + int((px1 - px0) * fill), py + 8), (255, 255, 255), -1)
     return img
+
+
+def castbound_scene(w=1920, h=1080):
+    img = np.zeros((h, w, 3), np.uint8)
+    img[:] = (155, 160, 169)                     # light grey-brown stone
+    return img
+
+
+def castbound_reel(img, bar_left, fish_x, bar_w=405, failing=False, progress=0.14):
+    """Castbound: a light purple-grey track, a rainbow bar in a light frame (dark grey with a pink
+    diamond while failing), a big violet sword for the fish, a gradient progress bar, and thin
+    decoration rods floating around (they must be ignored)."""
+    top, bottom, left, right = 909, 940, 572, 1348
+    cv2.rectangle(img, (left, top), (right - 1, bottom - 1), (99, 67, 94), -1)
+    cv2.rectangle(img, (bar_left - 4, top - 9), (bar_left + bar_w + 3, bottom + 6), (207, 206, 216), 2)
+    if failing:
+        cv2.rectangle(img, (bar_left, top), (bar_left + bar_w - 1, bottom - 1), (48, 50, 51), -1)
+        cx = bar_left + bar_w // 2
+        cv2.fillConvexPoly(img, np.array([[cx, top + 4], [cx + 11, top + 15], [cx, bottom - 4], [cx - 11, top + 15]]),
+                           (240, 104, 239))
+    else:
+        for i in range(bar_w):                   # cyan -> green -> yellow
+            hue = int(95 - 65 * i / bar_w)
+            col = cv2.cvtColor(np.uint8([[[hue, 150, 250]]]), cv2.COLOR_HSV2BGR)[0, 0]
+            img[top:bottom, bar_left + i] = col
+    cv2.rectangle(img, (fish_x - 12, top - 90), (fish_x + 12, bottom + 15), (170, 22, 90), -1)
+    px0, px1, py = 745, 1173, 970
+    img[py:py + 9, px0:px1] = (84, 103, 92)
+    if progress > 0:
+        fx = px0 + int((px1 - px0) * progress)
+        img[py:py + 9, px0:fx] = (230, 230, 110)
+    for (x0, y0, x1, y1, c) in [(300, 850, 420, 900, (60, 60, 200)), (1450, 860, 1560, 820, (40, 170, 210)),
+                                (1000, 950, 1040, 1010, (30, 30, 30)), (640, 820, 700, 870, (200, 60, 180))]:
+        cv2.line(img, (x0, y0), (x1, y1), c, 5)
+    return img

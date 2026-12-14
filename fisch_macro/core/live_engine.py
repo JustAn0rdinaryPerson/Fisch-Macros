@@ -25,7 +25,7 @@ from fisch_macro.core import catchinfo, trackview, vision, win32
 from fisch_macro.core.capture import Grabber, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
-from fisch_macro.core.reel import BarModel, FinishLine, Pwm, ReelController, SmartController, flip_point
+from fisch_macro.core.reel import BarModel, FinishLine, GlitchFilter, Pwm, ReelController, SmartController, flip_point
 from fisch_macro.core.state import MacroState
 from fisch_macro.core.stats import CatchRecord
 from fisch_macro.core.tuning import ReelReport, ReelWatcher, RodTuner
@@ -238,6 +238,11 @@ class LiveEngine(FishingEngine):
         small, rs = trackview.shrink(img, readings) if img is not None else (None, list(readings))
         self.reel_sample.emit(trackview.ReelSample(time.monotonic(), small, rs, list(held), ended))
 
+    def _style(self) -> str:
+        """Rods whose reel looks nothing like the usual one get their own reader."""
+        name = str(self._p("rod", "name", "") or "").lower()
+        return "castbound" if "castbound" in name else ""
+
     def _dual(self) -> bool:
         """Bellona's Waraxe plays two reels at once (left and right mouse button)."""
         name = str(self._p("rod", "name", "") or "").lower()
@@ -248,7 +253,7 @@ class LiveEngine(FishingEngine):
         if self._dual():
             left, right = vision.find_dual_reels(img, fish_color, tol, scale)
             return left or right
-        return vision.find_reel(img, fish_color, tol, scale, self._known(region))
+        return vision.find_reel(img, fish_color, tol, scale, self._known(region), style=self._style())
 
     def _colors(self) -> tuple[int, str, str]:
         d = self.profile.get("detection", {})
@@ -570,6 +575,10 @@ class LiveEngine(FishingEngine):
             ctl = ReelController(kind, params["sensitivity"], params["prediction"], params["dead_zone_px"], scale)
         pwm = Pwm()
         finish = FinishLine()
+        style = self._style()
+        glitches = GlitchFilter() if style else None   # effects drawn over the reel (Castbound's slash)
+        if style:
+            log.info("Reading the %s reel", style.capitalize())
         flip_at = flip_point(self._p("rod", "name", ""))
         fill = 0.0                                  # last progress actually read
         if flip_at is not None:
@@ -600,7 +609,7 @@ class LiveEngine(FishingEngine):
                     return
                 img = grabber.grab(roi)
                 self._last_frame = img
-                r = vision.find_reel(img, fish_color, tol, scale, known, hint)
+                r = vision.find_reel(img, fish_color, tol, scale, known, hint, style=style)
                 if r is None:
                     self.input.mouse_up()
                     if now - last_seen >= REEL_GONE_S:
@@ -617,6 +626,9 @@ class LiveEngine(FishingEngine):
                         self.input.mouse_up()
                         if not was_done:
                             log.debug("Progress is full, letting go until the reel closes")
+                    elif r.bar_found and glitches and not glitches.ok(
+                            *((v - r.track.left) / max(1.0, r.track.width) for v in (r.fish_x, r.bar_left, r.bar_right))):
+                        pass                                # an effect over the reel: keep the last press
                     elif r.bar_found:
                         frames += 1
                         inside += r.fish_inside
@@ -670,6 +682,8 @@ class LiveEngine(FishingEngine):
                 log.info("Scanned this rod's reel bar: colors %s, %.0f%% of the track", ", ".join(scan[0]), scan[1] * 100)
         log.debug("Progress peaked at %.0f%% near the end; fish inside the bar %d of %d frames",
                   peak * 100, inside, frames)
+        if glitches and glitches.skipped_total:
+            log.debug("Skipped %d frames where an effect hid the reel", glitches.skipped_total)
         report = watcher.report() if watcher.frames else None
         if report:
             log.debug("Reel: %s fish (speed %.2f, turns %.1f/s), on the fish %.0f%%, overshoots %d, too slow %d",
