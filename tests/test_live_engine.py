@@ -7,8 +7,12 @@ from fisch_macro.core.state import MacroState
 
 
 def frame(kind):
-    img = fg.scene()
-    if kind == "shake":
+    img = fg.castbound_scene() if kind.startswith("cb_") else fg.scene()
+    if kind == "cb_chase":                      # Castbound: the sword far right of the bar
+        fg.castbound_reel(img, 600, 1250, progress=0.5)
+    elif kind == "cb_full":
+        fg.castbound_reel(img, 800, 1000, progress=1.0)
+    elif kind == "shake":
         fg.shake_button(img, 300, 200)
     elif kind == "reel":
         fg.reel(img, 851, 960, progress=0.6)
@@ -331,3 +335,11 @@ def test_reel_frames_go_to_the_tracking_window_only_while_it_is_open(monkeypatch
     frames = [s for s in samples if not s.ended]
     assert 5 <= len(frames) <= 40 and samples[-1].ended  # throttled, then a "reel over"
     assert frames[0].image.shape[1] <= 960 and frames[0].readings[0] is not None
+
+
+def test_castbound_reel_is_played(monkeypatch):
+    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Castbound"}))
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.0, "cb_chase"), (1.3, "cb_full")], seconds=4)
+    assert catches and catches[0].ok
+    t0 = FakeGrabber.started
+    assert any(0.35 <= t - t0 < 1.0 for t in eng.input.down_times)   # held to push the bar to the sword

@@ -251,3 +251,19 @@ def test_bellona_waraxe_two_reels_and_outlined_progress():
     img = fg.scene()
     fg.waraxe_reels(img, progress=(1.0, 1.0))
     assert vision.find_dual_reels(img, "#454958", 25)[0].progress is None   # full turns solid
+
+
+def test_castbound_reel_ignores_decorations():
+    for failing, bar, width, fish in ((False, 700, 405, 950), (True, 624, 180, 1180)):
+        for fill in (0.0, 0.14, 0.6, 1.0):
+            img = fg.castbound_scene()
+            fg.castbound_reel(img, bar, fish, bar_w=width, failing=failing, progress=fill)
+            r = vision.find_reel(img, "#454958", 25, style="castbound")
+            assert r and (r.track.left, r.track.right) == (572, 1348)
+            assert abs(r.fish_x - fish) <= 2
+            assert abs(r.bar_left - bar) <= 6 and abs(r.bar_right - (bar + width)) <= 6
+            assert abs(r.progress - fill) <= 0.02
+            assert r.fish_inside == (not failing)
+    img = fg.scene()
+    fg.reel(img, 851, 960)
+    assert vision.find_reel(img, "#454958", 25, style="castbound") is None   # no sword: not Castbound

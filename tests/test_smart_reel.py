@@ -134,3 +134,15 @@ def test_pale_snow_next_to_white_is_not_a_catch_message():
     img[820:900, 500:1400] = fg.PALE_TEAL              # pale ice...
     img[840:870, 600:880] = (250, 250, 250)            # ...beside white snow, with no dark outline
     assert not vision.find_catch_message(img)
+
+
+def test_glitch_filter_skips_one_off_jumps_only():
+    from fisch_macro.core.reel import GlitchFilter
+    g = GlitchFilter()
+    assert g.ok(0.5, 0.4, 0.6) and g.ok(0.52, 0.41, 0.61)
+    assert not g.ok(0.95, 0.41, 0.61)                    # the fish "jumps" for a frame: skipped
+    assert g.ok(0.53, 0.42, 0.62)                        # back to normal
+    assert not g.ok(0.53, 0.0, 0.1) and not g.ok(0.53, 0.0, 0.1)
+    assert g.ok(0.53, 0.0, 0.1)                          # still there after 2 frames: it is real
+    assert g.skipped_total == 3
+    assert g.ok(0.55, 0.0, 0.3)                          # the bar growing is fine

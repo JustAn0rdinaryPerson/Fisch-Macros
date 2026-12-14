@@ -632,12 +632,16 @@ class ReelReading:
 
 
 def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1.0,
-              known: Track | None = None, bar_hint: list[str] | None = None) -> ReelReading | None:
+              known: Track | None = None, bar_hint: list[str] | None = None,
+              style: str = "") -> ReelReading | None:
     """The reel minigame (track and fish line), or None if it is not on screen.
-    Pass the track from the previous reading as `known` while a reel is under way."""
+    Pass the track from the previous reading as `known` while a reel is under way.
+    style: "castbound" for the Castbound rod's reel (a sword for the fish, a rainbow bar)."""
     track = find_track(img, scale, known)
     if track is None:
         return None
+    if style == "castbound":
+        return find_castbound(img, track, scale)
     fish = _fish_on_solid_track(img, track, scale) if track.solid else None
     if fish is None:
         fish = find_fish(img, track, fish_color, tolerance, scale)
@@ -646,6 +650,111 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
     bar = find_bar(img, track, scale, bar_hint)
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
                        find_progress(img, track, scale))
+
+
+# ------------------------------------------------------------------ Castbound
+# Measured from Gabriel's 1920x1080 pictures (2026-12-14). The track is a light purple-grey band
+# (about #5E4363), the fish is a big violet sword (#5A16AA) that sticks far out above the track,
+# your bar is a rainbow gradient (or dark grey with a pink diamond while the fish is outside it)
+# in a light frame, and the progress bar fills with a bright gradient over a darker one.
+# Floating decoration rods circle the reel; only the track's own rows are looked at.
+
+def _hsv(img: np.ndarray) -> np.ndarray:
+    return cv2.cvtColor(np.ascontiguousarray(img[:, :, :3]), cv2.COLOR_BGR2HSV)
+
+
+def _castbound_rows(track: Track, scale: float) -> tuple[int, int]:
+    pad = max(2, int(4 * scale))
+    return track.top + pad, max(track.top + pad + 1, track.bottom - pad)
+
+
+def _sword(hsv: np.ndarray) -> np.ndarray:
+    """Violet sword pixels."""
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    return (h >= 118) & (h <= 142) & (s >= 150) & (v >= 80)
+
+
+def find_castbound_fish(img: np.ndarray, track: Track, scale: float = 1.0) -> float | None:
+    """x of the sword's middle: violet columns inside the track that carry on above it."""
+    y0, y1 = _castbound_rows(track, scale)
+    above = max(0, track.top - int(40 * scale)), max(1, track.top - int(6 * scale))
+    hsv = _hsv(img[:, track.left:track.right])
+    inside = _sword(hsv[y0:y1]).mean(axis=0) >= 0.3
+    up = _sword(hsv[above[0]:above[1]]).mean(axis=0) >= 0.3
+    cols = np.flatnonzero(inside & up)
+    if cols.size < max(3, int(5 * scale)):
+        return None
+    runs = _runs(inside & up, max_gap=int(4 * scale))
+    a, b = max(runs, key=lambda r: r[1] - r[0])
+    return track.left + (a + b - 1) / 2
+
+
+def find_castbound_bar(img: np.ndarray, track: Track, scale: float = 1.0) -> tuple[int, int] | None:
+    """Your bar: the longest stretch of the track that is not the track's purple-grey (the sword
+    is skipped over, it can sit on top of the bar)."""
+    y0, y1 = _castbound_rows(track, scale)
+    hsv = _hsv(img[y0:y1, track.left:track.right])
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    plain = (h >= 135) & (h <= 165) & (s >= 40) & (s <= 135) & (v >= 55) & (v <= 130)
+    sword = _sword(hsv).mean(axis=0) >= 0.3
+    other = (~plain).mean(axis=0) >= 0.6
+    # The sword counts as bar only where it is drawn over the bar (bar on both sides of it).
+    runs = _runs((other & ~sword) | _fill_between(other & ~sword, sword), max_gap=int(3 * scale))
+    if not runs:
+        return None
+    a, b = max(runs, key=lambda r: r[1] - r[0])
+    if b - a < 40 * scale:
+        return None
+    return track.left + a, track.left + b
+
+
+def _fill_between(bar: np.ndarray, sword: np.ndarray) -> np.ndarray:
+    """Sword columns that have bar on both sides (the sword drawn over the bar)."""
+    out = np.zeros_like(bar)
+    for a, b in _runs(sword):
+        if a > 0 and b < bar.size and bar[max(0, a - 3):a].any() and bar[b:b + 3].any():
+            out[a:b] = True
+    return out
+
+
+def find_gradient_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | None:
+    """A progress bar whose fill is a bright gradient over a darker gradient (Castbound), on a
+    lighter or darker scene: the bar is the longest stretch that is either bright and colorful or
+    clearly darker, and the fill is the bright part from its left end."""
+    h = img.shape[0]
+    region = img[track.bottom + int(20 * scale): min(h, track.bottom + int(60 * scale)), track.left:track.right]
+    if region.size == 0:
+        return None
+    hsv = _hsv(region)
+    s, v = hsv[..., 1].astype(np.int16), hsv[..., 2].astype(np.int16)
+    fill = (v >= 200) & (s >= 60)
+    rest = (v <= 125) & (v >= 50) & (s >= 35)      # the darker, still tinted, unfilled part
+    both = fill | rest
+    rows = np.flatnonzero(both.sum(axis=1) >= 0.3 * region.shape[1])
+    if rows.size < 2:
+        return None
+    # Column by column over the bar's rows, so a decoration rod crossing it only leaves a thin gap.
+    band = both[rows].mean(axis=0) >= 0.5
+    runs = _runs(band, max_gap=int(12 * scale))
+    a, b = max(runs, key=lambda r: r[1] - r[0]) if runs else (0, 0)
+    if b - a < 0.3 * region.shape[1]:
+        return None
+    lit = fill[rows, a:b].mean(axis=0) >= 0.5
+    f = _runs(lit, max_gap=int(12 * scale))      # bridge a decoration rod crossing the fill
+    if not f or f[0][0] > 8 * scale:
+        return 0.0
+    if f[0][1] < lit.size and lit[f[0][1]:].mean() > 0.1:
+        return None                              # bright again further on: not a fill from the left
+    return float(min(1.0, f[0][1] / max(1, b - a)))
+
+
+def find_castbound(img: np.ndarray, track: Track, scale: float = 1.0) -> ReelReading | None:
+    fish = find_castbound_fish(img, track, scale)
+    if fish is None:
+        return None
+    bar = find_castbound_bar(img, track, scale)
+    return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
+                       find_gradient_progress(img, track, scale))
 
 
 # Bellona's Waraxe shows two reels side by side, centered at these fractions of the screen width

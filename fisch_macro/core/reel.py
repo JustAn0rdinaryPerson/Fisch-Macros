@@ -269,3 +269,29 @@ class FinishLine:
         elif progress < self.fill - 0.04:
             self.done = False                    # it slipped back (the fish got out): play on
         return self.done
+
+
+class GlitchFilter:
+    """Skips single frames where an effect drawn over the reel (Castbound's slash) makes the fish or
+    the bar jump further than the game ever moves them between two frames. At most `limit` frames
+    in a row are skipped, so a real change always gets through. (Castbound's bar also changes size
+    when the fish gets out, so only positions are checked, not sizes.)"""
+
+    def __init__(self, jump: float = 0.25, limit: int = 2):
+        self.jump, self.limit = jump, limit
+        self._last: tuple[float, float] | None = None
+        self._skipped = 0
+        self.skipped_total = 0
+
+    def ok(self, fish: float, bar_left: float, bar_right: float) -> bool:
+        """Positions in track widths. False: ignore this frame."""
+        center = (bar_left + bar_right) / 2
+        odd = self._last is not None and (abs(fish - self._last[0]) > self.jump
+                                          or abs(center - self._last[1]) > self.jump)
+        if odd and self._skipped < self.limit:
+            self._skipped += 1
+            self.skipped_total += 1
+            return False
+        self._skipped = 0
+        self._last = (fish, center)
+        return True
