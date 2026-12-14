@@ -59,6 +59,7 @@ PERFECT_CHECK_S = 0.5        # after letting go, watch this long for the bar to 
 READ_NAME_S = 1.5            # after a catch, try this long to read the fish's name from the catch message
 
 CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing: save a debug picture
+BACKGROUND_MAX_AGE_S = 1.5   # older than this, the frame before the reel is not trusted as its background
 REEL_RESUMES = 3             # times one reel may be lost for a moment and picked back up
 CATCH_LOOK_S = 1.2           # after a reel, look this long for "You just caught a ..."
 SCAN_FRAMES = (12, 24, 36)   # reel frames on which the bar is scanned (colors and width) for this rod
@@ -112,6 +113,10 @@ class LiveEngine(FishingEngine):
         self._running = threading.Event()
         self.input = win32.Input(self._may_send)
         self._last_frame = None
+        # The frame before the latest one, with where and when it was grabbed: the screen just
+        # before a reel showed, used to tell the reel's bar from a bright, busy scene behind it.
+        self._prev_full: tuple[object, list[int], float] | None = None
+        self._cur_full: tuple[object, list[int], float] | None = None
         self._focus_reported = False
         self.tuner: RodTuner | None = None     # learned values for this profile and rod (set before start)
         self._reader: catchinfo.Reader | None = None
@@ -221,7 +226,26 @@ class LiveEngine(FishingEngine):
         region, scale = watch_region(self._get)
         img = grabber.grab(region)
         self._last_frame = img
+        self._prev_full, self._cur_full = self._cur_full, (img, list(region), time.monotonic())
         return img, region, scale
+
+    def _background(self, region: list[int], roi: list[int], scale: float):
+        """The roi's part of the frame grabbed just before the reel was found, if it is recent and
+        of the same spot (so the scene behind the reel has not had time to change)."""
+        prev = self._prev_full
+        if prev is None:
+            return None
+        img, where, at = prev
+        if where != list(region) or time.monotonic() - at > BACKGROUND_MAX_AGE_S:
+            return None
+        y0, x0 = roi[1] - region[1], roi[0] - region[0]
+        crop = img[y0:y0 + roi[3], x0:x0 + roi[2]]
+        if crop.shape[:2] != (roi[3], roi[2]):
+            return None
+        _tol, shake_color, _fish = self._colors()
+        if vision.find_shake_buttons(crop, shake_color, _tol, scale):
+            return None     # a shake button over that spot would read as part of the bar later
+        return crop
 
     def _known(self, region: list[int]) -> vision.Track | None:
         """The Reel bar area set by the user, as a track inside the watched region."""
@@ -578,7 +602,9 @@ class LiveEngine(FishingEngine):
         pwm = Pwm()
         finish = FinishLine()
         style = self._style()
-        glitches = GlitchFilter() if style == "castbound" else None   # effects drawn over the reel (its slash)
+        # Single frames where something drawn over the reel (Castbound's slash, a sparkle, a bright
+        # effect in the scene) makes the fish or bar jump further than they can move: skip them.
+        glitches = GlitchFilter() if style == "castbound" else GlitchFilter(jump=0.3)
         if style:
             log.info("Reading the %s reel", style.capitalize())
         flip_at = flip_point(self._p("rod", "name", ""))
@@ -599,6 +625,7 @@ class LiveEngine(FishingEngine):
         roi = [region[0], region[1] + max(0, t.top - above), region[2], t.bottom - t.top + above + below]
         known = vision.Track(t.top - (roi[1] - region[1]), t.bottom - (roi[1] - region[1]),
                              t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]), t.solid)
+        background = None if resumed or style or known.solid else self._background(region, roi, scale)
         start = last_seen = last_t = time.monotonic()
         frames = inside = 0
         progress: list[tuple[float, float]] = []   # (time, fill), None read as full (it is solid when done)
@@ -612,7 +639,8 @@ class LiveEngine(FishingEngine):
                     return
                 img = grabber.grab(roi)
                 self._last_frame = img
-                r = vision.find_reel(img, fish_color, tol, scale, known, hint, style=style)
+                bg = background if background is not None and background.shape == img.shape else None
+                r = vision.find_reel(img, fish_color, tol, scale, known, hint, style=style, background=bg)
                 if r is None:
                     self.input.mouse_up()
                     if now - last_seen >= REEL_GONE_S:

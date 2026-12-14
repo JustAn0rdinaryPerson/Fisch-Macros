@@ -215,8 +215,15 @@ def _hough_disks(img: np.ndarray, scale: float) -> list[Box]:
         if not 0.03 <= lit[inner].mean() <= 0.3:                   # the SHAKE writing
             continue
         body = inner & ~cv2.dilate(lit.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
-        if body.sum() < 50 or patch[body].std(axis=0).max() > 22:   # an even color behind the writing
+        if body.sum() < 50:
             continue
+        edge = (dd > rad * 1.08) & (dd < rad * 1.25)
+        if patch[body].std(axis=0).max() > 22:
+            # A busy scene shows through the see-through button. Still a button if it is clearly
+            # dimmed: darker than the screen just outside its ring.
+            outside = float(np.median(pv[edge])) if edge.any() else 0.0
+            if outside < 60 or float(np.median(pv[body])) > 0.75 * outside:
+                continue
         if np.percentile(pv[body], 75) > 150:                       # a dark middle
             continue
         ys, xs = np.nonzero(lit & inner)
@@ -227,7 +234,6 @@ def _hough_disks(img: np.ndarray, scale: float) -> list[Box]:
         ang = np.arctan2(*np.nonzero(ring_lit)[::-1] - rad + 0.5)
         if np.unique((ang / (2 * np.pi) * 36).astype(int)).size < 24:
             continue                                                # a thin light ring most of the way round
-        edge = (dd > rad * 1.08) & (dd < rad * 1.25)
         if edge.any() and abs(float(np.median(pv[edge])) - float(np.median(pv[body]))) < 12 and \
                 patch[edge].std(axis=0).max() <= 22:
             continue                                                # no edge: not a disk, just a flat area
@@ -273,19 +279,78 @@ def find_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) 
 def _track_candidates(img: np.ndarray, scale: float, known: Track | None) -> list[Track]:
     """Every reading of where the track is, most likely first (see find_track). find_reel takes the
     first one on which it also finds the fish."""
+    out = _track_candidates_all(img, scale, known)
+    if known is None:
+        # The hotbar along the bottom of the screen (a row of dark slots) can pass for a solid
+        # track; a solid reel there is only ever one still sliding up into place (y ~909 of 1080).
+        out = [t for t in out if not t.solid or t.top < HOTBAR_TOP * img.shape[0]]
+    return out
+
+
+HOTBAR_TOP = 0.9     # share of the screen height where the hotbar starts
+
+
+def _track_candidates_all(img: np.ndarray, scale: float, known: Track | None) -> list[Track]:
     solid = _find_track(img, scale, known, TRACK_DARK_BRIGHT, _track_flat)
     if solid is not None and _framed(img, solid, scale):
         # A thin light line along both edges: this rod draws its own framed track, and the scene
         # around it can fool the see-through search (a dark patch under its glow looks like a track).
         return [solid]
-    out = [t for t in (_find_track(img, scale, known, TRACK_DARK), _find_track(img, scale, known, TRACK_DARK_BRIGHT))
-           if t is not None]
+    others: list[Track] = []
+    out = [t for t in (_find_track(img, scale, known, TRACK_DARK, None, others),
+                       _find_track(img, scale, known, TRACK_DARK_BRIGHT)) if t is not None]
     if solid is not None:
         out.append(solid)
+    # The runners-up only count at the usual track length: a busy scene has other dark bands.
+    others = [t for t in others if abs(t.width - REEL_TRACK_W * scale) <= 60 * scale]
+    out += [t for t in others if all(abs(t.top - o.top) > 3 for o in out)]
     # Over a bright scene a solid track's frame line does not stand out, and it passes for a
     # see-through one; reading it as solid too lets its fish and bar be found.
     out += [replace(t, solid=True) for t in out if not t.solid]
+    if known is None:
+        edge = _track_by_edges(img, scale)
+        if edge is not None and all(abs(edge.top - o.top) > 3 for o in out):
+            out.append(edge)
     return out
+
+
+def _track_by_edges(img: np.ndarray, scale: float) -> Track | None:
+    """The track found from its two long straight edges: a row where the screen turns darker going
+    down and, a track's height lower, a row where it turns lighter again, over the same columns.
+    This needs no brightness rule, so it also finds a lightly tinted track that lets most of a
+    bright scene through (one rod draws a pale purple-grey track at ~70% of the scene)."""
+    h, w = img.shape[:2]
+    y_lo, y_hi = int(0.6 * h), int(HOTBAR_TOP * h)
+    v = img[max(0, y_lo - 4): min(h, y_hi + int(TRACK_MAX_H * scale) + 4), :, :3].max(axis=2).astype(np.float32)
+    v = cv2.blur(v, (max(3, int(9 * scale)) | 1, 1))
+    up = np.zeros_like(v)
+    dn = np.zeros_like(v)
+    up[3:-3] = (v[:-6] + v[1:-5] + v[2:-4]) / 3       # mean of the 3 rows above (offset 1..3)
+    dn[3:-3] = (v[4:-2] + v[5:-1] + v[6:]) / 3        # mean of the 3 rows below
+    thr = np.maximum(10.0, 0.12 * np.maximum(up, dn))
+    top_edge = (up - dn) > thr
+    bot_edge = (dn - up) > thr
+    best, best_n = None, 0
+    for th in range(int(TRACK_MIN_H * scale), int(TRACK_MAX_H * scale) + 1):
+        both = top_edge[:-th] & bot_edge[th:]
+        counts = both.sum(axis=1)
+        y = int(np.argmax(counts))
+        if counts[y] > best_n:
+            best, best_n = (y, th, both[y]), int(counts[y])
+    if best is None or best_n < 120 * scale:
+        return None
+    y, th, cols = best
+    runs = [r for r in _runs(cols, max_gap=int(16 * scale)) if r[1] - r[0] >= 30 * scale]
+    if not runs:
+        return None
+    x0, x1 = min(r[0] for r in runs), max(r[1] for r in runs)
+    cover = sum(r[1] - r[0] for r in runs)
+    cx = w / 2
+    x0, x1 = int(min(x0, 2 * cx - x1)), int(max(x1, 2 * cx - x0))
+    if abs((x1 - x0) - REEL_TRACK_W * scale) > 40 * scale or cover < 0.25 * (x1 - x0) or x0 < 0 or x1 > w:
+        return None             # only trusted at the usual track length
+    top = y + max(0, y_lo - 4)
+    return Track(top, top + th, x0, x1)
 
 
 def _framed(img: np.ndarray, track: Track, scale: float = 1.0) -> bool:
@@ -309,7 +374,7 @@ def _framed(img: np.ndarray, track: Track, scale: float = 1.0) -> bool:
 
 
 def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int,
-                mask=None) -> Track | None:
+                mask=None, others: list[Track] | None = None) -> Track | None:
     """The reel track: a long dark see-through band. Your bar can hide a big part of it, so it is
     found as one or two dark pieces on the same rows. `known` is the track found earlier in the
     same reel, which keeps it found while your bar covers one end of it."""
@@ -330,6 +395,7 @@ def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int,
             pieces.append((x, y, w, h, area))
     best: Track | None = None
     best_cover = 0
+    found: list[tuple[Track, int]] = []
     tol = max(3, int(6 * scale))
     for x, y, w, h, area in pieces:
         group = [p for p in pieces if abs(p[1] - y) <= tol and abs(p[1] + p[3] - (y + h)) <= tol]
@@ -364,7 +430,38 @@ def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int,
             cand = Track(top, bottom, x0, x1, solid)
         if cover > best_cover:
             best, best_cover = cand, cover
+        if all(abs(c.top - cand.top) > tol for c, _ in found):
+            found.append((cand, cover))
+    if others is not None:
+        # The runners-up on other rows, best first: a dark band next to the track (rock under
+        # lava glow) can cover more than the track itself, but it has no fish on it.
+        others += [c for c, _ in sorted(found, key=lambda f: -f[1]) if c is not best][:3]
+        if not known:
+            others += _tracks_by_row_fill(dark, pieces, scale, solid, [c for c, _ in found])
     return best
+
+
+def _tracks_by_row_fill(dark: np.ndarray, pieces: list, scale: float, solid: bool,
+                        have: list[Track]) -> list[Track]:
+    """More readings for a busy scene: a dark patch touching the track can join a piece of it to
+    the screen above or below, and that piece then fails the height check. Here every column dark
+    over the rows of a good piece counts, whatever it joined."""
+    out: list[Track] = []
+    w = dark.shape[1]
+    for x, y, pw, h, _area in sorted(pieces, key=lambda p: -p[2])[:6]:
+        if any(abs(t.top - y) <= 3 for t in have + out):
+            continue
+        fill = dark[y:y + h].mean(axis=0) >= 0.8
+        runs = [r for r in _runs(fill, max_gap=int(12 * scale)) if r[1] - r[0] >= 30 * scale]
+        if not runs:
+            continue
+        x0, x1 = min(r[0] for r in runs), max(r[1] for r in runs)
+        cover = sum(r[1] - r[0] for r in runs)
+        x0, x1 = int(min(x0, w - x1)), int(max(x1, w - x0))
+        if TRACK_MIN_LEN * scale <= x1 - x0 <= TRACK_MAX_LEN * scale and cover >= 0.25 * (x1 - x0) \
+                and (2 * y + h) / 2 >= 0.6 * dark.shape[0]:
+            out.append(Track(y, y + h, x0, x1, solid))
+    return out
 
 
 def find_fish(img: np.ndarray, track: Track, color: str, tolerance: int, scale: float = 1.0) -> float | None:
@@ -380,12 +477,51 @@ def find_fish(img: np.ndarray, track: Track, color: str, tolerance: int, scale: 
     zero = np.zeros(x1 - x0)
     sticks_out = np.maximum(above.mean(axis=0) if above.shape[0] else zero,
                             below.mean(axis=0) if below.shape[0] else zero)
-    score = sticks_out * (inside > 0.3)
+    score = sticks_out * (inside > 0.6)      # the fish line runs all the way across the track
     runs = [r for r in _runs(score >= 0.6, max_gap=1) if 2 * scale <= r[1] - r[0] <= 20 * scale]
     if not runs:
         return None
     a, z = max(runs, key=lambda r: score[r[0]:r[1]].sum())
     return track.left + (a + z) / 2
+
+
+REEL_TRACK_W = 776            # px at 1920x1080: every single reel's track seen so far is this long
+REEL_TRACK_Y = (0.78, 0.9)    # and its middle sits in this share of the screen height
+
+
+def _standard_spot(img: np.ndarray, track: Track, scale: float) -> bool:
+    """True for a see-through track of the usual size in the usual place. The color-free fish
+    finder is only trusted there, as a busy scene has plenty of thin upright things in it."""
+    mid = (track.top + track.bottom) / 2 / img.shape[0]
+    return not track.solid and abs(track.width - REEL_TRACK_W * scale) <= 40 * scale \
+        and REEL_TRACK_Y[0] <= mid <= REEL_TRACK_Y[1]
+
+
+def _fish_by_shape(img: np.ndarray, track: Track, scale: float = 1.0) -> float | None:
+    """x of the fish line whatever its color: a thin upright strip that differs from the screen on
+    both sides of it all the way across the track, and sticks out above and below it."""
+    pad, depth = max(4, int(6 * scale)), max(4, int(8 * scale))
+    y0, y1 = max(0, track.top - pad - depth), min(img.shape[0], track.bottom + pad + depth)
+    patch = img[y0:y1, track.left:track.right, :3].astype(np.int16)
+    if patch.shape[1] < 40:
+        return None
+    side = max(5, int(12 * scale))
+    n = patch.shape[1]
+    padded = np.pad(patch, ((0, 0), (side, side), (0, 0)), mode="edge")
+    left = padded[:, :n]
+    right = padded[:, 2 * side:2 * side + n]
+    # Unlike the screen at both sides (a step, like the bar's edge, differs from one side only).
+    odd = (np.abs(patch - left).max(axis=2) > 30) & (np.abs(patch - right).max(axis=2) > 30)
+    t, b = track.top - y0, track.bottom - y0
+    inside = odd[t + 2: max(t + 3, b - 2)].mean(axis=0)
+    above = odd[max(0, t - pad - depth): max(1, t - pad)].mean(axis=0)
+    below = odd[b + pad: b + pad + depth].mean(axis=0)
+    score = inside * (np.maximum(above, below) >= 0.6) * (np.minimum(above, below) >= 0.3)
+    runs = [r for r in _runs(score >= 0.7, max_gap=1) if 3 * scale <= r[1] - r[0] <= 20 * scale]
+    if len(runs) != 1:
+        return None                 # nothing, or several: not sure which one is the fish
+    a, z = runs[0]
+    return track.left + (a + z - 1) / 2
 
 
 def _fish_on_solid_track(img: np.ndarray, track: Track, scale: float = 1.0) -> float | None:
@@ -414,14 +550,62 @@ def _fish_on_solid_track(img: np.ndarray, track: Track, scale: float = 1.0) -> f
     return track.left + (a + z - 1) / 2
 
 
+def _bar_runs(bar: np.ndarray, scale: float, fish_col: float | None) -> list[tuple[int, int]]:
+    """Stretches of bar columns long enough to be your bar. The fish line is drawn over the bar and
+    splits it; where there is bar on both sides of the fish, the fish's columns count as bar."""
+    if fish_col is not None:
+        c, half, near = int(round(fish_col)), int(7 * scale), int(12 * scale)
+        a, z = max(0, c - half), min(bar.size, c + half + 1)
+        if a < z and bar[max(0, a - near):a].any() and bar[z:z + near].any():
+            bar = bar.copy()
+            bar[a:z] = True
+    return [r for r in _runs(bar, max_gap=int(6 * scale)) if r[1] - r[0] >= BAR_MIN_WIDTH * scale]
+
+
+def _bar_by_background(img: np.ndarray, background: np.ndarray, track: Track,
+                       scale: float, fish_col: float | None = None) -> tuple[int, int] | None:
+    """Your bar, using a picture of the same spot from just before the reel showed. There the
+    see-through track is exactly that picture darkened, pixel by pixel, so snow, lava or a busy
+    effect behind it no longer looks like the bar. Pixels that changed anyway (moving water, an
+    effect) only count when most of a column disagrees."""
+    th = track.bottom - track.top
+    q = max(1, th // 4)
+    sl = (slice(track.top + q, track.bottom - q), slice(track.left, track.right))
+    band = img[sl][:, :, :3].astype(np.float32)
+    bg = background[sl][:, :, :3].astype(np.float32)
+    if band.shape != bg.shape or band.shape[0] == 0 or band.shape[1] < BAR_MIN_WIDTH * scale:
+        return None
+    ratio = (band.sum(axis=2) + 6) / (bg.sum(axis=2) + 6)
+    sane = ratio[(ratio >= TRACK_K_MIN) & (ratio <= TRACK_K_MAX)]
+    if sane.size < 0.2 * ratio.size:
+        return None                                   # the picture does not match this spot
+    k = float(np.median(sane))
+    expected = bg * k + 4
+    off = np.abs(band - expected).max(axis=2) > 16 + 0.15 * expected.max(axis=2)
+    bar = off.mean(axis=0) >= 0.6
+    runs = _bar_runs(bar, scale, fish_col)
+    if not runs:
+        return None
+    a, z = max(runs, key=lambda r: r[1] - r[0])
+    if z - a >= 0.97 * band.shape[1]:
+        return None
+    return track.left + a, track.left + z
+
+
 def find_bar(img: np.ndarray, track: Track, scale: float = 1.0,
-             hint: list[str] | None = None) -> tuple[int, int] | None:
+             hint: list[str] | None = None, background: np.ndarray | None = None,
+             fish_x: float | None = None) -> tuple[int, int] | None:
     """(left, right) of your bar, whatever its color or style.
 
     The track is see-through: each column of it is the scene just above or below it, darkened by
     the same amount. Your bar is drawn on top, so its columns stop following that rule. Columns
     are marked as bar where they break it, and where that cannot tell (a bar about as dark as the
     track), the bar's two upright edges are used instead."""
+    fish_col = None if fish_x is None else fish_x - track.left
+    if background is not None and not track.solid:
+        found = _bar_by_background(img, background, track, scale, fish_col)
+        if found is not None:
+            return found
     h = img.shape[0]
     th = track.bottom - track.top
     q = max(1, th // 4)
@@ -437,7 +621,7 @@ def find_bar(img: np.ndarray, track: Track, scale: float = 1.0,
     ref = np.median(ref_rows, axis=0)                      # scene around each column
     col = np.median(band, axis=0)                          # what the track shows in each column
     if track.solid:
-        return _bar_on_solid_track(col, track, scale)
+        return _bar_on_solid_track(col, track, scale, fish_col)
     # How much the track darkens the scene: the game's constant, re-measured on the columns that
     # follow it best (the darkest relative to their surroundings), and kept in a sane range.
     ratio = (col.sum(axis=1) + 6) / (ref.sum(axis=1) + 6)
@@ -463,7 +647,7 @@ def find_bar(img: np.ndarray, track: Track, scale: float = 1.0,
         for c in hint:
             near |= np.abs(band - np.array(hex_to_bgr(c), np.float32)).max(axis=2) <= HINT_TOLERANCE
         bar |= near.mean(axis=0) >= 0.5
-    runs = [r for r in _runs(bar, max_gap=int(6 * scale)) if r[1] - r[0] >= BAR_MIN_WIDTH * scale]
+    runs = _bar_runs(bar, scale, fish_col)
     if runs:
         a, z = max(runs, key=lambda r: r[1] - r[0])
         if z - a < 0.97 * band.shape[1]:
@@ -471,13 +655,14 @@ def find_bar(img: np.ndarray, track: Track, scale: float = 1.0,
     return _bar_by_edges(band, ref_rows, track, scale)
 
 
-def _bar_on_solid_track(col: np.ndarray, track: Track, scale: float) -> tuple[int, int] | None:
+def _bar_on_solid_track(col: np.ndarray, track: Track, scale: float,
+                        fish_col: float | None = None) -> tuple[int, int] | None:
     """On a solid track there is no scene to compare with: the track is one flat color, the
     darkest that covers a good part of it, and your bar is the longest stretch that is not it."""
     level = col.max(axis=1)
     base = np.median(col[level <= np.percentile(level, 15) + 4], axis=0)
     bar = np.abs(col - base).max(axis=1) > SOLID_BAR_DIFF
-    runs = [r for r in _runs(bar, max_gap=int(6 * scale)) if r[1] - r[0] >= BAR_MIN_WIDTH * scale]
+    runs = _bar_runs(bar, scale, fish_col)
     if not runs:
         return None
     a, z = max(runs, key=lambda r: r[1] - r[0])
@@ -651,9 +836,10 @@ class ReelReading:
 
 def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1.0,
               known: Track | None = None, bar_hint: list[str] | None = None,
-              style: str = "") -> ReelReading | None:
+              style: str = "", background: np.ndarray | None = None) -> ReelReading | None:
     """The reel minigame (track and fish line), or None if it is not on screen.
-    Pass the track from the previous reading as `known` while a reel is under way.
+    Pass the track from the previous reading as `known` while a reel is under way, and a picture
+    of the same spot from just before the reel showed as `background` (see _bar_by_background).
     style: "castbound" for the Castbound rod's reel (a sword for the fish, a rainbow bar), "solid"
     for a rod known to draw a solid track (Astraeus Serenade)."""
     if style == "castbound":
@@ -678,10 +864,43 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
         if fish is not None:
             break
     else:
-        return None
-    bar = find_bar(img, track, scale, bar_hint)
+        # No fish of the usual color: some rods draw it another color (a pale pink capsule).
+        # Look for any thin upright line running across the track instead, on the see-through
+        # readings only (a solid track has its own fish finder above).
+        for track in tracks:
+            fish = _fish_by_shape(img, track, scale) if _standard_spot(img, track, scale) else None
+            if fish is not None:
+                break
+        else:
+            return None
+    if background is not None and known is None and not track.solid:
+        track = _track_ends_by_background(img, background, track, scale)
+    bar = find_bar(img, track, scale, bar_hint, background, fish)
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
                        find_progress(img, track, scale))
+
+
+def _track_ends_by_background(img: np.ndarray, background: np.ndarray, track: Track, scale: float) -> Track:
+    """The track's ends, from where the screen got darker by the track's amount since the picture
+    from before the reel. A bright, busy scene can break the track into pieces for the usual search."""
+    th = track.bottom - track.top
+    q = max(1, th // 4)
+    band = img[track.top + q: track.bottom - q, :, :3].astype(np.float32).sum(axis=2)
+    bg = background[track.top + q: track.bottom - q, :, :3].astype(np.float32).sum(axis=2)
+    if band.shape != bg.shape or band.size == 0:
+        return track
+    ratio = (band + 6) / (bg + 6)
+    dimmed = ((ratio >= TRACK_K_MIN) & (ratio <= TRACK_K_MAX) & (bg >= 60)).mean(axis=0) >= 0.7
+    runs = [r for r in _runs(dimmed, max_gap=int(12 * scale)) if r[1] - r[0] >= 30 * scale]
+    if not runs:
+        return track
+    x0, x1 = min(r[0] for r in runs), max(r[1] for r in runs)
+    cx = img.shape[1] / 2                      # the track sits in the middle; your bar may hide one end
+    x0, x1 = int(min(x0, 2 * cx - x1)), int(max(x1, 2 * cx - x0))
+    if not TRACK_MIN_LEN * scale <= x1 - x0 <= TRACK_MAX_LEN * scale or x0 < 0 or x1 > img.shape[1]:
+        return track
+    # Only widen or confirm; a dark scene (where nothing dims much) keeps what the search found.
+    return replace(track, left=min(track.left, x0), right=max(track.right, x1))
 
 
 # ------------------------------------------------------------------ Castbound
@@ -914,7 +1133,7 @@ def find_power_bar(img: np.ndarray, color: str = "#81FF75", tolerance: int = 25,
         (color_mask(mid, color, tolerance) > 0)
 
     for gx, gy, gw, gh in _vertical_parts(green, int(100 * scale), scale):
-        if 140 * scale <= gh <= 450 * scale:            # the whole bar is green: full
+        if 140 * scale <= gh <= 450 * scale and _outlined(hi, gx, gy, gw, gh, scale):   # all green: full
             return PowerBar(x0 + gx + gw // 2, y0 + gy, y0 + gy + gh, 1.0, True)
     # The Perfect zone: a small green box (filled or just outlined) at the top of the bar.
     zones = []
@@ -923,7 +1142,7 @@ def find_power_bar(img: np.ndarray, color: str = "#81FF75", tolerance: int = 25,
         x, y, bw, bh, area = (int(v) for v in st[i])
         if 5 * scale <= bw <= 18 * scale and 4 * scale <= bh <= 60 * scale and area >= 0.25 * bw * bh:
             zones.append((x, y, bw, bh))
-    whites = _vertical_parts(white, int(8 * scale), scale)
+    whites = _join_fill_parts(_vertical_parts(white, int(8 * scale), scale), hi, scale)
     best: PowerBar | None = None
     for gx, gy, gw, gh in zones:
         for wx, wy, ww, wh in whites:                   # white fill under this green zone
@@ -934,12 +1153,94 @@ def find_power_bar(img: np.ndarray, color: str = "#81FF75", tolerance: int = 25,
             length = wy + wh - gy
             if not 120 * scale <= length <= 450 * scale:
                 continue
+            if not _outlined(hi, wx, wy, ww, wh, scale):
+                continue                                # a glowing stripe or a bright edge, not the bar
             touching = wy <= gy + gh + 3 * scale
             bar = PowerBar(x0 + gx + gw // 2, y0 + gy, y0 + wy + wh, min(1.0, wh / length), touching,
                            _median_rgb(mid[gy:gy + gh, gx:gx + gw][green[gy:gy + gh, gx:gx + gw]]))
             if best is None or bar.fill > best.fill:
                 best = bar
+    if best is None:
+        best = _power_bar_by_outline(mid, hi, green, whites, scale)
+        if best is not None:
+            best = replace(best, x=x0 + best.x, top=y0 + best.top, bottom=y0 + best.bottom)
     return best
+
+
+def _join_fill_parts(parts: list[tuple[int, int, int, int]], hi: np.ndarray,
+                     scale: float) -> list[tuple[int, int, int, int]]:
+    """Joins pieces of the white fill cut apart by something drawn over the bar, such as the dark
+    smear behind the text that floats over your head after a catch. The fill always runs unbroken
+    up from the bottom, so two pieces in the same outline, one above the other, are one fill."""
+    parts = sorted(parts, key=lambda p: (p[0], p[1]))
+    out: list[tuple[int, int, int, int]] = []
+    for p in sorted(parts, key=lambda p: p[1]):
+        for i, q in enumerate(out):
+            qx, qy, qw, qh = q
+            gap_top, gap = qy + qh, p[1] - (qy + qh)
+            if abs(p[0] - qx) <= 3 * scale and abs(p[2] - qw) <= 4 * scale and 0 <= gap <= 70 * scale \
+                    and (gap < 2 or _outlined(hi, min(qx, p[0]), gap_top, min(qw, p[2]), gap, scale)):
+                x = min(qx, p[0])
+                out[i] = (x, qy, max(qx + qw, p[0] + p[2]) - x, p[1] + p[3] - qy)
+                break
+        else:
+            out.append(p)
+    return out
+
+
+def _power_bar_by_outline(mid: np.ndarray, hi: np.ndarray, green: np.ndarray,
+                          whites: list[tuple[int, int, int, int]], scale: float) -> PowerBar | None:
+    """The power bar found from its outlined white fill when its Perfect zone does not stand out on
+    its own (green grass or glowing green stripes right next to it). Climbs the bar's dark outline
+    up from the fill and takes the highest green rows inside it as the Perfect zone."""
+    reach = max(2, int(round(4 * scale)))
+    best: PowerBar | None = None
+    for wx, wy, ww, wh in whites:
+        if wh < 8 * scale or not 5 * scale <= ww <= 18 * scale or not _outlined(hi, wx, wy, ww, wh, scale):
+            continue
+        cols = slice(wx, wx + ww)
+        side = (hi < 90) | green
+        top, misses, y = wy, 0, wy - 1
+        while y >= max(0, int(wy + wh - 450 * scale)) and misses <= 2:
+            left = side[y, max(0, wx - reach):wx]
+            right = side[y, wx + ww:wx + ww + reach]
+            if left.size and right.size and left.any() and right.any():
+                top, misses = y, 0
+            else:
+                misses += 1
+            y -= 1
+        # Up from the fill through the empty part of the bar to the first green rows: the zone
+        # (its own edge may not be dark, so look a zone's height past where the outline stops).
+        top = max(0, top - int(16 * scale))
+        rows = np.where(green[top:wy, cols].mean(axis=1) >= 0.4)[0]
+        if rows.size == 0:
+            continue
+        zbot = top + int(rows[-1])
+        ztop, cap = zbot, max(4, int(16 * scale))
+        while ztop - 1 >= top and zbot - ztop < cap and green[ztop - 1, cols].mean() >= 0.4:
+            ztop -= 1
+        length = wy + wh - ztop
+        if not 120 * scale <= length <= 450 * scale or zbot - ztop + 1 > 60 * scale:
+            continue
+        touching = wy <= zbot + 1 + 3 * scale
+        zone = mid[ztop:zbot + 1, cols][green[ztop:zbot + 1, cols]]
+        bar = PowerBar(wx + ww // 2, ztop, wy + wh, min(1.0, wh / length), touching, _median_rgb(zone))
+        if best is None or bar.fill > best.fill:
+            best = bar
+    return best
+
+
+def _outlined(hi: np.ndarray, x: int, y: int, w: int, h: int, scale: float) -> bool:
+    """True when the upright strip has the power bar's thin dark outline on both sides: a pixel
+    darker than 90 within 4 px of each edge on most rows. Glowing stripes, snow and bright edges
+    in the scene that look like the fill have no such outline."""
+    reach = max(2, int(round(4 * scale)))
+    left = hi[y:y + h, max(0, x - reach):x]
+    right = hi[y:y + h, x + w:x + w + reach]
+    if left.shape[1] == 0 or right.shape[1] == 0:
+        return False
+    rows = (left.min(axis=1) < 90) & (right.min(axis=1) < 90)
+    return float(rows.mean()) >= 0.6
 
 
 def power_bar_green(img: np.ndarray, color: str, tolerance: int, scale: float = 1.0) -> bool:
