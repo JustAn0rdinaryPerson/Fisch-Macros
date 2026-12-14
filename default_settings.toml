@@ -161,6 +161,87 @@ opacity = 100
 # Default true. true or false.
 remember_geometry = true
 
+[alerts]
+# EVENT ALERTS: Tells you when an event you care about starts in your server,
+# by reading the banner that pops up at the top middle of the game screen. It
+# runs separately from fishing and never delays a cast or a reel.
+
+# Watch for server events: Reads the event banner at the top middle of the
+# game and alerts you about the events you pick below. It only looks at that
+# thin strip of the screen, about every second and a half, on a low-priority
+# helper that holds off reading while the macro casts or reels. The text is
+# read with the OCR built into Windows, on this PC; nothing is sent anywhere.
+# It needs Windows 10 or 11 with an OCR language installed (English comes with
+# English Windows).
+# Default false. true or false.
+enabled = false
+
+# When to watch: Watch only while the macro fishes, or any time the app is
+# open and Roblox is on screen. Whenever the app is open is handy when you
+# fish by hand or wait around for an event. Either way the banner is only read
+# while Roblox is the window in front, so nothing else on your screen is ever
+# read.
+# Default "running". Options: "running" (Only while fishing), "always"
+# (Whenever the app is open).
+when = "running"
+
+# Events to alert on: Pick which events give you an alert. Click Choose to see
+# every event, sorted into hunts, world events, seasonal and admin events. The
+# list comes from the server notices on the official Fisch wiki. An event is
+# recognized by the words in its banner, for example "has been spotted" for a
+# Megalodon. Messages saying an event ended, like "got away", never alert. In
+# settings.toml this is a list of event ids, for example ["megalodon",
+# "admin"].
+# Default ["megalodon", "kraken", "scylla", "leviathan", "sea_leviathan",
+# "strange_whirlpool", "meteors", "blue_moon", "admin"]. Event ids: megalodon,
+# kraken, scylla, leviathan, sea_leviathan, skeletal_leviathan, shark_hunt,
+# megamouth, livyatan, bloop, baby_bloop, colossal_dragon, wyvern, frostwyrm,
+# goliath, mossjaw, rotbloom, flower_guardian, reef_titan, omnithal, pliosaur,
+# plesiosaur, goldwraith, monstrous_cusk, abaia, skolopendra, dreadfin,
+# apex_hunts, terrosunder, tidecrasher, kerauno, lamprey, styx_angler, helios,
+# olympian_devil, strange_whirlpool, meteors, blue_moon, absolute_darkness,
+# moonlit_mirage, cursed_storm, earthquake, eruption, nukes, sunken_chest,
+# travelling_merchant, zeus_storm, poseidon_wrath, whale_migrations, blizzard,
+# avalanche, brine_storm, dust_storm, dripstone, torrential_rain, power_burst,
+# rift, sovereign, olympus_surges, nectar_bloom, fish_abundance, santa,
+# cursed_isle, lucky_rainbow, anniversary_pool, frightful_pool, great_turkey,
+# king_crabstle, goblin, meteorologist_shards, admin.
+events = ["megalodon", "kraken", "scylla", "leviathan", "sea_leviathan", "strange_whirlpool", "meteors", "blue_moon", "admin"]
+
+# Also alert on unknown banners: Alerts on any banner text the app does not
+# recognize, so you hear about brand new events too. Useful right after a game
+# update adds an event this version does not know yet. The alert shows the
+# banner's text. Now and then it may alert on other text that shows up at the
+# top of the screen.
+# Default false. true or false.
+other_banners = false
+
+# Windows notification: Shows a Windows notification with the event's name and
+# the banner text. It pops up in the corner of the screen even while the game
+# is full screen (unless Windows Do not disturb is on). Every alert is also
+# written to the live log and to Recent events on the Alerts page.
+# Default true. true or false.
+desktop_notification = true
+
+# Play a sound: Plays the Windows notification sound when an alert fires. Uses
+# your normal Windows sound, so its volume follows your system volume.
+# Default true. true or false.
+sound = true
+
+# Repeat the same alert after: How long to wait before alerting about the same
+# event again. A banner stays up for a few seconds and some events announce
+# more than once, so the same event is reported once in this time. Different
+# events always alert right away.
+# Default 5 min. Range 1 min to 60 min.
+cooldown_min = 5
+
+# Check the banner every: How often the banner strip is looked at. Banners
+# stay up for a few seconds, so 1500 ms catches them. Each look takes a few
+# milliseconds, and text is only read when a new banner appears. Raise it on a
+# slow PC; lowering it rarely helps.
+# Default 1500 ms. Range 500 ms to 5000 ms.
+check_every_ms = 1500
+
 [hotkeys]
 # HOTKEYS: Keys that work even while Roblox is focused. Click a key, then
 # press the new one.

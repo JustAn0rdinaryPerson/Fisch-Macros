@@ -86,7 +86,8 @@ class Reader:
         except Exception as exc:  # noqa: BLE001 - not Windows, or the package is missing
             log.debug("Fish names: Windows OCR is not available (%s)", exc)
 
-    def read(self, img: np.ndarray) -> str:
+    def read(self, img: np.ndarray, sep: str = " ") -> str:
+        """The text in the picture, lines joined by `sep`."""
         if not self.available:
             return ""
         try:
@@ -105,7 +106,7 @@ class Reader:
                 return await self._engine.recognize_async(bitmap)
 
             result = asyncio.run(run())
-            return " ".join(line.text for line in result.lines)
+            return sep.join(line.text for line in result.lines)
         except Exception as exc:  # noqa: BLE001 - never let reading a name break fishing
             (log.debug if self._warned else log.warning)("Fish names: reading the catch message failed (%s)", exc)
             self._warned = True

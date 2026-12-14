@@ -1,0 +1,647 @@
+{
+ "_about": "Server events the Alerts watcher can recognize in the banner at the top middle of the game screen. Each phrase is matched, in lower case and ignoring punctuation, against the banner text read by Windows OCR. Phrases come from the server notices listed on the official Fisch wiki (fischipedia.org, CC BY-SA).",
+ "retrieved": "2026-12-14",
+ "groups": [
+  [
+   "hunts",
+   "Hunts"
+  ],
+  [
+   "world",
+   "World events, weather and migrations"
+  ],
+  [
+   "seasonal",
+   "Seasonal and special"
+  ],
+  [
+   "admin",
+   "Admin events"
+  ]
+ ],
+ "ended_words": [
+  "got away",
+  "vanish",
+  "fades",
+  "faded away",
+  "disappears",
+  "returned to its",
+  "sinks back",
+  "crumbles into",
+  "dissolves into",
+  "drifted back",
+  "has been emptied",
+  "burrowed back"
+ ],
+ "events": [
+  {
+   "id": "megalodon",
+   "name": "Megalodon Hunt",
+   "group": "hunts",
+   "phrases": [
+    "megalodon has been spotted"
+   ]
+  },
+  {
+   "id": "kraken",
+   "name": "Kraken Hunt",
+   "group": "hunts",
+   "phrases": [
+    "kraken has been spotted"
+   ]
+  },
+  {
+   "id": "scylla",
+   "name": "Scylla Hunt",
+   "group": "hunts",
+   "phrases": [
+    "scylla has been spotted"
+   ]
+  },
+  {
+   "id": "leviathan",
+   "name": "Leviathan Hunt (The Sanctum)",
+   "group": "hunts",
+   "phrases": [
+    "leviathan has been summoned"
+   ]
+  },
+  {
+   "id": "sea_leviathan",
+   "name": "Sea Leviathan Hunt",
+   "group": "hunts",
+   "phrases": [
+    "sea leviathan has spawned"
+   ]
+  },
+  {
+   "id": "skeletal_leviathan",
+   "name": "Skeletal Leviathan Hunt",
+   "group": "hunts",
+   "phrases": [
+    "skeletal leviathan stirs"
+   ]
+  },
+  {
+   "id": "shark_hunt",
+   "name": "Shark Hunt",
+   "group": "hunts",
+   "phrases": [
+    "shark has been spotted"
+   ]
+  },
+  {
+   "id": "megamouth",
+   "name": "Megamouth Shark Hunt",
+   "group": "hunts",
+   "phrases": [
+    "megamouth shark was sighted"
+   ]
+  },
+  {
+   "id": "livyatan",
+   "name": "Livyatan Hunt",
+   "group": "hunts",
+   "phrases": [
+    "livyatan was sighted"
+   ]
+  },
+  {
+   "id": "bloop",
+   "name": "Bloop Fish Hunt",
+   "group": "hunts",
+   "phrases": [
+    "bloop fish has emerged",
+    "bloop fish has been spotted"
+   ]
+  },
+  {
+   "id": "baby_bloop",
+   "name": "Baby Bloop Fish Hunt",
+   "group": "hunts",
+   "phrases": [
+    "baby bloop fish have been spotted"
+   ]
+  },
+  {
+   "id": "colossal_dragon",
+   "name": "Colossal Dragon Hunts (Blue, Ethereal, Ancient)",
+   "group": "hunts",
+   "phrases": [
+    "dragon hunt has begun"
+   ]
+  },
+  {
+   "id": "wyvern",
+   "name": "Wyvern Hunt",
+   "group": "hunts",
+   "phrases": [
+    "wyvern has been spotted"
+   ]
+  },
+  {
+   "id": "frostwyrm",
+   "name": "Frostwyrm Hunt",
+   "group": "hunts",
+   "phrases": [
+    "frostwyrm stirs"
+   ]
+  },
+  {
+   "id": "goliath",
+   "name": "Goliath Siphonophore Hunt",
+   "group": "hunts",
+   "phrases": [
+    "siphonophore has drifted into"
+   ]
+  },
+  {
+   "id": "mossjaw",
+   "name": "Mossjaw Hunt",
+   "group": "hunts",
+   "phrases": [
+    "mossjaw has emerged"
+   ]
+  },
+  {
+   "id": "rotbloom",
+   "name": "Rotbloom Hunt",
+   "group": "hunts",
+   "phrases": [
+    "rotbloom stirs",
+    "transformed into a witherbloom"
+   ]
+  },
+  {
+   "id": "flower_guardian",
+   "name": "Flower Guardian Hunt",
+   "group": "hunts",
+   "phrases": [
+    "appeared in the living garden"
+   ]
+  },
+  {
+   "id": "reef_titan",
+   "name": "Reef Titan Hunt",
+   "group": "hunts",
+   "phrases": [
+    "reef titan awakens"
+   ]
+  },
+  {
+   "id": "omnithal",
+   "name": "Omnithal Hunt",
+   "group": "hunts",
+   "phrases": [
+    "omnithal manifests"
+   ]
+  },
+  {
+   "id": "pliosaur",
+   "name": "Pliosaur Hunt",
+   "group": "hunts",
+   "phrases": [
+    "pliosaur stalks"
+   ]
+  },
+  {
+   "id": "plesiosaur",
+   "name": "Plesiosaur Hunt",
+   "group": "hunts",
+   "phrases": [
+    "plesiosaur prowls"
+   ]
+  },
+  {
+   "id": "goldwraith",
+   "name": "Goldwraith Hunt",
+   "group": "hunts",
+   "phrases": [
+    "goldwraith drifts"
+   ]
+  },
+  {
+   "id": "monstrous_cusk",
+   "name": "Monstrous Cusk Hunt",
+   "group": "hunts",
+   "phrases": [
+    "monstrous cusk stirs"
+   ]
+  },
+  {
+   "id": "abaia",
+   "name": "Abaia Hunt",
+   "group": "hunts",
+   "phrases": [
+    "abaia stirs"
+   ]
+  },
+  {
+   "id": "skolopendra",
+   "name": "Skolopendra Hunt",
+   "group": "hunts",
+   "phrases": [
+    "skolopendra rises"
+   ]
+  },
+  {
+   "id": "dreadfin",
+   "name": "Dreadfin Hunt",
+   "group": "hunts",
+   "phrases": [
+    "dreadfin has been spotted"
+   ]
+  },
+  {
+   "id": "apex_hunts",
+   "name": "Other Apex Hunts (Beluga, Mosslurker, Narwhal)",
+   "group": "hunts",
+   "phrases": [
+    "beluga",
+    "mosslurker",
+    "narwhal has been spotted"
+   ]
+  },
+  {
+   "id": "terrosunder",
+   "name": "Terrosunder Hunt",
+   "group": "hunts",
+   "phrases": [
+    "terrosunder"
+   ]
+  },
+  {
+   "id": "tidecrasher",
+   "name": "Tidecrasher Archon Hunt",
+   "group": "hunts",
+   "phrases": [
+    "tidecrasher archon stirs"
+   ]
+  },
+  {
+   "id": "kerauno",
+   "name": "Kerauno Wyrm Hunt",
+   "group": "hunts",
+   "phrases": [
+    "kerauno wyrm has emerged"
+   ]
+  },
+  {
+   "id": "lamprey",
+   "name": "Legionnaire Lamprey Hunt",
+   "group": "hunts",
+   "phrases": [
+    "legionnaire lamprey stirs"
+   ]
+  },
+  {
+   "id": "styx_angler",
+   "name": "Styx Angler Hunt",
+   "group": "hunts",
+   "phrases": [
+    "styx angler stirs"
+   ]
+  },
+  {
+   "id": "helios",
+   "name": "Helios Sunray Hunt",
+   "group": "hunts",
+   "phrases": [
+    "helios sunray blazes"
+   ]
+  },
+  {
+   "id": "olympian_devil",
+   "name": "Olympian Devil Hunt",
+   "group": "hunts",
+   "phrases": [
+    "olympian devil has been summoned"
+   ]
+  },
+  {
+   "id": "strange_whirlpool",
+   "name": "Strange Whirlpool",
+   "group": "world",
+   "phrases": [
+    "strange whirlpool"
+   ]
+  },
+  {
+   "id": "meteors",
+   "name": "Meteors",
+   "group": "world",
+   "phrases": [
+    "meteor has struck"
+   ]
+  },
+  {
+   "id": "blue_moon",
+   "name": "Blue Moon",
+   "group": "world",
+   "phrases": [
+    "blue moon in the sky"
+   ]
+  },
+  {
+   "id": "absolute_darkness",
+   "name": "Absolute Darkness",
+   "group": "world",
+   "phrases": [
+    "depths have grown darker"
+   ]
+  },
+  {
+   "id": "moonlit_mirage",
+   "name": "Moonlit Mirage",
+   "group": "world",
+   "phrases": [
+    "moonlit mirage"
+   ]
+  },
+  {
+   "id": "cursed_storm",
+   "name": "Cursed Storm",
+   "group": "world",
+   "phrases": [
+    "cursed storm has"
+   ]
+  },
+  {
+   "id": "earthquake",
+   "name": "Earthquake (cataclysmic deep sea fish)",
+   "group": "world",
+   "phrases": [
+    "earthquake is happening"
+   ]
+  },
+  {
+   "id": "eruption",
+   "name": "Eruption (Roslit Volcano)",
+   "group": "world",
+   "phrases": [
+    "volcano trembles",
+    "ashclaw stirs"
+   ]
+  },
+  {
+   "id": "nukes",
+   "name": "Nukes (Nuke, Atomic, Shady, Love, Northstar)",
+   "group": "world",
+   "phrases": [
+    "nuke"
+   ]
+  },
+  {
+   "id": "sunken_chest",
+   "name": "Sunken Chest",
+   "group": "world",
+   "phrases": [
+    "sunken chest"
+   ]
+  },
+  {
+   "id": "travelling_merchant",
+   "name": "Travelling Merchant",
+   "group": "world",
+   "phrases": [
+    "travelling merchant",
+    "traveling merchant"
+   ]
+  },
+  {
+   "id": "zeus_storm",
+   "name": "Zeus Storm",
+   "group": "world",
+   "phrases": [
+    "zeus storm"
+   ]
+  },
+  {
+   "id": "poseidon_wrath",
+   "name": "Poseidon Wrath",
+   "group": "world",
+   "phrases": [
+    "poseidon"
+   ]
+  },
+  {
+   "id": "whale_migrations",
+   "name": "Whale and Orca Migrations",
+   "group": "world",
+   "phrases": [
+    "migration has begun",
+    "whale is migrating",
+    "whale is skimming"
+   ]
+  },
+  {
+   "id": "blizzard",
+   "name": "Blizzard",
+   "group": "world",
+   "phrases": [
+    "blizzard has begun"
+   ]
+  },
+  {
+   "id": "avalanche",
+   "name": "Avalanche",
+   "group": "world",
+   "phrases": [
+    "avalanche warning"
+   ]
+  },
+  {
+   "id": "brine_storm",
+   "name": "Brine Storm",
+   "group": "world",
+   "phrases": [
+    "brine storm has begun"
+   ]
+  },
+  {
+   "id": "dust_storm",
+   "name": "Dust Storm",
+   "group": "world",
+   "phrases": [
+    "dust storm"
+   ]
+  },
+  {
+   "id": "dripstone",
+   "name": "Dripstone Collapse",
+   "group": "world",
+   "phrases": [
+    "dripstones are falling"
+   ]
+  },
+  {
+   "id": "torrential_rain",
+   "name": "Torrential Rain",
+   "group": "world",
+   "phrases": [
+    "torrential rain pours"
+   ]
+  },
+  {
+   "id": "power_burst",
+   "name": "Power Burst",
+   "group": "world",
+   "phrases": [
+    "power burst has occurred"
+   ]
+  },
+  {
+   "id": "rift",
+   "name": "Rift",
+   "group": "world",
+   "phrases": [
+    "rift has opened"
+   ]
+  },
+  {
+   "id": "sovereign",
+   "name": "Sovereign Beams (Surge, Storm, Reckoning)",
+   "group": "world",
+   "phrases": [
+    "find sovereign beams",
+    "sovereign surge has begun",
+    "sovereign storm has begun",
+    "sovereign reckoning has begun"
+   ]
+  },
+  {
+   "id": "olympus_surges",
+   "name": "Olympus surges (War Surge, Solar Chorus, Storm Flood, Soul Scourge, Wisp Haunt)",
+   "group": "world",
+   "phrases": [
+    "war surge",
+    "solar chorus",
+    "storm flood",
+    "soul scourge",
+    "wisp haunt"
+   ]
+  },
+  {
+   "id": "nectar_bloom",
+   "name": "Nectar Bloom",
+   "group": "world",
+   "phrases": [
+    "nectar bloom"
+   ]
+  },
+  {
+   "id": "fish_abundance",
+   "name": "Fish Abundance",
+   "group": "world",
+   "phrases": [
+    "abundance"
+   ]
+  },
+  {
+   "id": "santa",
+   "name": "Santa arrives (Fischmas)",
+   "group": "seasonal",
+   "phrases": [
+    "santa has arrived"
+   ]
+  },
+  {
+   "id": "cursed_isle",
+   "name": "Cursed Isle appears",
+   "group": "seasonal",
+   "phrases": [
+    "cursed isle has emerged"
+   ]
+  },
+  {
+   "id": "lucky_rainbow",
+   "name": "Lucky Rainbow (Shamrock Seas)",
+   "group": "seasonal",
+   "phrases": [
+    "lucky rainbow has appeared"
+   ]
+  },
+  {
+   "id": "anniversary_pool",
+   "name": "Anniversary Pool",
+   "group": "seasonal",
+   "phrases": [
+    "anniversary pool has appeared"
+   ]
+  },
+  {
+   "id": "frightful_pool",
+   "name": "Frightful Pools (FischFright)",
+   "group": "seasonal",
+   "phrases": [
+    "frightful pool near"
+   ]
+  },
+  {
+   "id": "great_turkey",
+   "name": "Great Turkey Hunt (Fischgiving)",
+   "group": "seasonal",
+   "phrases": [
+    "turkey has been spotted"
+   ]
+  },
+  {
+   "id": "king_crabstle",
+   "name": "King Crabstle (Fischfest)",
+   "group": "seasonal",
+   "phrases": [
+    "king crabstle has surfaced",
+    "king crabstle erupts"
+   ]
+  },
+  {
+   "id": "goblin",
+   "name": "Goblin spawns",
+   "group": "seasonal",
+   "phrases": [
+    "goblin has spawned"
+   ]
+  },
+  {
+   "id": "meteorologist_shards",
+   "name": "Meteorologist shards",
+   "group": "seasonal",
+   "phrases": [
+    "shards have been spotted"
+   ]
+  },
+  {
+   "id": "admin",
+   "name": "Admin events (all servers)",
+   "group": "admin",
+   "phrases": [
+    "start fishing anywhere",
+    "globally",
+    "falling from the sky",
+    "are fishable",
+    "relics of all kinds",
+    "blackout has occurred",
+    "nulltide begins",
+    "everything is glitching",
+    "skies of anguish",
+    "pufferfish are partying",
+    "pond emperors are rising",
+    "happy birthday fisch",
+    "hawaii is reborn",
+    "plague terror has spread",
+    "subspaces are here",
+    "shadeson",
+    "vamp city",
+    "beach blast is here",
+    "keepers are blessing",
+    "wandering cat has appeared",
+    "emberflame hogchokers",
+    "luck is drastically increased",
+    "olympus hunts are near",
+    "tidefall hunts are near",
+    "goldstorm has struck",
+    "verdant vortex has struck"
+   ]
+  }
+ ]
+}
