@@ -1,7 +1,7 @@
-"""Colors, fonts and the Qt style sheet for the ocean theme."""
+"""Colors, fonts and the Qt style sheet for every theme."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from PySide6.QtCore import QPoint
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPainter, QPalette
@@ -48,6 +48,8 @@ class Palette:
     glass_hover: str = "rgba(255, 255, 255, 0.16)"
     field: str = "rgba(255, 255, 255, 0.10)"
     glow: str = "#7DEBFF"
+    scene: str = "ocean"          # which background painter draws this theme (ui/backgrounds.py)
+    particles: str = "bubbles"    # what drifts over the background: bubbles, motes, stars or none
 
 
 DEEP_SEA = Palette(
@@ -70,7 +72,79 @@ SHALLOW_WATER = Palette(
     field="rgba(255, 255, 255, 0.60)", glow="#13A98F",
 )
 
-PALETTES = {"deep_sea": DEEP_SEA, "shallow_water": SHALLOW_WATER}
+AURORA = Palette(
+    abyss="#071A26", deep="#0B2433", deep_low="#050F1C", sidebar="#0B2433", panel="#12324A",
+    panel_soft="#0E2A3E", border="#2F6680", border_hi="#58A3B8", seafoam="#6CF5C2", seafoam_text="#B4FFE3",
+    coral="#FF8FA3", coral_text="#FFC2CD", sand="#3B4D5C", sand_dark="#2A3946", kelp="#2E8C6A",
+    kelp_light="#47B98C", sunfish="#FFE08A", pink="#C79BFF", text="#F1FBFF", mist="#D4E9F2",
+    faint="#B5D0DC", on_accent="#05271E", nav_active="#1D5A66", grid="#2F6680", dark=True,
+    water_top="#060F26", water_mid="#0B2140", water_low="#0F3448", water_floor="#040A14",
+    glass_tint="rgba(255, 255, 255, 0.09)", glass_shade="rgba(4, 14, 30, 0.34)",
+    glass_border="rgba(255, 255, 255, 0.24)", glass_hover="rgba(255, 255, 255, 0.15)",
+    glow="#8CFFD6", scene="aurora", particles="stars",
+)
+
+SUNSET = Palette(
+    abyss="#2A1636", deep="#3A1D40", deep_low="#22102C", sidebar="#3A1D40", panel="#4A2547",
+    panel_soft="#3F2042", border="#9A5A7A", border_hi="#D48A8F", seafoam="#FFC46B", seafoam_text="#FFE0A8",
+    coral="#FF6B8B", coral_text="#FFB3C3", sand="#7A3F4F", sand_dark="#5C2C40", kelp="#3E7F78",
+    kelp_light="#55A39A", sunfish="#FFE27A", pink="#FF9FC0", text="#FFF8F2", mist="#FFE6D8",
+    faint="#F5D2C2", on_accent="#3A1A08", nav_active="#7A3A5A", grid="#9A5A7A", dark=True,
+    water_top="#25214F", water_mid="#A8457A", water_low="#F08A5D", water_floor="#2A1636",
+    glass_tint="rgba(255, 240, 230, 0.10)", glass_shade="rgba(40, 14, 40, 0.30)",
+    glass_border="rgba(255, 236, 224, 0.30)", glass_hover="rgba(255, 240, 230, 0.17)",
+    glow="#FFD79A", scene="sunset", particles="none",
+)
+
+ABYSS = Palette(
+    abyss="#030A18", deep="#06122A", deep_low="#02060F", sidebar="#06122A", panel="#0D1A36",
+    panel_soft="#0A1630", border="#33407A", border_hi="#6A62B8", seafoam="#C08BFF", seafoam_text="#E4D0FF",
+    coral="#FF7A9C", coral_text="#FFC0D0", sand="#1A2140", sand_dark="#111733", kelp="#2BC7C9",
+    kelp_light="#5CF2E6", sunfish="#7DF9FF", pink="#FF7AD9", text="#F4F1FF", mist="#DAD4F4",
+    faint="#BDB5DE", on_accent="#1C0A33", nav_active="#2C2A66", grid="#33407A", dark=True,
+    water_top="#0A1D3A", water_mid="#06122A", water_low="#040B1D", water_floor="#02050D",
+    glass_tint="rgba(220, 210, 255, 0.08)", glass_shade="rgba(4, 6, 22, 0.36)",
+    glass_border="rgba(230, 220, 255, 0.24)", glass_hover="rgba(230, 220, 255, 0.14)",
+    glow="#D9A8FF", scene="abyss", particles="motes",
+)
+
+PEARL = Palette(
+    abyss="#ECEAF6", deep="#F4F2FA", deep_low="#E3E4F3", sidebar="#F1EFF8", panel="#FFFFFF",
+    panel_soft="#F4F3FA", border="#C9CBE4", border_hi="#9AA0D6", seafoam="#5B6CFF", seafoam_text="#3442D0",
+    coral="#E2554F", coral_text="#B83A35", sand="#E9D3C2", sand_dark="#D9BBA6", kelp="#4FA58A",
+    kelp_light="#6CC2A6", sunfish="#B97E0E", pink="#EE8FB4", text="#1B2232", mist="#465166",
+    faint="#566076", on_accent="#FFFFFF", nav_active="#DCDDF5", grid="#D5D7EC", dark=False,
+    water_top="#F7E8F1", water_mid="#E4E4FA", water_low="#D4ECF4", water_floor="#F1E4D8",
+    glass_tint="rgba(255, 255, 255, 0.42)", glass_shade="rgba(255, 255, 255, 0.16)",
+    glass_border="rgba(255, 255, 255, 0.85)", glass_hover="rgba(255, 255, 255, 0.66)",
+    field="rgba(255, 255, 255, 0.55)", glow="#6F7DFF", scene="pearl", particles="none",
+)
+
+PALETTES = {
+    "deep_sea": DEEP_SEA, "shallow_water": SHALLOW_WATER, "aurora": AURORA,
+    "sunset": SUNSET, "abyss": ABYSS, "pearl": PEARL,
+}
+
+
+def _mix(a: QColor, b: QColor, t: float) -> QColor:
+    return QColor(round(a.red() + (b.red() - a.red()) * t), round(a.green() + (b.green() - a.green()) * t),
+                  round(a.blue() + (b.blue() - a.blue()) * t))
+
+
+def build_palette(theme_key: str, accent: str = "") -> Palette:
+    """The palette for a theme, with its accent color swapped for `accent` ("#RRGGBB") if one is given."""
+    pal = PALETTES.get(theme_key, DEEP_SEA)
+    c = QColor(accent) if accent else QColor()
+    if not c.isValid():
+        return pal
+    white, black = QColor("#FFFFFF"), QColor("#000000")
+    light = (0.299 * c.red() + 0.587 * c.green() + 0.114 * c.blue()) > 140
+    text = _mix(c, white, 0.45) if pal.dark else _mix(c, black, 0.25)
+    return replace(
+        pal, seafoam=c.name().upper(), seafoam_text=text.name().upper(),
+        glow=_mix(c, white, 0.25).name().upper(),
+        on_accent=_mix(c, black, 0.78).name().upper() if light else "#FFFFFF",
+    )
 HEADING_FAMILY = "Fredoka"
 BODY_FAMILY = "Inter"
 
@@ -91,8 +165,32 @@ def heading_font(size: int, weight: QFont.Weight = QFont.DemiBold) -> QFont:
     return f
 
 
+def _rgba(color: str, factor: float = 1.0, alpha: float | None = None) -> str:
+    """A CSS rgba() string for a "#RRGGBB" or "rgba(...)" color, with its alpha scaled or replaced."""
+    text = color.strip()
+    if text.startswith("rgba("):
+        r, g, b, a = (v.strip() for v in text[5:-1].split(","))
+        r, g, b, a = int(r), int(g), int(b), float(a)
+    else:
+        c = QColor(text)
+        r, g, b, a = c.red(), c.green(), c.blue(), 1.0
+    a = alpha if alpha is not None else a * factor
+    return f"rgba({r}, {g}, {b}, {max(0.0, min(1.0, a)):.3f})"
+
+
 def stylesheet(p: Palette) -> str:
     chevron = (resource_dir() / "assets" / f"chevron_{'light' if p.dark else 'dark'}.svg").as_posix()
+    # liquid glass controls: a lighter top, a bright top edge and a softer bottom edge
+    f_top, f_bot = _rgba(p.field, 1.9), _rgba(p.field, 0.8)
+    h_top, h_bot = _rgba(p.glass_hover, 1.7), _rgba(p.glass_hover, 0.9)
+    e_hi, e_lo = _rgba(p.glass_border, 1.9), _rgba(p.glass_border, 0.55)
+    glass = (f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {f_top}, stop:1 {f_bot}); "
+             f"border: 1px solid {p.glass_border}; border-top-color: {e_hi}; border-bottom-color: {e_lo};")
+    glass_hover = f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {h_top}, stop:1 {h_bot});"
+    accent = (f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.seafoam_text}, stop:0.55 {p.seafoam}, "
+              f"stop:1 {p.seafoam}); border: 1px solid {p.seafoam}; border-top-color: rgba(255, 255, 255, 0.75);")
+    danger = (f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.coral_text}, stop:0.55 {p.coral}, "
+              f"stop:1 {p.coral}); border: 1px solid {p.coral}; border-top-color: rgba(255, 255, 255, 0.7);")
     return f"""
 * {{ font-family: "{BODY_FAMILY}", "Segoe UI", sans-serif; font-size: 13px; color: {p.text}; }}
 QMainWindow {{ background: {p.water_floor}; }}
@@ -127,38 +225,43 @@ QLabel a {{ color: {p.seafoam_text}; }}
 QFrame#Card, QFrame#SettingRow {{ background: transparent; border: none; }}
 QFrame#Preview {{ background: {p.glass_shade}; border: 1px dashed {p.glass_border}; border-radius: 12px; }}
 
-QPushButton {{ background: {p.field}; border: 1px solid {p.glass_border}; border-radius: 12px; padding: 7px 14px; color: {p.text}; }}
-QPushButton:hover {{ background: {p.glass_hover}; border-color: {p.seafoam}; }}
+QPushButton {{ {glass} border-radius: 16px; padding: 7px 16px; color: {p.text}; }}
+QPushButton:hover {{ {glass_hover} border-color: {p.seafoam}; }}
+QPushButton:pressed {{ background: {f_bot}; }}
 QPushButton:disabled {{ color: {p.faint}; background: transparent; }}
-QPushButton#Primary {{ background: {p.seafoam}; color: {p.on_accent}; border: none; font-weight: 700; }}
+QPushButton#Primary {{ {accent} color: {p.on_accent}; font-weight: 700; }}
 QPushButton#Primary:hover {{ background: {p.seafoam_text}; }}
-QPushButton#Primary:disabled {{ background: {p.field}; color: {p.faint}; }}
+QPushButton#Primary:disabled {{ background: {p.field}; color: {p.faint}; border-color: {p.glass_border}; }}
 QPushButton#Outline {{ border: 1px solid {p.seafoam}; color: {p.seafoam_text}; }}
 QPushButton#Danger {{ border: 1px solid {p.coral}; color: {p.coral_text}; }}
-QPushButton#Run {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.seafoam_text}, stop:1 {p.seafoam}); color: {p.on_accent}; border: 1px solid {p.glow}; border-radius: 14px; font-weight: 700; font-size: 15px; min-height: 42px; max-height: 42px; min-width: 120px; padding: 0 18px; }}
-QPushButton#Run[running="true"] {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.coral_text}, stop:1 {p.coral}); border-color: {p.coral_text}; }}
-QPushButton#TopButton {{ min-height: 42px; max-height: 42px; padding: 0 16px; }}
-QComboBox#TopCombo {{ min-height: 30px; max-height: 30px; }}
-QPushButton#Info {{ min-width: 20px; max-width: 20px; min-height: 20px; max-height: 20px; padding: 0; border-radius: 10px; background: {p.field}; color: {p.seafoam_text}; font-size: 11px; font-weight: 700; }}
+QPushButton#Run {{ {accent} color: {p.on_accent}; border-radius: 21px; font-weight: 700; font-size: 15px; min-height: 42px; max-height: 42px; min-width: 120px; padding: 0 18px; }}
+QPushButton#Run:hover {{ background: {p.seafoam_text}; }}
+QPushButton#Run[running="true"] {{ {danger} }}
+QPushButton#TopButton {{ min-height: 42px; max-height: 42px; padding: 0 18px; border-radius: 21px; }}
+QComboBox#TopCombo {{ min-height: 30px; max-height: 30px; border-radius: 16px; }}
+QPushButton#Info {{ min-width: 20px; max-width: 20px; min-height: 20px; max-height: 20px; padding: 0; border-radius: 10px; color: {p.seafoam_text}; font-size: 11px; font-weight: 700; }}
 QPushButton#Link {{ background: transparent; border: none; padding: 0 4px; color: {p.seafoam_text}; text-decoration: underline; font-size: 12px; }}
-QPushButton#Nav {{ text-align: left; background: transparent; border: 1px solid transparent; border-radius: 14px; padding: 0 14px; min-height: 42px; color: {p.text}; font-size: 14px; }}
+QPushButton#Nav {{ text-align: left; background: transparent; border: 1px solid transparent; border-radius: 21px; padding: 0 14px; min-height: 42px; color: {p.text}; font-size: 14px; }}
 QPushButton#Nav:hover {{ background: {p.field}; }}
-QPushButton#Nav:checked {{ background: {p.glass_hover}; border: 1px solid {p.glass_border}; color: {p.text}; font-weight: 600; }}
+QPushButton#Nav:checked {{ {glass} {glass_hover} color: {p.text}; font-weight: 600; }}
 QPushButton#Hotkey {{ min-width: 90px; min-height: 30px; background: {p.field}; color: {p.seafoam_text}; font-weight: 600; }}
 QPushButton#Hotkey[listening="true"] {{ border: 2px solid {p.sunfish}; color: {p.sunfish}; }}
 
-QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit {{ background: {p.field}; border: 1px solid {p.glass_border}; border-radius: 10px; padding: 5px 10px; min-height: 20px; selection-background-color: {p.seafoam}; selection-color: {p.on_accent}; }}
+QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit {{ {glass} border-radius: 12px; padding: 5px 10px; min-height: 20px; selection-background-color: {p.seafoam}; selection-color: {p.on_accent}; }}
 QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QLineEdit:focus {{ border-color: {p.seafoam}; }}
 QComboBox::drop-down {{ border: none; width: 24px; }}
 QComboBox::down-arrow {{ image: url("{chevron}"); width: 12px; height: 12px; }}
 QPushButton::menu-indicator {{ image: url("{chevron}"); subcontrol-position: right center; right: 8px; width: 10px; }}
 QPushButton#TopButton[hasMenu="true"] {{ padding-right: 26px; }}
-QComboBox QAbstractItemView {{ background: {p.panel}; border: 1px solid {p.border_hi}; selection-background-color: {p.nav_active}; selection-color: {p.seafoam_text}; outline: none; }}
+QComboBox QAbstractItemView {{ background: {p.panel}; border: 1px solid {p.border_hi}; border-radius: 10px; padding: 4px; selection-background-color: {p.nav_active}; selection-color: {p.seafoam_text}; outline: none; }}
+QMenu {{ background: {p.panel}; border: 1px solid {p.border_hi}; border-radius: 12px; padding: 6px; }}
+QMenu::item {{ padding: 6px 18px; border-radius: 8px; }}
+QMenu::item:selected {{ background: {p.nav_active}; color: {p.seafoam_text}; }}
 QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {{ width: 0; border: none; }}
 
 QSlider::groove:horizontal {{ height: 6px; background: {p.field}; border-radius: 3px; }}
 QSlider::sub-page:horizontal {{ background: {p.seafoam}; border-radius: 3px; }}
-QSlider::handle:horizontal {{ background: {p.seafoam}; border: 2px solid {p.on_accent}; width: 14px; margin: -6px 0; border-radius: 9px; }}
+QSlider::handle:horizontal {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FFFFFF, stop:1 #E4ECF2); border: 1px solid rgba(0, 0, 0, 0.18); width: 18px; margin: -7px 0; border-radius: 10px; }}
 
 QCheckBox {{ spacing: 8px; }}
 QCheckBox::indicator {{ width: 38px; height: 20px; border-radius: 10px; background: {p.field}; border: 1px solid {p.glass_border}; image: none; }}

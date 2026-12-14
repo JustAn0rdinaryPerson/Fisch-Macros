@@ -83,7 +83,9 @@ class AboutPage(Page):
 
 
 def general_page(ctx) -> SettingsPage:
-    return SettingsPage(ctx, "General", "How the app looks, and where its window sits.", ["general", "window"])
+    from fisch_macro.ui.theme_gallery import ThemeGallery
+    return SettingsPage(ctx, "General", "How the app looks, and where its window sits.",
+                        ["general", "appearance", "window"], top=ThemeGallery(ctx))
 
 
 def safety_page(ctx) -> SettingsPage:

@@ -1,4 +1,4 @@
-"""The underwater scene behind the app, and the frosted glass panels on top of it.
+"""The background scene behind the app, and the liquid glass panels on top of it.
 
 Everything is painted in code (no image files): sunlit water, light rays from
 the surface, a soft seabed with kelp and coral, distant fish, and rising
@@ -14,7 +14,7 @@ import re
 
 from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import (
-    QBrush, QColor, QImage, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF, QRadialGradient,
+    QBrush, QColor, QConicalGradient, QImage, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF, QRadialGradient,
 )
 from PySide6.QtWidgets import QWidget
 
@@ -273,8 +273,29 @@ def bubble(p: QPainter, c: QPointF, r: float, alpha: float = 1.0) -> None:
     p.drawEllipse(QPointF(c.x() - r * 0.35, c.y() - r * 0.35), r * 0.22, r * 0.22)
 
 
+# How the background and glass look; set from the "Look and feel" settings (MainWindow keeps it in sync).
+LOOK = {"style": "liquid", "blur": 26, "opacity": 100, "dim": 0, "image": ""}
+_image_cache: dict[str, QImage | None] = {}
+
+
+def look_image() -> QImage | None:
+    path = LOOK["image"]
+    if path not in _image_cache:
+        from fisch_macro.ui.backgrounds import load_image
+        _image_cache.clear()
+        _image_cache[path] = load_image(path)
+    return _image_cache[path]
+
+
+def forget_image() -> None:
+    _image_cache.clear()
+
+
 class SeaBackground(QWidget):
-    """The underwater scene. Glass panels inside it show a blurred copy of it."""
+    """The theme's background picture. Glass panels inside it show a blurred copy of it.
+
+    (Named for the original ocean theme; it draws every theme's scene, or the user's own picture.)
+    """
 
     def __init__(self, pal: Palette, parent=None):
         super().__init__(parent)
@@ -283,74 +304,97 @@ class SeaBackground(QWidget):
         self.animate = True
         self.scene: QPixmap | None = None
         self.frosted: QPixmap | None = None
+        self.lens: QPixmap | None = None
+        self.serial = 0            # changes whenever the pictures do, so glass panels know to refresh
         self._scene_size = QSize()
+        self._rebuild = QTimer(self)
+        self._rebuild.setSingleShot(True)
+        self._rebuild.setInterval(140)
+        self._rebuild.timeout.connect(self.update)
         rnd = random.Random(3)
         self._bubbles = []
-        for col_x, count in ((0.83, 14), (0.035, 10), (0.97, 8), (0.62, 5)):
+        for col_x, count in ((0.83, 14), (0.035, 10), (0.97, 8), (0.62, 5), (0.3, 6)):
             for _ in range(count):
                 self._bubbles.append({
                     "x": col_x + rnd.uniform(-0.02, 0.02), "y": rnd.uniform(0, 1),
                     "r": rnd.uniform(2.0, 7.5), "speed": rnd.uniform(0.0012, 0.0035),
                     "phase": rnd.uniform(0, 6.28), "alpha": rnd.uniform(0.5, 1.0),
+                    "color": rnd.choice(("#7DF9FF", "#C08BFF", "#FF7AD9")),
                 })
         self._t = 0.0
         self._timer = QTimer(self)
         self._timer.setInterval(50)
         self._timer.timeout.connect(self._step)
-        self._timer.start()
+        self._sync_timer()
+
+    @property
+    def particles(self) -> str:
+        return self.pal.particles if self.decorations else "none"
 
     # ------------------------------------------------------------ settings
     def set_palette(self, pal: Palette) -> None:
         self.pal = pal
+        self.refresh()
+
+    def refresh(self) -> None:
+        """Repaints the background after a theme or look setting changed."""
         self._scene_size = QSize()
+        self.scene = None
+        self._sync_timer()
         self.update()
+        for w in self.findChildren(QWidget):
+            w.update()
 
     def set_decorations(self, on: bool) -> None:
         self.decorations = on
-        self._scene_size = QSize()
-        self._sync_timer()
-        self.update()
+        self.refresh()
 
     def set_animate(self, on: bool) -> None:
         self.animate = on
         self._sync_timer()
 
     def _sync_timer(self) -> None:
-        if self.decorations and self.animate:
+        if self.animate and self.particles in ("bubbles", "motes"):
             self._timer.start()
         else:
             self._timer.stop()
 
     # ------------------------------------------------------------- picture
     def ensure_scene(self) -> None:
+        from fisch_macro.ui.backgrounds import blur, cover, paint_background
         size = self.size()
         if size == self._scene_size and self.scene is not None:
             return
+        if self.scene is not None and self._rebuild.isActive():
+            return   # still resizing: keep the old picture (stretched) until the size settles
         self._scene_size = size
         w, h = max(1, size.width()), max(1, size.height())
-        if self.decorations:
-            img = paint_scene(w, h, self.pal)
-        else:
-            img = QImage(w, h, QImage.Format_ARGB32_Premultiplied)
+        custom = look_image()
+        img = cover(custom, w, h) if custom is not None else paint_background(w, h, self.pal, self.decorations)
+        if LOOK["dim"]:
             p = QPainter(img)
-            paint_water(p, w, h, self.pal)
+            p.fillRect(img.rect(), _alpha("#000000", LOOK["dim"] / 100))
             p.end()
         self.scene = QPixmap.fromImage(img)
-        self.frosted = QPixmap.fromImage(_soften(img, 18))
+        liquid = LOOK["style"] == "liquid"
+        self.frosted = QPixmap.fromImage(blur(img, LOOK["blur"], 1.35 if liquid else 1.1))
+        self.lens = QPixmap.fromImage(blur(img, 1.5, 1.2)) if liquid else self.frosted
+        self.serial += 1
 
     def _bubble_rect(self, b) -> QRect:
         w, h = self.width(), self.height()
         x = b["x"] * w + math.sin(self._t / 14 + b["phase"]) * 4
         y = b["y"] * h
-        r = b["r"] + 2
+        r = b["r"] + 2 if self.particles == "bubbles" else b["r"] * 2.2
         return QRect(int(x - r), int(y - r), int(2 * r) + 2, int(2 * r) + 2)
 
     def _step(self) -> None:
         if not self.isVisible():
             return
         self._t += 1
+        slow = 0.35 if self.particles == "motes" else 1.0
         for b in self._bubbles:
-            b["y"] -= b["speed"]
+            b["y"] -= b["speed"] * slow
             if b["y"] < 0.02:
                 b["y"] = 1.02
         for b in self._bubbles:
@@ -358,13 +402,18 @@ class SeaBackground(QWidget):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        self._scene_size = QSize()
+        self._rebuild.start()
 
     def paintEvent(self, event) -> None:
         self.ensure_scene()
         p = QPainter(self)
-        p.drawPixmap(event.rect(), self.scene, event.rect())
-        if not self.decorations:
+        if self.scene.size() != self.size():
+            p.setRenderHint(QPainter.SmoothPixmapTransform)
+            p.drawPixmap(self.rect(), self.scene)
+        else:
+            p.drawPixmap(event.rect(), self.scene, event.rect())
+        kind = self.particles
+        if kind not in ("bubbles", "motes"):
             return
         p.setRenderHint(QPainter.Antialiasing)
         h = self.height()
@@ -372,8 +421,22 @@ class SeaBackground(QWidget):
             rect = self._bubble_rect(b)
             if not rect.intersects(event.rect()):
                 continue
-            fade = min(1.0, (b["y"] - 0.02) / 0.15) * b["alpha"]
-            bubble(p, QPointF(rect.center()), b["r"], max(0.0, fade) if b["y"] * h > 0 else 0)
+            fade = max(0.0, min(1.0, (b["y"] - 0.02) / 0.15) * b["alpha"]) if b["y"] * h > 0 else 0
+            if kind == "bubbles":
+                bubble(p, QPointF(rect.center()), b["r"], fade)
+            else:
+                mote(p, QPointF(rect.center()), b["r"] * 0.5, b["color"], fade)
+
+
+def mote(p: QPainter, c: QPointF, r: float, color: str, alpha: float) -> None:
+    """A tiny glowing speck of light (the bioluminescent theme)."""
+    g = QRadialGradient(c, r * 4)
+    g.setColorAt(0, _alpha(color, 0.9 * alpha))
+    g.setColorAt(0.25, _alpha(color, 0.35 * alpha))
+    g.setColorAt(1, _alpha(color, 0))
+    p.setPen(Qt.NoPen)
+    p.setBrush(QBrush(g))
+    p.drawEllipse(c, r * 4, r * 4)
 
 
 def find_sea(widget: QWidget) -> SeaBackground | None:
@@ -385,9 +448,74 @@ def find_sea(widget: QWidget) -> SeaBackground | None:
     return None
 
 
+_masks: dict[tuple, QImage] = {}
+
+
+def _soft_mask(w: int, h: int, radius: float, rim: float) -> QImage:
+    """White inside the glass, fading out towards the edge over `rim` pixels."""
+    key = (w, h, round(radius), round(rim))
+    mask = _masks.get(key)
+    if mask is None:
+        from fisch_macro.ui.backgrounds import blur
+        if len(_masks) > 96:
+            _masks.clear()
+        mask = QImage(w, h, QImage.Format_ARGB32_Premultiplied)
+        mask.fill(Qt.transparent)
+        p = QPainter(mask)
+        p.setRenderHint(QPainter.Antialiasing)
+        inset = rim * 0.75
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#FFFFFF"))
+        p.drawRoundedRect(QRectF(inset, inset, w - 2 * inset, h - 2 * inset), max(2.0, radius - inset),
+                          max(2.0, radius - inset))
+        p.end()
+        mask = blur(mask, rim * 0.4)
+        _masks[key] = mask
+    return mask
+
+
+def _glass_body(widget: QWidget, sea: SeaBackground, rect: QRect, radius: float) -> QPixmap:
+    """What shows through the glass: the blurred background, and in liquid style a sharper,
+    slightly magnified rim, like light bending through the edge of thick glass. Kept per widget
+    until it moves, resizes or the background changes."""
+    off = widget.mapTo(sea, QPoint(0, 0))
+    src = rect.translated(off)
+    key = (rect.width(), rect.height(), src.x(), src.y(), sea.serial, round(radius), LOOK["style"])
+    cached = getattr(widget, "_glass_cache", None)
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    w, h = max(1, rect.width()), max(1, rect.height())
+    if LOOK["style"] == "liquid":
+        img = QImage(w, h, QImage.Format_ARGB32_Premultiplied)
+        img.fill(Qt.transparent)
+        p = QPainter(img)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        rim = max(6.0, min(18.0, min(w, h) * 0.14))
+        m = rim * 0.8
+        p.drawPixmap(QRectF(0, 0, w, h), sea.lens, QRectF(src).adjusted(m, m, -m, -m))
+        frost = sea.frosted.copy(src).toImage().convertToFormat(QImage.Format_ARGB32_Premultiplied)
+        fp = QPainter(frost)
+        fp.setCompositionMode(QPainter.CompositionMode_DestinationIn)
+        fp.drawImage(0, 0, _soft_mask(w, h, radius, rim))
+        fp.end()
+        p.drawImage(0, 0, frost)
+        p.end()
+        pix = QPixmap.fromImage(img)
+    else:
+        pix = sea.frosted.copy(src)
+    widget._glass_cache = (key, pix)
+    return pix
+
+
+def _scaled(color: str, factor: float) -> QColor:
+    c = qcolor(color)
+    c.setAlphaF(max(0.0, min(1.0, c.alphaF() * factor)))
+    return c
+
+
 def paint_glass(widget: QWidget, p: QPainter, pal: Palette | None = None, radius: float = 18.0,
                 rect: QRectF | None = None, strength: float = 1.0) -> None:
-    """Frosted glass: a blurred view of the scene behind the widget, a tint and a soft border."""
+    """Liquid glass: the background seen through a lens, a tint, and light catching the edges."""
     r = QRectF(rect or QRectF(widget.rect())).adjusted(0.5, 0.5, -0.5, -0.5)
     path = QPainterPath()
     path.addRoundedRect(r, radius, radius)
@@ -397,29 +525,58 @@ def paint_glass(widget: QWidget, p: QPainter, pal: Palette | None = None, radius
     sea = find_sea(widget)
     if pal is None:
         pal = sea.pal if sea is not None else DEEP_SEA
+    opacity = LOOK["opacity"] / 100
+    liquid = LOOK["style"] == "liquid"
     if sea is not None:
         sea.ensure_scene()
-        off = widget.mapTo(sea, QPoint(0, 0))
-        p.drawPixmap(r.toAlignedRect(), sea.frosted, r.toAlignedRect().translated(off))
-    p.fillPath(path, qcolor(pal.glass_shade))
+        area = r.toAlignedRect()
+        p.drawPixmap(area.topLeft(), _glass_body(widget, sea, area, radius))
+    p.fillPath(path, _scaled(pal.glass_shade, opacity))
     sheen = QLinearGradient(r.topLeft(), r.bottomLeft())
-    tint = qcolor(pal.glass_tint)
+    tint = _scaled(pal.glass_tint, opacity * strength)
     top = QColor(tint)
-    top.setAlphaF(min(1.0, tint.alphaF() * 1.6 * strength))
+    top.setAlphaF(min(1.0, tint.alphaF() * 1.7))
     sheen.setColorAt(0, top)
-    tint.setAlphaF(tint.alphaF() * strength)
-    sheen.setColorAt(0.5, tint)
+    sheen.setColorAt(0.45, tint)
     sheen.setColorAt(1, tint)
     p.fillPath(path, QBrush(sheen))
+    if liquid:
+        # a soft glare in the top-left corner
+        glare = QRadialGradient(QPointF(r.left() + r.width() * 0.18, r.top()), max(r.width(), r.height()) * 0.55)
+        glare.setColorAt(0, _alpha("#FFFFFF", 0.10 * strength))
+        glare.setColorAt(1, _alpha("#FFFFFF", 0.0))
+        p.fillPath(path, QBrush(glare))
+        # inner light along the top edge and a little depth along the bottom
+        inner = QPainterPath()
+        inner.addRoundedRect(r.adjusted(1.2, 1.2, -1.2, -1.2), max(1.0, radius - 1.2), max(1.0, radius - 1.2))
+        hi = QLinearGradient(r.topLeft(), r.bottomLeft())
+        hi.setColorAt(0, _alpha("#FFFFFF", 0.55 * strength))
+        hi.setColorAt(min(0.45, 26 / max(1.0, r.height())), _alpha("#FFFFFF", 0.0))
+        hi.setColorAt(max(0.55, 1 - 26 / max(1.0, r.height())), _alpha("#000000", 0.0))
+        hi.setColorAt(1, _alpha("#000000", (0.22 if pal.dark else 0.06) * strength))
+        p.setPen(QPen(QBrush(hi), 1.6))
+        p.setBrush(Qt.NoBrush)
+        p.drawPath(inner)
     p.setClipping(False)
     p.setBrush(Qt.NoBrush)
-    edge = QLinearGradient(r.topLeft(), r.bottomRight())
     border = qcolor(pal.glass_border)
-    edge.setColorAt(0, border)
-    faded = QColor(border)
-    faded.setAlphaF(border.alphaF() * 0.45)
-    edge.setColorAt(1, faded)
-    p.setPen(QPen(QBrush(edge), 1.0))
+    base = border.alphaF()
+    if liquid:
+        # light catches the top-left and bottom-right edges, like Apple's liquid glass
+        edge = QConicalGradient(r.center(), 0)
+        for t, k in ((0.0, 0.55), (0.10, 0.9), (0.37, 2.6), (0.52, 0.9), (0.62, 0.35), (0.80, 0.9),
+                     (0.88, 1.8), (1.0, 0.55)):
+            c = QColor(border)
+            c.setAlphaF(min(1.0, base * k))
+            edge.setColorAt(t, c)
+        p.setPen(QPen(QBrush(edge), 1.3))
+    else:
+        edge = QLinearGradient(r.topLeft(), r.bottomRight())
+        edge.setColorAt(0, border)
+        faded = QColor(border)
+        faded.setAlphaF(base * 0.45)
+        edge.setColorAt(1, faded)
+        p.setPen(QPen(QBrush(edge), 1.0))
     p.drawPath(path)
     p.restore()
 

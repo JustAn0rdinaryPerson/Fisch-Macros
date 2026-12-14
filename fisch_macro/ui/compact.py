@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 from fisch_macro.ui.decor import SeaBackground
-from fisch_macro.ui.widgets import Card, LineChart, StateChip, label, repolish
+from fisch_macro.ui.widgets import Card, LineChart, StateChip, connect_alive, label, repolish
 
 
 class MiniStat(Card):
@@ -91,11 +91,11 @@ class CompactView(QWidget):
         lay.addStretch(1)
 
         c.running_changed.connect(self._running)
-        c.paused_changed.connect(lambda p: self.pause.setText("Resume" if p else "Pause"))
+        connect_alive(c.paused_changed, self, lambda p: self.pause.setText("Resume" if p else "Pause"))
         c.state_changed.connect(self.chip.set_state)
         c.tick.connect(self._tick)
         c.stats_changed.connect(self.refresh)
-        c.stats_changed.connect(lambda: self.demo.setVisible(c.engine.demo))
+        connect_alive(c.stats_changed, self, lambda: self.demo.setVisible(c.engine.demo))
         ctx.bus.line.connect(self._log)
         self._running(c.running)
         self.chip.set_state(c.state)

@@ -17,11 +17,17 @@ active_profile = "Default"
 [general]
 # GENERAL: How the app looks and behaves.
 
-# Theme: Changes the app's colors. Deep sea is dark navy and easy on the eyes
-# at night. Shallow water is a lighter turquoise version that is easier to
-# read in a bright room.
+# Theme: Changes the app's background picture and colors. You can also click a
+# preview at the top of this page. Deep sea is the sunlit underwater look.
+# Shallow water is a lighter turquoise version for a bright room. Aurora is
+# northern lights over a mountain lake. Sunset pier is golden hour over the
+# sea. Glowing abyss is the dark deep sea with glowing jellyfish, easy on the
+# eyes at night. Pearl is a soft, light pastel look. The settings under Look
+# and feel change the glass, the accent color and the background picture of
+# any theme.
 # Default "deep_sea". Options: "deep_sea" (Deep sea), "shallow_water" (Shallow
-# water).
+# water), "aurora" (Aurora), "sunset" (Sunset pier), "abyss" (Glowing abyss),
+# "pearl" (Pearl).
 theme = "deep_sea"
 
 # Fishing mode: Real fishing plays the game for you. Demo only pretends, so
@@ -40,10 +46,11 @@ engine = "live"
 # Default true. true or false.
 text_outline = true
 
-# Reduce decorations: Hides the light rays, seabed, fish and bubbles for a
-# plainer look. Turn this on if the sea life is distracting or the app feels
-# slow on your PC. The fish already stop swimming while the macro runs, to
-# leave CPU for the game.
+# Reduce decorations: Swaps the theme's painted scene for a plain color fade
+# and stops the bubbles and lights. Turn this on if the background is
+# distracting or the app feels slow on your PC. The bubbles and lights already
+# stop moving while the macro runs, to leave CPU for the game. A background
+# picture you chose yourself is still shown.
 # Default false. true or false.
 reduce_decorations = false
 
@@ -75,6 +82,53 @@ log_level = "info"
 # the About page.
 # Default true. true or false.
 check_for_updates = true
+
+[appearance]
+# LOOK AND FEEL: Fine-tune the liquid glass, the accent color and the
+# background picture of the theme you picked.
+
+# Accent color: The color of the Start button, highlights and charts. Leave it
+# empty to use the theme's own color. Click the swatch to pick any color, or
+# type one like "#FF7AD9". Reset goes back to the theme's color. Text on the
+# Start button switches between dark and white so it stays readable.
+# Default "" (none).
+accent_color = ""
+
+# Background picture: Puts your own picture (PNG, JPG, WEBP or BMP) behind the
+# glass instead of the theme's painted scene. Click Choose to pick a picture
+# on this PC. It is scaled to fill the window without stretching, so wide
+# pictures (16:9, like 1920x1080) fit best. The picture stays where it is and
+# never leaves your PC; if you move or delete it, the theme's own scene comes
+# back. Pictures over 40 MB are skipped. Clear goes back to the theme's scene.
+# Default "" (none).
+background_image = ""
+
+# Darken background: Darkens the background so text on the glass is easier to
+# read. Handy with a bright picture of your own. 0% shows the background as it
+# is.
+# Default 0 %. Range 0 % to 80 %.
+background_dim = 0
+
+# Glass style: Liquid glass has bright edges that bend the background like
+# thick glass. Frosted glass is flatter and simpler. Liquid glass is inspired
+# by Apple's newest look: a clear rim that magnifies the background a little,
+# light catching the corners and a soft glare on top. Frosted glass is the
+# plainer look from earlier versions and is a little lighter on older PCs.
+# Default "liquid". Options: "liquid" (Liquid glass), "frosted" (Frosted
+# glass).
+glass_style = "liquid"
+
+# Glass blur: How blurry the background looks through the glass panels. Higher
+# is softer and makes text easier to read; lower lets you see more of the
+# background. 0 makes the glass fully clear.
+# Default 26 px. Range 0 px to 60 px.
+glass_blur = 26
+
+# Glass tint: How milky the glass is. 100% is the theme's normal tint. Raise
+# it if text is hard to read over a busy background, lower it for clearer
+# glass. 0% shows only the blurred background.
+# Default 100 %. Range 0 % to 250 %.
+glass_opacity = 100
 
 [window]
 # WINDOW: Where the app sits on your screen.

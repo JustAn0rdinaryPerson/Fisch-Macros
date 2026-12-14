@@ -60,13 +60,17 @@ The app only looks at pixels and presses inputs. It never reads or edits Roblox 
 
 ## Look and feel
 
-An original underwater glass theme (no Fisch art or logos): a sunlit ocean with light rays, rising bubbles and a soft seabed with kelp and coral, all painted in code, with frosted glass cards, a glass sidebar and top bar, cyan glowing charts and a progress ring. Fredoka headings and Inter body text. A brighter **Shallow water** theme is in General settings, and **Reduce decorations** leaves only the water gradient. Bubbles stop while the macro runs to save CPU for the game.
+Six original themes with Apple-style **liquid glass** panels (no Fisch art or logos, every background painted in code): **Deep sea** (sunlit ocean with light rays, bubbles, kelp and coral), **Shallow water** (bright turquoise), **Aurora** (northern lights over a mountain lake), **Sunset pier** (golden hour over the sea), **Glowing abyss** (dark deep sea with glowing jellyfish) and **Pearl** (soft pastel, light). Pick one from the previews on the General page.
+
+The glass bends the background a little at its edges, catches light on its corners and blurs what is behind it. Under **General > Look and feel** you can change the accent color, use your own background picture, darken the background, and set the glass style (liquid or frosted), blur and tint. **Reduce decorations** swaps the painted scene for a plain color fade. Bubbles and lights stop moving while the macro runs to save CPU for the game. Fredoka headings and Inter body text.
+
+![All six themes](docs/screenshots/themes.png)
 
 The window has three modes: full screen, freely resizable windowed (the sidebar turns into an icon rail below 900 px), and a compact always-on-top panel snapped to a screen corner. By default the app switches to compact corner when you press Start and back when you stop.
 
-| Fishing settings and rod picker | Compact corner | Shallow water theme |
+| Fishing settings and rod picker | Compact corner | Theme picker and Look and feel |
 | --- | --- | --- |
-| ![Fishing](docs/screenshots/fishing.png) | ![Compact](docs/screenshots/compact.png) | ![Shallow water](docs/screenshots/shallow-water.png) |
+| ![Fishing](docs/screenshots/fishing.png) | ![Compact](docs/screenshots/compact.png) | ![Look and feel](docs/screenshots/look-and-feel.png) |
 
 ## Settings
 
@@ -86,7 +90,7 @@ fisch_macro/
   settings/           descriptions.json, settings store (tomlkit), default file generator
   data/               rods.json, enchants.json
   modules/            plug-in point for auto appraise, auto sell, Discord alerts
-  ui/                 theme, sea decorations, widgets, pages, compact view, region picker, first-run wizard
+  ui/                 themes, painted backgrounds, liquid glass, widgets, pages, compact view, region picker, wizard
 installer/            Inno Setup script for FischyMacro-Setup.exe
 tools/                wiki data import, release signing (sign_release.py)
 tests/                pytest suite (runs headless)

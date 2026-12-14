@@ -48,7 +48,7 @@ class AppContext(QObject):
         self.hotkeys = GlobalHotkeys()
         self.actions: dict[str, callable] = {}
         self._pending_reload = False
-        self.palette = theme.PALETTES[self.store.get("general.theme")]
+        self.palette = self.build_palette()
 
         self.watcher = QFileSystemWatcher(self)
         self._watch()
@@ -56,6 +56,9 @@ class AppContext(QObject):
         self._initial_problem = result.error or "; ".join(result.warnings)
 
     # ------------------------------------------------------------ helpers
+    def build_palette(self) -> theme.Palette:
+        return theme.build_palette(self.store.get("general.theme"), self.store.get("appearance.accent_color"))
+
     def active_profile(self):
         return self.store.active_profile, self.store.profile_values()
 
@@ -145,8 +148,8 @@ class AppContext(QObject):
         self._react(path)
 
     def _react(self, path: str) -> None:
-        if path == "general.theme":
-            self.palette = theme.PALETTES[self.store.get(path)]
+        if path in ("general.theme", "appearance.accent_color"):
+            self.palette = self.build_palette()
             self.palette_changed.emit(self.palette)
         elif path == "general.log_level":
             logbus.set_level(self.store.get(path))
@@ -217,8 +220,8 @@ class AppContext(QObject):
             return
         self.settings_problem.emit("; ".join(result.warnings))
         log.info("Loaded your edits from settings.toml")
-        new_palette = theme.PALETTES[self.store.get("general.theme")]
-        if new_palette is not self.palette:
+        new_palette = self.build_palette()
+        if new_palette != self.palette:
             self.palette = new_palette
             self.palette_changed.emit(new_palette)
         logbus.set_level(self.store.get("general.log_level"))
