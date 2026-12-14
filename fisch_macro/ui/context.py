@@ -55,6 +55,9 @@ class AppContext(QObject):
         self._watch()
         self.watcher.fileChanged.connect(self._file_changed)
         self._initial_problem = result.error or "; ".join(result.warnings)
+        from fisch_macro.ui.alerts import AlertsController
+        self.alerts = AlertsController(self, self)
+        self.alerts.sync()
 
     # ------------------------------------------------------------ helpers
     def build_palette(self) -> theme.Palette:
@@ -279,6 +282,7 @@ class AppContext(QObject):
     def shutdown(self) -> None:
         if self.controller.running:
             self.controller.stop("app closed")
+        self.alerts.shutdown()
         self.hotkeys.unregister_all()
         self.learning.flush()
         self.history.close()

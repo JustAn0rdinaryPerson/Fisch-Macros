@@ -680,6 +680,11 @@ class SettingRow(QFrame):
             self.image = ImagePicker()
             self.image.changed.connect(lambda v: self._emit(v))
             lay.addWidget(self.image, 1)
+        elif t == "events":
+            from fisch_macro.ui.event_picker import EventPicker
+            self.events = EventPicker()
+            self.events.changed.connect(lambda v: self._emit(v))
+            lay.addWidget(self.events, 1)
         elif t == "hotkey":
             self.hotkey = HotkeyButton()
             self.hotkey.captured.connect(lambda v: self._emit(v))
@@ -763,6 +768,8 @@ class SettingRow(QFrame):
                 self.image.set_value(value)
             elif t == "hotkey":
                 self.hotkey.set_value(value)
+            elif t == "events":
+                self.events.set_value(value)
             elif t == "region":
                 for sp, v in zip(self.region, value):
                     sp.setValue(v)

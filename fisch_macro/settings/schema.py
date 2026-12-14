@@ -61,6 +61,9 @@ class Setting:
             return f"Default {default}. Options: {opts}."
         if self.type == "bool":
             return f"Default {default}. true or false."
+        if self.type == "events":
+            from fisch_macro.core import events
+            return f"Default {default}. Event ids: {', '.join(events.ids())}."
         return f"Default {default}."
 
     def format_value(self, value: Any) -> str:
@@ -73,6 +76,8 @@ class Setting:
             return f"{text} {self.unit}".strip()
         if self.type in ("rod", "enchant", "enchant2", "color", "hotkey", "image"):
             return f'"{value}"' if value else '"" (none)'
+        if self.type == "events":
+            return "[" + ", ".join(f'"{v}"' for v in value) + "]" if value else "[] (none)"
         return str(value)
 
     def coerce(self, value: Any) -> Any:
@@ -114,6 +119,14 @@ class Setting:
             if is_network_path(value):
                 raise ValueError(f"{self.name} must be a picture on this PC, not on a network share")
             return value
+        if t == "events":
+            if not isinstance(value, (list, tuple)) or not all(isinstance(v, str) for v in value):
+                raise ValueError(f'{self.name} must be a list of event ids in quotes, like ["megalodon", "admin"]')
+            from fisch_macro.core import events
+            picked = set(v.strip() for v in value)
+            # Catalog order, no repeats. Ids this version does not know (a typo, or an event a later
+            # version removed) are dropped rather than throwing away the whole list.
+            return [i for i in events.ids() if i in picked]
         if t in ("hotkey", "rod", "enchant", "enchant2"):
             if isinstance(value, str):
                 return value.strip()

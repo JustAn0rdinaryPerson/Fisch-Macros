@@ -426,6 +426,57 @@
       ]
     },
     {
+      "key": "alerts",
+      "title": "Event alerts",
+      "scope": "global",
+      "page": "alerts",
+      "intro": "Tells you when an event you care about starts in your server, by reading the banner that pops up at the top middle of the game screen. It runs separately from fishing and never delays a cast or a reel.",
+      "settings": [
+        {
+          "key": "enabled", "name": "Watch for server events", "type": "bool", "default": false,
+          "summary": "Reads the event banner at the top middle of the game and alerts you about the events you pick below.",
+          "details": "It only looks at that thin strip of the screen, about every second and a half, on a low-priority helper that holds off reading while the macro casts or reels. The text is read with the OCR built into Windows, on this PC; nothing is sent anywhere. It needs Windows 10 or 11 with an OCR language installed (English comes with English Windows)."
+        },
+        {
+          "key": "when", "name": "When to watch", "type": "choice", "default": "running",
+          "options": [["running", "Only while fishing"], ["always", "Whenever the app is open"]],
+          "summary": "Watch only while the macro fishes, or any time the app is open and Roblox is on screen.",
+          "details": "Whenever the app is open is handy when you fish by hand or wait around for an event. Either way the banner is only read while Roblox is the window in front, so nothing else on your screen is ever read."
+        },
+        {
+          "key": "events", "name": "Events to alert on", "type": "events",
+          "default": ["megalodon", "kraken", "scylla", "leviathan", "sea_leviathan", "strange_whirlpool", "meteors", "blue_moon", "admin"],
+          "summary": "Pick which events give you an alert. Click Choose to see every event, sorted into hunts, world events, seasonal and admin events.",
+          "details": "The list comes from the server notices on the official Fisch wiki. An event is recognized by the words in its banner, for example \"has been spotted\" for a Megalodon. Messages saying an event ended, like \"got away\", never alert. In settings.toml this is a list of event ids, for example [\"megalodon\", \"admin\"]."
+        },
+        {
+          "key": "other_banners", "name": "Also alert on unknown banners", "type": "bool", "default": false,
+          "summary": "Alerts on any banner text the app does not recognize, so you hear about brand new events too.",
+          "details": "Useful right after a game update adds an event this version does not know yet. The alert shows the banner's text. Now and then it may alert on other text that shows up at the top of the screen."
+        },
+        {
+          "key": "desktop_notification", "name": "Windows notification", "type": "bool", "default": true,
+          "summary": "Shows a Windows notification with the event's name and the banner text.",
+          "details": "It pops up in the corner of the screen even while the game is full screen (unless Windows Do not disturb is on). Every alert is also written to the live log and to Recent events on the Alerts page."
+        },
+        {
+          "key": "sound", "name": "Play a sound", "type": "bool", "default": true,
+          "summary": "Plays the Windows notification sound when an alert fires.",
+          "details": "Uses your normal Windows sound, so its volume follows your system volume."
+        },
+        {
+          "key": "cooldown_min", "name": "Repeat the same alert after", "type": "int", "default": 5, "min": 1, "max": 60, "step": 1, "unit": "min",
+          "summary": "How long to wait before alerting about the same event again.",
+          "details": "A banner stays up for a few seconds and some events announce more than once, so the same event is reported once in this time. Different events always alert right away."
+        },
+        {
+          "key": "check_every_ms", "name": "Check the banner every", "type": "int", "default": 1500, "min": 500, "max": 5000, "step": 250, "unit": "ms",
+          "summary": "How often the banner strip is looked at. Banners stay up for a few seconds, so 1500 ms catches them.",
+          "details": "Each look takes a few milliseconds, and text is only read when a new banner appears. Raise it on a slow PC; lowering it rarely helps."
+        }
+      ]
+    },
+    {
       "key": "hotkeys",
       "title": "Hotkeys",
       "scope": "global",
