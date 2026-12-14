@@ -442,7 +442,10 @@ def find_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | 
     region = img[track.bottom + int(25 * scale): min(h, track.bottom + int(70 * scale)), track.left:track.right, :3]
     if region.size == 0:
         return None
-    framed = _framed_progress(region, scale)
+    # The outline first: a long white fill under a faint outline also looks like a light frame.
+    framed = _outlined_progress(region, scale)
+    if framed is None:
+        framed = _framed_progress(region, scale)
     if framed is not None:
         return framed
     dark = _dark(region)
@@ -494,6 +497,43 @@ def _framed_progress(region: np.ndarray, scale: float) -> float | None:
     return None
 
 
+def _outlined_progress(region: np.ndarray, scale: float) -> float | None:
+    """A progress bar drawn as a thin grey outline (it fades towards the middle) around a near-black
+    inside that fills with white from the left (Bellona's Waraxe). Over any background the inside is
+    only white or near black, and each outline row stands out from the inside row next to it.
+    None if there is no such bar."""
+    v = np.ascontiguousarray(region).max(axis=2).astype(np.int16)
+    h, w = v.shape
+    min_len = 0.3 * w
+    step = np.abs(np.diff(v, axis=0)) >= 30            # step[y]: row y and row y + 1 differ a lot
+    rows = np.flatnonzero(step.sum(axis=1) >= min_len)
+    candidates = set(int(y) for y in rows)
+    for top in rows:
+        top = int(top)
+        for gap in range(max(3, int(4 * scale)), int(22 * scale) + 1):
+            bottom = top + gap
+            if bottom >= h or bottom - 1 not in candidates:
+                continue
+            inner = v[top + 1:bottom]
+            cols = ((inner >= 150) | (inner <= 40)).all(axis=0) & step[top] & step[bottom - 1]
+            runs = _runs(cols, max_gap=int(3 * scale))
+            if not runs:
+                continue
+            left, right = max(runs, key=lambda r: r[1] - r[0])
+            if right - left < min_len:
+                continue
+            mid = v[(top + bottom) // 2, left:right]
+            fill = _runs(mid >= 150, max_gap=int(3 * scale))
+            if not fill or fill[0][0] > 4 * scale:
+                return 0.0
+            if fill[0][1] >= 0.97 * mid.size:
+                continue                         # all white: could be any light block, let the others judge
+            if (mid[fill[0][1]:] >= 150).mean() > 0.1:
+                continue                         # white again further on: not one fill from the left
+            return float(min(1.0, fill[0][1] / max(1, mid.size)))
+    return None
+
+
 @dataclass
 class ReelReading:
     track: Track
@@ -542,6 +582,35 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
     bar = find_bar(img, track, scale, bar_hint)
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
                        find_progress(img, track, scale))
+
+
+# Bellona's Waraxe shows two reels side by side, centered at these fractions of the screen width
+# (measured at 1920x1080: x 142-920 and 1000-1776). Each is looked for in its own slice.
+DUAL_CENTERS = (0.2766, 0.7234)
+DUAL_HALF = 0.22
+
+
+def _shift_track(t: Track, dx: int) -> Track:
+    return Track(t.top, t.bottom, t.left + dx, t.right + dx, t.solid)
+
+
+def find_dual_reels(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1.0,
+                    known: tuple[Track | None, Track | None] = (None, None),
+                    bar_hint: list[str] | None = None) -> tuple[ReelReading | None, ReelReading | None]:
+    """Bellona's Waraxe: (left reel, right reel), each None when it is not on screen. Positions are
+    in `img` coordinates, like find_reel's."""
+    w = img.shape[1]
+    out = []
+    for center, k in zip(DUAL_CENTERS, known):
+        x0, x1 = max(0, int(w * (center - DUAL_HALF))), min(w, int(w * (center + DUAL_HALF)))
+        r = find_reel(img[:, x0:x1], fish_color, tolerance, scale,
+                      _shift_track(k, -x0) if k else None, bar_hint)
+        if r is not None:
+            r = ReelReading(_shift_track(r.track, x0), None if r.fish_x is None else r.fish_x + x0,
+                            None if r.bar_left is None else r.bar_left + x0,
+                            None if r.bar_right is None else r.bar_right + x0, r.progress)
+        out.append(r)
+    return out[0], out[1]
 
 
 # ------------------------------------------------------------------ cast

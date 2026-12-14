@@ -66,6 +66,7 @@ if IS_WINDOWS:
 
 INPUT_MOUSE, INPUT_KEYBOARD = 0, 1
 MOUSEEVENTF_MOVE, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP = 0x1, 0x2, 0x4
+MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP = 0x8, 0x10
 KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x2, 0x8
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
@@ -139,6 +140,7 @@ class Input:
         self.guard = guard
         self._lock = threading.Lock()
         self.mouse_held = False
+        self.right_held = False
 
     # -- low level
     def _send(self, *inputs) -> None:
@@ -174,6 +176,16 @@ class Input:
     def set_held(self, hold: bool) -> None:
         self.mouse_down() if hold else self.mouse_up()
 
+    def set_right(self, hold: bool) -> None:
+        """Holds or lets go of the right mouse button (the second reel of Bellona's Waraxe)."""
+        with self._lock:
+            if hold and not self.right_held and self.guard():
+                self._send(self._mouse(MOUSEEVENTF_RIGHTDOWN))
+                self.right_held = True
+            elif not hold and self.right_held:
+                self._send(self._mouse(MOUSEEVENTF_RIGHTUP))
+                self.right_held = False
+
     def click_at(self, x: int, y: int, press_ms: float = 25) -> bool:
         """Moves to a screen point and clicks. Roblox only notices a click after the mouse has moved."""
         with self._lock:
@@ -206,3 +218,4 @@ class Input:
 
     def release_all(self) -> None:
         self.mouse_up()
+        self.set_right(False)
