@@ -25,7 +25,7 @@ from fisch_macro.core import catchinfo, vision, win32
 from fisch_macro.core.capture import Grabber, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
-from fisch_macro.core.reel import BarModel, Pwm, ReelController, SmartController
+from fisch_macro.core.reel import BarModel, FinishLine, Pwm, ReelController, SmartController, flip_point
 from fisch_macro.core.state import MacroState
 from fisch_macro.core.stats import CatchRecord
 from fisch_macro.core.tuning import ReelReport, ReelWatcher, RodTuner
@@ -538,6 +538,11 @@ class LiveEngine(FishingEngine):
         else:
             ctl = ReelController(kind, params["sensitivity"], params["prediction"], params["dead_zone_px"], scale)
         pwm = Pwm()
+        finish = FinishLine()
+        flip_at = flip_point(self._p("rod", "name", ""))
+        fill = 0.0                                  # last progress actually read
+        if flip_at is not None:
+            log.info("This rod reverses the controls past %.0f%% progress; the macro will too", flip_at * 100)
         hint = self.tuner.bar_colors() if self.tuner else []
         scans: list[tuple[list[str], float]] = []
         caught_msg = False
@@ -573,7 +578,15 @@ class LiveEngine(FishingEngine):
                     last_seen = now
                     known = r.track
                     progress.append((now, 1.0 if r.progress is None else r.progress))
-                    if r.bar_found:
+                    if r.progress is not None:
+                        fill = r.progress
+                    was_done = finish.done
+                    if finish.update(r.progress):
+                        # All but caught: stop pressing and let the reel close by itself.
+                        self.input.mouse_up()
+                        if not was_done:
+                            log.debug("Progress is full, letting go until the reel closes")
+                    elif r.bar_found:
                         frames += 1
                         inside += r.fish_inside
                         if smart:
@@ -582,7 +595,8 @@ class LiveEngine(FishingEngine):
                                               (r.bar_right - r.track.left) / tw)
                         else:
                             held = pwm.step(ctl.update(r.error(), r.bar_width, now - last_t, r.bar_center))
-                        self.input.set_held(held)
+                        # held means "push the bar right"; on a reversed rod that is a release.
+                        self.input.set_held(held != (flip_at is not None and fill >= flip_at))
                         watcher.update(now, r.fish_x, r.bar_left, r.bar_right, held, r.track.left, r.track.right)
                         if watcher.kind and not kind_applied:
                             kind_applied = True
