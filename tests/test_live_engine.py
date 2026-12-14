@@ -16,6 +16,11 @@ def frame(kind):
         fg.reel(img, 851, 960, progress=1.0)
     elif kind == "reel_lost":
         fg.reel(img, 851, 1250, progress=0.1)
+    elif kind == "caught_msg":
+        fg.catch_message(img)
+    elif kind == "reel_quick":
+        fg.reel(img, 851, 960, progress=0.05)
+        fg.catch_message(img)
     elif kind.startswith("bar"):
         fg.power_bar(img, float(kind[3:]))
     return img
@@ -126,7 +131,7 @@ def test_full_catch(monkeypatch):
 
 
 def test_rod_that_skips_shaking_and_a_fish_that_escapes(monkeypatch):
-    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel"), (1.5, "reel_lost")])
+    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel"), (1.5, "reel_lost")], seconds=4.5)
     assert catches and not catches[0].ok and catches[0].reason == "fish escaped"
     assert MacroState.SHAKING not in states
     assert not [e for e in eng.input.events if e[0] == "click"]
@@ -209,3 +214,23 @@ def test_reel_is_watched_and_learned_from(monkeypatch, tmp_path):
     assert seen["caught"] and seen["rep"].frames > 10
     assert catches[0].kind == "calm" and catches[0].mistakes == {"overshoot": 0, "too slow": 0}
     assert seen["rep"].bar_frac > 0.2
+
+
+def test_instant_catch_while_waiting_counts_as_caught(monkeypatch):
+    # No reel at all: the catch message just shows up while waiting for a bite.
+    _eng, catches, _ = run_engine(monkeypatch, [(0.8, "none"), (2.0, "caught_msg")], seconds=3)
+    assert catches and catches[0].ok
+
+
+def test_reel_that_ends_in_a_blink_with_the_catch_message_is_caught(monkeypatch):
+    # The reel shows for a moment with almost no progress, then "You just caught a ..." appears.
+    _eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (0.5, "reel_quick"), (3.0, "caught_msg")],
+                                  seconds=4)
+    assert catches and catches[0].ok
+
+
+def test_smart_controller_is_the_default_and_plays_the_reel(monkeypatch):
+    prof = dict(PROFILE, reel=dict(PROFILE["reel"], controller="smart"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    _eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.2, "reel"), (1.6, "reel_done")])
+    assert catches and catches[0].ok

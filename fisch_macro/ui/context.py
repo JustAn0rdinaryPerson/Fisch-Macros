@@ -87,6 +87,12 @@ class AppContext(QObject):
         from fisch_macro.core.tuning import combo_key
         return self.learning.peek(self.store.active_profile, combo_key(self.store.profile_values()))
 
+    def save_bar_scan(self, colors: list[str], frac: float) -> None:
+        """A reel bar scan from Freeze screen, kept with what was learned for this profile's rod."""
+        from fisch_macro.core.tuning import RodTuner
+        RodTuner(self.learning, self.store.active_profile, self.store.profile_values()).save_bar_scan(colors, frac)
+        self.learned_changed.emit()
+
     def calibrate(self) -> None:
         """Starts a calibration run: a short session that measures colors and learns fast."""
         if self.controller.running:

@@ -35,6 +35,7 @@ TRACK_DARK_BRIGHT = 105   # second try for bright scenes (snow): the see-through
 TRACK_K = 0.28        # the track shows the scene behind it at about this brightness
 TRACK_K_MIN, TRACK_K_MAX = 0.15, 0.45
 BAR_MIN_WIDTH = 40
+HINT_TOLERANCE = 28     # how close a pixel must be to a scanned bar color
 
 
 def hex_to_bgr(color: str) -> tuple[int, int, int]:
@@ -315,7 +316,8 @@ def find_fish(img: np.ndarray, track: Track, color: str, tolerance: int, scale: 
     return track.left + (a + z) / 2
 
 
-def find_bar(img: np.ndarray, track: Track, scale: float = 1.0) -> tuple[int, int] | None:
+def find_bar(img: np.ndarray, track: Track, scale: float = 1.0,
+             hint: list[str] | None = None) -> tuple[int, int] | None:
     """(left, right) of your bar, whatever its color or style.
 
     The track is see-through: each column of it is the scene just above or below it, darkened by
@@ -355,6 +357,12 @@ def find_bar(img: np.ndarray, track: Track, scale: float = 1.0) -> tuple[int, in
     tol = 14 + 0.12 * expected.max(axis=1) + unsure
     # Over a darkish scene the track is near-black, so anything clearly lit on it is the bar too.
     bar = (res > tol) | ((col.max(axis=1) >= DARK) & (expected.max(axis=1) < DARK - 25))
+    if hint:
+        # This rod's bar colors, from a scan: columns mostly in those colors are bar too.
+        near = np.zeros(band.shape[:2], bool)
+        for c in hint:
+            near |= np.abs(band - np.array(hex_to_bgr(c), np.float32)).max(axis=2) <= HINT_TOLERANCE
+        bar |= near.mean(axis=0) >= 0.5
     runs = [r for r in _runs(bar, max_gap=int(6 * scale)) if r[1] - r[0] >= BAR_MIN_WIDTH * scale]
     if runs:
         a, z = max(runs, key=lambda r: r[1] - r[0])
@@ -447,7 +455,7 @@ class ReelReading:
 
 
 def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1.0,
-              known: Track | None = None) -> ReelReading | None:
+              known: Track | None = None, bar_hint: list[str] | None = None) -> ReelReading | None:
     """The reel minigame (track and fish line), or None if it is not on screen.
     Pass the track from the previous reading as `known` while a reel is under way."""
     track = find_track(img, scale, known)
@@ -456,7 +464,7 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
     fish = find_fish(img, track, fish_color, tolerance, scale)
     if fish is None:
         return None
-    bar = find_bar(img, track, scale)
+    bar = find_bar(img, track, scale, bar_hint)
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
                        find_progress(img, track, scale))
 
@@ -598,3 +606,79 @@ def read_image_file(path: str, max_bytes: int = 40_000_000) -> np.ndarray:
     if img is None:
         raise ValueError("That file is not a PNG or JPG image.")
     return img
+
+
+# ------------------------------------------------------------- catch message
+CATCH_NAME_HUE = (100, 130)      # OpenCV hue of the fish name in "You just caught a <name>" (blue)
+
+
+def find_catch_message(img: np.ndarray, scale: float = 1.0) -> bool:
+    """True when "You just caught a <fish>" is on screen: a line of white writing with the fish's
+    name in blue, under the middle of the screen. It only shows for a catch, never for a fish that
+    got away, so it settles caught or lost even when the reel ends in a blink."""
+    h, w = img.shape[:2]
+    y0, y1 = int(h * 0.70), int(h * 0.90)
+    x0, x1 = int(w * 0.22), int(w * 0.78)
+    part = np.ascontiguousarray(img[y0:y1, x0:x1, :3])
+    if part.size == 0:
+        return False
+    hsv = cv2.cvtColor(part, cv2.COLOR_BGR2HSV)
+    hue, sat, val = cv2.split(hsv)
+    blue = (hue >= CATCH_NAME_HUE[0]) & (hue <= CATCH_NAME_HUE[1]) & (sat >= 120) & (val >= 150)
+    white = cv2.min(cv2.min(part[:, :, 0], part[:, :, 1]), part[:, :, 2]) >= 205
+    rows = blue.sum(axis=1)
+    need = 40 * scale * scale
+    for a, z in _runs(rows >= 4 * scale, max_gap=int(3 * scale)):
+        if not 8 * scale <= z - a <= 40 * scale:          # one line of writing
+            continue
+        if blue[a:z].sum() < need * 3:
+            continue
+        cols = np.flatnonzero(blue[a:z].any(axis=0))
+        left = int(cols.min())
+        # "You just caught a" in white just left of the name, on the same line.
+        if white[a:z, max(0, left - int(260 * scale)): left].sum() >= need:
+            return True
+    return False
+
+
+def bar_signature(img: np.ndarray, track: Track, bar: tuple[int, int], scale: float = 1.0) -> tuple[list[str], float]:
+    """Scans your reel bar: its main colors (up to 3, as #RRGGBB, most common first) and its
+    width as a share of the track. Saved per rod, so later reels know this bar's look."""
+    th = track.bottom - track.top
+    q = max(1, th // 4)
+    a, z = bar
+    pad = max(2, int(4 * scale))
+    px = img[track.top + q: track.bottom - q, max(track.left, a + pad): min(track.right, z - pad), :3]
+    px = px.reshape(-1, 3).astype(np.float32)
+    if px.shape[0] < 30:
+        return [], 0.0
+    k = 3 if px.shape[0] >= 90 else 1
+    crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0)
+    _c, labels, centers = cv2.kmeans(px, k, None, crit, 2, cv2.KMEANS_PP_CENTERS)
+    counts = np.bincount(labels.ravel(), minlength=k)
+    colors = []
+    for i in np.argsort(counts)[::-1]:
+        if counts[i] < 0.12 * px.shape[0]:
+            continue
+        b, g, r = (int(round(v)) for v in centers[i])
+        colors.append(f"#{r:02X}{g:02X}{b:02X}")
+    return colors, (z - a) / max(1, track.width)
+
+
+def bar_around(img: np.ndarray, track: Track, x: int, tolerance: int = 30) -> tuple[int, int] | None:
+    """Where a bar clicked at column x starts and ends: the stretch of the track around x whose
+    color stays close to the clicked one."""
+    q = max(1, (track.bottom - track.top) // 4)
+    col = np.median(img[track.top + q: track.bottom - q, track.left:track.right, :3].astype(np.float32), axis=0)
+    i = x - track.left
+    if not 0 <= i < col.shape[0]:
+        return None
+    near = np.abs(col - col[i]).max(axis=1) <= tolerance
+    for a, z in _runs(near, max_gap=12):          # the fish line can cross the bar
+        if a <= i < z:
+            break
+    else:
+        return None
+    if z - a < BAR_MIN_WIDTH:
+        return None
+    return track.left + a, track.left + z

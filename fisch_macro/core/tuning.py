@@ -34,6 +34,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from fisch_macro.core.reel import DEFAULT_FALL, DEFAULT_PUSH, PUSH_RANGE, BarModel
+
 log = logging.getLogger("fisch_macro")
 
 VERSION = 1
@@ -50,7 +52,7 @@ SENS_FACTOR = (0.5, 2.0)
 DEAD_FACTOR = (0.5, 2.0)
 PRED_OFFSET = (-0.2, 0.4)
 PAUSE_S = (0.03, 0.2)           # Perfect cast: how long the fill must stop rising before letting go
-RATES = {"slow": 0.03, "normal": 0.06, "fast": 0.12}
+RATES = {"slow": 0.05, "normal": 0.1, "fast": 0.16}
 CALIBRATION_RATE = 0.12
 SUCCESS_EMA = 0.2
 ROLLBACK_DROP = 0.25            # success this much below the best seen: go back to the best values
@@ -221,6 +223,10 @@ class RodState:
     fish: dict = field(default_factory=dict)
     colors: dict = field(default_factory=dict)     # measured during calibration
     bar_frac: float = 0.0
+    push: float = 0.0              # how hard holding pushes this rod's bar right (track widths / s^2)
+    fall: float = 0.0              # how hard letting go pulls it left
+    physics_samples: int = 0
+    bar_colors: list = field(default_factory=list)   # the reel bar's own colors, from a scan
     calibrated_at: float = 0.0
     updated_at: float = 0.0
 
@@ -230,6 +236,8 @@ class RodState:
             "cast": vars(self.cast),
             "fish": {k: vars(v) for k, v in self.fish.items()},
             "colors": self.colors, "bar_frac": self.bar_frac,
+            "push": self.push, "fall": self.fall, "physics_samples": self.physics_samples,
+            "bar_colors": self.bar_colors,
             "calibrated_at": self.calibrated_at, "updated_at": self.updated_at,
         }
 
@@ -248,6 +256,11 @@ class RodState:
         if isinstance(d.get("colors"), dict):
             st.colors = {k: v for k, v in d["colors"].items() if isinstance(k, str) and isinstance(v, str)}
         st.bar_frac = _num(d.get("bar_frac"), 0.0)
+        st.push = _num(d.get("push"), 0.0)
+        st.fall = _num(d.get("fall"), 0.0)
+        st.physics_samples = int(_num(d.get("physics_samples"), 0))
+        if isinstance(d.get("bar_colors"), list):
+            st.bar_colors = [c for c in d["bar_colors"] if isinstance(c, str) and _is_hex(c)][:3]
         st.calibrated_at = _num(d.get("calibrated_at"), 0.0)
         st.updated_at = _num(d.get("updated_at"), 0.0)
         st.clamp()
@@ -262,6 +275,13 @@ class RodState:
             if not isinstance(t.best, dict):
                 t.best = None
         self.cast.pause_s = _clamp(self.cast.pause_s, *PAUSE_S)
+        for name in ("push", "fall"):
+            v = getattr(self, name)
+            setattr(self, name, _clamp(v, *PUSH_RANGE) if v else 0.0)
+
+
+def _is_hex(c: str) -> bool:
+    return len(c) == 7 and c[0] == "#" and all(ch in "0123456789abcdefABCDEF" for ch in c[1:])
 
 
 def _num(v, default: float) -> float:
@@ -426,6 +446,49 @@ class RodTuner:
                 f.speed += (rep.fish_speed - f.speed) / n
                 f.turns += (rep.fish_turns - f.turns) / n
                 f.kinds[rep.kind] = f.kinds.get(rep.kind, 0) + 1
+        self.store.save_soon()
+
+    # -------------------------------------------------------------- bar physics and scan
+    def bar_model(self) -> BarModel:
+        """How this rod's bar moves, as measured on earlier reels (defaults the first time)."""
+        with self.lock:
+            st = self.state
+            if self.mode == "off" or not st.physics_samples:
+                return BarModel()
+            return BarModel(st.push or DEFAULT_PUSH, st.fall or DEFAULT_FALL)
+
+    def learn_physics(self, model: BarModel) -> str:
+        """Keeps what this reel measured about the bar. Measuring is not guessing, so it is kept
+        even when learning is locked; it is only skipped when self-tuning is off."""
+        if self.mode == "off" or model.samples < 2:
+            return ""
+        with self.lock:
+            st = self.state
+            if not st.physics_samples:
+                st.push, st.fall = model.push, model.fall
+            else:
+                w = min(0.5, model.samples / (model.samples + st.physics_samples))
+                st.push += (model.push - st.push) * w
+                st.fall += (model.fall - st.fall) * w
+            st.physics_samples = min(10_000, st.physics_samples + model.samples)
+            st.clamp()
+            st.updated_at = time.time()
+            note = f"Bar measured: holding pushes {st.push:.2f}, letting go pulls {st.fall:.2f}"
+        self.store.save_soon()
+        return note
+
+    def bar_colors(self) -> list[str]:
+        with self.lock:
+            return list(self.state.bar_colors)
+
+    def save_bar_scan(self, colors: list[str], bar_frac: float) -> None:
+        """A scan of this rod's reel bar: its colors and how wide it is."""
+        with self.lock:
+            if colors:
+                self.state.bar_colors = [c for c in colors if _is_hex(c)][:3]
+            if bar_frac > 0:
+                self.state.bar_frac = bar_frac
+            self.state.updated_at = time.time()
         self.store.save_soon()
 
     # -------------------------------------------------------------- calibration

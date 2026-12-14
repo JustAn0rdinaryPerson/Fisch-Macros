@@ -32,6 +32,7 @@ MODES = [
     ("detection.shake_button_color", "Pick shake color", "Click the dark fill of a SHAKE button (not the white text)."),
     ("detection.fish_line_color", "Pick fish line color", "Click the thin dark line that marks the fish."),
     ("casting.perfect_color", "Pick Perfect color", "Click the green of the power bar when it is full."),
+    ("scan_bar", "Scan reel bar", "Click your bar in the reel: its colors and size are saved for this profile's rod."),
 ]
 
 
@@ -219,6 +220,8 @@ class SnapshotTool(QWidget):
         pos = e.position().toPoint()
         if self.mode in ("reel", "region"):
             self._start = self._end = pos
+        elif self.mode == "scan_bar":
+            self._scan_bar(*self._to_img(pos))
         else:
             x, y = self._to_img(pos)
             h, w = self.img.shape[:2]
@@ -228,6 +231,33 @@ class SnapshotTool(QWidget):
                 log.info("Picked %s for %s", color, self.mode.split(".")[-1].replace("_", " "))
                 self._detect()
         self.update()
+
+    def _scan_bar(self, x: int, y: int) -> None:
+        """Saves the clicked reel bar's colors and width for this profile's rod."""
+        reel = self._found[1] if self._found else None
+        if reel is None:
+            self._say("No reel found in this picture. Freeze the screen while reeling.")
+            return
+        tr = reel.track
+        if not (tr.left <= x < tr.right and tr.top - 10 <= y < tr.bottom + 10):
+            self._say("Click on your bar inside the reel.")
+            return
+        bar = (reel.bar_left, reel.bar_right) if reel.bar_found and reel.bar_left <= x < reel.bar_right \
+            else vision.bar_around(self.img, tr, x)
+        if bar is None:
+            self._say("Could not tell where your bar starts and ends there. Click the middle of it.")
+            return
+        colors, frac = vision.bar_signature(self.img, tr, bar)
+        if not colors:
+            self._say("That bar is too small to scan.")
+            return
+        self.ctx.save_bar_scan(colors, frac)
+        self._say(f"Saved this rod's bar: {', '.join(colors)}, {frac * 100:.0f}% of the track.")
+
+    def _say(self, text: str) -> None:
+        self.hint.setText(text)
+        self.hint.adjustSize()
+        log.info("Freeze screen: %s", text)
 
     def mouseMoveEvent(self, e) -> None:
         self._hover = e.position().toPoint()

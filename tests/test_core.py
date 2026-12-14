@@ -32,7 +32,7 @@ def test_suggestions_follow_stats():
     calm = rods.suggest(rods.combine("Abyssal Specter Rod")).values
     wild = rods.suggest(rods.combine("Midas Rod")).values
     assert calm["reel.sensitivity"] < wild["reel.sensitivity"]
-    assert wild["reel.controller"] == "pd"
+    assert wild["reel.controller"] == "smart" and wild["reel.prediction"] > calm["reel.prediction"]
     from fisch_macro.settings import schema
     for path, value in {**fast, **slow, **calm, **wild, **inf}.items():
         assert schema.setting(path).coerce(value) == value, path
