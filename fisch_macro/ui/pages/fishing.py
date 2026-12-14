@@ -158,6 +158,12 @@ class LearningPanel(Card):
             if st.cast.casts:
                 parts.append(f"Perfect casts: {st.cast.perfect} of {st.cast.casts} "
                              f"(lets go after {st.cast.pause_s * 1000:.0f} ms at the top).")
+            if st.physics_samples:
+                parts.append(f"Bar measured on {st.physics_samples} stretches: holding speeds it up by "
+                             f"{st.push:.2f}, letting go by {st.fall:.2f} (track widths per second², "
+                             "used by the Smart controller).")
+            if st.bar_colors:
+                parts.append("Reel bar scanned: colors " + ", ".join(st.bar_colors) + ".")
             if st.bar_frac:
                 expected = rods.bar_fraction(self.ctx.rod_combo().control)
                 text = f"Reel bar measured at {st.bar_frac * 100:.0f}% of the track"

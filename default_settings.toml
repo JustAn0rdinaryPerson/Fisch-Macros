@@ -268,14 +268,16 @@ timeout_s = 15
 [profiles.Default.reel]
 # REEL: Keeping your bar on the fish in the reel minigame.
 
-# Controller: How the macro steers your bar to follow the fish. Simple holds
-# when the fish is to the right and releases when it is to the left.
-# Proportional holds longer the farther away the fish is, which is smoother.
-# PD also predicts where the fish is heading and works best on fast, jumpy
-# fish.
-# Default "proportional". Options: "simple" (Simple), "proportional"
-# (Proportional), "pd" (PD (predictive)).
-controller = "proportional"
+# Controller: How the macro steers your bar to follow the fish. Smart measures
+# how your rod's bar speeds up when you hold and falls when you let go, then
+# works out exactly when to hold and when to let go so the bar glides onto the
+# fish and stays centered, without spam clicking. What it measures is kept per
+# profile and rod. Simple holds when the fish is to the right and releases
+# when it is to the left. Proportional holds longer the farther away the fish
+# is. PD also predicts where the fish is heading.
+# Default "smart". Options: "smart" (Smart (learns your rod)), "simple"
+# (Simple), "proportional" (Proportional), "pd" (PD (predictive)).
+controller = "smart"
 
 # Sensitivity: How strongly the bar reacts when the fish moves. Raise it if
 # your bar falls behind the fish. Lower it if the bar overshoots and wobbles.
@@ -320,12 +322,14 @@ timeout_s = 45
 # changing), "off" (Off).
 mode = "learn"
 
-# Learning speed: How big each self-tuning step is. Slow changes a setting by
-# about 3% after a mistake, Normal about 6% and Fast about 12%. Faster dials a
-# rod in sooner but can swing back and forth more. Calibration always uses the
-# fast speed. A lost fish counts double.
-# Default "normal". Options: "slow" (Slow), "normal" (Normal), "fast" (Fast).
-speed = "normal"
+# Learning speed: How big each self-tuning step is after a reel. After every
+# reel the macro adjusts itself against the mistake it made most (overshooting
+# the fish or being too slow): Slow by about 5%, Normal about 10%, Fast about
+# 16%. A lost fish counts double, and if catches drop it goes back to the best
+# values it had, so Fast still stays steady. How your rod's bar moves is
+# measured on every reel whatever this is set to.
+# Default "fast". Options: "slow" (Slow), "normal" (Normal), "fast" (Fast).
+speed = "fast"
 
 # Read fish names: Reads the fish's name and weight from the catch message
 # after each catch. Uses the text reader built into Windows 10 and 11, on your

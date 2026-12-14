@@ -24,7 +24,8 @@ from fisch_macro import paths
 from fisch_macro.core import catchinfo, vision, win32
 from fisch_macro.core.capture import Grabber, watch_region
 from fisch_macro.core.engine import FishingEngine
-from fisch_macro.core.reel import Pwm, ReelController
+from fisch_macro.core.minigame import MinigameTracker
+from fisch_macro.core.reel import BarModel, Pwm, ReelController, SmartController
 from fisch_macro.core.state import MacroState
 from fisch_macro.core.stats import CatchRecord
 from fisch_macro.core.tuning import ReelReport, ReelWatcher, RodTuner
@@ -57,8 +58,41 @@ PERFECT_PAUSE_S = 0.07       # the fill has stopped rising for this long: it is 
 PERFECT_CHECK_S = 0.5        # after letting go, watch this long for the bar to flash green (a Perfect cast)
 READ_NAME_S = 1.5            # after a catch, try this long to read the fish's name from the catch message
 
+CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing means the game was not ready
+CAST_RETRIES = 2
+CAST_RETRY_WAIT_S = 0.6
+CATCH_LOOK_S = 1.2           # after a reel, look this long for "You just caught a ..."
+SCAN_FRAMES = (12, 24, 36)   # reel frames on which the bar is scanned (colors and width) for this rod
+
+
+def _set_smart(ctl: SmartController, params: dict, track_px: float | None) -> None:
+    """The profile's reel settings in the smart controller's terms: sensitivity sets how close to
+    the fastest safe speed it goes, prediction how far ahead it aims, dead zone how far off center
+    still counts as centered."""
+    ctl.gain = max(0.3, min(1.0, 1.6 * params["sensitivity"]))
+    ctl.lookahead = max(0.0, min(0.6, 0.6 * params["prediction"]))
+    if track_px:
+        ctl._track_px = track_px
+    ctl.dead_zone = params["dead_zone_px"] / max(100.0, getattr(ctl, "_track_px", 778.0))
+
+
+def _agreeing_scan(scans: list[tuple[list[str], float]]) -> tuple[list[str], float] | None:
+    """A bar scan two of three looks agree on (same main color, same width), else None."""
+    good = [s for s in scans if s[0] and s[1] > 0]
+    for i, (cols, frac) in enumerate(good):
+        for cols2, frac2 in good[i + 1:]:
+            a, b = vision.hex_to_bgr(cols[0]), vision.hex_to_bgr(cols2[0])
+            if max(abs(x - y) for x, y in zip(a, b)) <= 30 and abs(frac - frac2) <= 0.04:
+                return cols, (frac + frac2) / 2
+    return None
+
+
 class _Stopped(Exception):
     """The session was stopped."""
+
+
+class _InstantCatch(Exception):
+    """The catch message showed up before any reel: the fish was caught straight away."""
 
 
 class _Interrupted(Exception):
@@ -80,6 +114,8 @@ class LiveEngine(FishingEngine):
         self._focus_reported = False
         self.tuner: RodTuner | None = None     # learned values for this profile and rod (set before start)
         self._reader: catchinfo.Reader | None = None
+        self.tracker = MinigameTracker()
+        self._ended_at = 0.0
 
     # ------------------------------------------------------------ controls
     def start(self) -> None:
@@ -200,6 +236,19 @@ class LiveEngine(FishingEngine):
                 d.get("fish_line_color", "#454958"))
 
     def _cycle(self, grabber: Grabber, first: bool) -> None:
+        try:
+            self._cycle_once(grabber, first)
+        except _InstantCatch:
+            log.info("Instant catch: the fish was caught without a reel")
+            self._ended_at = time.monotonic()
+            self._finish(True, "", 0.0, 0.0)
+
+    def _watch(self, img, scale: float) -> None:
+        """While waiting or shaking: a fresh catch message means an instant catch."""
+        if self.tracker.instant_catch(img, scale):
+            raise _InstantCatch
+
+    def _cycle_once(self, grabber: Grabber, first: bool) -> None:
         tol, shake_color, fish_color = self._colors()
 
         # If a reel is already on screen (for example after a resume), pick it up there.
@@ -212,9 +261,13 @@ class LiveEngine(FishingEngine):
         # ---- cast
         self._go(MacroState.CASTING)
         if not first:
-            self._sleep(self._jitter(self._p("casting", "delay_before_ms", 800)) / 1000)
+            # Part of the wait already went by watching for the catch message.
+            wait = self._jitter(self._p("casting", "delay_before_ms", 800)) / 1000
+            self._sleep(max(0.0, wait - (time.monotonic() - self._ended_at)))
         self._check()
+        self.tracker.set_phase("casting")
         self._cast(grabber)
+        self.tracker.set_phase("waiting")
         self.activity.emit()
 
         if self._p("shake", "mode", "click") == "navigation":
@@ -239,6 +292,8 @@ class LiveEngine(FishingEngine):
             self._check()
             img, region, scale = self._frame(grabber)
             reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+            if not reel:
+                self._watch(img, scale)
             if reel:
                 log.info("Bite, straight to reeling (no shake needed)")
                 self.activity.emit()
@@ -259,7 +314,7 @@ class LiveEngine(FishingEngine):
         # ---- reel
         self._reel(grabber, shake_s, reel, region, scale)
 
-    def _cast(self, grabber: Grabber) -> None:
+    def _cast(self, grabber: Grabber, attempt: int = 0) -> None:
         mode = self._p("casting", "mode", "perfect")
         hold = self._jitter(self._p("casting", "hold_ms", 900))
         if mode == "quick":
@@ -288,6 +343,8 @@ class LiveEngine(FishingEngine):
                     img, _region, scale = self._frame(grabber)
                     bar = vision.find_power_bar(img, color, tol, scale)
                     if bar is None:
+                        if not seen and time.monotonic() - start >= CAST_BAR_WAIT_S and attempt < CAST_RETRIES:
+                            break       # the game did not start a cast (still busy): let go, try again
                         time.sleep(0.005)
                         continue
                     seen = True
@@ -312,6 +369,11 @@ class LiveEngine(FishingEngine):
         finally:
             self.input.mouse_up()
         held = (time.monotonic() - start) * 1000
+        if mode == "perfect" and not seen and attempt < CAST_RETRIES:
+            log.info("The power bar did not show up (the game was still busy), casting again")
+            self._sleep(CAST_RETRY_WAIT_S)
+            self._cast(grabber, attempt + 1)
+            return
         if mode == "perfect" and not green:
             log.warning("%s in %d ms, so the cast was let go anyway. Use Freeze screen (F10) while "
                         "casting to check the power bar is seen.",
@@ -373,6 +435,7 @@ class LiveEngine(FishingEngine):
                     log.info("Shake done (%d presses)", presses)
                     self.activity.emit()
                     return (now - first_seen if first_seen else 0.0), reel, region, scale
+                self._watch(img, scale)
                 if first_seen is None and vision.find_shake_buttons(img, shake_color, tol, scale):
                     first_seen = now           # only for the stats and the status: Enter goes out anyway
                     self._go(MacroState.SHAKING)
@@ -420,6 +483,7 @@ class LiveEngine(FishingEngine):
                 if reel:
                     log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
                     return time.monotonic() - start, reel, region, scale
+                self._watch(img, scale)
                 buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
                 now = time.monotonic()
                 if buttons:
@@ -465,9 +529,17 @@ class LiveEngine(FishingEngine):
         params = self.tuner.reel_params(None) if self.tuner else {
             "sensitivity": self._p("reel", "sensitivity", 0.5), "prediction": self._p("reel", "prediction", 0.2),
             "dead_zone_px": self._p("reel", "dead_zone_px", 8)}
-        ctl = ReelController(self._p("reel", "controller", "proportional"), params["sensitivity"],
-                             params["prediction"], params["dead_zone_px"], scale)
+        kind = self._p("reel", "controller", "smart")
+        smart = kind == "smart"
+        if smart:
+            ctl = SmartController(self.tuner.bar_model() if self.tuner else BarModel())
+            _set_smart(ctl, params, first.track.width)
+        else:
+            ctl = ReelController(kind, params["sensitivity"], params["prediction"], params["dead_zone_px"], scale)
         pwm = Pwm()
+        hint = self.tuner.bar_colors() if self.tuner else []
+        scans: list[tuple[list[str], float]] = []
+        caught_msg = False
         watcher = ReelWatcher()
         kind_applied = False
         # The track slides up a little as it appears, so leave room above and below it.
@@ -490,7 +562,7 @@ class LiveEngine(FishingEngine):
                     return
                 img = grabber.grab(roi)
                 self._last_frame = img
-                r = vision.find_reel(img, fish_color, tol, scale, known)
+                r = vision.find_reel(img, fish_color, tol, scale, known, hint)
                 if r is None:
                     self.input.mouse_up()
                     if now - last_seen >= REEL_GONE_S:
@@ -502,8 +574,12 @@ class LiveEngine(FishingEngine):
                     if r.bar_found:
                         frames += 1
                         inside += r.fish_inside
-                        amount = ctl.update(r.error(), r.bar_width, now - last_t, r.bar_center)
-                        held = pwm.step(amount)
+                        if smart:
+                            tw = max(1.0, r.track.width)
+                            held = ctl.update(now, (r.fish_x - r.track.left) / tw, (r.bar_left - r.track.left) / tw,
+                                              (r.bar_right - r.track.left) / tw)
+                        else:
+                            held = pwm.step(ctl.update(r.error(), r.bar_width, now - last_t, r.bar_center))
                         self.input.set_held(held)
                         watcher.update(now, r.fish_x, r.bar_left, r.bar_right, held, r.track.left, r.track.right)
                         if watcher.kind and not kind_applied:
@@ -511,6 +587,8 @@ class LiveEngine(FishingEngine):
                             self._use_kind(ctl, watcher.kind, scale)
                         if frames == 5:
                             self._sample_fish(img, r)
+                        if frames in SCAN_FRAMES and self.tuner and (not hint or self.tuner.calibrating):
+                            scans.append(vision.bar_signature(img, r.track, (r.bar_left, r.bar_right), scale))
                     if frames % max(1, fps // 2) == 0:
                         self.activity.emit()
                 last_t = now
@@ -519,6 +597,22 @@ class LiveEngine(FishingEngine):
             self.input.mouse_up()
         reel_s = last_seen - start
         ok, peak = reel_outcome(progress, last_seen)
+        # "You just caught a ..." only shows for a catch: it settles it, also when the reel ended in a blink.
+        caught_msg = False if ok else self._watch_catch_message(grabber, region, scale)
+        if caught_msg:
+            log.info("Caught (the catch message showed, the reel ended at %.0f%%)", peak * 100)
+        ok = ok or caught_msg
+        self.tracker.reel_ended(caught=ok)
+        self._ended_at = time.monotonic()
+        if self.tuner:
+            if smart:
+                note = self.tuner.learn_physics(ctl.model)
+                if note:
+                    log.info("Learning: %s", note)
+            scan = _agreeing_scan(scans)
+            if scan:
+                self.tuner.save_bar_scan(*scan)
+                log.info("Scanned this rod's reel bar: colors %s, %.0f%% of the track", ", ".join(scan[0]), scan[1] * 100)
         log.debug("Progress peaked at %.0f%% near the end; fish inside the bar %d of %d frames",
                   peak * 100, inside, frames)
         report = watcher.report() if watcher.frames else None
@@ -534,11 +628,26 @@ class LiveEngine(FishingEngine):
             self.tuner.record_fish(fish, kg, ok, report)
         self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, report, fish, kg)
 
-    def _use_kind(self, ctl: ReelController, kind: str, scale: float) -> None:
+    def _watch_catch_message(self, grabber: Grabber, region: list[int], scale: float) -> bool:
+        """Looks for the catch message for a moment after a reel ends."""
+        end = time.monotonic() + CATCH_LOOK_S
+        while time.monotonic() < end:
+            self._check()
+            img = grabber.grab(region)
+            if vision.find_catch_message(img, scale):
+                return True
+            self._sleep(0.05)
+        return False
+
+    def _use_kind(self, ctl, kind: str, scale: float) -> None:
         """Switches to the reel values learned for this kind of fish."""
         if not self.tuner:
             return
         p = self.tuner.reel_params(kind)
+        if isinstance(ctl, SmartController):
+            _set_smart(ctl, p, None)
+            log.debug("This looks like a %s fish: gain %.2f, look ahead %.2f s", kind, ctl.gain, ctl.lookahead)
+            return
         ctl.sensitivity, ctl.prediction, ctl.dead_zone = p["sensitivity"], p["prediction"], p["dead_zone_px"] * scale
         log.debug("This looks like a %s fish: sensitivity %.2f, prediction %.2f, dead zone %.0f px",
                   kind, p["sensitivity"], p["prediction"], p["dead_zone_px"])

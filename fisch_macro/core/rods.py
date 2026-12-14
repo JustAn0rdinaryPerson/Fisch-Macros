@@ -194,11 +194,11 @@ def suggest(c: Combined) -> Suggestion:
     values["reel.sensitivity"] = round(round(_clamp(sens, 0.1, 2.0) / 0.05) * 0.05, 2)
 
     jumpy = c.resilience < 0 or bar < BASE_BAR
-    values["reel.controller"] = "pd" if jumpy else "proportional"
+    values["reel.controller"] = "smart"
     values["reel.prediction"] = 0.4 if jumpy else 0.2
     reasons.append(
         f"Control {c.control:+g} gives a bar {round(bar * 100)}% of the track; resilience {_fmt(c.resilience)}%: "
-        f"{'PD controller with more prediction, since the fish is harder to hold' if jumpy else 'proportional controller'}, "
+        f"smart controller{' with more prediction, since the fish is harder to hold' if jumpy else ''}, "
         f"sensitivity {values['reel.sensitivity']}, dead zone {dead} px.")
 
     # Progress speed: how fast the reel fills. Faster fill means a shorter timeout is safe.

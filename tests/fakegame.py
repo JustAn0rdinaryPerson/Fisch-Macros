@@ -108,3 +108,13 @@ def styled_reel(img, style, bar_left=700, bar_w=260, fish_x=None, top=909):
     fx = bar_left + bar_w // 2 + 20 if fish_x is None else fish_x
     cv2.rectangle(img, (fx - 4, top - 14), (fx + 4, top + h + 13), FISH_LINE, -1)
     return img
+
+
+def catch_message(img, name="Christmas Tree Trout"):
+    """ "You just caught a <name> at 2.3kg!" in white with the name in blue, under the middle."""
+    y = 875
+    cv2.putText(img, "You just caught a", (620, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (20, 20, 20), 6)
+    cv2.putText(img, "You just caught a", (620, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (250, 250, 250), 2)
+    cv2.putText(img, name, (900, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (20, 20, 20), 6)
+    cv2.putText(img, name, (900, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (201, 91, 79), 3)
+    return img

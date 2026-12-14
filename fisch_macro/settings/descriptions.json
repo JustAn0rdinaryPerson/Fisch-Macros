@@ -196,10 +196,10 @@
       "intro": "Keeping your bar on the fish in the reel minigame.",
       "settings": [
         {
-          "key": "controller", "name": "Controller", "type": "choice", "default": "proportional",
-          "options": [["simple", "Simple"], ["proportional", "Proportional"], ["pd", "PD (predictive)"]],
+          "key": "controller", "name": "Controller", "type": "choice", "default": "smart",
+          "options": [["smart", "Smart (learns your rod)"], ["simple", "Simple"], ["proportional", "Proportional"], ["pd", "PD (predictive)"]],
           "summary": "How the macro steers your bar to follow the fish.",
-          "details": "Simple holds when the fish is to the right and releases when it is to the left. Proportional holds longer the farther away the fish is, which is smoother. PD also predicts where the fish is heading and works best on fast, jumpy fish."
+          "details": "Smart measures how your rod's bar speeds up when you hold and falls when you let go, then works out exactly when to hold and when to let go so the bar glides onto the fish and stays centered, without spam clicking. What it measures is kept per profile and rod. Simple holds when the fish is to the right and releases when it is to the left. Proportional holds longer the farther away the fish is. PD also predicts where the fish is heading."
         },
         {
           "key": "sensitivity", "name": "Sensitivity", "type": "float", "default": 0.5, "min": 0.1, "max": 2.0, "step": 0.05,
@@ -237,10 +237,10 @@
           "details": "While fishing, the macro notes its mistakes: the bar overshooting the fish, reacting too slowly when the fish darts away, twitching while already on the fish, or a cast that was not Perfect. After each catch it nudges the settings a small step to fix the most common mistake. Calm, fast and jumpy fish each get their own values. Changes always stay within safe limits around your own settings (half to double), and if catches get worse it goes back to the best values it has seen. Learn and use keeps learning. Use, but stop changing keeps what it has learned without changing it further, which is good once the rod is dialed in. Off ignores everything learned and uses your settings exactly. Your settings on this page are never overwritten: the learned values sit on top and can be reset any time."
         },
         {
-          "key": "speed", "name": "Learning speed", "type": "choice", "default": "normal",
+          "key": "speed", "name": "Learning speed", "type": "choice", "default": "fast",
           "options": [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]],
-          "summary": "How big each self-tuning step is.",
-          "details": "Slow changes a setting by about 3% after a mistake, Normal about 6% and Fast about 12%. Faster dials a rod in sooner but can swing back and forth more. Calibration always uses the fast speed. A lost fish counts double."
+          "summary": "How big each self-tuning step is after a reel.",
+          "details": "After every reel the macro adjusts itself against the mistake it made most (overshooting the fish or being too slow): Slow by about 5%, Normal about 10%, Fast about 16%. A lost fish counts double, and if catches drop it goes back to the best values it had, so Fast still stays steady. How your rod's bar moves is measured on every reel whatever this is set to."
         },
         {
           "key": "read_fish_names", "name": "Read fish names", "type": "bool", "default": true,

@@ -62,3 +62,18 @@ def test_freeze_screen_tool(home, qapp):
     tool._set_mode("detection.shake_button_color")
     tool.close()
     pump(qapp, 0.1)
+
+
+def test_scan_reel_bar_from_freeze_screen(home, qapp):
+    import fakegame as fg
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.snapshot import SnapshotTool
+
+    img = fg.styled_reel(fg.scene(), "two_tone")
+    ctx = AppContext()
+    tool = SnapshotTool(ctx, img, (0, 0))
+    tool._set_mode("scan_bar")
+    tool._scan_bar(760, 925)
+    st = ctx.current_tuning()
+    assert st is not None and len(st.bar_colors) == 2 and abs(st.bar_frac - 260 / 778) < 0.02
+    tool.close()
