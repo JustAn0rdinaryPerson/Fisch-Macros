@@ -279,3 +279,28 @@ def test_castbound_track_ignores_a_dark_band_below_and_bars_at_the_ends():
         assert r and (r.track.top, r.track.bottom) == (909, 940)
         assert abs(r.track.left - 572) <= 2 and abs(r.track.right - 1348) <= 2
         assert abs(r.bar_left - bar) <= 6 and abs(r.fish_x - fish) <= 2
+
+
+def _wood_scene():
+    rng = np.random.default_rng(5)
+    img = np.full((1080, 1920, 3), (70, 85, 105), np.uint8)       # a lit wooden dock
+    return cv2.add(img, rng.integers(0, 30, img.shape, dtype=np.uint8))
+
+
+def test_solid_reel_over_a_bright_dock_is_read_whole_with_the_rods_style():
+    # Over a bright scene the frame line does not stand out and the track passes for a see-through
+    # one; the Serenade's style reads it as solid, so the bar comes out right.
+    img = fg.framed_reel(_wood_scene(), 704, 950)
+    r = vision.find_reel(img, "#454958", 25, style="solid")
+    assert r is not None and r.track.solid
+    assert abs(r.fish_x - 950) <= 2
+    assert abs(r.bar_left - 704) <= 6 and abs(r.bar_right - 1214) <= 12
+
+
+def test_a_hand_drawn_reel_area_shorter_than_the_track_grows_to_the_whole_track():
+    img = fg.framed_reel(_night_scene(), 704, 1290)                 # the fish far to the right
+    narrow = vision.Track(905, 946, 618, 1124)                      # a Reel bar area drawn too short
+    r = vision.find_reel(img, "#454958", 25, known=narrow, style="solid")
+    assert r is not None
+    assert abs(r.track.left - 570) <= 4 and abs(r.track.right - 1350) <= 4
+    assert abs(r.fish_x - 1290) <= 2
