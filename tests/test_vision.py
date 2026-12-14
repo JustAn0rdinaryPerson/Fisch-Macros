@@ -267,3 +267,15 @@ def test_castbound_reel_ignores_decorations():
     img = fg.scene()
     fg.reel(img, 851, 960)
     assert vision.find_reel(img, "#454958", 25, style="castbound") is None   # no sword: not Castbound
+
+
+def test_castbound_track_ignores_a_dark_band_below_and_bars_at_the_ends():
+    # Live, the usual track finder locked onto a dark band under the reel (the hotbar).
+    for bar, fish in ((572, 700), (943, 1200), (700, 950)):
+        img = fg.castbound_scene()
+        img[1010:1038, 730:1190] = (20, 18, 22)
+        fg.castbound_reel(img, bar, fish, progress=0.3)
+        r = vision.find_reel(img, "#454958", 25, style="castbound")
+        assert r and (r.track.top, r.track.bottom) == (909, 940)
+        assert abs(r.track.left - 572) <= 2 and abs(r.track.right - 1348) <= 2
+        assert abs(r.bar_left - bar) <= 6 and abs(r.fish_x - fish) <= 2
