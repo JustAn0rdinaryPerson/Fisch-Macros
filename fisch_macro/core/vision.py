@@ -656,11 +656,13 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
     Pass the track from the previous reading as `known` while a reel is under way.
     style: "castbound" for the Castbound rod's reel (a sword for the fish, a rainbow bar), "solid"
     for a rod known to draw a solid track (Astraeus Serenade)."""
+    if style == "castbound":
+        # Castbound has its own track finder: the usual one can lock onto the hotbar (it did live).
+        track = find_castbound_track(img, scale, known)
+        return find_castbound(img, track, scale) if track else None
     tracks = _track_candidates(img, scale, known)
     if not tracks:
         return None
-    if style == "castbound":
-        return find_castbound(img, tracks[0], scale)
     if style == "solid":
         # A rod known to draw a solid track: read every candidate that way, whatever the scene.
         solid_tracks: list[Track] = []
@@ -704,6 +706,58 @@ def _sword(hsv: np.ndarray) -> np.ndarray:
     return (h >= 118) & (h <= 142) & (s >= 150) & (v >= 80)
 
 
+def _castbound_plain(hsv: np.ndarray) -> np.ndarray:
+    """The track's own purple-grey. It is a little see-through, so it shifts with the scene."""
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    return (h >= 135) & (h <= 165) & (s >= 40) & (s <= 135) & (v >= 55) & (v <= 135)
+
+
+CASTBOUND_TRACK_W = 776   # px at 1920x1080
+
+
+def find_castbound_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) -> Track | None:
+    """Castbound's track: a band of purple-grey rows in the lower middle of the screen. The usual
+    track finder looks for a dark band and can lock onto the hotbar instead (it did live).
+    With `known` (the track found earlier, in this picture's coordinates) it looks around it."""
+    h, w = img.shape[:2]
+    if known is not None:
+        pad = int(0.1 * CASTBOUND_TRACK_W * scale)
+        y0, y1 = 0, h
+        x0, x1 = max(0, known.left - pad), min(w, known.right + pad)
+    else:
+        y0, y1 = int(h * 0.70), int(h * 0.96)
+        x0, x1 = int(w * 0.25), int(w * 0.75)
+    plain = _castbound_plain(_hsv(img[y0:y1, x0:x1]))
+    frac = plain.mean(axis=1)
+    good = frac >= 0.22
+    best = None
+    for a, b in _runs(good, max_gap=max(1, int(2 * scale))):
+        if not 18 * scale <= b - a <= 46 * scale:
+            continue
+        score = float(frac[a:b].mean())
+        if best is None or score > best[0]:
+            best = (score, a, b)
+    if best is None:
+        return None
+    _, a, b = best
+    cols = plain[a:b].mean(axis=0) >= 0.5
+    expected = CASTBOUND_TRACK_W * scale
+    runs = _runs(cols, max_gap=int(0.62 * expected))
+    if not runs:
+        return None
+    left, right = max(runs, key=lambda r: r[1] - r[0])
+    if right - left < 0.45 * expected or right - left > 1.15 * expected:
+        return None
+    if right - left < 0.95 * expected:
+        # Your bar covers one end: the track is centered in the screen, so mirror the other end.
+        mid = (x1 - x0) / 2
+        if abs(left - (mid - expected / 2)) > abs(right - (mid + expected / 2)):
+            left = int(right - expected)
+        else:
+            right = int(left + expected)
+    return Track(y0 + a, y0 + b, x0 + max(0, left), x0 + min(x1 - x0, right))
+
+
 def find_castbound_fish(img: np.ndarray, track: Track, scale: float = 1.0) -> float | None:
     """x of the sword's middle: violet columns inside the track that carry on above it."""
     y0, y1 = _castbound_rows(track, scale)
@@ -724,8 +778,7 @@ def find_castbound_bar(img: np.ndarray, track: Track, scale: float = 1.0) -> tup
     is skipped over, it can sit on top of the bar)."""
     y0, y1 = _castbound_rows(track, scale)
     hsv = _hsv(img[y0:y1, track.left:track.right])
-    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    plain = (h >= 135) & (h <= 165) & (s >= 40) & (s <= 135) & (v >= 55) & (v <= 130)
+    plain = _castbound_plain(hsv)
     sword = _sword(hsv).mean(axis=0) >= 0.3
     other = (~plain).mean(axis=0) >= 0.6
     # The sword counts as bar only where it is drawn over the bar (bar on both sides of it).
