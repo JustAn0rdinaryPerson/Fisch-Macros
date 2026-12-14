@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 from fisch_macro.ui.pages.base import Page
 from fisch_macro.ui import icons
 from fisch_macro.ui.widgets import (
-    BarChart, Card, GlowProgress, IconBadge, LineChart, RingGauge, SpikeBars, label,
+    BarChart, Card, GlowProgress, IconBadge, LineChart, RingGauge, SpikeBars, connect_alive, label,
 )
 
 
@@ -189,10 +189,11 @@ class DashboardPage(Page):
         self._wide = None
         self._layout_for(1100)
         ctx.controller.stats_changed.connect(self.refresh)
-        ctx.controller.tick.connect(lambda _s: self.refresh(tick=True))
-        ctx.controller.running_changed.connect(lambda _r: self._sync_badge())
+        connect_alive(ctx.controller.tick, self, lambda _s: self.refresh(tick=True))
+        connect_alive(ctx.controller.running_changed, self, lambda _r: self._sync_badge())
         ctx.controller.stats_changed.connect(self._sync_badge)
-        ctx.setting_changed.connect(lambda path, _v: path == "safety.stop_after_catches" and self.refresh())
+        connect_alive(ctx.setting_changed, self,
+                      lambda path, _v: path == "safety.stop_after_catches" and self.refresh())
         self._sync_badge()
         self.refresh()
 

@@ -15,6 +15,14 @@ from typing import Any
 from fisch_macro.paths import resource_dir
 
 HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
+IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
+
+
+def is_network_path(path: str) -> bool:
+    """True for \\\\server\\share paths and URLs. Opening those would make Windows connect to another computer
+    (and send it your sign-in hash), so the app only reads pictures stored on this PC."""
+    p = path.strip().replace("/", "\\")
+    return p.startswith("\\\\") or "://" in path
 
 
 @dataclass(frozen=True)
@@ -63,7 +71,7 @@ class Setting:
         if self.type in ("int", "float"):
             text = f"{value:g}" if isinstance(value, float) else str(value)
             return f"{text} {self.unit}".strip()
-        if self.type in ("rod", "enchant", "enchant2", "color", "hotkey"):
+        if self.type in ("rod", "enchant", "enchant2", "color", "hotkey", "image"):
             return f'"{value}"' if value else '"" (none)'
         return str(value)
 
@@ -87,6 +95,8 @@ class Setting:
                 return value
             raise ValueError(f"{self.name} must be one of: {', '.join(v for v, _ in self.options)}")
         if t == "color":
+            if value == "" and self.default == "":
+                return ""   # "use the theme's color"
             if isinstance(value, str) and HEX_COLOR.match(value):
                 return value.upper()
             raise ValueError(f"{self.name} must be a color like \"#4FE3C8\"")
@@ -95,6 +105,15 @@ class Setting:
                     and all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in value)):
                 return [int(v) for v in value]
             raise ValueError(f"{self.name} must be four whole numbers: [x, y, width, height]")
+        if t == "image":
+            if not isinstance(value, str):
+                raise ValueError(f"{self.name} must be a file path in quotes, or \"\" for none")
+            value = value.strip()
+            if value and not value.lower().endswith(IMAGE_TYPES):
+                raise ValueError(f"{self.name} must be a {', '.join(IMAGE_TYPES)} picture")
+            if is_network_path(value):
+                raise ValueError(f"{self.name} must be a picture on this PC, not on a network share")
+            return value
         if t in ("hotkey", "rod", "enchant", "enchant2"):
             if isinstance(value, str):
                 return value.strip()

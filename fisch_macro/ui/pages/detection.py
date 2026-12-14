@@ -9,7 +9,7 @@ from fisch_macro.core import screen, vision
 from fisch_macro.core.screen import capture_region, screen_size
 from fisch_macro.ui.pages.base import Page, SettingsBlock
 from fisch_macro.ui.region_picker import RegionPicker
-from fisch_macro.ui.widgets import label
+from fisch_macro.ui.widgets import connect_alive, label
 
 
 class Preview(QFrame):
@@ -89,7 +89,8 @@ class DetectionPage(Page):
         reel_row.pick_button.clicked.connect(self.freeze)
         self._picker = None
         self._update_screen_info()
-        ctx.setting_changed.connect(lambda path, _v: path.startswith("detection.") and self._update_screen_info())
+        connect_alive(ctx.setting_changed, self,
+                      lambda path, _v: path.startswith("detection.") and self._update_screen_info())
         ctx.values_reloaded.connect(self._update_screen_info)
 
     def pick_region(self) -> None:

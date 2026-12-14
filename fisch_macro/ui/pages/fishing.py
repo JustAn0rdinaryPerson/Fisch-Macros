@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QMessageBox, QPushButton
 
 from fisch_macro.core import rods, tuning
 from fisch_macro.ui.pages.base import Page, SettingsBlock
-from fisch_macro.ui.widgets import Card, label, safe_wiki_link
+from fisch_macro.ui.widgets import Card, connect_alive, label, safe_wiki_link
 
 STAT_ROWS = (
     ("lure_speed", "Lure speed", "%", "How fast fish bite. Anything above 99% does nothing extra."),
@@ -71,7 +71,7 @@ class RodPanel(Card):
         self.body.addLayout(bar)
         self.refresh()
         ctx.values_reloaded.connect(self.refresh)
-        ctx.setting_changed.connect(lambda path, _v: path.startswith("rod.") and self.refresh())
+        connect_alive(ctx.setting_changed, self, lambda path, _v: path.startswith("rod.") and self.refresh())
 
     def refresh(self) -> None:
         c = self.ctx.rod_combo()
@@ -131,8 +131,9 @@ class LearningPanel(Card):
         self.body.addLayout(bar)
         ctx.learned_changed.connect(self.refresh)
         ctx.values_reloaded.connect(self.refresh)
-        ctx.setting_changed.connect(lambda path, _v: path.startswith(("rod.", "reel.", "learning.")) and self.refresh())
-        ctx.controller.running_changed.connect(lambda _r: self.refresh())
+        connect_alive(ctx.setting_changed, self,
+                      lambda path, _v: path.startswith(("rod.", "reel.", "learning.")) and self.refresh())
+        connect_alive(ctx.controller.running_changed, self, lambda _r: self.refresh())
         self.refresh()
 
     def _reset(self) -> None:

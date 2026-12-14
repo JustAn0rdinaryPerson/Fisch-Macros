@@ -5,16 +5,18 @@ import base64
 import json
 import logging
 
+import shiboken6
 from PySide6.QtCore import QByteArray, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QColor, QGuiApplication, QKeySequence, QPalette, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QButtonGroup, QComboBox, QHBoxLayout, QMainWindow, QMenu, QPushButton, QStackedWidget,
+    QApplication, QButtonGroup, QComboBox, QHBoxLayout, QLabel, QMainWindow, QMenu, QPushButton, QStackedWidget,
     QStyleFactory, QVBoxLayout, QWidget,
 )
 
 from fisch_macro import APP_NAME, __version__, paths
 from fisch_macro.ui import icons, theme
 from fisch_macro.ui.compact import CompactView
+from fisch_macro.ui import decor
 from fisch_macro.ui.decor import BrandMark, GlassPanel, SeaBackground
 from fisch_macro.ui.pages.dashboard import DashboardPage
 from fisch_macro.ui.pages.detection import DetectionPage
@@ -22,7 +24,7 @@ from fisch_macro.ui.pages.fishing import FishingPage
 from fisch_macro.ui.pages.history import HistoryPage
 from fisch_macro.ui.pages.info import AboutPage, ModulesPage, general_page, hotkeys_page, safety_page
 from fisch_macro.ui.pages.profiles import ProfilesPage
-from fisch_macro.ui.widgets import StateChip, label, repolish
+from fisch_macro.ui.widgets import StateChip, connect_alive, label, repolish
 
 log = logging.getLogger("fisch_macro")
 
@@ -101,12 +103,12 @@ class TopBar(GlassPanel):
         lay.addWidget(self.mode, 0, Qt.AlignVCenter)
 
         c.running_changed.connect(self._running)
-        c.paused_changed.connect(lambda p: self.pause.setText("Resume" if p else "Pause"))
+        connect_alive(c.paused_changed, self, lambda p: self.pause.setText("Resume" if p else "Pause"))
         c.state_changed.connect(self.chip.set_state)
-        c.tick.connect(lambda s: self.timer.setText(fmt_clock(s)))
+        connect_alive(c.tick, self, lambda s: self.timer.setText(fmt_clock(s)))
         ctx.profiles_changed.connect(self.refresh_profiles)
         ctx.values_reloaded.connect(self.refresh_rod)
-        ctx.setting_changed.connect(lambda p, _v: p.startswith("rod.") and self.refresh_rod())
+        connect_alive(ctx.setting_changed, self, lambda p, _v: p.startswith("rod.") and self.refresh_rod())
         self._running(c.running)
         self.chip.set_state(c.state)
         self.timer.setText(fmt_clock(c.stats.elapsed()))
@@ -215,7 +217,7 @@ class Sidebar(GlassPanel):
         lay.addWidget(self.estop_card)
         self.set_rail(False)
         self.refresh_estop()
-        ctx.setting_changed.connect(lambda p, _v: p == "hotkeys.emergency_stop" and self.refresh_estop())
+        connect_alive(ctx.setting_changed, self, lambda p, _v: p == "hotkeys.emergency_stop" and self.refresh_estop())
 
     def refresh_estop(self) -> None:
         key = self.ctx.get("hotkeys.emergency_stop") or "none"
@@ -297,6 +299,7 @@ class MainWindow(QMainWindow):
         self._mode = None
         self._temp_compact_from: str | None = None
         self._windowed_geo: QByteArray | None = None
+        self._rebuilding = False
         geo = self._state.get("windowed_geometry")
         if geo and ctx.get("window.remember_geometry"):
             self._windowed_geo = QByteArray(base64.b64decode(geo))
@@ -328,7 +331,30 @@ class MainWindow(QMainWindow):
         self._snapshot = open_snapshot(self.ctx)
 
     # --------------------------------------------------------------- build
+    LOOK_SETTINGS = {"appearance.glass_style": "style", "appearance.glass_blur": "blur",
+                     "appearance.glass_opacity": "opacity", "appearance.background_dim": "dim",
+                     "appearance.background_image": "image"}
+
+    def _sync_look(self) -> bool:
+        """Copies the Look and feel settings to the painter; True if anything changed."""
+        changed = False
+        for path, key in self.LOOK_SETTINGS.items():
+            value = self.ctx.get(path)
+            if decor.LOOK[key] != value:
+                decor.LOOK[key] = value
+                changed = True
+                if key == "image":
+                    decor.forget_image()
+        return changed
+
+    def _refresh_backgrounds(self) -> None:
+        if self._rebuilding:
+            return
+        self.full.sea.refresh()
+        self.compact.sea.refresh()
+
     def _build(self) -> None:
+        self._sync_look()
         pal = self.ctx.palette
         app = QGuiApplication.instance()
         theme.OUTLINE["on"] = bool(self.ctx.get("general.text_outline"))
@@ -351,11 +377,31 @@ class MainWindow(QMainWindow):
         self._animate(not self.ctx.controller.running)
 
     def _rebuild(self) -> None:
-        page = self.full.pages.currentIndex()
-        old = self.stack
+        """Rebuilds the UI in the new theme.
+
+        The old UI is removed first and the new one is built on the next event loop turn, once the
+        old widgets are really gone: restyling the app while both exist takes several times longer.
+        A still picture of the old UI fills the window for that moment so nothing flickers.
+        """
+        if self._rebuilding:
+            return
+        self._rebuilding = True
+        self._rebuild_page = self.full.pages.currentIndex()
+        still = QLabel()
+        still.setPixmap(self.stack.grab())
+        still.setScaledContents(True)
+        self._old_stack = self.takeCentralWidget()
+        self._old_stack.hide()
+        self.setCentralWidget(still)
+        QTimer.singleShot(0, self._finish_rebuild)
+
+    def _finish_rebuild(self) -> None:
+        # Safe to delete now: no signal from a widget inside it is still running.
+        shiboken6.delete(self._old_stack)
+        self._old_stack = None
         self._build()
-        old.deleteLater()
-        self.full.show_page(page)
+        self._rebuilding = False
+        self.full.show_page(self._rebuild_page)
         self.full.top.set_mode_label(self._mode or "windowed")
         self.stack.setCurrentIndex(1 if self._mode == "compact" else 0)
 
@@ -377,9 +423,12 @@ class MainWindow(QMainWindow):
             theme.OUTLINE["on"] = bool(value)
             for w in QApplication.allWidgets():
                 w.update()
-        elif path == "general.reduce_decorations":
+        elif path == "general.reduce_decorations" and not self._rebuilding:
             self.full.set_decorations(not value)
             self.compact.set_decorations(not value)
+        elif path in self.LOOK_SETTINGS:
+            if self._sync_look():
+                self._refresh_backgrounds()
         elif path == "window.mode":
             if value != self._mode:
                 self._apply_mode(value)
@@ -389,14 +438,19 @@ class MainWindow(QMainWindow):
             self._bind_local_shortcuts()
 
     def _apply_window_settings(self) -> None:
-        self.full.set_decorations(not self.ctx.get("general.reduce_decorations"))
-        self.compact.set_decorations(not self.ctx.get("general.reduce_decorations"))
+        if self._sync_look():
+            self._refresh_backgrounds()
+        if not self._rebuilding:
+            self.full.set_decorations(not self.ctx.get("general.reduce_decorations"))
+            self.compact.set_decorations(not self.ctx.get("general.reduce_decorations"))
         if self.ctx.get("window.mode") != self._mode:
             self._apply_mode(self.ctx.get("window.mode"))
         if not self.ctx.hotkeys.available:
             self._bind_local_shortcuts()
 
     def _animate(self, on: bool) -> None:
+        if self._rebuilding:
+            return   # _build sets it
         self.full.sea.set_animate(on)
         self.compact.sea.set_animate(on)
 
@@ -444,8 +498,9 @@ class MainWindow(QMainWindow):
         on_top = mode == "compact" or self.ctx.get("general.always_on_top")
         if bool(self.windowFlags() & Qt.WindowStaysOnTopHint) != bool(on_top):
             self.setWindowFlag(Qt.WindowStaysOnTopHint, bool(on_top))
-        self.stack.setCurrentIndex(1 if mode == "compact" else 0)
-        self.full.top.set_mode_label(mode)
+        if not self._rebuilding:
+            self.stack.setCurrentIndex(1 if mode == "compact" else 0)
+            self.full.top.set_mode_label(mode)
         if mode == "fullscreen":
             self.setMinimumSize(380, 520)
             self.showMaximized()
