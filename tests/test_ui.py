@@ -88,3 +88,15 @@ def test_scan_reel_bar_from_freeze_screen(home, qapp):
     st = ctx.current_tuning()
     assert st is not None and len(st.bar_colors) == 2 and abs(st.bar_frac - 260 / 778) < 0.02
     tool.close()
+
+
+def test_old_profiles_move_to_the_smart_controller_once(home, qapp):
+    from fisch_macro.ui.context import AppContext
+
+    ctx = AppContext()
+    ctx.set("reel.controller", "pd")
+    (home / "migrations.json").unlink()
+    ctx2 = AppContext()
+    assert ctx2.get("reel.controller") == "smart"
+    ctx2.set("reel.controller", "pd")            # picked by hand afterwards: stays
+    assert AppContext().get("reel.controller") == "pd"
