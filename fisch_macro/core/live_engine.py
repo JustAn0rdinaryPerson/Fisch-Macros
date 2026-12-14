@@ -21,7 +21,7 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import catchinfo, vision, win32
+from fisch_macro.core import catchinfo, trackview, vision, win32
 from fisch_macro.core.capture import Grabber, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
@@ -104,6 +104,8 @@ class LiveEngine(FishingEngine):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.profile: dict = {}
+        self.view_on = False                    # the Reel tracking window is open: send it reel frames
+        self._view_gate = trackview.Throttle()
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
         self._paused = threading.Event()
@@ -228,6 +230,13 @@ class LiveEngine(FishingEngine):
             return None
         x, y = rr[0] - region[0], rr[1] - region[1]
         return vision.Track(y, y + rr[3], x, x + rr[2])
+
+    def _view(self, img, readings: list, held: list, ended: bool = False) -> None:
+        """Sends a reel frame to the Reel tracking window, if it is open (a few dozen a second)."""
+        if not self.view_on or not (ended or self._view_gate.ready()):
+            return
+        small, rs = trackview.shrink(img, readings) if img is not None else (None, list(readings))
+        self.reel_sample.emit(trackview.ReelSample(time.monotonic(), small, rs, list(held), ended))
 
     def _dual(self) -> bool:
         """Bellona's Waraxe plays two reels at once (left and right mouse button)."""
@@ -629,10 +638,12 @@ class LiveEngine(FishingEngine):
                             scans.append(vision.bar_signature(img, r.track, (r.bar_left, r.bar_right), scale))
                     if frames % max(1, fps // 2) == 0:
                         self.activity.emit()
+                self._view(img, [r], [self.input.mouse_held])
                 last_t = now
                 time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
         finally:
             self.input.mouse_up()
+            self._view(None, [], [], ended=True)
         reel_s = last_seen - start
         ok, peak = reel_outcome(progress, last_seen)
         # "You just caught a ..." only shows for a catch: it settles it, also when the reel ended in a blink.
@@ -733,11 +744,13 @@ class LiveEngine(FishingEngine):
                     tw = max(1.0, r.track.width)
                     presses[i](ctls[i].update(now, (r.fish_x - r.track.left) / tw, (r.bar_left - r.track.left) / tw,
                                               (r.bar_right - r.track.left) / tw))
+                self._view(img, list(readings), [self.input.mouse_held, self.input.right_held])
                 if frames and frames % max(1, fps // 2) == 0:
                     self.activity.emit()
                 time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
         finally:
             self.input.release_all()
+            self._view(None, [], [], ended=True)
         reel_s = last_seen - start
         sides = [reel_outcome(progress[i], seen[i]) if seen[i] else (False, 0.0) for i in range(2)]
         ok = sides[0][0] and sides[1][0]

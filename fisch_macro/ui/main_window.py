@@ -311,9 +311,10 @@ class MainWindow(QMainWindow):
         ctx.actions.update({
             "start_stop": ctx.controller.toggle, "pause": ctx.controller.toggle_pause,
             "emergency_stop": ctx.controller.emergency_stop, "cycle_window": self.cycle_mode,
-            "snapshot": self.freeze_screen,
+            "snapshot": self.freeze_screen, "reel_view": self.toggle_reel_view,
         })
         self._snapshot = None
+        self._reel_view = None
         self._local_shortcuts: list[QShortcut] = []
         problems = ctx.register_hotkeys()
         if not ctx.hotkeys.available:
@@ -329,6 +330,19 @@ class MainWindow(QMainWindow):
             except RuntimeError:
                 pass
         self._snapshot = open_snapshot(self.ctx)
+
+    def toggle_reel_view(self) -> None:
+        """Opens the Reel tracking window, or closes it if it is open."""
+        from fisch_macro.ui.reel_view import open_reel_view
+        if self._reel_view is not None:
+            try:
+                if self._reel_view.isVisible():
+                    self._reel_view.close()
+                    self._reel_view = None
+                    return
+            except RuntimeError:
+                self._reel_view = None
+        self._reel_view = open_reel_view(self.ctx.controller, self._reel_view)
 
     # --------------------------------------------------------------- build
     LOOK_SETTINGS = {"appearance.glass_style": "style", "appearance.glass_blur": "blur",

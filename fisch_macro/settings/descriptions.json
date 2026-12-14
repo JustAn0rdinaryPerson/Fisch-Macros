@@ -456,6 +456,11 @@
           "key": "snapshot", "name": "Freeze screen", "type": "hotkey", "default": "F10",
           "summary": "Freezes a picture of your screen so you can outline the reel bar and pick colors.",
           "details": "Press it while the reel minigame, a shake button or the green power bar is showing. On the frozen picture you can drag a box around the reel bar, and use the eyedropper to pick the shake button, fish line or Perfect cast color. Nothing is clicked in the game."
+        },
+        {
+          "key": "reel_view", "name": "Reel tracking", "type": "hotkey", "default": "F4",
+          "summary": "Opens or closes a live window that shows how well the macro tracks your bar and the fish.",
+          "details": "During each reel it shows the picture the macro reads with your bar, the fish and the track drawn on top, a graph of the last few seconds, and how often the fish stays inside your bar. Screen captures leave the window out, so it never confuses the macro, even on top of the game."
         }
       ]
     }

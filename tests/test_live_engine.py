@@ -310,3 +310,24 @@ def test_bellona_waraxe_plays_both_reels(monkeypatch):
 def test_other_rods_never_use_the_right_button(monkeypatch):
     eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel_chase"), (1.4, "reel_done")], seconds=4)
     assert catches and not eng.input.right_downs
+
+
+def test_reel_frames_go_to_the_tracking_window_only_while_it_is_open(monkeypatch):
+    samples = []
+    orig = live_engine.LiveEngine.configure
+
+    def configure(self, profile):
+        self.reel_sample.connect(samples.append)
+        orig(self, profile)
+    monkeypatch.setattr(live_engine.LiveEngine, "configure", configure)
+    run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel_chase"), (1.4, "reel_done")], seconds=4)
+    assert samples == []                                  # closed: nothing sent
+
+    def configure_on(self, profile):
+        self.view_on = True
+        configure(self, profile)
+    monkeypatch.setattr(live_engine.LiveEngine, "configure", configure_on)
+    run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel_chase"), (1.4, "reel_done")], seconds=4)
+    frames = [s for s in samples if not s.ended]
+    assert 5 <= len(frames) <= 40 and samples[-1].ended  # throttled, then a "reel over"
+    assert frames[0].image.shape[1] <= 960 and frames[0].readings[0] is not None

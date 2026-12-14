@@ -32,6 +32,7 @@ class FishingEngine(QObject):
     catch_finished = Signal(object)     # CatchRecord
     activity = Signal()                 # something was detected (resets the idle failsafe)
     focus_lost = Signal()               # Roblox stopped being the focused window
+    reel_sample = Signal(object)        # trackview.ReelSample, only while view_on (Reel tracking window)
 
     demo = False
     tuner = None                        # RodTuner with this rod's learned values, or None
@@ -148,6 +149,7 @@ class SessionController(QObject):
     session_ended = Signal(object, str)  # SessionStats, stop reason
     catch_recorded = Signal(object)      # CatchRecord, after the session stats took it
     calibration_ended = Signal(object, bool)   # RodTuner, finished all its catches
+    reel_sample = Signal(object)        # the engine's reel frames, for the Reel tracking window
 
     def __init__(self, engine: FishingEngine, get_profile, parent=None):
         super().__init__(parent)
@@ -163,6 +165,7 @@ class SessionController(QObject):
         self._last_activity = time.time()
         self._next_break_at: float | None = None
         self._break_until: float | None = None
+        self._view_on = False
         self._clock = QTimer(self)
         self._clock.setInterval(1000)
         self._clock.timeout.connect(self._on_tick)
@@ -174,7 +177,7 @@ class SessionController(QObject):
             raise RuntimeError("stop the session before switching engines")
         old = self.engine
         if old is not None:
-            for sig in (old.state_changed, old.catch_finished, old.activity, old.focus_lost):
+            for sig in (old.state_changed, old.catch_finished, old.activity, old.focus_lost, old.reel_sample):
                 try:
                     sig.disconnect()
                 except (RuntimeError, TypeError):
@@ -186,6 +189,14 @@ class SessionController(QObject):
         engine.catch_finished.connect(self._on_catch)
         engine.activity.connect(self._on_activity)
         engine.focus_lost.connect(self._on_focus_lost)
+        engine.reel_sample.connect(self.reel_sample)
+        engine.view_on = self._view_on
+
+    def set_view(self, on: bool) -> None:
+        """The Reel tracking window opened or closed: the engine only sends frames while it is open."""
+        self._view_on = on
+        if self.engine is not None:
+            self.engine.view_on = on
 
     # ------------------------------------------------------------ controls
     def toggle(self) -> None:
