@@ -140,3 +140,21 @@ def catch_message(img, name="Christmas Tree Trout"):
     cv2.putText(img, name, (900, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (20, 20, 20), 6)
     cv2.putText(img, name, (900, y), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (201, 91, 79), 3)
     return img
+
+
+def waraxe_reels(img, left=(196, 600), right=(196, 600), progress=(0.2, 0.2), top=908):
+    """Bellona's Waraxe: two reels side by side (tracks x 142-920 and 1000-1776 at 1920 wide), each with
+    a white bar, a fish line and a progress bar drawn as a fading grey outline with a white fill.
+    left/right: (bar left, fish x) measured from that track's left end."""
+    bottom = top + 31
+    for (bar, fish), fill, t0 in zip((left, right), progress, (142, 1000)):
+        cv2.rectangle(img, (t0, top), (t0 + 777, bottom - 1), (8, 6, 7), -1)
+        cv2.rectangle(img, (t0 + bar, top), (t0 + bar + 386, bottom - 1), WHITE, -1)
+        cv2.rectangle(img, (t0 + fish - 4, top - 14), (t0 + fish + 4, bottom + 13), FISH_LINE, -1)
+        px0, px1, py = t0 + 180, t0 + 598, bottom + 38
+        cv2.rectangle(img, (px0, py), (px1, py + 9), (6, 6, 6), -1)
+        cv2.line(img, (px0, py), (px1, py), (82, 82, 82), 1)
+        cv2.line(img, (px0, py + 9), (px1, py + 9), (82, 82, 82), 1)
+        if fill > 0:
+            cv2.rectangle(img, (px0, py + 1), (px0 + int((px1 - px0) * fill), py + 8), (255, 255, 255), -1)
+    return img
