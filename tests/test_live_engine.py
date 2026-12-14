@@ -28,9 +28,10 @@ def frame(kind):
 
 class FakeGrabber:
     script: list = []
+    started = 0.0                # when the last grabber was made: script times count from here
 
     def __init__(self):
-        self.t0 = time.monotonic()
+        self.t0 = FakeGrabber.started = time.monotonic()
 
     def grab(self, region):
         t = time.monotonic() - self.t0
@@ -159,8 +160,10 @@ def test_perfect_cast_lets_go_when_the_fill_stops_at_the_top(monkeypatch):
     downs = [e for e in eng.input.events if e in ("down", "up")]
     assert downs[:2] == ["down", "up"]
     assert catches and catches[0].ok
-    t_up = eng.input.times[1] - eng.input.times[0]
-    assert 0.35 <= t_up <= 1.2, t_up      # let go during the pause at the top, not after it dropped
+    # The fill reaches the top at 0.3 s and starts dropping at 1.5 s (script time): let go during the
+    # pause in between. Measured on the script's clock, so a slow start of the cast doesn't matter.
+    t_up = eng.input.times[1] - FakeGrabber.started
+    assert 0.3 + live_engine.PERFECT_PAUSE_S <= t_up <= 1.5, t_up
 
 
 def test_quick_cast_is_a_short_click(monkeypatch):
