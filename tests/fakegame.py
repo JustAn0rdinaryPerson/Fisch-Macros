@@ -59,6 +59,28 @@ def dark_reel(img, bar_left, fish_x, bar_w=390, bar_color=(42, 47, 82), top=909)
     return img
 
 
+def framed_reel(img, bar_left, fish_x, bar_w=510, progress=0.15, top=909):
+    """A solid, framed reel like the Astraeus Serenade's (drawn from Gabriel's F10 picture): an
+    opaque dark purple track with thin light lines on top and bottom, a gold-edged purple bar with
+    a soft vertical shading, a capsule fish line, and a pink progress fill inside a thin frame."""
+    left, right, bottom = 570, 1350, top + 32
+    cv2.rectangle(img, (left, top - 1), (right - 1, bottom), (83, 76, 70), -1)        # frame lines
+    cv2.rectangle(img, (left, top), (right - 1, bottom - 1), (40, 24, 30), -1)        # solid track
+    for i, y in enumerate(range(top, bottom)):                                         # shaded bar
+        lift = 13 - abs(i - 15)
+        cv2.line(img, (bar_left, y), (bar_left + bar_w - 1, y), (48 + lift, 25 + lift, 36 + lift), 1)
+    cv2.rectangle(img, (bar_left, top - 7), (bar_left + bar_w - 1, top - 6), (137, 181, 206), -1)
+    cv2.rectangle(img, (bar_left, bottom + 5), (bar_left + bar_w - 1, bottom + 6), (137, 181, 206), -1)
+    cv2.rectangle(img, (fish_x - 5, top - 16), (fish_x + 5, bottom + 15), (200, 200, 220), -1)
+    cv2.rectangle(img, (fish_x - 4, top - 15), (fish_x + 4, bottom + 14), (100, 75, 88), -1)
+    px0, px1, py = 747, 1173, bottom + 29
+    cv2.rectangle(img, (px0, py), (px1 - 1, py + 10), (223, 223, 223), -1)            # frame
+    cv2.rectangle(img, (px0 - 1, py + 1), (px1, py + 9), (45, 25, 32), -1)
+    if progress > 0:
+        cv2.rectangle(img, (px0 - 1, py + 1), (px0 + int((px1 - px0) * progress), py + 9), (239, 109, 167), -1)
+    return img
+
+
 def dark_shake_button(img, cx, cy, r=62):
     cv2.circle(img, (cx, cy), r, (68, 32, 28), -1)
     cv2.circle(img, (cx, cy), r - 6, (240, 240, 240), 1)
