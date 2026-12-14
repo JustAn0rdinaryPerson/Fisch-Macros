@@ -151,8 +151,8 @@ def run_engine(monkeypatch, script, focused=True, seconds=3.0):
 
 
 def test_full_catch(monkeypatch):
-    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (0.6, "shake"), (1.2, "reel"),
-                                                    (1.6, "reel_done")])
+    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (0.9, "shake"), (1.5, "reel"),
+                                                    (1.9, "reel_done")])
     assert catches and catches[0].ok
     assert states[:4] == [MacroState.CASTING, MacroState.WAITING, MacroState.SHAKING, MacroState.REELING]
     clicks = [e for e in eng.input.events if e[0] == "click"]
@@ -181,19 +181,20 @@ def test_shake_timeout_counts_as_failed(monkeypatch):
     assert catches and not catches[0].ok and catches[0].reason == "shake timeout"
 
 
-def test_perfect_cast_lets_go_when_the_fill_stops_at_the_top(monkeypatch):
+def test_perfect_cast_waits_for_the_fill_to_touch_the_green_zone(monkeypatch):
     prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
     monkeypatch.setitem(globals(), "PROFILE", prof)
-    script = [(0.1, "none"), (0.2, "bar0.3"), (0.3, "bar0.6"), (0.4, "bar0.85"), (1.5, "bar0.85"),
-              (2.0, "bar0.4"), (2.4, "none"), (2.8, "reel"), (3.2, "reel_done")]
+    # The fill rests just under the zone (as it does live), drops, climbs again and only then
+    # touches the zone: let go then, not while it rests or drops.
+    script = [(0.1, "none"), (0.2, "bar0.3"), (0.3, "bar0.6"), (0.7, "bar0.85"), (0.9, "bar0.5"),
+              (1.0, "bar0.8"), (1.3, "bar0.99"), (1.6, "bar0.4"), (2.0, "none"), (2.4, "reel"),
+              (2.8, "reel_done")]
     eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
     downs = [e for e in eng.input.events if e in ("down", "up")]
     assert downs[:2] == ["down", "up"]
     assert catches and catches[0].ok
-    # The fill reaches the top at 0.3 s and starts dropping at 1.5 s (script time): let go during the
-    # pause in between. Measured on the script's clock, so a slow start of the cast doesn't matter.
     t_up = eng.input.times[1] - FakeGrabber.started
-    assert 0.3 + live_engine.PERFECT_PAUSE_S <= t_up <= 1.5, t_up
+    assert 1.0 <= t_up <= 1.3, t_up
 
 
 def test_quick_cast_is_a_short_click(monkeypatch):
@@ -216,8 +217,8 @@ def test_navigation_shake_needs_no_circle(monkeypatch):
 
 
 def test_click_shake_falls_back_to_keyboard_when_the_circle_is_lost(monkeypatch):
-    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (0.5, "shake"), (2.6, "none"), (3.0, "reel"),
-                                               (3.4, "reel_done")], seconds=5)
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (0.8, "shake"), (2.9, "none"), (3.3, "reel"),
+                                               (3.7, "reel_done")], seconds=5.5)
     assert catches and catches[0].ok
     keys = [e[1] for e in eng.input.events if e[0] == "key"]
     assert "enter" in keys and keys[0] == "backslash" and keys[-1] == "backslash"

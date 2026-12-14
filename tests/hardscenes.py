@@ -171,3 +171,22 @@ def tinted_reel(img, bar_left=770, bar_w=370, fish_x=958, top=909):
     img[top - 4:top + h, bar_left:bar_left + bar_w] = (246, 180, 222)
     cv2.rectangle(img, (fish_x - 5, top - 22), (fish_x + 5, top + h + 14), (205, 190, 245), -1)
     return img
+
+
+def yarn_reel(img, bar_left=571, bar_w=316, fish_x=1095, progress=0.2, top=908):
+    """A reel like Nico's Yarncaster's: a pale see-through track that lightens the scene, a pastel
+    bar in a light frame that sticks out ~8 px above and below the track, a pink fish line with a
+    round head, and a white progress fill over a pastel gradient (no dark part anywhere)."""
+    left, right, h = 571, 1349, 32
+    roi = img[top:top + h, left:right].astype(np.float32)
+    img[top:top + h, left:right] = (roi * 0.35 + np.array((215, 200, 225)) * 0.65).astype(np.uint8)
+    cv2.rectangle(img, (bar_left, top - 8), (bar_left + bar_w - 1, top + h + 7), (200, 220, 250), -1)
+    for i in range(bar_w - 6):
+        img[top - 5:top + h + 5, bar_left + 3 + i] = (150 + 80 * i // bar_w, 170, 245 - 60 * i // bar_w)
+    cv2.rectangle(img, (fish_x - 3, top - 20), (fish_x + 3, top + h + 14), (140, 120, 245), -1)
+    cv2.circle(img, (fish_x, top - 26), 13, (160, 140, 250), -1)
+    px0, py = 750, top + 70
+    for i in range(420):
+        img[py:py + 9, px0 + i] = (230 - i // 5, 200, 225 - i // 8)
+    img[py:py + 9, px0:px0 + int(420 * progress)] = 255
+    return img
