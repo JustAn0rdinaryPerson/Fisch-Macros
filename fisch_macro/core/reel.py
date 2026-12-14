@@ -73,6 +73,7 @@ class Pwm:
 DEFAULT_PUSH = 2.2      # how fast holding speeds the bar up to the right, track widths per second squared
 DEFAULT_FALL = 2.2      # how fast letting go speeds it up to the left
 PUSH_RANGE = (0.3, 12.0)
+WALL = 0.004           # how close to an end of the track (in track widths) counts as pinned there
 
 
 class BarModel:
@@ -192,7 +193,7 @@ class SmartController:
         """All positions in track widths (0 = left end, 1 = right end). Returns: hold the button?"""
         center = (bar_left + bar_right) / 2
         half = max(0.01, (bar_right - bar_left) / 2)
-        at_wall = bar_left <= 0.004 or bar_right >= 0.996
+        at_wall = bar_left <= WALL or bar_right >= 1 - WALL
         self.model.observe(now, center, self.held, at_wall)
         self._hist.append((now, center, fish))
         if len(self._hist) > 12:
@@ -201,9 +202,17 @@ class SmartController:
         # Where both will be when this press takes effect, and where the fish is heading.
         x = center + v * self.latency
         target = fish + fish_v * (self.latency + self.lookahead)
-        target = min(1 - half, max(half, target))           # the bar cannot go past the ends
-        e = target - x
         dz = self.dead_zone * half
+        # Fish (nearly) at an end of the track: a bar resting against that end covers it, and the end
+        # holds the bar still for free. So lean into the end instead of hovering just off it, which
+        # costs a click every few frames.
+        if target <= half + dz:
+            self.held = False
+            return False
+        if target >= 1 - half - dz:
+            self.held = True
+            return True
+        e = target - x
         if abs(e) <= dz:
             want = 0.0                                      # centered: hover (cancel the drift)
         elif e > 0:
@@ -218,3 +227,45 @@ class SmartController:
         elif v > want + band:
             self.held = False
         return self.held
+
+
+# ------------------------------------------------------------------ rod quirks and the finish
+FINISH_FILL = 0.99       # progress this full counts as caught: stop pressing and let the reel close
+FINISH_FRAMES = 2        # ... once it reads that full this many frames in a row (one misread is not enough)
+NEAR_FULL = 0.9         # an unreadable (solid) bar right after this much fill counts as full
+FLIP_AT = {"dreambreaker": 0.40}   # rods whose controls flip once progress passes this much
+
+
+def flip_point(rod_name: str) -> float | None:
+    """Progress past which this rod's controls are reversed (hold moves the bar left), or None."""
+    name = (rod_name or "").strip().lower()
+    for key, at in FLIP_AT.items():
+        if key in name:
+            return at
+    return None
+
+
+class FinishLine:
+    """Notices when the catch is all but done, so the macro can stop pressing for the last moment."""
+
+    def __init__(self, fill: float = FINISH_FILL, frames: int = FINISH_FRAMES):
+        self.fill, self.frames = fill, frames
+        self._run = 0
+        self._last: float | None = None
+        self.done = False
+
+    def update(self, progress: float | None) -> bool:
+        """progress: this frame's fill, or None when it could not be read. A finished bar turns solid
+        and reads as None, so None counts as full only right after a nearly full reading."""
+        if progress is None:
+            if self._last is None or self._last < NEAR_FULL:
+                return self.done                 # unread mid-reel: neither counts nor resets
+            progress = 1.0
+        else:
+            self._last = progress
+        self._run = self._run + 1 if progress >= self.fill else 0
+        if self._run >= self.frames:
+            self.done = True
+        elif progress < self.fill - 0.04:
+            self.done = False                    # it slipped back (the fish got out): play on
+        return self.done

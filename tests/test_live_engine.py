@@ -14,6 +14,12 @@ def frame(kind):
         fg.reel(img, 851, 960, progress=0.6)
     elif kind == "reel_done":
         fg.reel(img, 851, 960, progress=1.0)
+    elif kind == "reel_chase":                  # fish far right of the bar: the macro must push right
+        fg.reel(img, 600, 1240, progress=0.6)
+    elif kind == "reel_chase_95":
+        fg.reel(img, 600, 1240, progress=0.95)
+    elif kind == "reel_chase_full":
+        fg.reel(img, 600, 1240, progress=1.0)
     elif kind == "reel_lost":
         fg.reel(img, 851, 1250, progress=0.1)
     elif kind == "caught_msg":
@@ -52,12 +58,14 @@ class FakeInput:
         self.guard = guard
         self.events = []
         self.times = []          # when each down/up happened
+        self.down_times = []     # when each press started
         self.mouse_held = False
 
     def mouse_down(self):
         if self.guard():
             if not self.mouse_held:
                 self.times.append(time.monotonic())
+                self.down_times.append(time.monotonic())
             self.mouse_held = True
             self.events.append("down")
         return self.mouse_held
@@ -237,3 +245,24 @@ def test_smart_controller_is_the_default_and_plays_the_reel(monkeypatch):
     monkeypatch.setitem(globals(), "PROFILE", prof)
     _eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.2, "reel"), (1.6, "reel_done")])
     assert catches and catches[0].ok
+
+
+
+def _downs_between(monkeypatch, rod, script, t0, t1):
+    """Presses that started between t0 and t1 seconds into the script."""
+    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": rod}))
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
+    assert catches
+    return len([t for t in eng.input.down_times if t0 <= t - FakeGrabber.started < t1])
+
+
+def test_dreambreaker_reverses_the_controls_past_40_percent(monkeypatch):
+    script = [(0.3, "none"), (1.3, "reel_chase")]           # fish far right of the bar at 60%
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.35, 1.3) >= 1     # hold to go right
+    assert _downs_between(monkeypatch, "Dreambreaker", script, 0.35, 1.3) == 0   # reversed: let go
+
+
+def test_full_progress_stops_pressing(monkeypatch):
+    script = [(0.3, "none"), (0.8, "reel_chase_95"), (1.6, "reel_chase_full")]
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.35, 0.8) >= 1     # still chasing
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.9, 1.6) == 0      # full: hands off

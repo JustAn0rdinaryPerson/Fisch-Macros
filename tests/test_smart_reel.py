@@ -4,7 +4,7 @@ import random
 import fakegame as fg
 from fisch_macro.core import vision
 from fisch_macro.core.minigame import MinigameTracker
-from fisch_macro.core.reel import BarModel, Pwm, ReelController, SmartController
+from fisch_macro.core.reel import BarModel, FinishLine, Pwm, ReelController, SmartController, flip_point
 
 
 def simulate(kind, push=3.0, fall=2.0, fish_kind="fast", secs=15, fps=60, seed=1):
@@ -80,3 +80,45 @@ def test_bar_scan_and_hint():
     assert len(colors) == 2 and abs(frac - 260 / 778) < 0.02
     r2 = vision.find_reel(img, "#454958", 25, bar_hint=colors)
     assert (r2.bar_left, r2.bar_right) == (r.bar_left, r.bar_right)
+
+
+def test_bar_rests_on_the_end_when_the_fish_is_there():
+    ctl = SmartController(BarModel())
+    assert ctl.update(0.0, 0.05, 0.0, 0.3) is False      # fish at the left end: rest the bar on that end
+    ctl.held = False
+    assert ctl.update(0.0, 0.95, 0.7, 1.0) is True       # fish at the right end: keep it pressed there
+    ctl = SmartController(BarModel())
+    assert ctl.update(0.0, 0.9, 0.0, 0.3) is True        # pinned left, fish far right: go get it
+
+
+def test_flip_point_and_finish_line():
+    assert flip_point("Dreambreaker") == 0.40 and flip_point("Flimsy Rod") is None and flip_point("") is None
+    f = FinishLine()
+    assert not f.update(0.995)                           # one full reading is not enough
+    assert not f.update(0.5) and not f.update(None)      # unread mid-reel neither counts nor resets
+    assert not f.update(0.999)
+    assert f.update(0.999) and f.update(0.97)            # two in a row: done, and a wobble keeps it done
+    assert not f.update(0.8)                             # slipped back: play on
+    g = FinishLine()
+    g.update(0.995); g.update(0.7)
+    assert not g.update(0.995)
+    h = FinishLine()
+    h.update(0.95)
+    h.update(None)
+    assert h.update(None)                                # solid bar right after 95%: full
+
+
+def test_no_clicking_while_the_fish_sits_at_an_end():
+    for fish in (0.03, 0.97):
+        ctl, dt, half, x, v, held, toggles = SmartController(BarModel()), 1 / 60, 0.15, 0.5, 0.0, False, 0
+        for i in range(600):
+            v += (2.2 if held else -2.2) * dt
+            x += v * dt
+            if x - half < 0:
+                x, v = half, -0.2 * v
+            if x + half > 1:
+                x, v = 1 - half, -0.2 * v
+            new = ctl.update(i * dt, fish, x - half, x + half)
+            toggles += i > 120 and new != held
+            held = new
+        assert toggles == 0 and abs(fish - x) <= half
