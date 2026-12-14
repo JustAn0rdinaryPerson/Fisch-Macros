@@ -20,6 +20,12 @@ def frame(kind):
         fg.reel(img, 600, 1240, progress=0.95)
     elif kind == "reel_chase_full":
         fg.reel(img, 600, 1240, progress=1.0)
+    elif kind == "wx_a":                         # Waraxe: left fish right of its bar, right fish left of its bar
+        fg.waraxe_reels(img, (50, 700), (350, 100), (0.5, 0.5))
+    elif kind == "wx_b":                         # ... and the other way round
+        fg.waraxe_reels(img, (350, 100), (50, 700), (0.6, 0.6))
+    elif kind == "wx_full":
+        fg.waraxe_reels(img, (200, 390), (200, 390), (1.0, 1.0))
     elif kind == "reel_lost":
         fg.reel(img, 851, 1250, progress=0.1)
     elif kind == "caught_msg":
@@ -60,6 +66,17 @@ class FakeInput:
         self.times = []          # when each down/up happened
         self.down_times = []     # when each press started
         self.mouse_held = False
+        self.right_held = False
+        self.right_downs = []    # when each right press started
+
+    def set_right(self, hold):
+        if hold and not self.right_held and self.guard():
+            self.right_held = True
+            self.right_downs.append(time.monotonic())
+            self.events.append("rdown")
+        elif not hold and self.right_held:
+            self.right_held = False
+            self.events.append("rup")
 
     def mouse_down(self):
         if self.guard():
@@ -93,6 +110,7 @@ class FakeInput:
 
     def release_all(self):
         self.mouse_up()
+        self.set_right(False)
 
 
 PROFILE = {
@@ -273,3 +291,22 @@ def test_reel_lost_for_a_moment_is_picked_back_up_not_counted_as_escaped(monkeyp
     eng, catches, _ = run_engine(monkeypatch, script, seconds=4.5)
     assert catches, "no catch recorded"
     assert catches[0].ok, catches[0]
+
+
+def test_bellona_waraxe_plays_both_reels(monkeypatch):
+    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Bellona's Waraxe"}))
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.0, "wx_a"), (1.7, "wx_b"), (2.1, "wx_full")],
+                                 seconds=5)
+    assert catches and catches[0].ok
+    t0, inp = FakeGrabber.started, eng.input
+    left = [t - t0 for t in inp.down_times]
+    right = [t - t0 for t in inp.right_downs]
+    assert any(0.35 <= t < 1.0 for t in left)          # left reel: hold the left button to go right
+    assert not any(0.35 <= t < 1.0 for t in right)     # right reel: let go of the right button to go left
+    assert any(1.0 <= t < 1.7 for t in right)          # then the right reel needs pushing right
+    assert not inp.mouse_held and not inp.right_held   # both let go at the end
+
+
+def test_other_rods_never_use_the_right_button(monkeypatch):
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel_chase"), (1.4, "reel_done")], seconds=4)
+    assert catches and not eng.input.right_downs

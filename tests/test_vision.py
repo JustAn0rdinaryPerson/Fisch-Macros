@@ -234,3 +234,20 @@ def test_framed_track_wins_over_a_dark_patch_under_its_glow():
     img[880:945, 520:1400] = (60, 55, 62)
     r = vision.find_reel(fg.framed_reel(img, 704, 900), "#454958", 25)
     assert r is not None and r.track.solid and abs(r.track.top - 909) <= 3
+
+
+def test_bellona_waraxe_two_reels_and_outlined_progress():
+    for scn in (fg.scene, fg.dark_scene):
+        for fill in (0.0, 0.3, 0.75):
+            img = scn()
+            fg.waraxe_reels(img, (100, 700), (300, 150), (fill, fill))
+            left, right = vision.find_dual_reels(img, "#454958", 25)
+            assert left and right
+            assert abs(left.track.left - 142) <= 3 and abs(left.track.right - 920) <= 3
+            assert abs(right.track.left - 1000) <= 3 and abs(right.track.right - 1778) <= 3
+            assert abs(left.bar_left - 242) <= 3 and abs(left.fish_x - 842) <= 3
+            assert abs(right.bar_left - 1300) <= 3 and abs(right.fish_x - 1150) <= 3
+            assert abs(left.progress - fill) <= 0.02 and abs(right.progress - fill) <= 0.02
+    img = fg.scene()
+    fg.waraxe_reels(img, progress=(1.0, 1.0))
+    assert vision.find_dual_reels(img, "#454958", 25)[0].progress is None   # full turns solid

@@ -229,6 +229,18 @@ class LiveEngine(FishingEngine):
         x, y = rr[0] - region[0], rr[1] - region[1]
         return vision.Track(y, y + rr[3], x, x + rr[2])
 
+    def _dual(self) -> bool:
+        """Bellona's Waraxe plays two reels at once (left and right mouse button)."""
+        name = str(self._p("rod", "name", "") or "").lower()
+        return "bellona" in name or "waraxe" in name
+
+    def _find_reel(self, img, fish_color: str, tol: int, scale: float, region: list[int]):
+        """A reel on screen (for Bellona's Waraxe, either of its two reels), or None."""
+        if self._dual():
+            left, right = vision.find_dual_reels(img, fish_color, tol, scale)
+            return left or right
+        return vision.find_reel(img, fish_color, tol, scale, self._known(region))
+
     def _colors(self) -> tuple[int, str, str]:
         d = self.profile.get("detection", {})
         return (d.get("color_tolerance", 25), d.get("shake_button_color", "#3E445A"),
@@ -252,7 +264,7 @@ class LiveEngine(FishingEngine):
 
         # If a reel is already on screen (for example after a resume), pick it up there.
         img, region, scale = self._frame(grabber)
-        reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+        reel = self._find_reel(img, fish_color, tol, scale, region)
         if reel:
             self._reel(grabber, 0.0, reel, region, scale)
             return
@@ -296,7 +308,7 @@ class LiveEngine(FishingEngine):
                 return
             self._check()
             img, region, scale = self._frame(grabber)
-            reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+            reel = self._find_reel(img, fish_color, tol, scale, region)
             if not reel:
                 self._watch(img, scale)
             if reel:
@@ -433,7 +445,7 @@ class LiveEngine(FishingEngine):
                     break
                 self._check()
                 img, region, scale = self._frame(grabber)
-                reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+                reel = self._find_reel(img, fish_color, tol, scale, region)
                 if reel:
                     log.info("Shake done (%d presses)", presses)
                     self._save_debug("reel start", img)
@@ -483,7 +495,7 @@ class LiveEngine(FishingEngine):
             while time.monotonic() - start < timeout:
                 self._check()
                 img, region, scale = self._frame(grabber)
-                reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+                reel = self._find_reel(img, fish_color, tol, scale, region)
                 if reel:
                     log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
                     self._save_debug("reel start", img)
@@ -527,6 +539,9 @@ class LiveEngine(FishingEngine):
     def _reel(self, grabber: Grabber, shake_s: float, first: vision.ReelReading,
               region: list[int], scale: float, resumed: int = 0) -> None:
         """Plays the reel minigame. Only the strip around the track is captured, which keeps it fast."""
+        if self._dual():
+            self._reel_dual(grabber, shake_s, first, region, scale)
+            return
         self._go(MacroState.REELING)
         tol, _shake_color, fish_color = self._colors()
         log.debug("Reel found: track x %d-%d y %d-%d, fish at %s, bar %s-%s, progress %s",
@@ -656,6 +671,86 @@ class LiveEngine(FishingEngine):
         if self.tuner and fish:
             self.tuner.record_fish(fish, kg, ok, report)
         self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, report, fish, kg)
+
+    def _reel_dual(self, grabber: Grabber, shake_s: float, first: vision.ReelReading,
+                   region: list[int], scale: float) -> None:
+        """Bellona's Waraxe: two reels side by side, the left one played with the left mouse button and
+        the right one with the right. The fish counts as caught once both are reeled in."""
+        self._go(MacroState.REELING)
+        tol, _shake_color, fish_color = self._colors()
+        timeout = self._p("reel", "timeout_s", 45)
+        fps = max(15, min(144, self._p("detection", "fps", 60)))
+        params = self.tuner.reel_params(None) if self.tuner else {
+            "sensitivity": self._p("reel", "sensitivity", 0.5), "prediction": self._p("reel", "prediction", 0.2),
+            "dead_zone_px": self._p("reel", "dead_zone_px", 8)}
+        learned = self.tuner.bar_model() if self.tuner else BarModel()
+        ctls = []
+        for _ in range(2):
+            ctl = SmartController(BarModel(learned.push, learned.fall))
+            _set_smart(ctl, params, first.track.width)
+            ctls.append(ctl)
+        presses = (self.input.set_held, self.input.set_right)
+        finish = (FinishLine(), FinishLine())
+        progress: tuple[list, list] = ([], [])
+        seen = [None, None]                         # when each reel was last on screen
+        known: list = [None, None]
+        hint = self.tuner.bar_colors() if self.tuner else []
+        log.info("Bellona's Waraxe: playing both reels (left and right mouse)")
+        # Capture only the rows around the reels, the full width.
+        t = first.track
+        top = region[1] + max(0, t.top - int(220 * scale))
+        roi = [region[0], top, region[2], min(region[1] + region[3], region[1] + t.bottom + int(140 * scale)) - top]
+        start = last_seen = time.monotonic()
+        frames = 0
+        try:
+            while True:
+                self._check()
+                now = time.monotonic()
+                if now - start > timeout:
+                    self.input.release_all()
+                    self._finish(False, "reel timeout", now - start, shake_s)
+                    return
+                img = grabber.grab(roi)
+                self._last_frame = img
+                readings = vision.find_dual_reels(img, fish_color, tol, scale, tuple(known), hint)
+                if readings[0] is None and readings[1] is None:
+                    self.input.release_all()
+                    if now - last_seen >= REEL_GONE_S:
+                        break
+                else:
+                    last_seen = now
+                    frames += 1
+                for i, r in enumerate(readings):
+                    if r is None:
+                        presses[i](False)
+                        continue
+                    seen[i] = now
+                    known[i] = r.track
+                    progress[i].append((now, 1.0 if r.progress is None else r.progress))
+                    if finish[i].update(r.progress) or not r.bar_found:
+                        presses[i](False)
+                        continue
+                    tw = max(1.0, r.track.width)
+                    presses[i](ctls[i].update(now, (r.fish_x - r.track.left) / tw, (r.bar_left - r.track.left) / tw,
+                                              (r.bar_right - r.track.left) / tw))
+                if frames and frames % max(1, fps // 2) == 0:
+                    self.activity.emit()
+                time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
+        finally:
+            self.input.release_all()
+        reel_s = last_seen - start
+        sides = [reel_outcome(progress[i], seen[i]) if seen[i] else (False, 0.0) for i in range(2)]
+        ok = sides[0][0] and sides[1][0]
+        log.debug("Waraxe reels ended: left %.0f%%, right %.0f%%", sides[0][1] * 100, sides[1][1] * 100)
+        if not ok and self._watch_catch_message(grabber, region, scale)[0]:
+            log.info("Caught (the catch message showed)")
+            ok = True
+        self.tracker.reel_ended(caught=ok)
+        self._ended_at = time.monotonic()
+        fish, kg = self._read_catch(grabber, region, scale) if ok else ("", None)
+        if self.tuner and fish:
+            self.tuner.record_fish(fish, kg, ok, None)
+        self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, None, fish, kg)
 
     def _watch_catch_message(self, grabber: Grabber, region: list[int],
                              scale: float) -> tuple[bool, vision.ReelReading | None]:
