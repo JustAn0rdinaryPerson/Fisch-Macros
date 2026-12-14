@@ -100,12 +100,17 @@ def power_bar(img, fill, x=1130, top=448, length=272, full_green=False):
     bottom = top + length
     if full_green:
         cv2.rectangle(img, (x, top), (x + 9, bottom - 1), (117, 255, 129), -1)
+        cv2.line(img, (x - 1, top), (x - 1, bottom - 1), (0, 0, 0), 1)
+        cv2.line(img, (x + 10, top), (x + 10, bottom - 1), (0, 0, 0), 1)
+        cv2.line(img, (x - 1, bottom), (x + 10, bottom), (0, 0, 0), 1)
         return img
     cv2.rectangle(img, (x, top), (x + 9, bottom - 1), (25, 22, 24), -1)
     cv2.rectangle(img, (x, top), (x + 11, top + 4), (90, 160, 70), -1)
     cv2.rectangle(img, (x, top), (x, top + 10), (90, 160, 70), -1)
     cv2.rectangle(img, (x + 11, top), (x + 11, top + 10), (90, 160, 70), -1)
     cv2.line(img, (x + 10, top + 12), (x + 10, bottom - 1), (0, 0, 0), 1)
+    cv2.line(img, (x - 1, top + 12), (x - 1, bottom - 1), (0, 0, 0), 1)
+    cv2.line(img, (x - 1, bottom), (x + 10, bottom), (0, 0, 0), 1)
     h = int(length * fill)
     if h > 0:
         cv2.rectangle(img, (x, bottom - h), (x + 9, bottom - 1), (245, 250, 250), -1)
