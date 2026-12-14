@@ -276,6 +276,9 @@ QTableCornerButton::section {{ background: transparent; border: none; }}
 QListWidget {{ background: {p.field}; border: 1px solid {p.glass_border}; border-radius: 14px; padding: 4px; }}
 QListWidget::item {{ padding: 8px; border-radius: 6px; }}
 QListWidget::item:selected {{ background: {p.glass_hover}; color: {p.seafoam_text}; }}
+QTreeWidget {{ background: {p.field}; border: 1px solid {p.glass_border}; border-radius: 14px; padding: 4px; }}
+QTreeWidget::item {{ padding: 3px; }}
+QTreeWidget::item:selected {{ background: {p.glass_hover}; color: {p.seafoam_text}; }}
 
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px; }}
 QScrollBar::handle:vertical {{ background: {p.glass_border}; border-radius: 4px; min-height: 30px; }}

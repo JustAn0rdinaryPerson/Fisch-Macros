@@ -18,6 +18,7 @@ from fisch_macro.ui import icons, theme
 from fisch_macro.ui.compact import CompactView
 from fisch_macro.ui import decor
 from fisch_macro.ui.decor import BrandMark, GlassPanel, SeaBackground
+from fisch_macro.ui.pages.alerts import alerts_page
 from fisch_macro.ui.pages.dashboard import DashboardPage
 from fisch_macro.ui.pages.detection import DetectionPage
 from fisch_macro.ui.pages.fishing import FishingPage
@@ -31,7 +32,7 @@ log = logging.getLogger("fisch_macro")
 PAGES = [
     ("dashboard", "Dashboard", DashboardPage), ("fishing", "Fishing", FishingPage),
     ("detection", "Detection", DetectionPage), ("safety", "Safety", safety_page),
-    ("hotkeys", "Hotkeys", hotkeys_page), ("profiles", "Profiles", ProfilesPage),
+    ("alerts", "Alerts", alerts_page), ("hotkeys", "Hotkeys", hotkeys_page), ("profiles", "Profiles", ProfilesPage),
     ("history", "History", HistoryPage), ("modules", "Modules", ModulesPage),
     ("general", "General", general_page), ("about", "About", AboutPage),
 ]
