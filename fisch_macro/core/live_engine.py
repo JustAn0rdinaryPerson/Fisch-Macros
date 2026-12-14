@@ -241,7 +241,9 @@ class LiveEngine(FishingEngine):
     def _style(self) -> str:
         """Rods whose reel looks nothing like the usual one get their own reader."""
         name = str(self._p("rod", "name", "") or "").lower()
-        return "castbound" if "castbound" in name else ""
+        if "castbound" in name:
+            return "castbound"
+        return "solid" if "serenade" in name else ""     # Astraeus Serenade: a solid, framed track
 
     def _dual(self) -> bool:
         """Bellona's Waraxe plays two reels at once (left and right mouse button)."""
@@ -576,7 +578,7 @@ class LiveEngine(FishingEngine):
         pwm = Pwm()
         finish = FinishLine()
         style = self._style()
-        glitches = GlitchFilter() if style else None   # effects drawn over the reel (Castbound's slash)
+        glitches = GlitchFilter() if style == "castbound" else None   # effects drawn over the reel (its slash)
         if style:
             log.info("Reading the %s reel", style.capitalize())
         flip_at = flip_point(self._p("rod", "name", ""))
@@ -591,9 +593,10 @@ class LiveEngine(FishingEngine):
         # The track slides up a little as it appears, so leave room above and below it.
         t = first.track
         # Some rods' reels (Astraeus Serenade) slide up from much lower, so leave plenty above.
-        pad_x, above, below = int(40 * scale), int(220 * scale), int(140 * scale)
-        roi = [region[0] + max(0, t.left - pad_x), region[1] + max(0, t.top - above),
-               t.width + 2 * pad_x, t.bottom - t.top + above + below]
+        # The full width: the track found first (or a Reel bar area drawn by hand) can be narrower
+        # than the real track, and the fish must stay in view when it swims past its ends.
+        above, below = int(220 * scale), int(140 * scale)
+        roi = [region[0], region[1] + max(0, t.top - above), region[2], t.bottom - t.top + above + below]
         known = vision.Track(t.top - (roi[1] - region[1]), t.bottom - (roi[1] - region[1]),
                              t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]), t.solid)
         start = last_seen = last_t = time.monotonic()

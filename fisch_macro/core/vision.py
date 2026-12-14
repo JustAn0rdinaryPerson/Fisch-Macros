@@ -16,7 +16,7 @@ What the game shows (measured from recordings at 1920 x 1080):
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import cv2
 import numpy as np
@@ -266,13 +266,26 @@ class Track:
 def find_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) -> Track | None:
     """The reel track (see _find_track), with a second try made for very bright scenes and a third
     for rods with a solid, framed track (Astraeus Serenade) that is not see-through."""
+    tracks = _track_candidates(img, scale, known)
+    return tracks[0] if tracks else None
+
+
+def _track_candidates(img: np.ndarray, scale: float, known: Track | None) -> list[Track]:
+    """Every reading of where the track is, most likely first (see find_track). find_reel takes the
+    first one on which it also finds the fish."""
     solid = _find_track(img, scale, known, TRACK_DARK_BRIGHT, _track_flat)
     if solid is not None and _framed(img, solid, scale):
         # A thin light line along both edges: this rod draws its own framed track, and the scene
         # around it can fool the see-through search (a dark patch under its glow looks like a track).
-        return solid
-    return (_find_track(img, scale, known, TRACK_DARK) or _find_track(img, scale, known, TRACK_DARK_BRIGHT)
-            or solid)
+        return [solid]
+    out = [t for t in (_find_track(img, scale, known, TRACK_DARK), _find_track(img, scale, known, TRACK_DARK_BRIGHT))
+           if t is not None]
+    if solid is not None:
+        out.append(solid)
+    # Over a bright scene a solid track's frame line does not stand out, and it passes for a
+    # see-through one; reading it as solid too lets its fish and bar be found.
+    out += [replace(t, solid=True) for t in out if not t.solid]
+    return out
 
 
 def _framed(img: np.ndarray, track: Track, scale: float = 1.0) -> bool:
@@ -333,7 +346,12 @@ def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int,
         if known:
             if cover < 0.15 * known.width or x1 < known.left or x0 > known.right:
                 continue
-            cand = Track(top + y_off, bottom + y_off, known.left, known.right, known.solid or solid)
+            # Keep the known ends (your bar can hide one), but let the track grow past them: a
+            # Reel bar area drawn by hand, or a first look, can be shorter than the real track.
+            left, right = min(known.left, x0), max(known.right, x1)
+            if right - left > TRACK_MAX_LEN * scale:
+                left, right = known.left, known.right
+            cand = Track(top + y_off, bottom + y_off, left, right, known.solid or solid)
         else:
             # The track sits in the middle of the game window, so a bar hiding one end of it
             # does not hide how long it is.
@@ -636,16 +654,28 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
               style: str = "") -> ReelReading | None:
     """The reel minigame (track and fish line), or None if it is not on screen.
     Pass the track from the previous reading as `known` while a reel is under way.
-    style: "castbound" for the Castbound rod's reel (a sword for the fish, a rainbow bar)."""
-    track = find_track(img, scale, known)
-    if track is None:
+    style: "castbound" for the Castbound rod's reel (a sword for the fish, a rainbow bar), "solid"
+    for a rod known to draw a solid track (Astraeus Serenade)."""
+    tracks = _track_candidates(img, scale, known)
+    if not tracks:
         return None
     if style == "castbound":
-        return find_castbound(img, track, scale)
-    fish = _fish_on_solid_track(img, track, scale) if track.solid else None
-    if fish is None:
-        fish = find_fish(img, track, fish_color, tolerance, scale)
-    if fish is None:
+        return find_castbound(img, tracks[0], scale)
+    if style == "solid":
+        # A rod known to draw a solid track: read every candidate that way, whatever the scene.
+        solid_tracks: list[Track] = []
+        for t in tracks:
+            t = replace(t, solid=True)
+            if t not in solid_tracks:
+                solid_tracks.append(t)
+        tracks = solid_tracks
+    for track in tracks:
+        fish = _fish_on_solid_track(img, track, scale) if track.solid else None
+        if fish is None and not (track.solid and any(not t.solid and t.top == track.top for t in tracks)):
+            fish = find_fish(img, track, fish_color, tolerance, scale)
+        if fish is not None:
+            break
+    else:
         return None
     bar = find_bar(img, track, scale, bar_hint)
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
