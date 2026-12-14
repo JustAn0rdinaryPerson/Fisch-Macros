@@ -72,6 +72,13 @@ class DetectionPage(Page):
                                       "does the same from inside Roblox.")
         self.freeze_button.clicked.connect(self.freeze)
         side.addWidget(self.freeze_button)
+        self.view_button = QPushButton("Reel tracking")
+        self.view_button.setObjectName("Outline")
+        self.view_button.setToolTip("Opens a small live window that shows what the macro reads during the reel: "
+                                    "your bar, the fish and how well it keeps the fish inside your bar. The Reel "
+                                    "tracking hotkey (F4) opens it from inside Roblox.")
+        self.view_button.clicked.connect(self.reel_view)
+        side.addWidget(self.view_button)
         self.result = label("", "Muted", wrap=True)
         side.addWidget(self.result)
         self.screen_info = label("", "Faint", wrap=True)
@@ -155,6 +162,11 @@ class DetectionPage(Page):
                 self.result.setText(f"Could not take a picture of the screen: {exc}")
             getattr(win, "reapply_mode", win.showNormal)()
         QTimer.singleShot(600, shoot)
+
+    def reel_view(self) -> None:
+        action = self.ctx.actions.get("reel_view")
+        if action:
+            action()
 
     def freeze(self) -> None:
         win = self.window()
