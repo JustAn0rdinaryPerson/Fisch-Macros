@@ -52,6 +52,7 @@ def reel_outcome(progress: list[tuple[float, float]], end: float, window_s: floa
 
 NAV_SETTLE_S = 0.4          # Navigation shake: wait this long after the cast before turning navigation on
 NAV_PRESS_MIN_S = 0.08      # Navigation shake: at most one Enter per this long
+SHAKE_NEVER_SEEN_S = 4.0     # no button at all since shaking started: only then fall back to the keyboard
 SHAKE_LOST_S = 1.5          # Click shake: no button seen this long, so also try backslash + Enter
 PERFECT_MAX_WAIT_S = 4.0     # Perfect cast gives up and lets go after this long
 PERFECT_CHECK_S = 0.5        # after letting go, watch this long for the bar to flash green (a Perfect cast)
@@ -349,6 +350,7 @@ class LiveEngine(FishingEngine):
         max_wait = self._p("casting", "max_wait_s", 60)
         scan = self._p("shake", "scan_interval_ms", 50) / 1000
         start = time.monotonic()
+        candidate: tuple[int, int] | None = None
         while True:
             if time.monotonic() - start >= max_wait:
                 log.info("No bite after %d s, casting again", max_wait)
@@ -367,8 +369,16 @@ class LiveEngine(FishingEngine):
                 self.activity.emit()
                 self._reel(grabber, 0.0, reel, region, scale)
                 return
-            if vision.find_shake_buttons(img, shake_color, tol, scale):
-                break
+            buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
+            if buttons:
+                # Seen twice in a row in the same place: a real button, not a ring-shaped effect
+                # (coins, sparkles) that shows for one frame and sends the macro shaking too early.
+                c = buttons[0].center
+                if candidate and abs(c[0] - candidate[0]) <= 25 * scale and abs(c[1] - candidate[1]) <= 25 * scale:
+                    break
+                candidate = c
+                continue
+            candidate = None
             self._sleep(scan)
 
         # ---- shake
@@ -578,11 +588,12 @@ class LiveEngine(FishingEngine):
                 if buttons:
                     last_seen = now
                     self._sample_shake(img, buttons[0])
-                elif not nav and now - last_seen >= SHAKE_LOST_S and now - last_backup >= 0.25:
+                elif not nav and now - last_seen >= (SHAKE_LOST_S if clicks else SHAKE_NEVER_SEEN_S) \
+                        and now - last_backup >= 0.25:
                     # The button is there but not seen (odd background, effects on top): fall back
                     # to the game's keyboard navigation, which selects it for us.
                     if not nav_on:
-                        log.info("Shake button not seen for %.1f s, also trying keyboard navigation", SHAKE_LOST_S)
+                        log.info("Shake button not seen for %.1f s, also trying keyboard navigation", now - last_seen)
                         nav_on = bool(self.input.tap_key("backslash"))
                     if nav_on and self.input.tap_key("enter"):
                         clicks += 1

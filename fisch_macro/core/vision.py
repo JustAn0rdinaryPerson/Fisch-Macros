@@ -908,11 +908,24 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
             return None
     if background is not None and known is None and not track.solid:
         track = _track_ends_by_background(img, background, track, scale)
+    track = _snap_to_reel_width(img, track, scale)
     bar = None if track.solid else _bar_by_overhang(img, track, scale, fish)
     if bar is None:
         bar = find_bar(img, track, scale, bar_hint, background, fish)
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
                        find_progress(img, track, scale))
+
+
+def _snap_to_reel_width(img: np.ndarray, track: Track, scale: float) -> Track:
+    """A single reel's track is always REEL_TRACK_W long and centered. When snow or a glow under
+    its ends makes it read a little short, a bar at an end gets cut off: widen it to the real
+    length. Only a near miss is widened; anything else is left as read."""
+    full = REEL_TRACK_W * scale
+    cx = (track.left + track.right) / 2
+    if track.solid or not 0 < full - track.width <= 90 * scale or abs(cx - img.shape[1] / 2) > 6 * scale:
+        return track
+    left = int(round(cx - full / 2))
+    return replace(track, left=max(0, left), right=min(img.shape[1], left + int(round(full))))
 
 
 def _bar_by_overhang(img: np.ndarray, track: Track, scale: float = 1.0,
