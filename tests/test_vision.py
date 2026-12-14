@@ -219,3 +219,18 @@ def test_solid_framed_reel_keeps_being_found_once_known():
 
 def test_no_reel_in_a_plain_night_scene():
     assert vision.find_reel(_night_scene(), "#454958", 25) is None
+
+
+@pytest.mark.parametrize("bar_left,fish_x", [(850, 860), (580, 1300), (704, 900)])
+def test_solid_reel_follows_the_fish_not_the_bars_sparkle(bar_left, fish_x):
+    # The Serenade's bar has a bright glint at its center that sticks out like a fish line does.
+    r = vision.find_reel(fg.framed_reel(_night_scene(), bar_left, fish_x), "#454958", 25)
+    assert r is not None and abs(r.fish_x - fish_x) <= 2, r
+
+
+def test_framed_track_wins_over_a_dark_patch_under_its_glow():
+    img = _night_scene()
+    img[945:1000, 520:1400] = (14, 12, 12)            # darker floor under the reel's glow
+    img[880:945, 520:1400] = (60, 55, 62)
+    r = vision.find_reel(fg.framed_reel(img, 704, 900), "#454958", 25)
+    assert r is not None and r.track.solid and abs(r.track.top - 909) <= 3

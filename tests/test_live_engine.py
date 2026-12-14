@@ -266,3 +266,10 @@ def test_full_progress_stops_pressing(monkeypatch):
     script = [(0.3, "none"), (0.8, "reel_chase_95"), (1.6, "reel_chase_full")]
     assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.35, 0.8) >= 1     # still chasing
     assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.9, 1.6) == 0      # full: hands off
+
+
+def test_reel_lost_for_a_moment_is_picked_back_up_not_counted_as_escaped(monkeypatch):
+    script = [(0.3, "none"), (1.0, "reel"), (1.75, "none"), (2.4, "reel"), (2.8, "reel_done")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=4.5)
+    assert catches, "no catch recorded"
+    assert catches[0].ok, catches[0]
