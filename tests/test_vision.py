@@ -184,3 +184,38 @@ def test_bar_shadow_on_the_track_is_not_the_bar():
     img[915:937, 720:760] = (img[915:937, 720:760] * 0.6).astype(np.uint8)    # soft shadow left of it
     r = vision.find_reel(img, FISH, TOL)
     assert abs(r.bar_left - 760) <= 8
+
+
+def _night_scene():
+    rng = np.random.default_rng(3)
+    img = np.full((1080, 1920, 3), (34, 28, 30), np.uint8)
+    return cv2.add(img, rng.integers(0, 12, img.shape, dtype=np.uint8))
+
+
+@pytest.mark.parametrize("bar_left,fish_x", [(704, 958), (580, 640), (830, 1290)])
+def test_solid_framed_reel_is_found(bar_left, fish_x):
+    # Astraeus Serenade: the track is solid, not see-through, so it is not darker than a dark scene.
+    img = fg.framed_reel(_night_scene(), bar_left, fish_x, progress=0.15)
+    r = vision.find_reel(img, "#454958", 25)
+    assert r is not None
+    assert abs(r.track.left - 570) <= 3 and abs(r.track.right - 1350) <= 3
+    assert abs(r.fish_x - fish_x) <= 2
+    assert r.bar_found and abs(r.bar_left - bar_left) <= 6 and abs(r.bar_right - (bar_left + 510)) <= 6
+    assert r.progress is not None and abs(r.progress - 0.15) <= 0.03
+
+
+def test_solid_framed_reel_progress_grows():
+    for p in (0.0, 0.5, 0.9):
+        r = vision.find_reel(fg.framed_reel(_night_scene(), 704, 958, progress=p), "#454958", 25)
+        assert r is not None and abs(r.progress - p) <= 0.03, (p, r.progress)
+
+
+def test_solid_framed_reel_keeps_being_found_once_known():
+    img = fg.framed_reel(_night_scene(), 704, 958)
+    first = vision.find_reel(img, "#454958", 25)
+    again = vision.find_reel(fg.framed_reel(_night_scene(), 720, 990, top=905), "#454958", 25, known=first.track)
+    assert again is not None and abs(again.fish_x - 990) <= 2
+
+
+def test_no_reel_in_a_plain_night_scene():
+    assert vision.find_reel(_night_scene(), "#454958", 25) is None

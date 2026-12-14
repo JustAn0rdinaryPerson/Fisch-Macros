@@ -32,9 +32,11 @@ TRACK_MAX_H = 44
 DARK = 70             # brightest channel of a dark pixel (progress bar)
 TRACK_DARK = 70       # brightest channel of a track pixel
 TRACK_DARK_BRIGHT = 105   # second try for bright scenes (snow): the see-through track is ~70 there
+TRACK_FLAT_STEP = 3    # most a solid track's color changes from one row to the next
 TRACK_K = 0.28        # the track shows the scene behind it at about this brightness
 TRACK_K_MIN, TRACK_K_MAX = 0.15, 0.45
 BAR_MIN_WIDTH = 40
+SOLID_BAR_DIFF = 6      # how much a column must differ from a solid track's color to be your bar
 HINT_TOLERANCE = 28     # how close a pixel must be to a scanned bar color
 
 
@@ -74,6 +76,17 @@ def _track_dark(img: np.ndarray, scale: float = 1.0, limit: int = TRACK_DARK) ->
     down[h - off:] = 0
     around = cv2.max(up, down).astype(np.int16)
     return (v < limit) & (v.astype(np.int16) * 4 + 12 <= around * 3)
+
+
+def _track_flat(img: np.ndarray, scale: float = 1.0, limit: int = TRACK_DARK_BRIGHT) -> np.ndarray:
+    """True where a pixel is darkish and the same as the one above it. Some rods draw a solid track
+    with a thin light frame instead of a see-through one: inside it every column is flat from frame
+    to frame, which the shape checks in _find_track (height, length, centered) then pick out."""
+    b, g, r = cv2.split(np.ascontiguousarray(img[:, :, :3]))
+    v = cv2.max(cv2.max(b, g), r)
+    step = np.zeros(v.shape, np.uint8)
+    step[1:] = cv2.absdiff(v[1:], v[:-1])
+    return (step <= TRACK_FLAT_STEP) & (v < limit)
 
 
 def _runs(flags: np.ndarray, max_gap: int = 0) -> list[tuple[int, int]]:
@@ -237,6 +250,7 @@ class Track:
     bottom: int     # exclusive
     left: int
     right: int      # exclusive
+    solid: bool = False   # a solid, framed track (not see-through), like the Astraeus Serenade's
 
     @property
     def width(self) -> int:
@@ -244,11 +258,14 @@ class Track:
 
 
 def find_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) -> Track | None:
-    """The reel track (see _find_track), with a second try made for very bright scenes."""
-    return _find_track(img, scale, known, TRACK_DARK) or _find_track(img, scale, known, TRACK_DARK_BRIGHT)
+    """The reel track (see _find_track), with a second try made for very bright scenes and a third
+    for rods with a solid, framed track (Astraeus Serenade) that is not see-through."""
+    return (_find_track(img, scale, known, TRACK_DARK) or _find_track(img, scale, known, TRACK_DARK_BRIGHT)
+            or _find_track(img, scale, known, TRACK_DARK_BRIGHT, _track_flat))
 
 
-def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int) -> Track | None:
+def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int,
+                mask=None) -> Track | None:
     """The reel track: a long dark see-through band. Your bar can hide a big part of it, so it is
     found as one or two dark pieces on the same rows. `known` is the track found earlier in the
     same reel, which keeps it found while your bar covers one end of it."""
@@ -256,7 +273,8 @@ def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int) 
     if known:   # it only slides a little up or down once shown
         y_off = max(0, known.top - int(40 * scale))
         img = img[y_off: known.bottom + int(40 * scale)]
-    dark = _track_dark(img, scale, limit).astype(np.uint8)
+    solid = mask is _track_flat
+    dark = (mask or _track_dark)(img, scale, limit).astype(np.uint8)
     min_h = max(3, int(TRACK_MIN_H * scale * 0.7)) | 1   # odd kernels keep edges in place
     dark = cv2.morphologyEx(dark, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (max(3, int(30 * scale)) | 1, 1)))
     dark = cv2.morphologyEx(dark, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, min_h)))
@@ -279,7 +297,7 @@ def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int) 
         if known:
             if cover < 0.15 * known.width or x1 < known.left or x0 > known.right:
                 continue
-            cand = Track(top + y_off, bottom + y_off, known.left, known.right)
+            cand = Track(top + y_off, bottom + y_off, known.left, known.right, known.solid or solid)
         else:
             # The track sits in the middle of the game window, so a bar hiding one end of it
             # does not hide how long it is.
@@ -289,7 +307,7 @@ def _find_track(img: np.ndarray, scale: float, known: Track | None, limit: int) 
                 continue
             if len(group) > 10 or x0 < 0 or x1 > img.shape[1] or (top + bottom) / 2 < 0.6 * img.shape[0]:
                 continue
-            cand = Track(top, bottom, x0, x1)
+            cand = Track(top, bottom, x0, x1, solid)
         if cover > best_cover:
             best, best_cover = cand, cover
     return best
@@ -338,6 +356,8 @@ def find_bar(img: np.ndarray, track: Track, scale: float = 1.0,
         return None
     ref = np.median(ref_rows, axis=0)                      # scene around each column
     col = np.median(band, axis=0)                          # what the track shows in each column
+    if track.solid:
+        return _bar_on_solid_track(col, track, scale)
     # How much the track darkens the scene: the game's constant, re-measured on the columns that
     # follow it best (the darkest relative to their surroundings), and kept in a sane range.
     ratio = (col.sum(axis=1) + 6) / (ref.sum(axis=1) + 6)
@@ -369,6 +389,21 @@ def find_bar(img: np.ndarray, track: Track, scale: float = 1.0,
         if z - a < 0.97 * band.shape[1]:
             return track.left + a, track.left + z
     return _bar_by_edges(band, ref_rows, track, scale)
+
+
+def _bar_on_solid_track(col: np.ndarray, track: Track, scale: float) -> tuple[int, int] | None:
+    """On a solid track there is no scene to compare with: the track is one flat color, the
+    darkest that covers a good part of it, and your bar is the longest stretch that is not it."""
+    level = col.max(axis=1)
+    base = np.median(col[level <= np.percentile(level, 15) + 4], axis=0)
+    bar = np.abs(col - base).max(axis=1) > SOLID_BAR_DIFF
+    runs = [r for r in _runs(bar, max_gap=int(6 * scale)) if r[1] - r[0] >= BAR_MIN_WIDTH * scale]
+    if not runs:
+        return None
+    a, z = max(runs, key=lambda r: r[1] - r[0])
+    if z - a >= 0.97 * col.shape[0]:
+        return None
+    return track.left + a, track.left + z
 
 
 def _bar_by_edges(band: np.ndarray, ref_rows: np.ndarray, track: Track, scale: float) -> tuple[int, int] | None:
@@ -407,6 +442,9 @@ def find_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | 
     region = img[track.bottom + int(25 * scale): min(h, track.bottom + int(70 * scale)), track.left:track.right, :3]
     if region.size == 0:
         return None
+    framed = _framed_progress(region, scale)
+    if framed is not None:
+        return framed
     dark = _dark(region)
     ys = np.flatnonzero(dark.sum(axis=1) >= 40 * scale)
     if ys.size == 0:
@@ -417,6 +455,43 @@ def find_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | 
     left = int(min(dcols.min(), bcols.min())) if bcols.size else int(dcols.min())
     right = int(dcols.max()) + 1
     return float(bright[left:right].sum() / max(1, right - left))
+
+
+def _framed_progress(region: np.ndarray, scale: float) -> float | None:
+    """A progress bar drawn as a thin light frame (Astraeus Serenade): two long light lines a few
+    pixels apart, with the fill rising from the left between them. None if there is no such frame."""
+    b, g, r = cv2.split(np.ascontiguousarray(region))
+    v = cv2.max(cv2.max(b, g), r)
+    light = v >= 180
+    min_len = 0.3 * v.shape[1]
+    lines = [y for y in range(v.shape[0]) if light[y].sum() >= min_len]
+    for top in lines:
+        for bottom in lines:
+            gap = bottom - top
+            if not max(3, 4 * scale) <= gap <= 22 * scale:
+                continue
+            cols = np.flatnonzero(light[top] & light[bottom])
+            if cols.size < min_len:
+                continue
+            left, right = int(cols.min()), int(cols.max()) + 1
+            # A drawn frame: both lines unbroken, and thin (the rows just outside them are not light).
+            # A bright scene or the fill itself makes light rows too, but patchy or thick ones.
+            if cols.size < 0.95 * (right - left):
+                continue
+            if top == 0 or bottom + 1 >= v.shape[0]:
+                continue
+            if light[top - 1, left:right].mean() > 0.1 or light[bottom + 1, left:right].mean() > 0.1:
+                continue
+            # Light all the way through is a solid block (another rod's fill), not a frame.
+            if light[(top + bottom) // 2, left:right].mean() >= 0.95:
+                continue
+            mid = v[(top + bottom) // 2, left:right]
+            # The fill grows from the left: count up to the first long unfilled stretch.
+            runs = _runs(mid >= 150, max_gap=int(3 * scale))
+            if not runs or runs[0][0] > 4 * scale:
+                return 0.0
+            return float(min(1.0, runs[0][1] / max(1, mid.size)))
+    return None
 
 
 @dataclass

@@ -545,11 +545,12 @@ class LiveEngine(FishingEngine):
         kind_applied = False
         # The track slides up a little as it appears, so leave room above and below it.
         t = first.track
-        pad_x, above, below = int(40 * scale), int(120 * scale), int(140 * scale)
+        # Some rods' reels (Astraeus Serenade) slide up from much lower, so leave plenty above.
+        pad_x, above, below = int(40 * scale), int(220 * scale), int(140 * scale)
         roi = [region[0] + max(0, t.left - pad_x), region[1] + max(0, t.top - above),
                t.width + 2 * pad_x, t.bottom - t.top + above + below]
         known = vision.Track(t.top - (roi[1] - region[1]), t.bottom - (roi[1] - region[1]),
-                             t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]))
+                             t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]), t.solid)
         start = last_seen = last_t = time.monotonic()
         frames = inside = 0
         progress: list[tuple[float, float]] = []   # (time, fill), None read as full (it is solid when done)
