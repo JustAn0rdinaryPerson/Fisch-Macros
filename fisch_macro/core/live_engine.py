@@ -336,6 +336,7 @@ class LiveEngine(FishingEngine):
 
         # ---- wait for a bite: the first shake button, or the reel itself for rods that skip shaking
         self._go(MacroState.WAITING)
+        log.debug("Waiting for a bite")
         max_wait = self._p("casting", "max_wait_s", 60)
         scan = self._p("shake", "scan_interval_ms", 50) / 1000
         start = time.monotonic()
