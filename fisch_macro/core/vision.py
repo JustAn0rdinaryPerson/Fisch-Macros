@@ -320,15 +320,21 @@ def _track_by_edges(img: np.ndarray, scale: float) -> Track | None:
     This needs no brightness rule, so it also finds a lightly tinted track that lets most of a
     bright scene through (one rod draws a pale purple-grey track at ~70% of the scene)."""
     h, w = img.shape[:2]
+    half = int((REEL_TRACK_W / 2 + 30) * scale)          # the track sits in the middle
+    cx = w // 2
+    xa, xb = max(0, cx - half), min(w, cx + half)
     y_lo, y_hi = int(0.6 * h), int(HOTBAR_TOP * h)
-    v = img[max(0, y_lo - 4): min(h, y_hi + int(TRACK_MAX_H * scale) + 4), :, :3].max(axis=2).astype(np.float32)
-    v = cv2.blur(v, (max(3, int(9 * scale)) | 1, 1))
+    ya = max(0, y_lo - 4)
+    step = 3                                              # every 3rd column is plenty to find it
+    v = img[ya: min(h, y_hi + int(TRACK_MAX_H * scale) + 4), xa:xb:step, :3].max(axis=2).astype(np.float32)
     up = np.zeros_like(v)
     dn = np.zeros_like(v)
     up[3:-3] = (v[:-6] + v[1:-5] + v[2:-4]) / 3       # mean of the 3 rows above (offset 1..3)
     dn[3:-3] = (v[4:-2] + v[5:-1] + v[6:]) / 3        # mean of the 3 rows below
     thr = np.maximum(10.0, 0.12 * np.maximum(up, dn))
     top_edge = (up - dn) > thr
+    if top_edge.sum(axis=1).max() * step < 120 * scale:
+        return None
     bot_edge = (dn - up) > thr
     best, best_n = None, 0
     for th in range(int(TRACK_MIN_H * scale), int(TRACK_MAX_H * scale) + 1):
@@ -337,19 +343,18 @@ def _track_by_edges(img: np.ndarray, scale: float) -> Track | None:
         y = int(np.argmax(counts))
         if counts[y] > best_n:
             best, best_n = (y, th, both[y]), int(counts[y])
-    if best is None or best_n < 120 * scale:
+    if best is None or best_n * step < 120 * scale:
         return None
     y, th, cols = best
-    runs = [r for r in _runs(cols, max_gap=int(16 * scale)) if r[1] - r[0] >= 30 * scale]
+    runs = [r for r in _runs(cols, max_gap=max(1, int(16 * scale) // step)) if (r[1] - r[0]) * step >= 30 * scale]
     if not runs:
         return None
-    x0, x1 = min(r[0] for r in runs), max(r[1] for r in runs)
-    cover = sum(r[1] - r[0] for r in runs)
-    cx = w / 2
+    x0, x1 = xa + min(r[0] for r in runs) * step, xa + max(r[1] for r in runs) * step
+    cover = sum(r[1] - r[0] for r in runs) * step
     x0, x1 = int(min(x0, 2 * cx - x1)), int(max(x1, 2 * cx - x0))
     if abs((x1 - x0) - REEL_TRACK_W * scale) > 40 * scale or cover < 0.25 * (x1 - x0) or x0 < 0 or x1 > w:
         return None             # only trusted at the usual track length
-    top = y + max(0, y_lo - 4)
+    top = y + ya
     return Track(top, top + th, x0, x1)
 
 
