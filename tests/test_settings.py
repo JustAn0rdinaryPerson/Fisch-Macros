@@ -77,7 +77,7 @@ def test_profiles(tmp_path):
 
 def test_no_personal_paths_in_defaults():
     text = generate.default_text().lower()
-    for bad in ("c:\\users", "/home/", "webhook", "discord.com/api"):
+    for bad in ("c:\\users", "/home/", "/api/webhooks/", "discord.com/api", "discordapp.com"):
         assert bad not in text
 
 

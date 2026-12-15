@@ -89,8 +89,12 @@ def general_page(ctx) -> SettingsPage:
 
 
 def safety_page(ctx) -> SettingsPage:
-    return SettingsPage(ctx, "Safety", "Every setting has a short description. Press the i button for tips.",
-                        ["safety"])
+    page = SettingsPage(ctx, "Safety", "Every setting has a short description. Press the i button for tips.",
+                        ["safety", "goals"])
+    from fisch_macro.ui.discord_card import DiscordCard
+    page.discord = DiscordCard(ctx)
+    page.content.insertWidget(page.content.count() - 1, page.discord)
+    return page
 
 
 def hotkeys_page(ctx) -> SettingsPage:
