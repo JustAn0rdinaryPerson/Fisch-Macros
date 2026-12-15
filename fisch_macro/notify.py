@@ -1,0 +1,214 @@
+"""Discord alerts: posts a short message to a Discord webhook you set up yourself.
+
+Security, in plain words:
+- Only Discord webhook addresses are accepted (https://discord.com/api/webhooks/<id>/<token>),
+  checked before anything is sent. Nothing else on the internet is ever contacted from here.
+- HTTPS only, TLS 1.2 or newer, certificates and host names always checked (same as the updater).
+  Redirects are refused, so a message can't be sent anywhere else.
+- The webhook address is a secret (anyone with it can post to your channel). It is stored only on
+  this PC, in the app's data folder (discord_webhook.json), never in settings.toml, so exporting or
+  sharing a profile never includes it, and it is never in the code or the repository. On Windows
+  it is encrypted with your Windows account (DPAPI), so another account on the PC can't read it.
+- It is never written to the log; errors only say what went wrong, not the address.
+- Messages hold only what the macro did (why it stopped, catches, time, fish), and @mentions are
+  switched off.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import logging
+import re
+import ssl
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+
+from fisch_macro import __version__, paths
+
+log = logging.getLogger("fisch_macro")
+
+WEBHOOK = re.compile(r"^https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/webhooks/(\d{5,25})/"
+                     r"([A-Za-z0-9_\-]{20,120})$")
+TIMEOUT = 10
+MIN_GAP_S = 5.0          # never more than one message every few seconds
+MAX_LEN = 1800
+
+
+class NotifyError(Exception):
+    """Shown to the user as is."""
+
+
+def valid(url: str) -> bool:
+    return isinstance(url, str) and WEBHOOK.match(url.strip()) is not None
+
+
+# ------------------------------------------------------------------ storing the address
+def _file():
+    return paths.data_dir() / "discord_webhook.json"
+
+
+def _protect(data: bytes) -> tuple[str, bool]:
+    """Encrypts with the Windows account (DPAPI) where available."""
+    if sys.platform != "win32":
+        return base64.b64encode(data).decode(), False
+    import ctypes
+    from ctypes import wintypes
+
+    class Blob(ctypes.Structure):
+        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+    src = Blob(len(data), ctypes.cast(ctypes.create_string_buffer(data, len(data)), ctypes.POINTER(ctypes.c_char)))
+    out = Blob()
+    if not ctypes.windll.crypt32.CryptProtectData(ctypes.byref(src), None, None, None, None, 0, ctypes.byref(out)):
+        raise NotifyError("Windows couldn't encrypt the webhook address.")
+    try:
+        return base64.b64encode(ctypes.string_at(out.pbData, out.cbData)).decode(), True
+    finally:
+        ctypes.windll.kernel32.LocalFree(out.pbData)
+
+
+def _unprotect(text: str, dpapi: bool) -> bytes:
+    raw = base64.b64decode(text)
+    if not dpapi:
+        return raw
+    if sys.platform != "win32":
+        raise NotifyError("This webhook address was encrypted on Windows.")
+    import ctypes
+    from ctypes import wintypes
+
+    class Blob(ctypes.Structure):
+        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+    src = Blob(len(raw), ctypes.cast(ctypes.create_string_buffer(raw, len(raw)), ctypes.POINTER(ctypes.c_char)))
+    out = Blob()
+    if not ctypes.windll.crypt32.CryptUnprotectData(ctypes.byref(src), None, None, None, None, 0, ctypes.byref(out)):
+        raise NotifyError("Windows couldn't decrypt the webhook address. Enter it again.")
+    try:
+        return ctypes.string_at(out.pbData, out.cbData)
+    finally:
+        ctypes.windll.kernel32.LocalFree(out.pbData)
+
+
+def save_webhook(url: str) -> None:
+    url = url.strip()
+    if not valid(url):
+        raise NotifyError("That isn't a Discord webhook address. In Discord: channel settings > Integrations > "
+                          "Webhooks > Copy Webhook URL. It starts with https://discord.com/api/webhooks/.")
+    blob, dpapi = _protect(url.encode())
+    path = _file()
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"v": 1, "dpapi": dpapi, "data": blob}), encoding="utf-8")
+    tmp.replace(path)
+
+
+def load_webhook() -> str:
+    """The saved address, or "" if none (or it can't be read)."""
+    try:
+        d = json.loads(_file().read_text(encoding="utf-8"))
+        url = _unprotect(d["data"], bool(d.get("dpapi"))).decode()
+    except (OSError, ValueError, KeyError, TypeError, NotifyError):
+        return ""
+    return url if valid(url) else ""
+
+
+def forget_webhook() -> None:
+    try:
+        _file().unlink()
+    except FileNotFoundError:
+        pass
+
+
+def masked(url: str) -> str:
+    m = WEBHOOK.match(url or "")
+    return f"discord.com/api/webhooks/{m.group(1)}/••••••" if m else ""
+
+
+# ------------------------------------------------------------------ sending
+def _ssl_context() -> ssl.SSLContext:
+    ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    ctx.check_hostname = True
+    ctx.verify_mode = ssl.CERT_REQUIRED
+    return ctx
+
+
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise NotifyError("Discord answered with a redirect, so the message was not sent.")
+
+
+def _opener() -> urllib.request.OpenerDirector:
+    # Built by hand so only HTTPS can be used (no http:, file:, ftp: or data: handlers).
+    opener = urllib.request.OpenerDirector()
+    for h in (urllib.request.ProxyHandler(), urllib.request.HTTPSHandler(context=_ssl_context()), _NoRedirects(),
+              urllib.request.HTTPDefaultErrorHandler(), urllib.request.HTTPErrorProcessor()):
+        opener.add_handler(h)
+    return opener
+
+
+def payload(text: str) -> bytes:
+    text = text.replace("@", "@​")[:MAX_LEN]          # no pings, even if a name has an @
+    return json.dumps({"content": text, "username": "Fischy Macro",
+                       "allowed_mentions": {"parse": []}}).encode()
+
+
+def send(url: str, text: str) -> None:
+    """Posts one message. Raises NotifyError with a plain reason."""
+    if not valid(url):
+        raise NotifyError("No valid Discord webhook is set.")
+    req = urllib.request.Request(url.strip(), data=payload(text), method="POST", headers={
+        "Content-Type": "application/json", "User-Agent": f"FischyMacro/{__version__}"})
+    try:
+        with _opener().open(req, timeout=TIMEOUT) as resp:
+            resp.read(4096)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403, 404):
+            raise NotifyError("Discord says this webhook doesn't exist any more. Make a new one and enter it "
+                              "again.") from None
+        if exc.code == 429:
+            raise NotifyError("Discord asked us to slow down; the message was skipped.") from None
+        raise NotifyError(f"Discord answered with error {exc.code}.") from None
+    except NotifyError:
+        raise
+    except (urllib.error.URLError, OSError) as exc:
+        reason = getattr(exc, "reason", exc)
+        if isinstance(reason, ssl.SSLError) or isinstance(exc, ssl.SSLError):
+            raise NotifyError("The secure connection to Discord could not be verified, so it was stopped.") from None
+        raise NotifyError("Could not reach Discord. Check your internet connection.") from None
+
+
+class Notifier:
+    """Sends in the background so fishing never waits on the internet."""
+
+    def __init__(self, sender=send, loader=load_webhook):
+        self.sender = sender
+        self.loader = loader
+        self._last = 0.0
+        self._lock = threading.Lock()
+
+    def post(self, text: str, on_result=None) -> bool:
+        """Starts sending; False if no webhook is set or one was sent moments ago."""
+        url = self.loader()
+        if not url:
+            return False
+        with self._lock:
+            now = time.monotonic()
+            if now - self._last < MIN_GAP_S:
+                return False
+            self._last = now
+
+        def run():
+            try:
+                self.sender(url, text)
+                log.info("Sent the Discord alert")
+                ok, msg = True, "Sent."
+            except NotifyError as exc:
+                log.warning("Discord alert not sent: %s", exc)
+                ok, msg = False, str(exc)
+            if on_result:
+                on_result(ok, msg)
+        threading.Thread(target=run, name="discord-alert", daemon=True).start()
+        return True

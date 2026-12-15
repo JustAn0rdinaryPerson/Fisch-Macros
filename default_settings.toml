@@ -696,3 +696,33 @@ break_length_min = 30
 # length, at least, the two are swapped.
 # Default 120 s. Range 5 s to 1800 s.
 break_length_max = 120
+
+[profiles.Default.goals]
+# SESSION GOALS: Stop on a goal and, if you like, get a Discord message. Stop
+# after catches and Stop after minutes above count as goals too.
+
+# Stop when catching: Fish names, separated by commas. The macro stops as soon
+# as it catches one of them. For example: Megalodon, Ancient Kraken. Parts of
+# names work too, and capital letters don't matter. Names come from the catch
+# message, so Read fish names (Fishing page) must be on. Leave empty to never
+# stop for a fish.
+# Default "" (none).
+stop_on_fish = ""
+
+# Stop on a fish heavier than: Stops as soon as a caught fish weighs at least
+# this much. 0 is off. The weight is read from the catch message, so Read fish
+# names (Fishing page) must be on.
+# Default 0 kg. Range 0 kg to 100000 kg.
+stop_over_kg = 0
+
+# Discord alert: Sends a short message to your own Discord channel when the
+# macro stops. Set up the webhook in the Discord alert card on this page: in
+# Discord, open the channel's settings > Integrations > Webhooks, make one and
+# copy its URL. The message says why the macro stopped, how many fish it
+# caught and for how long. The webhook address is kept only on this PC
+# (encrypted with your Windows account), never in settings.toml or a shared
+# profile, and it is only ever sent to Discord over a checked HTTPS
+# connection.
+# Default "off". Options: "off" (Off), "goals" (When a goal is reached), "any"
+# (Whenever the macro stops).
+discord = "off"

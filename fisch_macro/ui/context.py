@@ -347,11 +347,28 @@ class AppContext(QObject):
             self.apply_engine_mode()
 
     def _session_ended(self, stats, reason: str) -> None:
+        self.alert_discord(stats, reason)
         self.history.add(stats, reason, demo=self.controller.engine.demo)
         self.history_changed.emit()
         self.learned_changed.emit()
         if self.store.get("screenshots.auto_clean"):
             self.clean_screenshots(quiet=True)
+
+    def alert_discord(self, stats, reason: str) -> bool:
+        """Sends the Discord alert for a stopped session if Discord alert asks for it."""
+        mode = self.get("goals.discord")
+        if mode == "off" or (mode == "goals" and not self.controller.goal_reached):
+            return False
+        if self.controller.engine.demo or self.controller.calibrating:
+            return False
+        if not hasattr(self, "notifier"):
+            from fisch_macro.notify import Notifier
+            self.notifier = Notifier()
+        mins = int(stats.elapsed() // 60)
+        head = "Goal reached" if self.controller.goal_reached else "Fischy Macro stopped"
+        text = (f"**{head}:** {reason}.\nCaught {stats.caught} fish in {mins // 60} h {mins % 60} min"
+                + (f" with {stats.rod}." if stats.rod else "."))
+        return self.notifier.post(text)
 
     # ------------------------------------------------------------ screenshots
     def kept_rod_folders(self) -> set[str]:

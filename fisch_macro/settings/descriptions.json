@@ -432,6 +432,32 @@
       ]
     },
     {
+      "key": "goals",
+      "title": "Session goals",
+      "scope": "profile",
+      "page": "safety",
+      "intro": "Stop on a goal and, if you like, get a Discord message. Stop after catches and Stop after minutes above count as goals too.",
+      "settings": [
+        {
+          "key": "stop_on_fish", "name": "Stop when catching", "type": "text", "default": "",
+          "summary": "Fish names, separated by commas. The macro stops as soon as it catches one of them.",
+          "details": "For example: Megalodon, Ancient Kraken. Parts of names work too, and capital letters don't matter. Names come from the catch message, so Read fish names (Fishing page) must be on. Leave empty to never stop for a fish."
+        },
+        {
+          "key": "stop_over_kg", "name": "Stop on a fish heavier than", "type": "float", "default": 0,
+          "min": 0, "max": 100000, "step": 10, "unit": "kg",
+          "summary": "Stops as soon as a caught fish weighs at least this much. 0 is off.",
+          "details": "The weight is read from the catch message, so Read fish names (Fishing page) must be on."
+        },
+        {
+          "key": "discord", "name": "Discord alert", "type": "choice", "default": "off",
+          "options": [["off", "Off"], ["goals", "When a goal is reached"], ["any", "Whenever the macro stops"]],
+          "summary": "Sends a short message to your own Discord channel when the macro stops.",
+          "details": "Set up the webhook in the Discord alert card on this page: in Discord, open the channel's settings > Integrations > Webhooks, make one and copy its URL. The message says why the macro stopped, how many fish it caught and for how long. The webhook address is kept only on this PC (encrypted with your Windows account), never in settings.toml or a shared profile, and it is only ever sent to Discord over a checked HTTPS connection."
+        }
+      ]
+    },
+    {
       "key": "screenshots",
       "title": "Screenshots",
       "scope": "global",
