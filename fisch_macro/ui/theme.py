@@ -1,6 +1,7 @@
 """Colors, fonts and the Qt style sheet for every theme."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, replace
 
 from PySide6.QtCore import QPoint
@@ -50,6 +51,14 @@ class Palette:
     glow: str = "#7DEBFF"
     scene: str = "ocean"          # which background painter draws this theme (ui/backgrounds.py)
     particles: str = "bubbles"    # what drifts over the background: bubbles, motes, stars or none
+    mote_colors: tuple[str, ...] = ()   # colors of the drifting motes (empty = the glowing abyss colors)
+    # Per-theme style
+    heading: str = "Fredoka"      # heading font, one of FONT_FILES
+    heading_weight: int = 600
+    brand_size: int = 19          # the app name in the sidebar (wide fonts need a smaller size to fit)
+    corner: float = 1.0           # how round the glass corners and buttons are (1 = the usual roundness)
+    neon: str = ""                # if set, glass edges glow in this color
+    brackets: str = ""            # if set, glowing corner brackets on the glass (a sci-fi HUD look)
 
 
 DEEP_SEA = Palette(
@@ -120,9 +129,77 @@ PEARL = Palette(
     field="rgba(255, 255, 255, 0.55)", glow="#6F7DFF", scene="pearl", particles="none",
 )
 
+
+RETROWAVE = Palette(
+    abyss="#12052A", deep="#1E0638", deep_low="#0D0221", sidebar="#1E0638", panel="#2A0A4A",
+    panel_soft="#22083E", border="#7A2A8C", border_hi="#FF3EA5", seafoam="#FF3EA5", seafoam_text="#FF9CD0",
+    coral="#FF8C42", coral_text="#FFC29A", sand="#3A1250", sand_dark="#2A0A3A", kelp="#29E6FF",
+    kelp_light="#7CF2FF", sunfish="#FFE66D", pink="#29E6FF", text="#FBE9FF", mist="#E7C6F2",
+    faint="#D2AEE2", on_accent="#FFFFFF", nav_active="#5A1A6E", grid="#5A2A7A", dark=True,
+    water_top="#0D0221", water_mid="#2A0A4A", water_low="#7A1E6C", water_floor="#05010D",
+    glass_tint="rgba(255, 220, 245, 0.07)", glass_shade="rgba(30, 6, 58, 0.48)",
+    glass_border="rgba(255, 62, 165, 0.70)", glass_hover="rgba(255, 120, 200, 0.16)",
+    field="rgba(255, 255, 255, 0.07)", glow="#FF7CC4", scene="retrowave", particles="none",
+    heading="Audiowide", heading_weight=400, brand_size=17, corner=0.75, neon="#FF3EA5",
+)
+
+GRID = Palette(
+    abyss="#010812", deep="#020B16", deep_low="#000206", sidebar="#020B16", panel="#031426",
+    panel_soft="#021020", border="#1E6E86", border_hi="#3DF2FF", seafoam="#3DF2FF", seafoam_text="#9FF8FF",
+    coral="#FF6A1F", coral_text="#FFB48A", sand="#0A2236", sand_dark="#061828", kelp="#3DF2FF",
+    kelp_light="#9FF8FF", sunfish="#FFB347", pink="#FF6A1F", text="#DDFBFF", mist="#9CCFDC",
+    faint="#86BCCB", on_accent="#00141C", nav_active="#0B3346", grid="#0F3A50", dark=True,
+    water_top="#000208", water_mid="#05203A", water_low="#062440", water_floor="#000206",
+    glass_tint="rgba(120, 240, 255, 0.05)", glass_shade="rgba(1, 8, 18, 0.62)",
+    glass_border="rgba(61, 242, 255, 0.45)", glass_hover="rgba(61, 242, 255, 0.14)",
+    field="rgba(61, 242, 255, 0.06)", glow="#9FF8FF", scene="grid", particles="none",
+    heading="Orbitron", heading_weight=600, brand_size=15, corner=0.35, neon="#3DF2FF", brackets="#3DF2FF",
+)
+
+NEON_RAIN = Palette(
+    abyss="#07060D", deep="#0A0912", deep_low="#030208", sidebar="#0A0912", panel="#13111F",
+    panel_soft="#0F0D19", border="#5C5320", border_hi="#FCEE0A", seafoam="#FCEE0A", seafoam_text="#FFF6A0",
+    coral="#FF2A6D", coral_text="#FF9DBA", sand="#1A1628", sand_dark="#120F1E", kelp="#00F0FF",
+    kelp_light="#8AF8FF", sunfish="#FCEE0A", pink="#00F0FF", text="#F1EEFF", mist="#C2BDE0",
+    faint="#A9A3C9", on_accent="#0A0912", nav_active="#2A2610", grid="#2A2640", dark=True,
+    water_top="#05040C", water_mid="#1A0D33", water_low="#3A1240", water_floor="#030208",
+    glass_tint="rgba(255, 255, 255, 0.04)", glass_shade="rgba(8, 7, 16, 0.66)",
+    glass_border="rgba(252, 238, 10, 0.55)", glass_hover="rgba(252, 238, 10, 0.14)",
+    field="rgba(255, 255, 255, 0.06)", glow="#FFF6A0", scene="neon_rain", particles="none",
+    heading="Chakra Petch", heading_weight=700, corner=0.15, neon="#FCEE0A", brackets="#FCEE0A",
+)
+
+MAGMA = Palette(
+    abyss="#120806", deep="#170B08", deep_low="#070202", sidebar="#170B08", panel="#241310",
+    panel_soft="#1E0F0C", border="#7A3A22", border_hi="#FF6A2B", seafoam="#FF6A2B", seafoam_text="#FFB58F",
+    coral="#FF3D1F", coral_text="#FFA592", sand="#2A1410", sand_dark="#1E0D0A", kelp="#FFC23D",
+    kelp_light="#FFDC85", sunfish="#FFC23D", pink="#FFC23D", text="#FFEDE4", mist="#E6C2B2",
+    faint="#D2A897", on_accent="#1A0602", nav_active="#4A1E12", grid="#4A2418", dark=True,
+    water_top="#0B0303", water_mid="#2A0A05", water_low="#6A1A06", water_floor="#070202",
+    glass_tint="rgba(255, 200, 170, 0.06)", glass_shade="rgba(23, 11, 8, 0.52)",
+    glass_border="rgba(255, 106, 43, 0.50)", glass_hover="rgba(255, 140, 80, 0.16)",
+    field="rgba(255, 220, 200, 0.07)", glow="#FFB58F", scene="magma", particles="motes",
+    mote_colors=("#FFC23D", "#FF8A3D", "#FF6A2B"), heading="Russo One", heading_weight=400, brand_size=18, corner=0.7,
+    neon="#FF6A2B",
+)
+
+GLACIER = Palette(
+    abyss="#DDEFFA", deep="#EAF6FD", deep_low="#CFE7F6", sidebar="#EAF6FD", panel="#FFFFFF",
+    panel_soft="#F2F9FE", border="#B9D8EE", border_hi="#2F8CFF", seafoam="#2F8CFF", seafoam_text="#1767D9",
+    coral="#FF5C7A", coral_text="#C9304F", sand="#E4EEF6", sand_dark="#CFDFEC", kelp="#7A5CFF",
+    kelp_light="#A08BFF", sunfish="#C77700", pink="#7A5CFF", text="#0E2A47", mist="#3F5F7E",
+    faint="#4C6B88", on_accent="#FFFFFF", nav_active="#D4E8FA", grid="#D2E3F0", dark=False,
+    water_top="#9FD4F5", water_mid="#DDF1FD", water_low="#7FC3E8", water_floor="#C6E8F8",
+    glass_tint="rgba(255, 255, 255, 0.52)", glass_shade="rgba(255, 255, 255, 0.14)",
+    glass_border="rgba(255, 255, 255, 0.92)", glass_hover="rgba(255, 255, 255, 0.72)",
+    field="rgba(255, 255, 255, 0.62)", glow="#2F8CFF", scene="glacier", particles="none",
+    heading="Quicksand", heading_weight=700,
+)
+
 PALETTES = {
     "deep_sea": DEEP_SEA, "shallow_water": SHALLOW_WATER, "aurora": AURORA,
     "sunset": SUNSET, "abyss": ABYSS, "pearl": PEARL,
+    "retrowave": RETROWAVE, "grid": GRID, "neon_rain": NEON_RAIN, "magma": MAGMA, "glacier": GLACIER,
 }
 
 
@@ -149,19 +226,41 @@ HEADING_FAMILY = "Fredoka"
 BODY_FAMILY = "Inter"
 
 
+HEADING_WEIGHT = 600
+# Heading fonts the themes can use (all under the SIL Open Font License, see assets/fonts/OFL-*.txt)
+FONT_FILES = {
+    "Fredoka": "Fredoka-SemiBold.ttf", "Audiowide": "Audiowide-Regular.ttf", "Orbitron": "Orbitron-SemiBold.ttf",
+    "Chakra Petch": "ChakraPetch-Bold.ttf", "Russo One": "RussoOne-Regular.ttf", "Quicksand": "Quicksand-Bold.ttf",
+}
+FONT_FAMILIES: dict[str, str] = {}   # font name -> the family name Qt registered it under
+
+
 def load_fonts() -> None:
     """Registers the bundled fonts; falls back to the system UI font if one is missing."""
+    global BODY_FAMILY, HEADING_FAMILY
     fonts = resource_dir() / "assets" / "fonts"
-    for file, attr in (("Fredoka-SemiBold.ttf", "HEADING_FAMILY"), ("Inter.ttf", "BODY_FAMILY")):
+    fid = QFontDatabase.addApplicationFont(str(fonts / "Inter.ttf"))
+    fams = QFontDatabase.applicationFontFamilies(fid) if fid >= 0 else []
+    BODY_FAMILY = fams[0] if fams else "Segoe UI"
+    for name, file in FONT_FILES.items():
         fid = QFontDatabase.addApplicationFont(str(fonts / file))
         fams = QFontDatabase.applicationFontFamilies(fid) if fid >= 0 else []
-        globals()[attr] = fams[0] if fams else "Segoe UI"
+        if fams:
+            FONT_FAMILIES[name] = fams[0]
+    HEADING_FAMILY = FONT_FAMILIES.get("Fredoka", "Segoe UI")
 
 
-def heading_font(size: int, weight: QFont.Weight = QFont.DemiBold) -> QFont:
+def use_heading(pal: Palette) -> None:
+    """Switches the heading font to the theme's own (used by the style sheet and heading_font)."""
+    global HEADING_FAMILY, HEADING_WEIGHT
+    HEADING_FAMILY = FONT_FAMILIES.get(pal.heading) or FONT_FAMILIES.get("Fredoka") or HEADING_FAMILY
+    HEADING_WEIGHT = pal.heading_weight
+
+
+def heading_font(size: int, weight: QFont.Weight | None = None) -> QFont:
     f = QFont(HEADING_FAMILY)
     f.setPixelSize(size)
-    f.setWeight(weight)
+    f.setWeight(weight if weight is not None else QFont.Weight(HEADING_WEIGHT))
     return f
 
 
@@ -179,6 +278,18 @@ def _rgba(color: str, factor: float = 1.0, alpha: float | None = None) -> str:
 
 
 def stylesheet(p: Palette) -> str:
+    use_heading(p)
+    return _scale_corners(_stylesheet(p), p.corner)
+
+
+def _scale_corners(css: str, k: float) -> str:
+    """Makes every rounded corner in the style sheet rounder or sharper for the theme."""
+    if k == 1.0:
+        return css
+    return re.sub(r"border-radius: (\d+)px", lambda m: f"border-radius: {max(2, round(int(m.group(1)) * k))}px", css)
+
+
+def _stylesheet(p: Palette) -> str:
     chevron = (resource_dir() / "assets" / f"chevron_{'light' if p.dark else 'dark'}.svg").as_posix()
     # liquid glass controls: a lighter top, a bright top edge and a softer bottom edge
     f_top, f_bot = _rgba(p.field, 1.9), _rgba(p.field, 0.8)
@@ -198,19 +309,19 @@ QDialog {{ background: {p.abyss}; }}
 QToolTip {{ background: {p.panel_soft}; color: {p.text}; border: 1px solid {p.border_hi}; padding: 6px; border-radius: 6px; }}
 
 #TopBar, #Sidebar {{ background: transparent; }}
-QLabel#Brand {{ font-family: "{HEADING_FAMILY}"; font-size: 19px; font-weight: 600; }}
+QLabel#Brand {{ font-family: "{HEADING_FAMILY}"; font-size: {p.brand_size}px; font-weight: {HEADING_WEIGHT}; }}
 QLabel#Tagline {{ color: {p.mist}; font-size: 11px; }}
 #Transparent, #PageBody, QScrollArea#PageScroll, QScrollArea#PageScroll > QWidget > QWidget {{ background: transparent; }}
 QScrollArea {{ border: none; background: transparent; }}
 
-QLabel#H1 {{ font-family: "{HEADING_FAMILY}"; font-size: 26px; font-weight: 600; }}
-QLabel#H2 {{ font-family: "{HEADING_FAMILY}"; font-size: 15px; font-weight: 600; color: {p.seafoam_text}; }}
-QLabel#CardTitle {{ font-family: "{HEADING_FAMILY}"; font-size: 14px; font-weight: 600; }}
+QLabel#H1 {{ font-family: "{HEADING_FAMILY}"; font-size: 26px; font-weight: {HEADING_WEIGHT}; }}
+QLabel#H2 {{ font-family: "{HEADING_FAMILY}"; font-size: 15px; font-weight: {HEADING_WEIGHT}; color: {p.seafoam_text}; }}
+QLabel#CardTitle {{ font-family: "{HEADING_FAMILY}"; font-size: 14px; font-weight: {HEADING_WEIGHT}; }}
 QLabel#Muted {{ color: {p.mist}; font-size: 12px; }}
 QLabel#Faint {{ color: {p.faint}; font-size: 12px; }}
 QLabel#StatLabel {{ color: {p.mist}; font-size: 12px; }}
-QLabel#StatValue {{ font-family: "{HEADING_FAMILY}"; font-size: 26px; font-weight: 600; }}
-QLabel#BigValue {{ font-family: "{HEADING_FAMILY}"; font-size: 22px; font-weight: 600; }}
+QLabel#StatValue {{ font-family: "{HEADING_FAMILY}"; font-size: 26px; font-weight: {HEADING_WEIGHT}; }}
+QLabel#BigValue {{ font-family: "{HEADING_FAMILY}"; font-size: 22px; font-weight: {HEADING_WEIGHT}; }}
 QLabel#StatSub {{ color: {p.seafoam_text}; font-size: 12px; }}
 QLabel#TimerValue {{ font-size: 18px; font-weight: 600; }}
 QLabel#Tip {{ color: {p.text}; background: {p.field}; border-radius: 10px; padding: 8px 10px; font-size: 12px; }}

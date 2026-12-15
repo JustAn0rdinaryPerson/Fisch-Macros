@@ -427,6 +427,294 @@ def paint_pearl(w: int, h: int, pal: Palette) -> QImage:
     return img
 
 
+# ------------------------------------------------------------ retrowave
+def _perspective_grid(p: QPainter, w: float, h: float, horizon: float, vx: float, fan: str, rows: str,
+                      spread: float, a_fan: float, a_rows: float, growth: float = 1.3) -> None:
+    """A floor grid running off to a vanishing point on the horizon."""
+    n = int(spread * 1.6) + 4
+    for i in range(-n, n + 1):
+        x_far = vx + i * w * 0.0048
+        x_near = vx + i * w * 0.07
+        a = a_fan * max(0.25, 1 - abs(i) / (n * 1.4))
+        p.setPen(QPen(rgba(fan, a), max(1.0, h / 700)))
+        p.drawLine(QPointF(x_far, horizon), QPointF(x_near, h))
+    y, step = horizon, max(3.0, h * 0.007)
+    while y < h:
+        y += step
+        step *= growth
+        p.setPen(QPen(rgba(rows, a_rows), max(1.0, h / 700)))
+        p.drawLine(QPointF(0, y), QPointF(w, y))
+
+
+def paint_retrowave(w: int, h: int, pal: Palette) -> QImage:
+    """A neon sunset: a striped sun, wireframe mountains and a glowing grid floor."""
+    rnd = random.Random(3)
+    horizon = h * 0.58
+    img, p = new_image(w, h)
+    vertical(p, QRectF(0, 0, w, horizon), [(0, "#0D0221"), (0.45, "#2A0A4A"), (0.8, "#7A1E6C"), (1, "#E0457B")])
+    p.setPen(Qt.NoPen)
+    for _ in range(int(w * h / 5000)):
+        y = rnd.uniform(0, horizon * 0.6)
+        p.setBrush(rgba("#FFFFFF", rnd.uniform(0.25, 0.9) * (1 - y / horizon)))
+        r = rnd.choice((0.7, 0.9, 1.2))
+        p.drawEllipse(QPointF(rnd.uniform(0, w), y), r, r)
+
+    # the sun, cut by stripes that get thicker towards the horizon
+    sun, r = QPointF(w * 0.6, horizon - h * 0.025), h * 0.23
+    glow(p, sun, r * 2.2, "#FF5FA2", 0.5)
+    disc = QPainterPath()
+    disc.addEllipse(sun, r, r)
+    p.save()
+    p.setClipPath(disc)
+    g = QLinearGradient(QPointF(0, sun.y() - r), QPointF(0, sun.y() + r))
+    g.setColorAt(0, QColor("#FFE66D"))
+    g.setColorAt(0.5, QColor("#FF8C42"))
+    g.setColorAt(1, QColor("#FF2E88"))
+    p.fillRect(QRectF(sun.x() - r, sun.y() - r, 2 * r, 2 * r), QBrush(g))
+    for i in range(8):
+        y = sun.y() - r * 0.18 + i * r * 0.12
+        p.fillRect(QRectF(sun.x() - r, y, 2 * r, 1.5 + i * r * 0.012), QColor("#7A1E6C"))
+    p.restore()
+
+    # wireframe mountains on both sides
+    for pts, edge in (([(0, 1.0), (0, 0.8), (0.07, 0.7), (0.13, 0.79), (0.2, 0.64), (0.28, 0.77), (0.34, 0.72),
+                        (0.41, 1.0)], pal.seafoam),
+                      ([(0.77, 1.0), (0.83, 0.74), (0.88, 0.81), (0.93, 0.66), (1.0, 0.77), (1.0, 1.0)], pal.kelp)):
+        poly = QPolygonF([QPointF(x * w, horizon * y) for x, y in pts])
+        p.setBrush(QColor("#1B0533"))
+        p.setPen(QPen(rgba(edge, 0.9), 1.5))
+        p.drawPolygon(poly)
+
+    vertical(p, QRectF(0, horizon, w, h - horizon), [(0, "#1A0433"), (1, "#05010D")])
+    glow(p, QPointF(sun.x(), horizon), w * 0.45, "#FF3EA5", 0.25)
+    _perspective_grid(p, w, h, horizon, sun.x(), pal.seafoam, pal.kelp, 24, 0.6, 0.45)
+    p.setPen(QPen(QColor(pal.seafoam), 2.5))
+    p.drawLine(QPointF(0, horizon), QPointF(w, horizon))
+    p.end()
+    return img
+
+
+# ----------------------------------------------------------------- grid
+def _light_trail(p: QPainter, path: QPainterPath, color: str) -> None:
+    for width, a, c in ((22, 0.10, color), (8, 0.35, color), (2.2, 1.0, "#FFFFFF")):
+        p.setPen(QPen(rgba(c, a), width, Qt.SolidLine, Qt.RoundCap))
+        p.drawPath(path)
+
+
+def paint_grid(w: int, h: int, pal: Palette) -> QImage:
+    """A digital world: a glowing ring in the sky, a skyline of light and two racing light trails."""
+    rnd = random.Random(11)
+    horizon = h * 0.52
+    cyan, orange = pal.seafoam, pal.coral
+    img, p = new_image(w, h)
+    vertical(p, QRectF(0, 0, w, horizon), [(0, "#000208"), (1, "#05203A")])
+    p.setPen(Qt.NoPen)
+    for _ in range(int(w * h / 9000)):
+        p.setBrush(rgba("#BFF9FF", rnd.uniform(0.15, 0.6)))
+        p.drawEllipse(QPointF(rnd.uniform(0, w), rnd.uniform(0, horizon * 0.7)), 0.9, 0.9)
+
+    # the ring of light
+    c, r = QPointF(w * 0.5, horizon * 0.58), h * 0.25
+    glow(p, c, r * 1.25, cyan, 0.12)
+    p.setBrush(Qt.NoBrush)
+    for width, a, rr in ((30, 0.06, r), (10, 0.18, r), (2.2, 1.0, r), (1, 0.35, r * 0.83), (1, 0.2, r * 0.68)):
+        p.setPen(QPen(rgba(cyan, a), width))
+        p.drawEllipse(c, rr, rr)
+
+    # the floor
+    vertical(p, QRectF(0, horizon, w, h - horizon), [(0, "#062440"), (1, "#000206")])
+    _perspective_grid(p, w, h, horizon, w * 0.5, cyan, cyan, 34, 0.42, 0.3, 1.22)
+    glow(p, QPointF(w * 0.5, horizon), w * 0.55, cyan, 0.35)
+
+    # a skyline drawn in lines of light
+    x = -10.0
+    while x < w + 10:
+        bw, bh = rnd.uniform(0.02, 0.06) * w, rnd.uniform(0.03, 0.17) * h
+        rect = QRectF(x, horizon - bh, bw, bh)
+        p.setBrush(QColor("#020A16"))
+        p.setPen(QPen(rgba(cyan, rnd.uniform(0.18, 0.5)), 1))
+        p.drawRect(rect)
+        if rnd.random() > 0.6:
+            p.fillRect(QRectF(x + 4, horizon - bh + 6, bw - 8, 1.5), rgba(cyan, 0.7))
+        x += bw + 2 + rnd.uniform(0, 8)
+    p.setPen(QPen(QColor("#CFFCFF"), 2))
+    p.drawLine(QPointF(0, horizon), QPointF(w, horizon))
+
+    left = QPainterPath(QPointF(-0.03 * w, h * 0.98))
+    left.cubicTo(QPointF(0.23 * w, h * 0.85), QPointF(0.4 * w, h * 0.64), QPointF(0.47 * w, horizon + 4))
+    right = QPainterPath(QPointF(1.03 * w, h * 0.93))
+    right.cubicTo(QPointF(0.78 * w, h * 0.8), QPointF(0.6 * w, h * 0.64), QPointF(0.54 * w, horizon + 4))
+    _light_trail(p, left, cyan)
+    _light_trail(p, right, orange)
+    p.end()
+    return img
+
+
+# ------------------------------------------------------------ neon rain
+def paint_neon_rain(w: int, h: int, pal: Palette) -> QImage:
+    """A cyberpunk city at night: lit windows, neon signs, rain and a wet street."""
+    rnd = random.Random(23)
+    yellow, cyan, magenta = pal.seafoam, pal.kelp, pal.coral
+    street = h * 0.9
+    img, p = new_image(w, h)
+    vertical(p, QRectF(0, 0, w, h), [(0, "#05040C"), (0.55, "#1A0D33"), (1, "#3A1240")])
+    glow(p, QPointF(w * 0.6, h * 0.5), w * 0.55, magenta, 0.22)
+
+    p.setPen(Qt.NoPen)
+    x = -10.0
+    while x < w + 10:   # far towers
+        bw, bh = rnd.uniform(0.03, 0.06) * w, rnd.uniform(0.22, 0.55) * h
+        p.fillRect(QRectF(x, street - bh, bw, bh), QColor("#141029"))
+        x += bw + 4
+    x = -20.0
+    while x < w + 20:   # near towers with windows and signs
+        bw, bh = rnd.uniform(0.055, 0.14) * w, rnd.uniform(0.32, 0.8) * h
+        top = street - bh
+        p.fillRect(QRectF(x, top, bw, bh + 2), QColor("#08060F"))
+        wy = top + 14
+        while wy < street - 10:
+            wx = x + 8
+            while wx < x + bw - 10:
+                roll = rnd.random()
+                if roll < 0.22:
+                    color = "#FFD36B" if roll < 0.12 else cyan if roll < 0.18 else magenta
+                    p.fillRect(QRectF(wx, wy, 6, 8), rgba(color, rnd.uniform(0.35, 0.85)))
+                wx += 13
+            wy += 16
+        if rnd.random() > 0.55:
+            color = rnd.choice((magenta, cyan, yellow))
+            sign = QRectF(x + bw * 0.3, top + rnd.uniform(0.05, 0.25) * bh, max(10.0, w * 0.012), h * 0.09)
+            p.setBrush(Qt.NoBrush)
+            for width, a in ((10, 0.18), (2.5, 1.0)):
+                p.setPen(QPen(rgba(color, a), width))
+                p.drawRoundedRect(sign, 2, 2)
+            p.setPen(Qt.NoPen)
+        x += bw + 6 + rnd.uniform(0, 20)
+
+    # wet street with colored reflections
+    vertical(p, QRectF(0, street, w, h - street), [(0, "#110B1E"), (1, "#030208")])
+    p.setPen(QPen(rgba(cyan, 0.5), 1.5))
+    p.drawLine(QPointF(0, street), QPointF(w, street))
+    p.setPen(Qt.NoPen)
+    for _ in range(max(10, w // 30)):
+        color = rnd.choice((magenta, cyan, yellow, "#FFD36B"))
+        p.fillRect(QRectF(rnd.uniform(0, w), street + rnd.uniform(2, 10), rnd.uniform(3, 9), rnd.uniform(0.02, 0.07) * h),
+                   rgba(color, rnd.uniform(0.12, 0.35)))
+    for _ in range(int(w * h / 3500)):   # rain
+        x, y, length = rnd.uniform(0, w * 1.08), rnd.uniform(0, h), rnd.uniform(14, 36)
+        p.setPen(QPen(rgba("#A8D8FF", rnd.uniform(0.1, 0.32)), 1))
+        p.drawLine(QPointF(x, y), QPointF(x - length * 0.3, y + length))
+    p.end()
+    return img
+
+
+# ---------------------------------------------------------------- magma
+def paint_magma(w: int, h: int, pal: Palette) -> QImage:
+    """A volcano at night: a glowing crater, a lava flow, cracked rock and floating embers."""
+    rnd = random.Random(31)
+    orange, gold = pal.seafoam, pal.sunfish
+    ground = h * 0.72
+    img, p = new_image(w, h)
+    vertical(p, QRectF(0, 0, w, ground), [(0, "#0B0303"), (0.6, "#2A0A05"), (1, "#6A1A06")])
+    p.setPen(Qt.NoPen)
+    for _ in range(9):   # ash clouds
+        p.setBrush(rgba("#1E0C09", rnd.uniform(0.5, 0.8)))
+        p.drawEllipse(QPointF(rnd.uniform(0.5, 1.0) * w, rnd.uniform(0.07, 0.25) * h),
+                      rnd.uniform(0.09, 0.22) * w, rnd.uniform(0.035, 0.06) * h)
+    crater = QPointF(w * 0.755, h * 0.31)
+    glow(p, crater, h * 0.22, "#FF8A1F", 0.7)
+    p.setBrush(QColor("#120605"))
+    p.drawPolygon(QPolygonF([QPointF(w * 0.33, ground), QPointF(w * 0.55, h * 0.51), QPointF(w * 0.69, h * 0.33),
+                             QPointF(w * 0.72, crater.y()), QPointF(w * 0.79, crater.y()), QPointF(w * 0.83, h * 0.34),
+                             QPointF(w * 0.94, h * 0.49), QPointF(w * 1.05, ground)]))
+    p.setBrush(QColor("#0E0504"))
+    p.drawPolygon(QPolygonF([QPointF(0, ground), QPointF(0, h * 0.57), QPointF(w * 0.11, h * 0.52),
+                             QPointF(w * 0.23, h * 0.58), QPointF(w * 0.37, ground)]))
+    lava = QPainterPath(crater)
+    lava.cubicTo(QPointF(w * 0.74, h * 0.42), QPointF(w * 0.7, h * 0.48), QPointF(w * 0.68, h * 0.55))
+    lava.cubicTo(QPointF(w * 0.65, h * 0.62), QPointF(w * 0.62, h * 0.67), QPointF(w * 0.59, ground))
+    p.setBrush(Qt.NoBrush)
+    for width, a, color in ((26, 0.3, "#FF4A1A"), (9, 1.0, orange), (3, 1.0, "#FFE08A")):
+        p.setPen(QPen(rgba(color, a), width, Qt.SolidLine, Qt.RoundCap))
+        p.drawPath(lava)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor("#FFB347"))
+    p.drawEllipse(crater, w * 0.033, h * 0.01)
+
+    vertical(p, QRectF(0, ground - 2, w, h - ground + 2), [(0, "#1A0806"), (1, "#070202")])
+    p.setBrush(Qt.NoBrush)
+    for _ in range(9):   # glowing cracks
+        x, y = rnd.uniform(0, w), rnd.uniform(ground + 10, h)
+        crack = QPainterPath(QPointF(x, y))
+        for _ in range(6):
+            x += rnd.uniform(-0.055, 0.055) * w
+            y += rnd.uniform(-0.03, 0.03) * h
+            crack.lineTo(x, y)
+        for width, a, color in ((12, 0.25, "#FF4A1A"), (3.5, 1.0, orange), (1.2, 1.0, "#FFE08A")):
+            p.setPen(QPen(rgba(color, a), width, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+            p.drawPath(crack)
+    p.setCompositionMode(QPainter.CompositionMode_Plus)
+    for _ in range(int(w * h / 12000)):   # still embers (the moving ones are the motes)
+        glow(p, QPointF(rnd.uniform(0, w), rnd.uniform(0, h * 0.85)), rnd.uniform(2, 6),
+             rnd.choice((gold, "#FF8A3D")), rnd.uniform(0.5, 0.9))
+    p.setCompositionMode(QPainter.CompositionMode_SourceOver)
+    p.end()
+    return img
+
+
+# -------------------------------------------------------------- glacier
+def paint_glacier(w: int, h: int, pal: Palette) -> QImage:
+    """A bright polar morning: icy peaks, floating ice, falling snow and a faint aurora."""
+    rnd = random.Random(41)
+    shore = h * 0.63
+    img, p = new_image(w, h)
+    vertical(p, QRectF(0, 0, w, h), [(0, pal.water_top), (0.7, pal.water_mid), (1, "#F4FBFF")])
+    p.setBrush(Qt.NoBrush)
+    for y0, color, a in ((0.21, "#6EE7D2", 0.22), (0.29, "#A98BFF", 0.16)):
+        band = QPainterPath(QPointF(-0.05 * w, y0 * h))
+        band.cubicTo(QPointF(0.2 * w, (y0 - 0.13) * h), QPointF(0.4 * w, (y0 + 0.08) * h), QPointF(0.64 * w, (y0 - 0.07) * h))
+        band.cubicTo(QPointF(0.8 * w, (y0 - 0.14) * h), QPointF(0.94 * w, (y0 - 0.06) * h), QPointF(1.05 * w, (y0 - 0.13) * h))
+        for width, k in ((0.11, 0.4), (0.04, 1.0)):
+            p.setPen(QPen(rgba(color, a * k), width * h, Qt.SolidLine, Qt.RoundCap))
+            p.drawPath(band)
+
+    peaks = [(0, 0.46), (0.09, 0.37), (0.16, 0.43), (0.26, 0.29), (0.35, 0.4), (0.44, 0.34), (0.55, 0.46),
+             (0.64, 0.32), (0.73, 0.4), (0.83, 0.27), (0.92, 0.39), (1.0, 0.34)]
+    g = QLinearGradient(QPointF(0, h * 0.27), QPointF(0, shore))
+    g.setColorAt(0, QColor("#FFFFFF"))
+    g.setColorAt(1, QColor("#CFE7F6"))
+    p.setBrush(QBrush(g))
+    p.setPen(QPen(QColor("#FFFFFF"), 2))
+    p.drawPolygon(QPolygonF([QPointF(0, shore)] + [QPointF(x * w, y * h) for x, y in peaks] + [QPointF(w, shore)]))
+    p.setPen(Qt.NoPen)
+    p.setBrush(rgba("#B9DCF2", 0.7))
+    for i in range(1, len(peaks) - 1):   # shaded faces
+        x, y = peaks[i]
+        if y < peaks[i - 1][1] and y < peaks[i + 1][1]:
+            p.drawPolygon(QPolygonF([QPointF(x * w, y * h), QPointF((x + 0.04) * w, shore),
+                                     QPointF(peaks[i + 1][0] * w, peaks[i + 1][1] * h)]))
+
+    vertical(p, QRectF(0, shore, w, h - shore), [(0, "#7FC3E8"), (1, "#C6E8F8")])
+    p.setPen(QPen(QColor("#FFFFFF"), 3))
+    p.drawLine(QPointF(0, shore), QPointF(w, shore))
+    for _ in range(14):   # ice floes
+        cx, cy = rnd.uniform(0, w), rnd.uniform(shore + h * 0.05, h)
+        fw = rnd.uniform(0.05, 0.11) * w
+        fh = fw * 0.22
+        p.setBrush(QColor("#FFFFFF"))
+        p.setPen(QPen(QColor("#A9D4EE"), 2))
+        p.drawPolygon(QPolygonF([QPointF(cx - fw / 2, cy), QPointF(cx - fw / 3, cy - fh), QPointF(cx + fw / 4, cy - fh * 1.1),
+                                 QPointF(cx + fw / 2, cy - fh * 0.2), QPointF(cx + fw / 3, cy + fh * 0.5),
+                                 QPointF(cx - fw / 3, cy + fh * 0.45)]))
+    p.setPen(Qt.NoPen)
+    for _ in range(int(w * h / 9000)):   # snow
+        r = rnd.uniform(1.0, 2.6)
+        p.setBrush(rgba("#FFFFFF", rnd.uniform(0.6, 1.0)))
+        p.drawEllipse(QPointF(rnd.uniform(0, w), rnd.uniform(0, h)), r, r)
+    p.end()
+    return img
+
+
 # ----------------------------------------------------------------- image
 def load_image(path: str) -> QImage | None:
     """Reads a picture the user chose. Returns None for anything that isn't a reasonable image file."""
@@ -470,6 +758,7 @@ def paint_background(w: int, h: int, pal: Palette, decorations: bool = True) -> 
     if pal.scene == "ocean":
         from fisch_macro.ui.decor import paint_scene
         return paint_scene(w, h, pal)
-    painter = {"aurora": paint_aurora, "sunset": paint_sunset, "abyss": paint_abyss, "pearl": paint_pearl}.get(
-        pal.scene, paint_plain)
+    painter = {"aurora": paint_aurora, "sunset": paint_sunset, "abyss": paint_abyss, "pearl": paint_pearl,
+               "retrowave": paint_retrowave, "grid": paint_grid, "neon_rain": paint_neon_rain, "magma": paint_magma,
+               "glacier": paint_glacier}.get(pal.scene, paint_plain)
     return painter(w, h, pal)

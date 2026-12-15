@@ -70,3 +70,20 @@ def test_blur_keeps_size_and_stays_valid():
     out = backgrounds.blur_array(arr, 20, 1.4)
     assert out.shape == arr.shape
     assert (out[..., :3] <= out[..., 3:4]).all()
+
+
+def test_theme_fonts_and_corners(qapp):
+    from fisch_macro.paths import resource_dir
+    from fisch_macro.ui import theme
+    fonts = resource_dir() / "assets" / "fonts"
+    for key, pal in theme.PALETTES.items():
+        assert pal.heading in theme.FONT_FILES, key
+        assert (fonts / theme.FONT_FILES[pal.heading]).is_file(), key
+        assert 0.1 <= pal.corner <= 1.0, key   # rounder than 1 would break Qt's pill-shaped buttons
+    theme.load_fonts()
+    assert set(theme.FONT_FAMILIES) == set(theme.FONT_FILES)
+    css = theme.stylesheet(theme.GRID)
+    assert theme.HEADING_FAMILY == theme.FONT_FAMILIES["Orbitron"]
+    assert "border-radius: 21px" not in css and "border-radius: 7px" in css
+    assert "border-radius: 21px" in theme.stylesheet(theme.DEEP_SEA)
+    assert theme.HEADING_FAMILY == theme.FONT_FAMILIES["Fredoka"]
