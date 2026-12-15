@@ -42,13 +42,16 @@ def yarn():
     return look
 
 
-@pytest.mark.parametrize("name,scene", [("white_red", "cave"), ("rainbow", "water"), ("shrinking", "snow")])
-def test_learned_look_reads_new_reels(name, scene):
+@pytest.mark.parametrize("name,scene,need", [("white_red", "cave", 0.9), ("rainbow", "water", 0.9),
+                                             ("shrinking", "snow", 0.9),
+                                             # gradient shades the scene shares: ends found by edge
+                                             ("yarn", "lava", 0.75)])
+def test_learned_look_reads_new_reels(name, scene, need):
     train, _ = _frames(STYLE[name], scene)
     look = reellook.learn(train, 1.0, screen_h=1080)
     assert look is not None and look.ready
     test, truth = _frames(STYLE[name], scene, reels=(9,))
-    assert _accuracy(look, test, truth) >= 0.9
+    assert _accuracy(look, test, truth) >= need
 
 
 def test_yarn_rod_learns_all_five_parts(yarn):
