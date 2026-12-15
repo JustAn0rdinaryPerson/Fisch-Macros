@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from fisch_macro import APP_NAME, __version__, paths
+from fisch_macro.core import rods
 from fisch_macro.ui import icons, theme
 from fisch_macro.ui.compact import CompactView
 from fisch_macro.ui import decor
@@ -146,10 +147,7 @@ class TopBar(GlassPanel):
         self.profile.blockSignals(False)
 
     def refresh_rod(self) -> None:
-        parts = [self.ctx.get("rod.name")]
-        for key in ("rod.enchant", "rod.secondary_enchant"):
-            if self.ctx.get(key):
-                parts.append(self.ctx.get(key))
+        parts = [self.ctx.get("rod.name")] + rods.enchant_names(self.ctx.rod_settings())
         if self.ctx.get("rod.infusion"):
             parts.append(f"{self.ctx.get('rod.infusion'):+d}% infused")
         self.rod.setText(" · ".join(parts))

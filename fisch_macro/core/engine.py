@@ -96,8 +96,7 @@ class DemoEngine(FishingEngine):
 
     def _odds(self) -> float:
         r = self.profile.get("rod", {})
-        c = rods.combine(r.get("name", ""), r.get("enchant", ""), r.get("secondary_enchant", ""),
-                         r.get("infusion", 0))
+        c = rods.combine_profile(r)
         return max(0.55, min(0.97, 0.8 + c.control * 0.3 + c.resilience / 400))
 
     def _advance(self) -> None:

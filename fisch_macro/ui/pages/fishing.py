@@ -50,6 +50,14 @@ class RodPanel(Card):
         self.max_kg = label("", "CardTitle")
         grid.addWidget(self.max_kg_name, 2, 2)
         grid.addWidget(self.max_kg, 3, 2)
+        bar_tip = ("How wide your reel bar is, as a share of the track: 30% plus the combined control (official "
+                   "wiki). Calibration uses it as a reference for the bar sizes it learns.")
+        self.bar_name = label("Reel bar", "StatLabel")
+        self.bar_name.setToolTip(bar_tip)
+        self.bar = label("", "CardTitle")
+        self.bar.setToolTip(bar_tip)
+        grid.addWidget(self.bar_name, 4, 0)
+        grid.addWidget(self.bar, 5, 0)
         self.body.addLayout(grid)
         self.notes = label("", "Muted", wrap=True)
         self.notes.setOpenExternalLinks(True)
@@ -79,6 +87,7 @@ class RodPanel(Card):
         for key, _name, unit, _tip in STAT_ROWS:
             self.values[key].setText(_fmt(getattr(c, key), unit))
         self.max_kg.setText("Infinite" if c.max_kg is None else f"{c.max_kg:,.6g}")
+        self.bar.setText(f"{c.bar * 100:.0f}% of the track")
         # rods.json is meant to be edited by hand, so its text is escaped and only wiki links are made clickable.
         notes = [html.escape(n) for n in c.notes]
         for e in c.enchants:
@@ -240,6 +249,11 @@ class FishingPage(Page):
         self.content.addWidget(self.banner)
         top = SettingsBlock(ctx, ["rod"])
         self.content.addWidget(top)
+        self._rod_rows = top.rows
+        self._sync_enchant_rows()
+        ctx.values_reloaded.connect(self._sync_enchant_rows)
+        connect_alive(ctx.setting_changed, self,
+                      lambda path, _v: path == "rod.enchant" and self._sync_enchant_rows())
         self.content.addWidget(RodPanel(ctx))
         self.content.addWidget(SettingsBlock(ctx, ["casting", "shake", "reel"]))
         self.content.addWidget(LearningPanel(ctx))
@@ -251,3 +265,11 @@ class FishingPage(Page):
         connect_alive(ctx.setting_changed, self, lambda path, _v: path.startswith("rod.") and refresh())
         refresh()
 
+    def _sync_enchant_rows(self, *_a) -> None:
+        """A Sovereign enchant takes both enchant slots and opens the three affix pillars, so only the
+        pickers that fit the rod's setup are shown."""
+        e = rods.find_enchant(self.ctx.get("rod.enchant"))
+        keeperbound = e is not None and e.sovereign
+        self._rod_rows["rod.secondary_enchant"].setVisible(not keeperbound)
+        for pillar in rods.PILLARS:
+            self._rod_rows[f"rod.affix_{pillar}"].setVisible(keeperbound)

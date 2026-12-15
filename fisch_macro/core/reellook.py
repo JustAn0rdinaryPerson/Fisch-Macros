@@ -259,6 +259,14 @@ class ReelLook:
     score: float = 0.0     # share of reel frames the learned reader could read (last check)
     centered: float = 0.0  # how centered the fish sat in the bar (1 = dead center), last check
     updated_at: float = 0.0
+    expected: float = 0.0  # bar width the rod's combined stats give (30% + control), 0 if unknown
+
+    @property
+    def matches_stats(self) -> bool | None:
+        """Whether a learned bar width agrees with the rod's stats. None when there's nothing to compare."""
+        if not self.expected or not self.widths:
+            return None
+        return any(abs(w - self.expected) / self.expected <= WIDTH_TOL for w in self.widths)
 
     @property
     def ready(self) -> bool:
@@ -272,7 +280,7 @@ class ReelLook:
                 "bar_symbol": self.bar_symbol.to_json() if self.bar_symbol else None,
                 "fish_symbol": self.fish_symbol.to_json() if self.fish_symbol else None,
                 "score": round(self.score, 4), "centered": round(self.centered, 4),
-                "updated_at": self.updated_at}
+                "updated_at": self.updated_at, "expected": round(self.expected, 4)}
 
     @classmethod
     def from_json(cls, d) -> ReelLook | None:
@@ -301,11 +309,14 @@ class ReelLook:
                    reels=int(num(d.get("reels"), 0, 1e6, 0)), frames=int(num(d.get("frames"), 0, 1e9, 0)),
                    score=float(num(d.get("score"), 0.0, 1.0, 0.0)),
                    centered=float(num(d.get("centered"), 0.0, 1.0, 0.0)),
-                   updated_at=float(num(d.get("updated_at"), 0.0, 1e11, 0.0)))
+                   updated_at=float(num(d.get("updated_at"), 0.0, 1e11, 0.0)),
+                   expected=float(num(d.get("expected"), 0.0, 1.0, 0.0)))
 
     def summary(self) -> str:
         w = ", ".join(f"{v * 100:.0f}%" for v in self.widths)
         extra = "".join(f", {n} symbol" for n, v in (("bar", self.bar_symbol), ("fish", self.fish_symbol)) if v)
+        if self.expected:
+            w += f" (stats say {self.expected * 100:.0f}%)"
         return (f"bar {w} of the track, main colors {', '.join(self.bar.colors[:4]) or 'none'}, "
                 f"fish {self.fish_w:.0f} px wide{extra}")
 
@@ -464,8 +475,10 @@ def _sample(px: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
     return px
 
 
-def _width_modes(widths: list[float]) -> list[float]:
-    """The bar widths a rod uses: the peaks of the readings' widths with real support."""
+def _width_modes(widths: list[float], expected: float | None = None) -> list[float]:
+    """The bar widths a rod uses: the peaks of the readings' widths with real support. `expected` (the
+    width the rod's stats give) keeps a peak at that width even when it is smaller than the 35% a second
+    width needs otherwise: the stats say the bar really takes that size."""
     if not widths:
         return []
     w = np.sort(np.array(widths))
@@ -480,7 +493,18 @@ def _width_modes(widths: list[float]) -> list[float]:
     support = {m: sum(1 for v in w if abs(v - m) / m <= WIDTH_TOL) for m in out}
     out.sort(key=lambda m: -support[m])
     # A second width only with real backing: misreads of one kind can pile up a small peak too.
-    return [m for m in out if support[m] >= 0.35 * support[out[0]]][:MAX_WIDTHS] if out else []
+    keep = [m for m in out if support[m] >= 0.35 * support[out[0]]] if out else []
+    if expected and not any(_near(m, expected) for m in keep):
+        keep += [m for m in out if _near(m, expected)][:1]
+    return keep[:MAX_WIDTHS]
+
+
+def _near(width: float, expected: float) -> bool:
+    return abs(width - expected) / expected <= WIDTH_TOL
+
+
+def _median_width(frames: list[Frame]) -> float:
+    return float(np.median([(f.bar[1] - f.bar[0]) / max(1, f.track.width) for f in frames]))
 
 
 def _consensus_track(frames: list[Frame], scale: float) -> tuple[list[int], bool] | None:
@@ -641,9 +665,11 @@ def _structure_labels(frames: list[Frame], look: ReelLook, scale: float) -> list
 
 
 def learn(frames: list[Frame], scale: float = 1.0, old: ReelLook | None = None,
-          seed: int = 7, screen_h: int | None = None) -> ReelLook | None:
+          seed: int = 7, screen_h: int | None = None, expected: float | None = None) -> ReelLook | None:
     """Learns a rod's reel look from recorded frames (see the module's notes). `old` adds its reads
-    of frames nobody else could read. Returns None if there is too little to go on."""
+    of frames nobody else could read. `expected` is the bar width (share of the track) the rod's combined
+    stats give: a reference point when the readers disagree about the bar's size. Returns None if there
+    is too little to go on."""
     rng = np.random.default_rng(seed)
     found = _consensus_track(frames, scale)
     moved = locate_track(frames, scale, screen_h)
@@ -675,22 +701,24 @@ def learn(frames: list[Frame], scale: float = 1.0, old: ReelLook | None = None,
                 if r is not None and r.bar_found:
                     labeled.append(Frame(f.img, f.origin, r.track, (r.bar_left, r.bar_right), r.fish_x, f.reel))
     by_shape = structure_labels(frames, base, scale)
-    labeled = _pick_labels(labeled, by_shape, scale)
-    look = _learn_from(base, labeled, frames, scale, rng)
+    labeled = _pick_labels(labeled, by_shape, scale, expected)
+    look = _learn_from(base, labeled, frames, scale, rng, expected)
     # Poor readings: also try the shape readings alone and with the others, and keep whichever
     # look reads the recorded reels better.
     if look is None or look.score < 0.97:
         have = {id(f.img) for f in labeled}
         for extra in (by_shape, labeled + [f for f in by_shape if id(f.img) not in have]):
-            alt = _learn_from(base, extra, frames, scale, rng)
+            alt = _learn_from(base, extra, frames, scale, rng, expected)
             if alt is not None and (look is None or alt.score > look.score + 0.01):
                 look = alt
     if look is not None:
         look.reels = old.reels if old else 0
+        look.expected = float(expected or 0.0)
     return look
 
 
-def _pick_labels(general: list[Frame], shape: list[Frame], scale: float) -> list[Frame]:
+def _pick_labels(general: list[Frame], shape: list[Frame], scale: float,
+                 expected: float | None = None) -> list[Frame]:
     """The general reader's labels, unless the shape reader keeps finding a bigger bar around them:
     then the general reader only saw part of the bar (a pastel end that blends into a pale track),
     and the shape reader's labels are used."""
@@ -704,15 +732,20 @@ def _pick_labels(general: list[Frame], shape: list[Frame], scale: float) -> list
     agree = sum(abs(g.bar[0] - s.bar[0]) <= tol and abs(g.bar[1] - s.bar[1]) <= tol for g, s in both)
     if agree >= 0.7 * len(both):
         return general
+    if expected:
+        # The readers disagree: if only one of them sees a bar the size the rod's stats give, trust it.
+        g_ok, s_ok = _near(_median_width(general), expected), _near(_median_width(shape), expected)
+        if g_ok != s_ok:
+            return general if g_ok else shape
     inside = sum(s.bar[0] - tol <= g.bar[0] and g.bar[1] <= s.bar[1] + tol for g, s in both)
     return shape if inside >= 0.6 * len(both) else general
 
 
 def _learn_from(base: ReelLook, labeled: list[Frame], frames: list[Frame], scale: float,
-                rng: np.random.Generator) -> ReelLook | None:
+                rng: np.random.Generator, expected: float | None = None) -> ReelLook | None:
     look = ReelLook(track=list(base.track), solid=base.solid)
     tw = max(1.0, (base.track[2] - base.track[0]) * scale)
-    widths = _width_modes([(f.bar[1] - f.bar[0]) / tw for f in labeled])
+    widths = _width_modes([(f.bar[1] - f.bar[0]) / tw for f in labeled], expected)
     if not widths:
         return None
     good = [f for f in labeled if min(abs((f.bar[1] - f.bar[0]) / tw - w) / w for w in widths) <= WIDTH_TOL]

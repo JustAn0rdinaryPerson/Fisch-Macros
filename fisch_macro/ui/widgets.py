@@ -653,7 +653,7 @@ class SettingRow(QFrame):
             self.combo.currentIndexChanged.connect(lambda _i: self._emit(self.combo.currentData()))
             lay.addWidget(self.combo)
             lay.addStretch(1)
-        elif t in ("rod", "enchant", "enchant2"):
+        elif t in ("rod", "enchant", "enchant2", "affix"):
             self.combo = QComboBox()
             self.combo.setEditable(True)
             self.combo.setInsertPolicy(QComboBox.NoInsert)
@@ -662,7 +662,13 @@ class SettingRow(QFrame):
                     self.combo.addItem(r.name, r.name)
             else:
                 self.combo.addItem("None", "")
-                for e in rods.enchants("primary" if t == "enchant" else "secondary"):
+                if t == "enchant":
+                    items = rods.main_enchants()
+                elif t == "enchant2":
+                    items = rods.enchants("secondary")
+                else:
+                    items = rods.affixes(s.key.removeprefix("affix_"))
+                for e in items:
                     self.combo.addItem(f"{e.name}  ·  {e.category.replace('_', ' ')}", e.name)
             comp = self.combo.completer()
             comp.setFilterMode(Qt.MatchContains)
@@ -759,7 +765,7 @@ class SettingRow(QFrame):
             elif t in ("int", "float"):
                 self.spin.setValue(value)
                 self.slider.setValue(int(round((value - self.s.min) / (self.s.step or 1))))
-            elif t in ("choice", "rod", "enchant", "enchant2"):
+            elif t in ("choice", "rod", "enchant", "enchant2", "affix"):
                 idx = self.combo.findData(value)
                 self.combo.setCurrentIndex(max(idx, 0))
             elif t == "color":

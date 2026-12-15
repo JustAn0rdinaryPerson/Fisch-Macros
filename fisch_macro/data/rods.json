@@ -1,7 +1,7 @@
 {
  "_source": "Official Fisch Wiki (fischipedia.org), each rod page's infobox. CC BY-SA.",
- "_retrieved": "2026-12-13",
- "_notes": "Percent stats except control (fraction of the reel track added to the 30% base bar). \"inf\" means infinite; null max_kg means infinite. progress_speed is the rod's flat Progress Speed bonus. See docs/rods.md.",
+ "_retrieved": "2026-12-15",
+ "_notes": "Percent stats except control (fraction of the reel track added to the 30% base bar). \"inf\" and \"-inf\" mean infinite; null max_kg means infinite. progress_speed is the rod's flat Progress Speed bonus. See docs/rods.md.",
  "rods": [
   {
    "name": "Abaia's Spite",
@@ -2084,8 +2084,8 @@
    "lure_speed": 777,
    "luck": 277,
    "control": 0.17,
-   "resilience": 0,
-   "progress_speed": 75,
+   "resilience": "-inf",
+   "progress_speed": 70,
    "max_kg": null,
    "slashes": false,
    "big_shake_button": false,
@@ -2606,6 +2606,18 @@
    "slashes": false,
    "big_shake_button": false,
    "wiki": "https://fischipedia.org/wiki/Santa's_Miracle_Rod"
+  },
+  {
+   "name": "Santa's Wishkeeper",
+   "lure_speed": 125,
+   "luck": 255,
+   "control": 0.2,
+   "resilience": 25,
+   "progress_speed": 10,
+   "max_kg": null,
+   "slashes": false,
+   "big_shake_button": false,
+   "wiki": "https://fischipedia.org/wiki/Santa's_Wishkeeper"
   },
   {
    "name": "Scalding Hook",
