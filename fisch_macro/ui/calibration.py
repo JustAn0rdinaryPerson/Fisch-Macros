@@ -14,7 +14,7 @@ from __future__ import annotations
 import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPixmap
-from PySide6.QtWidgets import (QButtonGroup, QDialog, QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton,
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton,
                                QRadioButton, QVBoxLayout)
 
 from fisch_macro.ui.widgets import connect_alive, label
@@ -35,19 +35,23 @@ class CalibrationDialog(QDialog):
         self.ctx = ctx
         self.setWindowTitle("Calibrate this rod")
         self.setMinimumWidth(520)
-        self.goal = int(ctx.get("learning.calibration_streak") or 10)
+        self.preset = ctx.preset_check_pending()
         lay = QVBoxLayout(self)
         lay.setSpacing(10)
         rod = ctx.get("rod.name") or "your rod"
-        lay.addWidget(label(f"Calibrate {rod}", "H2"))
-        lay.addWidget(label(
-            "The macro learns how this rod's reel looks (the bar's size and every color it turns, the fish line, "
-            "and any symbols on them), then fishes until it catches "
-            f"{self.goal} in a row. Equip the rod, stand at the water, press Start and click into Roblox.",
-            "Muted", wrap=True))
+        self.title = label("", "H2")
+        lay.addWidget(self.title)
+        self.intro = label("", "Muted", wrap=True)
+        lay.addWidget(self.intro)
+        self.full = QCheckBox("Calibrate fully instead (ignore the preset's check and learn from scratch)")
+        self.full.setToolTip("The preset is kept as a starting point, but the macro fishes until it reaches "
+                             "the full Calibration goal.")
+        self.full.setVisible(self.preset)
+        lay.addWidget(self.full)
+        self._rod = rod
         self.watch = QRadioButton("I'll reel the first 3 fish myself, the macro watches (recommended)")
         self.auto = QRadioButton("Let the macro reel from the start")
-        self.watch.setChecked(True)
+        (self.auto if self.preset else self.watch).setChecked(True)
         group = QButtonGroup(self)
         group.addButton(self.watch)
         group.addButton(self.auto)
@@ -55,12 +59,11 @@ class CalibrationDialog(QDialog):
         lay.addWidget(self.auto)
 
         self.step_labels = []
-        for text in STEPS:
+        for _text in STEPS:
             lab = label("", "")
-            self.step_labels.append((lab, text.format(goal=self.goal)))
+            self.step_labels.append([lab, ""])
             lay.addWidget(lab)
         self.progress = QProgressBar()
-        self.progress.setRange(0, self.goal)
         self.progress.setFormat("%v of %m in a row")
         lay.addWidget(self.progress)
         self.detail = label("", "Muted", wrap=True)
@@ -105,16 +108,39 @@ class CalibrationDialog(QDialog):
 
         self.info: dict = {}
         self.phase = "idle"
+        self.full.toggled.connect(lambda _on: self._set_goal())
+        self._set_goal()
         connect_alive(ctx.calibration_progress, self, self._progress)
         connect_alive(ctx.controller.running_changed, self, self._running)
         self._show_look(self._saved_look())
         self._running(ctx.controller.running)
 
+    def _set_goal(self) -> None:
+        quick = self.preset and not self.full.isChecked()
+        key = "learning.preset_check_streak" if quick else "learning.calibration_streak"
+        self.goal = int(self.ctx.get(key) or (3 if quick else 10))
+        if quick:
+            self.title.setText(f"Quick check of {self._rod}")
+            self.intro.setText(
+                "This rod already has a preset (a finished calibration), so the macro only checks that it works "
+                f"for you: it fishes until it catches {self.goal} in a row, fine-tuning as it goes. Equip the rod, "
+                "stand at the water, press Start and click into Roblox.")
+        else:
+            self.title.setText(f"Calibrate {self._rod}")
+            self.intro.setText(
+                "The macro learns how this rod's reel looks (the bar's size and every color it turns, the fish "
+                f"line, and any symbols on them), then fishes until it catches {self.goal} in a row. Equip the "
+                "rod, stand at the water, press Start and click into Roblox.")
+        for entry, text in zip(self.step_labels, STEPS):
+            entry[1] = text.format(goal=self.goal)
+        self.progress.setRange(0, self.goal)
+        self._render()
+
     # ------------------------------------------------------------------ actions
     def _start(self) -> None:
         self.info = {}
         self.phase = "watch" if self.watch.isChecked() else "macro"
-        if not self.ctx.calibrate(watch=self.watch.isChecked()):
+        if not self.ctx.calibrate(watch=self.watch.isChecked(), full=self.full.isChecked()):
             self.phase = "idle"
             self.detail.setText("Calibration needs Real fishing (General settings) and no session running.")
         self._render()
@@ -124,6 +150,10 @@ class CalibrationDialog(QDialog):
         self.stop.setEnabled(running and self.ctx.controller.calibrating)
         self.watch.setEnabled(not running)
         self.auto.setEnabled(not running)
+        self.full.setEnabled(not running)
+        if not running and self.phase == "done":
+            self.preset = self.ctx.preset_check_pending()
+            self.full.setVisible(self.preset)
         if not running and self.phase not in ("idle", "done"):
             best = int(self.info.get("best", 0))
             self.phase = "done" if best >= self.goal else "stopped"
@@ -189,7 +219,8 @@ class CalibrationDialog(QDialog):
             parts.append(f"Fishing on its own: {streak} in a row (best {self.info.get('best', 0)}) after "
                          f"{self.info.get('reels', 0)} reels.")
         elif self.phase == "done":
-            parts.append(f"Done: {self.goal} in a row. This rod is calibrated, and keeps fine-tuning as you fish.")
+            parts.append(f"Done: {self.goal} in a row. This rod is calibrated, and keeps fine-tuning as you fish. "
+                         "You can share it with Export preset on the Fishing page.")
         elif self.phase == "stopped":
             parts.append("Calibration stopped. What it learned so far is kept; press Start to carry on.")
         if self.info.get("learning"):
