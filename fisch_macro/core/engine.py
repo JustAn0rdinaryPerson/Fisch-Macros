@@ -33,6 +33,7 @@ class FishingEngine(QObject):
     activity = Signal()                 # something was detected (resets the idle failsafe)
     focus_lost = Signal()               # Roblox stopped being the focused window
     reel_sample = Signal(object)        # trackview.ReelSample, only while view_on (Reel tracking window)
+    calibration_progress = Signal(object)   # dict: what calibration has learned so far (live engine)
 
     demo = False
     tuner = None                        # RodTuner with this rod's learned values, or None
@@ -148,7 +149,8 @@ class SessionController(QObject):
     tick = Signal(float)                # active seconds
     session_ended = Signal(object, str)  # SessionStats, stop reason
     catch_recorded = Signal(object)      # CatchRecord, after the session stats took it
-    calibration_ended = Signal(object, bool)   # RodTuner, finished all its catches
+    calibration_ended = Signal(object, bool)   # RodTuner, reached its catches in a row
+    calibration_progress = Signal(object)      # dict: how calibration is going (see calibration_info)
     reel_sample = Signal(object)        # the engine's reel frames, for the Reel tracking window
 
     def __init__(self, engine: FishingEngine, get_profile, parent=None):
@@ -158,6 +160,7 @@ class SessionController(QObject):
         self.make_tuner = None           # callable (name, profile, calibrating) -> RodTuner, set by the app
         self.tuner = None
         self.calibrating = False
+        self.calibration_info: dict = {}
         self.stats = SessionStats()
         self.running = False
         self.paused = False
@@ -177,7 +180,8 @@ class SessionController(QObject):
             raise RuntimeError("stop the session before switching engines")
         old = self.engine
         if old is not None:
-            for sig in (old.state_changed, old.catch_finished, old.activity, old.focus_lost, old.reel_sample):
+            for sig in (old.state_changed, old.catch_finished, old.activity, old.focus_lost, old.reel_sample,
+                        old.calibration_progress):
                 try:
                     sig.disconnect()
                 except (RuntimeError, TypeError):
@@ -190,6 +194,7 @@ class SessionController(QObject):
         engine.activity.connect(self._on_activity)
         engine.focus_lost.connect(self._on_focus_lost)
         engine.reel_sample.connect(self.reel_sample)
+        engine.calibration_progress.connect(self._on_calibration_progress)
         engine.view_on = self._view_on
 
     def set_view(self, on: bool) -> None:
@@ -202,12 +207,19 @@ class SessionController(QObject):
     def toggle(self) -> None:
         self.stop("stopped by you") if self.running else self.start()
 
-    def start(self, calibrate: bool = False) -> None:
+    def start(self, calibrate: bool = False, watch: bool = False) -> None:
+        """Starts fishing. calibrate: a calibration run, which fishes until it catches
+        learning.calibration_streak fish in a row; watch: you reel the first few fish yourself while
+        the macro only watches."""
         if self.running:
             return
         name, profile = self.get_profile()
         self.profile = profile
         self.calibrating = calibrate
+        self.calibration_info = {"phase": "watch" if watch else "macro", "goal": self._calibration_target(),
+                                 "streak": 0, "best": 0, "reels": 0} if calibrate else {}
+        if hasattr(self.engine, "calibration"):
+            self.engine.calibration = {"watch": watch, "goal": self._calibration_target()} if calibrate else None
         self.tuner = self.make_tuner(name, profile, calibrate) if self.make_tuner else None
         self.engine.tuner = self.tuner
         self.stats = SessionStats(profile=name, rod=profile.get("rod", {}).get("name", ""))
@@ -218,8 +230,8 @@ class SessionController(QObject):
         self._schedule_break()
         self._clock.start()
         if calibrate:
-            log.info("Calibration started with profile \"%s\": fishing %d catches to measure colors and "
-                     "learn this rod quickly", name, self._calibration_target())
+            log.info("Calibration started with profile \"%s\": it learns this rod's reel and keeps going until "
+                     "it catches %d fish in a row", name, self._calibration_target())
         else:
             log.info("Session started with profile \"%s\"", name)
         self.running_changed.emit(True)
@@ -238,7 +250,7 @@ class SessionController(QObject):
         self._set_state(MacroState.IDLE)
         log.info("Session stopped: %s", reason)
         if self.calibrating and self.tuner is not None:
-            self.calibration_ended.emit(self.tuner, self.stats.caught >= self._calibration_target())
+            self.calibration_ended.emit(self.tuner, self.stats.best_streak >= self._calibration_target())
         self.calibrating = False
         self.running_changed.emit(False)
         self.session_ended.emit(self.stats, reason)
@@ -295,22 +307,34 @@ class SessionController(QObject):
         self._last_activity = time.time()
 
     def _calibration_target(self) -> int:
-        return int(self.profile.get("learning", {}).get("calibration_catches", 5))
+        return max(1, int(self.profile.get("learning", {}).get("calibration_streak", 10)))
+
+    def _on_calibration_progress(self, info: dict) -> None:
+        if not self.calibrating:
+            return
+        self.calibration_info.update({k: v for k, v in info.items()})
+        self.calibration_progress.emit(dict(self.calibration_info))
 
     def _on_catch(self, rec: CatchRecord) -> None:
         self.stats.record(rec)
         self._last_activity = time.time()
         self.stats_changed.emit()
         self.catch_recorded.emit(rec)
-        if self.calibrating and self.stats.caught >= self._calibration_target():
-            self.stop("calibration finished")
-            return
+        if self.calibrating:
+            self.calibration_info.update({"phase": "macro", "streak": self.stats.streak,
+                                          "best": self.stats.best_streak, "reels": len(self.stats.records)})
+            self.calibration_progress.emit(dict(self.calibration_info))
+            if self.stats.streak >= self._calibration_target():
+                self.stop("calibration finished")
+                return
         safety = self.profile.get("safety", {})
         limit = safety.get("stop_after_catches", 0)
         if limit and self.stats.caught >= limit:
             self.stop(f"reached {limit} catches")
             return
         max_fail = safety.get("max_failed_in_row", 0)
+        if max_fail and self.calibrating:
+            max_fail = max(max_fail, 10)       # a rod still being learned misses more at first
         if max_fail and self.stats.failed_in_row >= max_fail:
             self.stop(f"{max_fail} failed catches in a row")
 

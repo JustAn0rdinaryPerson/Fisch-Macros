@@ -161,6 +161,33 @@ opacity = 100
 # Default true. true or false.
 remember_geometry = true
 
+[screenshots]
+# SCREENSHOTS: Debug screenshots and each rod's reference shots, kept only on
+# your PC.
+
+# Clean up automatically: Deletes old debug screenshots by itself when the app
+# starts and after each session. Only loose debug screenshots are deleted: the
+# ones saved when a catch fails and the Freeze screen pictures. Each rod's
+# reference shots (a few pictures calibration keeps of the rod's reel to learn
+# from again later) are always kept while the rod's learned look is kept.
+# Reference shots of rods whose learning you reset are deleted.
+# Default true. true or false.
+auto_clean = true
+
+# Keep screenshots for: Loose debug screenshots older than this are deleted by
+# clean up. 0 keeps them however old. Most debug screenshots are only useful
+# for a few days, while a problem is fresh. Reference shots of your rods are
+# never deleted by age.
+# Default 7 days. Range 0 days to 365 days.
+keep_days = 7
+
+# Largest folder size: If the screenshots folder grows past this, clean up
+# deletes the oldest loose screenshots first. 0 means no limit. A full-screen
+# PNG is about 2 to 4 MB. Reference shots count toward the size but are never
+# deleted to make room.
+# Default 300 MB. Range 0 MB to 20000 MB.
+max_mb = 300
+
 [alerts]
 # EVENT ALERTS: Tells you when an event you care about starts in your server,
 # by reading the banner that pops up at the top middle of the game screen. It
@@ -484,13 +511,18 @@ speed = "fast"
 # Default true. true or false.
 read_fish_names = true
 
-# Calibration catches: How many fish the calibration run catches before it
-# stops. Calibrate (the button above these settings) fishes this many catches
-# with your rod, measures the shake button, fish line and Perfect cast colors
-# where you fish, and learns fast. Then it saves the measured colors to this
-# profile and stops. More catches give steadier numbers.
-# Default 5 fish. Range 2 fish to 30 fish.
-calibration_catches = 5
+# Calibration goal: Calibration keeps going until the macro catches this many
+# fish in a row with this rod. Calibrate (the button above these settings)
+# first learns how this rod's reel looks: where the track sits, every width
+# and color the bar takes (also when it changes color off the fish), the fish
+# line's colors, and any symbol on the bar or riding on the fish. You can reel
+# a few fish yourself while it watches, or let the macro reel from the start.
+# Then the macro fishes on its own and keeps learning until it catches this
+# many in a row, and shows how close it is. It also measures the shake button,
+# fish line and Perfect cast colors where you fish and saves them to this
+# profile.
+# Default 10 in a row. Range 3 in a row to 30 in a row.
+calibration_streak = 10
 
 [profiles.Default.detection]
 # DETECTION: How the macro finds things on screen. Color defaults are starting

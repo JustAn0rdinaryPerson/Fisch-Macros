@@ -227,6 +227,7 @@ class RodState:
     fall: float = 0.0              # how hard letting go pulls it left
     physics_samples: int = 0
     bar_colors: list = field(default_factory=list)   # the reel bar's own colors, from a scan
+    look: dict = field(default_factory=dict)         # the rod's reel look (core/reellook.py), as saved
     calibrated_at: float = 0.0
     updated_at: float = 0.0
 
@@ -237,7 +238,7 @@ class RodState:
             "fish": {k: vars(v) for k, v in self.fish.items()},
             "colors": self.colors, "bar_frac": self.bar_frac,
             "push": self.push, "fall": self.fall, "physics_samples": self.physics_samples,
-            "bar_colors": self.bar_colors,
+            "bar_colors": self.bar_colors, "look": self.look,
             "calibrated_at": self.calibrated_at, "updated_at": self.updated_at,
         }
 
@@ -261,6 +262,10 @@ class RodState:
         st.physics_samples = int(_num(d.get("physics_samples"), 0))
         if isinstance(d.get("bar_colors"), list):
             st.bar_colors = [c for c in d["bar_colors"] if isinstance(c, str) and _is_hex(c)][:3]
+        if isinstance(d.get("look"), dict):
+            from fisch_macro.core.reellook import ReelLook
+            look = ReelLook.from_json(d["look"])          # checked value by value
+            st.look = look.to_json() if look else {}
         st.calibrated_at = _num(d.get("calibrated_at"), 0.0)
         st.updated_at = _num(d.get("updated_at"), 0.0)
         st.clamp()
@@ -488,6 +493,21 @@ class RodTuner:
                 self.state.bar_colors = [c for c in colors if _is_hex(c)][:3]
             if bar_frac > 0:
                 self.state.bar_frac = bar_frac
+            self.state.updated_at = time.time()
+        self.store.save_soon()
+
+    # -------------------------------------------------------------- reel look
+    def reel_look(self):
+        """This rod's learned reel look (core/reellook.py), or None before calibration."""
+        from fisch_macro.core.reellook import ReelLook
+        with self.lock:
+            raw = dict(self.state.look)
+        look = ReelLook.from_json(raw) if raw else None
+        return look if look is not None and look.ready else None
+
+    def save_look(self, look) -> None:
+        with self.lock:
+            self.state.look = look.to_json()
             self.state.updated_at = time.time()
         self.store.save_soon()
 

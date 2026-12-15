@@ -27,6 +27,7 @@ class AppContext(QObject):
     settings_problem = Signal(str)          # empty string clears the banner
     history_changed = Signal()
     learned_changed = Signal()              # the self-tuning values changed (a catch, reset, calibration)
+    calibration_progress = Signal(object)   # dict, see SessionController.calibration_info
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -43,6 +44,7 @@ class AppContext(QObject):
         self.controller.make_tuner = self._make_tuner
         self.controller.catch_recorded.connect(self._catch_recorded)
         self.controller.calibration_ended.connect(self._calibration_ended)
+        self.controller.calibration_progress.connect(self.calibration_progress)
         self._pending_engine = False
         self.controller.session_ended.connect(self._session_ended)
         self.controller.running_changed.connect(self._running_changed)
@@ -127,18 +129,34 @@ class AppContext(QObject):
         RodTuner(self.learning, self.store.active_profile, self.store.profile_values()).save_bar_scan(colors, frac)
         self.learned_changed.emit()
 
-    def calibrate(self) -> None:
-        """Starts a calibration run: a short session that measures colors and learns fast."""
+    def calibrate(self, watch: bool = False) -> bool:
+        """Starts a calibration run: it learns this rod's reel (with you reeling the first few fish
+        when watch is on) and fishes until it catches the goal in a row. False if it can't start."""
         if self.controller.running:
-            return
+            return False
         if self.controller.engine.demo:
             log.warning("Calibration needs Real fishing. Switch Fishing mode in General settings.")
-            return
-        self.controller.start(calibrate=True)
+            return False
+        self.controller.start(calibrate=True, watch=watch)
+        return True
+
+    def rod_calibrated(self) -> bool:
+        """True if the active profile's rod has a learned reel look."""
+        st = self.current_tuning()
+        return bool(st and st.look)
 
     def reset_learning(self) -> None:
         from fisch_macro.core.tuning import combo_key
-        self.learning.reset(self.store.active_profile, combo_key(self.store.profile_values()))
+        key = combo_key(self.store.profile_values())
+        self.learning.reset(self.store.active_profile, key)
+        try:      # the rod's reference shots go with what was learned from them
+            import shutil
+            from fisch_macro.core import shots
+            folder = shots.rod_folder(self.store.active_profile, key)
+            if folder.is_dir():
+                shutil.rmtree(folder)
+        except OSError as exc:
+            log.warning("Could not delete the rod's reference shots: %s", exc)
         log.info("Forgot everything learned for %s on profile \"%s\"", self.get("rod.name"), self.store.active_profile)
         self.learned_changed.emit()
 
@@ -168,6 +186,8 @@ class AppContext(QObject):
         return self.store.get(path)
 
     def startup_messages(self) -> None:
+        if self.store.get("screenshots.auto_clean"):
+            self.clean_screenshots(quiet=True)
         if self._initial_problem:
             self.settings_problem.emit(self._initial_problem)
             log.warning("Settings: %s", self._initial_problem)
@@ -278,6 +298,36 @@ class AppContext(QObject):
     def _session_ended(self, stats, reason: str) -> None:
         self.history.add(stats, reason, demo=self.controller.engine.demo)
         self.history_changed.emit()
+        self.learned_changed.emit()
+        if self.store.get("screenshots.auto_clean"):
+            self.clean_screenshots(quiet=True)
+
+    # ------------------------------------------------------------ screenshots
+    def kept_rod_folders(self) -> set[str]:
+        """Reference shot folders of every rod that still has a learned reel look."""
+        from fisch_macro.core import shots
+        keep = set()
+        with self.learning.lock:
+            for profile, combos in self.learning.data.items():
+                for key, st in combos.items():
+                    if st.look:
+                        keep.add(shots.rod_folder(profile, key).name)
+        return keep
+
+    def clean_screenshots(self, quiet: bool = False) -> tuple[int, int]:
+        """Clean up with the Screenshots settings. Returns (files deleted, bytes freed)."""
+        from fisch_macro.core import shots
+        try:
+            n, freed = shots.clean_up(float(self.store.get("screenshots.keep_days") or 0),
+                                      float(self.store.get("screenshots.max_mb") or 0), self.kept_rod_folders())
+        except OSError as exc:
+            log.warning("Could not clean up screenshots: %s", exc)
+            return 0, 0
+        if n and not quiet:
+            log.info("Cleaned up %d screenshots (%s)", n, shots.human_size(freed))
+        elif n:
+            log.debug("Cleaned up %d old screenshots (%s)", n, shots.human_size(freed))
+        return n, freed
 
     def shutdown(self) -> None:
         if self.controller.running:

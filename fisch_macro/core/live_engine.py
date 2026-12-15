@@ -22,7 +22,8 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import catchinfo, trackview, vision, win32
+from fisch_macro.core import catchinfo, reellook, trackview, vision, win32
+from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core.capture import Grabber, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
@@ -123,6 +124,8 @@ class LiveEngine(FishingEngine):
         self._reader: catchinfo.Reader | None = None
         self.tracker = MinigameTracker()
         self._ended_at = 0.0
+        self.calibration: dict | None = None    # {"watch": bool}: a calibration run (set before start)
+        self.learner: ReelLearner | None = None
 
     # ------------------------------------------------------------ controls
     def start(self) -> None:
@@ -203,6 +206,9 @@ class LiveEngine(FishingEngine):
             grabber = Grabber()
             region, scale = watch_region(self._get)
             log.info("Watching the screen at x %d, y %d, %d x %d (sizes scaled x%.2f)", *region, scale)
+            self._start_learner()
+            if self.calibration and self.calibration.get("watch"):
+                self._watch_reels(grabber)
             first = True
             while not self._stop.is_set():
                 try:
@@ -222,6 +228,90 @@ class LiveEngine(FishingEngine):
             self.input.release_all()
             if grabber:
                 grabber.close()
+
+    # ------------------------------------------------------------ reel look
+    def _start_learner(self) -> None:
+        tol, _shake, fish_color = self._colors()
+        self.learner = ReelLearner(self.tuner, self._style(), fish_color, tol,
+                                   on_change=lambda info: self.calibration_progress.emit(info))
+        look = self.learner.look
+        if look is not None:
+            log.info("Using this rod's learned reel look: %s", look.summary())
+        elif self.tuner is not None:
+            from fisch_macro.core import shots
+            folder = shots.rod_folder(self.tuner.profile_name, self.tuner.state.key)
+            if self.learner.learn_from_refs(folder, self.tuner.profile_name, self.tuner.state.key):
+                log.info("Learning this rod's reel look again from its saved reference shots")
+        self.calibration_progress.emit(self.learner.info())
+
+    def _rod_ids(self) -> tuple[str, str]:
+        if self.tuner is None:
+            return "", ""
+        return self.tuner.profile_name, self.tuner.state.key
+
+    def _read_reel(self, img, scale: float, origin: tuple[int, int], known: vision.Track | None,
+                   generic, last_fish: float | None = None, last_bar: float | None = None):
+        """The reel through this rod's learned look first; the general reader (generic(), a
+        callable) when the look finds no bar. Returns (reading or None, read by the look)."""
+        look = self.learner.look if self.learner else None
+        if look is not None and not self._dual():
+            t = known if known is not None else look.track_at(scale, origin)
+            r = look.read(img, t, scale, last_fish, last_bar)
+            if r is not None and r.bar_found:
+                return r, True
+        return generic(), False
+
+    def _watch_reels(self, grabber: Grabber) -> None:
+        """Calibration, first step: you reel a few fish yourself while the macro only watches and
+        learns this rod's reel. Nothing is clicked or typed. Then the macro takes over."""
+        need = int(self.calibration.get("watch_reels", 3))
+        tol, _shake, fish_color = self._colors()
+        watched = 0
+        self._go(MacroState.WAITING)
+        log.info("Calibration: reel %d fish yourself. The macro only watches (no clicks) and learns the reel.", need)
+        self.calibration_progress.emit({"phase": "watch", "watched": 0, "need": need})
+        active_since = last_seen = None
+        while watched < need:
+            self._check_watch()
+            img, region, scale = self._frame(grabber)
+            now = time.monotonic()
+            r, _by_look = self._read_reel(img, scale, (0, 0), None,
+                                          lambda: vision.find_reel(img, fish_color, tol, scale, style=self._style()))
+            pressed = win32.left_button_down()
+            if r is not None or (pressed and active_since is not None):
+                if active_since is None:
+                    active_since = now
+                    self.learner.start_reel()
+                last_seen = now
+                self.learner.record(img, (0, 0), r.track if r is not None else None, scale)
+                self.activity.emit()
+            elif active_since is not None and now - last_seen > 1.2:
+                long_enough = last_seen - active_since >= 2.0
+                active_since = None
+                if long_enough and self.learner.end_reel(scale, region[3], *self._rod_ids(), force=True, wait=True):
+                    watched += 1
+                    log.info("Calibration: recorded reel %d of %d", watched, need)
+                    info = self.learner.info()
+                    info.update({"phase": "watch", "watched": watched, "need": need})
+                    self.calibration_progress.emit(info)
+            time.sleep(1 / 30)
+        self.calibration_progress.emit({"phase": "handover", "watched": watched, "need": need})
+        log.info("Calibration: let go of the mouse. The macro takes over in 5 seconds and fishes until it "
+                 "catches %d in a row.", int(self.calibration.get("goal", 10)))
+        end = time.monotonic() + 5
+        while time.monotonic() < end:
+            self._check_watch()
+            time.sleep(0.05)
+        self.calibration_progress.emit({"phase": "macro"})
+
+    def _check_watch(self) -> None:
+        """Like _check, for watching only: stop and pause count, Roblox need not be focused."""
+        if self._stop.is_set():
+            raise _Stopped
+        while self._paused.is_set():
+            if self._stop.is_set():
+                raise _Stopped
+            time.sleep(0.1)
 
     def _frame(self, grabber: Grabber):
         region, scale = watch_region(self._get)
@@ -289,7 +379,9 @@ class LiveEngine(FishingEngine):
         if self._dual():
             left, right = vision.find_dual_reels(img, fish_color, tol, scale)
             return left or right
-        return vision.find_reel(img, fish_color, tol, scale, self._known(region), style=self._style())
+        r, _by_look = self._read_reel(img, scale, (0, 0), None, lambda: vision.find_reel(
+            img, fish_color, tol, scale, self._known(region), style=self._style()))
+        return r
 
     def _colors(self) -> tuple[int, str, str]:
         d = self.profile.get("detection", {})
@@ -670,7 +762,14 @@ class LiveEngine(FishingEngine):
                              t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]), t.solid)
         background = None if resumed or style or known.solid else self._background(region, roi, scale)
         start = last_seen = last_t = time.monotonic()
-        frames = inside = 0
+        frames = inside = by_look = 0
+        centered: list[float] = []
+        origin = (roi[0] - region[0], roi[1] - region[1])
+        learner = self.learner
+        recording = learner is not None and learner.wanted and not self._dual()
+        if recording and not resumed:
+            learner.start_reel()
+        last_fish = last_bar = None
         progress: list[tuple[float, float]] = []   # (time, fill), None read as full (it is solid when done)
         try:
             while True:
@@ -683,7 +782,10 @@ class LiveEngine(FishingEngine):
                 img = grabber.grab(roi)
                 self._last_frame = img
                 bg = background if background is not None and background.shape == img.shape else None
-                r = vision.find_reel(img, fish_color, tol, scale, known, hint, style=style, background=bg)
+                r, looked = self._read_reel(img, scale, origin, known, lambda: vision.find_reel(
+                    img, fish_color, tol, scale, known, hint, style=style, background=bg), last_fish, last_bar)
+                if recording:
+                    learner.record(img, origin, r.track if r is not None else known, scale)
                 if r is None:
                     self.input.mouse_up()
                     if now - last_seen >= REEL_GONE_S:
@@ -706,6 +808,9 @@ class LiveEngine(FishingEngine):
                     elif r.bar_found:
                         frames += 1
                         inside += r.fish_inside
+                        by_look += looked
+                        last_fish, last_bar = r.fish_x, r.bar_center
+                        centered.append(reellook.centered_share(r.fish_x, r.bar_left, r.bar_right))
                         if smart:
                             tw = max(1.0, r.track.width)
                             held = ctl.update(now, (r.fish_x - r.track.left) / tw, (r.bar_left - r.track.left) / tw,
@@ -732,6 +837,14 @@ class LiveEngine(FishingEngine):
             self._view(None, [], [], ended=True)
         reel_s = last_seen - start
         ok, peak = reel_outcome(progress, last_seen)
+        if centered:
+            how = sum(centered) / len(centered)
+            if learner is not None:
+                learner.last_centered = how
+            log.debug("Fish centered in the bar %.0f%% on average; %d of %d frames read with the rod's learned look",
+                      how * 100, by_look, frames)
+        if recording:
+            learner.end_reel(scale, region[3], *self._rod_ids())
         # "You just caught a ..." only shows for a catch: it settles it, also when the reel ended in a blink.
         caught_msg, back = (False, None) if ok else self._watch_catch_message(grabber, region, scale)
         if back is not None and resumed < REEL_RESUMES:

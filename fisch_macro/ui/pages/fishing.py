@@ -8,6 +8,7 @@ import time
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QMessageBox, QPushButton
 
 from fisch_macro.core import rods, tuning
+from fisch_macro.ui.calibration import open_calibration
 from fisch_macro.ui.pages.base import Page, SettingsBlock
 from fisch_macro.ui.widgets import Card, connect_alive, label, safe_wiki_link
 
@@ -119,9 +120,9 @@ class LearningPanel(Card):
         bar = QHBoxLayout()
         self.calibrate = QPushButton("Calibrate")
         self.calibrate.setObjectName("Primary")
-        self.calibrate.setToolTip("Fishes a few catches to measure this rod's colors and sizes, then stops. "
-                                  "Click into Roblox with the rod equipped after pressing it.")
-        self.calibrate.clicked.connect(ctx.calibrate)
+        self.calibrate.setToolTip("Learns this rod's reel (bar sizes, colors and symbols) and fishes until it "
+                                  "catches enough in a row. Opens the calibration window.")
+        self.calibrate.clicked.connect(lambda: open_calibration(ctx, self.window()))
         reset = QPushButton("Reset learned values")
         reset.setObjectName("Danger")
         reset.clicked.connect(self._reset)
@@ -150,6 +151,12 @@ class LearningPanel(Card):
         reel = {"sensitivity": self.ctx.get("reel.sensitivity"), "prediction": self.ctx.get("reel.prediction"),
                 "dead_zone_px": self.ctx.get("reel.dead_zone_px")}
         parts = []
+        if st is not None and st.look:
+            from fisch_macro.core.reellook import ReelLook
+            look = ReelLook.from_json(st.look)
+            if look is not None:
+                parts.append(f"Reel learned from {look.reels} reels: {look.summary()}. It reads "
+                             f"{look.score * 100:.0f}% of reel frames.")
         if st is None or not (st.updated_at or st.calibrated_at):
             parts.append("Nothing learned yet. Press Calibrate for a quick start, or just fish: "
                          "the macro tunes itself as it goes.")
@@ -219,6 +226,18 @@ class FishingPage(Page):
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "Fishing", "Every setting has a short description. Press the i button for tips.",
                          max_width=860, parent=parent)
+        self.banner = Card("This rod isn't calibrated yet")
+        self.banner.body.addWidget(label(
+            "Calibrate once per rod: the macro learns this rod's reel bar (sizes, colors and symbols) and "
+            "keeps fishing until it catches 10 in a row (the Calibration goal below). Takes a few minutes.", "Muted", wrap=True))
+        go = QPushButton("Calibrate now")
+        go.setObjectName("Primary")
+        go.clicked.connect(lambda: open_calibration(ctx, self.window()))
+        row = QHBoxLayout()
+        row.addWidget(go)
+        row.addStretch(1)
+        self.banner.body.addLayout(row)
+        self.content.addWidget(self.banner)
         top = SettingsBlock(ctx, ["rod"])
         self.content.addWidget(top)
         self.content.addWidget(RodPanel(ctx))
@@ -226,4 +245,9 @@ class FishingPage(Page):
         self.content.addWidget(LearningPanel(ctx))
         self.content.addWidget(SettingsBlock(ctx, ["learning"]))
         self.content.addStretch(1)
+        refresh = lambda *_a: self.banner.setVisible(not ctx.rod_calibrated())   # noqa: E731
+        ctx.learned_changed.connect(refresh)
+        ctx.values_reloaded.connect(refresh)
+        connect_alive(ctx.setting_changed, self, lambda path, _v: path.startswith("rod.") and refresh())
+        refresh()
 

@@ -6,7 +6,8 @@ of every screen, shows it full screen, and offers:
 - drag a box for the area the macro watches (Capture region)
 - an eyedropper for the shake button, fish line and Perfect cast colors
 - what detection finds on the picture, drawn on top
-- saving the picture as a PNG in the app's data folder (never uploaded)
+- saving the picture as a PNG in the app's data folder (never uploaded); only the Roblox window
+  is saved, not every screen
 
 Nothing is clicked or typed in the game while it is open.
 """
@@ -43,6 +44,28 @@ def grab_all_screens() -> tuple[np.ndarray, int, int]:
         mon = sct.monitors[0]
         shot = sct.grab(mon)
         return np.asarray(shot)[:, :, :3].copy(), mon["left"], mon["top"]
+
+
+def game_area(origin: tuple[int, int], shape: tuple[int, ...]) -> tuple[int, int, int, int]:
+    """The part of a picture of every screen that is the Roblox window (x, y, w, h in the picture).
+    Without a Roblox window: the main screen."""
+    from fisch_macro.core import win32
+    hwnd = win32.find_roblox()
+    rect = win32.client_rect(hwnd) if hwnd else None
+    if rect is None:
+        try:
+            import mss
+            with mss.MSS() as sct:
+                m = sct.monitors[1]
+            rect = (m["left"], m["top"], m["width"], m["height"])
+        except Exception:  # no screen info: keep the whole picture
+            return 0, 0, shape[1], shape[0]
+    x, y = rect[0] - origin[0], rect[1] - origin[1]
+    x0, y0 = max(0, x), max(0, y)
+    x1, y1 = min(shape[1], x + rect[2]), min(shape[0], y + rect[3])
+    if x1 - x0 < 50 or y1 - y0 < 50:
+        return 0, 0, shape[1], shape[0]
+    return x0, y0, x1 - x0, y1 - y0
 
 
 def sample_color(img: np.ndarray, x: int, y: int, r: int = 2) -> str:
@@ -291,7 +314,8 @@ class SnapshotTool(QWidget):
         folder = paths.debug_dir()
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f"{datetime.now():%Y%m%d-%H%M%S}-frozen.png"
-        ok, data = cv2.imencode(".png", self.img)
+        x, y, w, h = game_area(self.origin, self.img.shape)     # only the Roblox window
+        ok, data = cv2.imencode(".png", self.img[y:y + h, x:x + w])
         if ok:
             path.write_bytes(data.tobytes())
             log.info("Saved the frozen picture as %s", path.name)

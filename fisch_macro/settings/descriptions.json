@@ -288,10 +288,10 @@
           "details": "Uses the text reader built into Windows 10 and 11, on your PC only, with nothing sent anywhere. The names fill the Fish by rod table in History and let the macro learn how each fish behaves with each rod. Needs a Windows display language with text recognition (English has it). Turn it off to save a moment after each catch."
         },
         {
-          "key": "calibration_catches", "name": "Calibration catches", "type": "int", "default": 5,
-          "min": 2, "max": 30, "step": 1, "unit": "fish",
-          "summary": "How many fish the calibration run catches before it stops.",
-          "details": "Calibrate (the button above these settings) fishes this many catches with your rod, measures the shake button, fish line and Perfect cast colors where you fish, and learns fast. Then it saves the measured colors to this profile and stops. More catches give steadier numbers."
+"key": "calibration_streak", "name": "Calibration goal", "type": "int", "default": 10,
+          "min": 3, "max": 30, "step": 1, "unit": "in a row",
+          "summary": "Calibration keeps going until the macro catches this many fish in a row with this rod.",
+          "details": "Calibrate (the button above these settings) first learns how this rod's reel looks: where the track sits, every width and color the bar takes (also when it changes color off the fish), the fish line's colors, and any symbol on the bar or riding on the fish. You can reel a few fish yourself while it watches, or let the macro reel from the start. Then the macro fishes on its own and keeps learning until it catches this many in a row, and shows how close it is. It also measures the shake button, fish line and Perfect cast colors where you fish and saves them to this profile."
         }
       ]
     },
@@ -422,6 +422,30 @@
           "key": "break_length_max", "name": "Break length, at most", "type": "int", "default": 120, "min": 5, "max": 1800, "step": 5, "unit": "s",
           "summary": "Longest random break.",
           "details": "If this is lower than Break length, at least, the two are swapped."
+        }
+      ]
+    },
+    {
+      "key": "screenshots",
+      "title": "Screenshots",
+      "scope": "global",
+      "page": "screenshots",
+      "intro": "Debug screenshots and each rod's reference shots, kept only on your PC.",
+      "settings": [
+        {
+          "key": "auto_clean", "name": "Clean up automatically", "type": "bool", "default": true,
+          "summary": "Deletes old debug screenshots by itself when the app starts and after each session.",
+          "details": "Only loose debug screenshots are deleted: the ones saved when a catch fails and the Freeze screen pictures. Each rod's reference shots (a few pictures calibration keeps of the rod's reel to learn from again later) are always kept while the rod's learned look is kept. Reference shots of rods whose learning you reset are deleted."
+        },
+        {
+          "key": "keep_days", "name": "Keep screenshots for", "type": "int", "default": 7, "min": 0, "max": 365, "step": 1, "unit": "days",
+          "summary": "Loose debug screenshots older than this are deleted by clean up. 0 keeps them however old.",
+          "details": "Most debug screenshots are only useful for a few days, while a problem is fresh. Reference shots of your rods are never deleted by age."
+        },
+        {
+          "key": "max_mb", "name": "Largest folder size", "type": "int", "default": 300, "min": 0, "max": 20000, "step": 50, "unit": "MB",
+          "summary": "If the screenshots folder grows past this, clean up deletes the oldest loose screenshots first. 0 means no limit.",
+          "details": "A full-screen PNG is about 2 to 4 MB. Reference shots count toward the size but are never deleted to make room."
         }
       ]
     },

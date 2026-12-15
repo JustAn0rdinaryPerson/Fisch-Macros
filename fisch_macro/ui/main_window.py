@@ -25,6 +25,7 @@ from fisch_macro.ui.pages.fishing import FishingPage
 from fisch_macro.ui.pages.history import HistoryPage
 from fisch_macro.ui.pages.info import AboutPage, ModulesPage, general_page, hotkeys_page, safety_page
 from fisch_macro.ui.pages.profiles import ProfilesPage
+from fisch_macro.ui.pages.screenshots import screenshots_page
 from fisch_macro.ui.widgets import StateChip, connect_alive, label, repolish
 
 log = logging.getLogger("fisch_macro")
@@ -33,7 +34,8 @@ PAGES = [
     ("dashboard", "Dashboard", DashboardPage), ("fishing", "Fishing", FishingPage),
     ("detection", "Detection", DetectionPage), ("safety", "Safety", safety_page),
     ("alerts", "Alerts", alerts_page), ("hotkeys", "Hotkeys", hotkeys_page), ("profiles", "Profiles", ProfilesPage),
-    ("history", "History", HistoryPage), ("modules", "Modules", ModulesPage),
+    ("history", "History", HistoryPage), ("screenshots", "Screenshots", screenshots_page),
+    ("modules", "Modules", ModulesPage),
     ("general", "General", general_page), ("about", "About", AboutPage),
 ]
 MODES = [("fullscreen", "Full screen"), ("windowed", "Windowed"), ("compact", "Compact corner")]
