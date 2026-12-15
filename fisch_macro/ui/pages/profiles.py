@@ -113,6 +113,12 @@ class ProfilesPage(Page):
         if name:
             self.ctx.store.new_profile(name)
             self.ctx.profiles_changed.emit()
+            if QMessageBox.question(
+                    self, "New profile",
+                    f"Use \"{name}\" now? Then pick its rod and enchants on the Fishing page and press "
+                    "Calibrate now: the macro learns that rod's reel bar and fishes until it catches 10 in a "
+                    "row.") == QMessageBox.Yes:
+                self.ctx.switch_profile(name)
 
     def _duplicate(self) -> None:
         src = self._selected()

@@ -197,11 +197,11 @@ def test_fish_by_rod(tmp_path):
     assert h.fish_by_rod(profile="Other") == []
 
 
-def test_calibration_run_stops_after_its_catches_and_saves_colors(home, qapp):
+def test_calibration_run_stops_after_its_catches_in_a_row_and_saves_colors(home, qapp):
     from fisch_macro.ui.context import AppContext
     from fisch_macro.ui.pages.fishing import LearningPanel
     ctx = AppContext()
-    ctx.set("learning.calibration_catches", 2)
+    ctx.set("learning.calibration_streak", 3)
     ended = []
     ctx.controller.calibration_ended.connect(lambda t, done: ended.append(done))
     # Drive the controller by hand instead of the real screen.
@@ -214,12 +214,18 @@ def test_calibration_run_stops_after_its_catches_and_saves_colors(home, qapp):
         tuner.sample("detection.shake_button_color", c)
     tuner.learn_reel(report(over=4), True)
     tuner.record_fish("Trout", 2.0, True, report())
+    progress = []
+    ctx.calibration_progress.connect(lambda info: progress.append(dict(info)))
     ctx.controller._on_catch(CatchRecord(1.0, True, reel_s=3, fish="Trout", kg=2.0, kind="calm"))
+    ctx.controller._on_catch(CatchRecord(1.5, False, reel_s=3))       # a miss starts the count again
+    ctx.controller._on_catch(CatchRecord(1.6, True, reel_s=3))
+    ctx.controller._on_catch(CatchRecord(1.7, True, reel_s=3))
     assert ctx.controller.running
+    assert progress[-1]["streak"] == 2 and progress[-1]["goal"] == 3 and progress[-1]["reels"] == 4
     ctx.controller._on_catch(CatchRecord(2.0, True, reel_s=3))
     assert not ctx.controller.running and ended == [True]
     assert ctx.get("detection.shake_button_color") == "#3E445A"
-    assert [(r.fish, r.caught) for r in ctx.history.fish_by_rod()] == [("Trout", 1), ("(name not read)", 1)]
+    assert sorted((r.fish, r.caught) for r in ctx.history.fish_by_rod()) == [("(name not read)", 3), ("Trout", 1)]
     panel = LearningPanel(ctx)
     assert "Calibrated" in panel.status.text() and "Trout" in panel.fish.text()
     assert panel.cells["calm"][1].text() == "1"

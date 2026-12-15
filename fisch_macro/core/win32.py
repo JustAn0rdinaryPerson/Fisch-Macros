@@ -58,6 +58,10 @@ if IS_WINDOWS:
     user32.ClientToScreen.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.POINT))
     user32.IsIconic.argtypes = (wintypes.HWND,)
     user32.SetCursorPos.argtypes = (ctypes.c_int, ctypes.c_int)
+    user32.FindWindowW.argtypes = (wintypes.LPCWSTR, wintypes.LPCWSTR)
+    user32.FindWindowW.restype = wintypes.HWND
+    user32.GetAsyncKeyState.argtypes = (ctypes.c_int,)
+    user32.GetAsyncKeyState.restype = ctypes.c_short
     kernel32.OpenProcess.restype = wintypes.HANDLE
     kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
     kernel32.QueryFullProcessImageNameW.argtypes = (wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR,
@@ -112,6 +116,24 @@ def foreground_roblox():
         return None
     hwnd = user32.GetForegroundWindow()
     return hwnd if is_roblox(hwnd) else None
+
+
+def find_roblox():
+    """The Roblox window, focused or not, else None."""
+    if not IS_WINDOWS:
+        return None
+    hwnd = foreground_roblox()
+    if hwnd:
+        return hwnd
+    hwnd = user32.FindWindowW(None, ROBLOX_TITLE)
+    return hwnd if is_roblox(hwnd) else None
+
+
+def left_button_down() -> bool:
+    """True while the left mouse button is held (read only: used to notice you reeling by hand)."""
+    if not IS_WINDOWS:
+        return False
+    return bool(user32.GetAsyncKeyState(0x01) & 0x8000)
 
 
 def client_rect(hwnd) -> tuple[int, int, int, int] | None:

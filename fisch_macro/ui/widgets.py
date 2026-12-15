@@ -49,7 +49,7 @@ def connect_alive(signal, owner, slot) -> None:
     def drop(*_args) -> None:
         try:
             signal.disconnect(slot)
-        except (RuntimeError, TypeError):
+        except (RuntimeError, TypeError, SystemError):
             pass
     owner.destroyed.connect(drop)
 

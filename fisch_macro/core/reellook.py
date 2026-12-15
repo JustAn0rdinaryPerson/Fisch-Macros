@@ -1,0 +1,873 @@
+"""A rod's own reel look, learned by calibration, and the reader that uses it.
+
+Every rod draws the reel minigame its own way: a white bar that turns red or orange off the fish, a
+rainbow bar, a solid purple track with gold arrows, a pastel bar in a frame, a bar that shrinks while
+failing. Instead of guessing each look with hand-written rules, calibration records real reels of the
+rod and learns:
+
+- where the track sits (its box, at 1920x1080) and whether it is see-through or solid,
+- every width the bar takes (as a share of the track),
+- the bar's palette: every color seen inside the bar (white, red, a rainbow, glow, arrows, symbols),
+  minus any color that also shows in the track around it, so the palette only ever matches the bar,
+- the fish's palette, its width, and the colors where it sticks out above and below the track.
+
+The reader scores each column of the track against those palettes: the bar is the run of bar colored
+columns whose width matches a learned width; the fish is a thin run of fish colored columns. When it
+finds nothing, the caller falls back to the general reader in vision.py, so a calibrated rod never
+reads worse than an uncalibrated one.
+
+Labels to learn from come from two places: the general reader (vision.find_reel), and, for rods it
+cannot read, a structure reader that needs no colors at all: the fish is the thin thing that moves
+where it sticks out of the track, and the bar is the block around it that differs from what that
+spot of the track looks like the rest of the time. Readings with the wrong bar width are dropped.
+Then the learned reader labels the frames neither could read, and everything is learned again.
+
+Only plain numbers go in or out (see ReelLook.to_json / from_json); nothing here touches the disk.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import cv2
+import numpy as np
+
+from fisch_macro.core import vision
+from fisch_macro.core.vision import ReelReading, Track, _runs
+
+VERSION = 1
+MAX_WIDTHS = 4
+WIDTH_TOL = 0.14          # a bar reading may be this much (share of its width) off a learned width
+BG_LEAK = 0.02            # a bar palette may match at most this share of the track around the bar
+MIN_LABELS = 12           # labeled frames needed to learn anything
+OUT_ROWS = (3, 11)        # rows above / below the track where a fish line sticks out (at 1080p)
+REEL_TRACK_W = 776        # px at 1920x1080: a single reel's track
+REEL_TRACK_Y = (0.78, 0.92)
+BITS = 3                  # colors are grouped in cubes of 8 x 8 x 8 (B, G, R)
+SIDE = 256 >> BITS
+MAX_BINS = 6000
+
+
+# ---------------------------------------------------------------------- colors
+def _index(px: np.ndarray) -> np.ndarray:
+    """The color cube of each pixel (..., 3 BGR)."""
+    p = px[..., :3].astype(np.int32) >> BITS
+    return (p[..., 0] * SIDE + p[..., 1]) * SIDE + p[..., 2]
+
+
+def _is_hex(c: str) -> bool:
+    return len(c) == 7 and c[0] == "#" and all(ch in "0123456789abcdefABCDEF" for ch in c[1:])
+
+
+@dataclass
+class Palette:
+    """A set of colors: every color cube that was seen on a thing (the bar, the fish) and not on what
+    is around it. Any number of colors, so a rainbow or a glow fits as well as a plain white bar."""
+    bins: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int32))
+    colors: list = field(default_factory=list)      # a few main colors, as #RRGGBB, for showing
+    _lut: np.ndarray | None = field(default=None, repr=False, compare=False)
+
+    def __bool__(self) -> bool:
+        return self.bins.size > 0
+
+    @property
+    def lut(self) -> np.ndarray:
+        if self._lut is None:
+            lut = np.zeros(SIDE ** 3, bool)
+            lut[self.bins] = True
+            self._lut = lut
+        return self._lut
+
+    def match(self, px: np.ndarray) -> np.ndarray:
+        if not self:
+            return np.zeros(px.shape[:-1], bool)
+        return self.lut[_index(px)]
+
+    def to_json(self) -> dict:
+        return {"bins": [int(b) for b in self.bins], "colors": list(self.colors)}
+
+    @classmethod
+    def from_json(cls, v) -> Palette:
+        if not isinstance(v, dict) or not isinstance(v.get("bins"), list):
+            return cls()
+        bins = [b for b in v["bins"][:MAX_BINS]
+                if isinstance(b, int) and not isinstance(b, bool) and 0 <= b < SIDE ** 3]
+        colors = v.get("colors") if isinstance(v.get("colors"), list) else []
+        colors = [c for c in colors[:8] if isinstance(c, str) and _is_hex(c)]
+        return cls(np.unique(np.array(bins, np.int32)), colors)
+
+
+def _dilate(mask3: np.ndarray) -> np.ndarray:
+    """Grows a set of color cubes by one cube each way (shading and anti-aliasing in between)."""
+    out = mask3.copy()
+    for ax in range(3):
+        for d in (-1, 1):
+            shifted = np.roll(mask3, d, axis=ax)
+            idx = [slice(None)] * 3
+            idx[ax] = 0 if d == 1 else SIDE - 1      # no wrapping round from 255 to 0
+            shifted[tuple(idx)] = False
+            out |= shifted
+    return out
+
+
+def _main_colors(px: np.ndarray, k: int = 6) -> list[str]:
+    if px.shape[0] < 10:
+        return []
+    k = min(k, max(1, px.shape[0] // 30))
+    crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 15, 1.0)
+    cv2.setRNGSeed(3)
+    _c, labels, centers = cv2.kmeans(px.astype(np.float32), k, None, crit, 1, cv2.KMEANS_PP_CENTERS)
+    counts = np.bincount(labels.ravel(), minlength=k)
+    out = []
+    for i in np.argsort(counts)[::-1]:
+        if counts[i] >= 0.05 * px.shape[0]:
+            b, g, r = (int(round(v)) for v in np.clip(centers[i], 0, 255))
+            out.append(f"#{r:02X}{g:02X}{b:02X}")
+    return out
+
+
+def learn_palette(mine: np.ndarray, others: np.ndarray, leak: float = BG_LEAK) -> Palette:
+    """The color cubes common on `mine` (pixels, N x 3) and rare on `others` (what surrounds it)."""
+    if mine.shape[0] < 20:
+        return Palette()
+    n = SIDE ** 3
+    pm = np.bincount(_index(mine), minlength=n) / mine.shape[0]
+    po = np.bincount(_index(others), minlength=n) / max(1, others.shape[0]) if others.shape[0] else np.zeros(n)
+    seen = pm >= max(1.5 / mine.shape[0], 0.0004)
+    near = _dilate(seen.reshape(SIDE, SIDE, SIDE)).ravel()
+    keep = (seen & (po < 0.5 * pm)) | (near & ~seen & (po == 0))
+    # Still matching too much of the surroundings: drop the cubes that are most theirs.
+    while keep.any() and po[keep].sum() > leak:
+        cand = np.flatnonzero(keep & (po > 0))
+        if cand.size == 0:
+            break
+        worst = cand[np.argsort(po[cand] / np.maximum(pm[cand], 1e-6))[::-1][:max(1, cand.size // 10)]]
+        keep[worst] = False
+    bins = np.flatnonzero(keep).astype(np.int32)
+    if bins.size > MAX_BINS:
+        bins = bins[np.argsort(pm[bins])[::-1][:MAX_BINS]]
+    if pm[bins].sum() < 0.15:     # covers too little of the thing to find it by
+        return Palette()
+    return Palette(np.sort(bins), _main_colors(mine))
+
+
+SYMBOL_MAX = 64           # px: the biggest symbol picture kept
+
+
+def _edges(img: np.ndarray) -> np.ndarray:
+    """How sharply the picture changes at each pixel: the same for a symbol whatever its color."""
+    g = cv2.cvtColor(np.ascontiguousarray(img[..., :3]), cv2.COLOR_BGR2GRAY).astype(np.float32)
+    return cv2.magnitude(cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3))
+
+
+@dataclass
+class Symbol:
+    """A small picture that rides along with the bar (a paw, arrows) or the fish (a cat head).
+    dx, dy: where its center sits from the bar's center or the fish line (px at 1080p; for the bar,
+    dx is a share of the bar's width)."""
+    patch: np.ndarray            # h x w x 3 BGR
+    dx: float = 0.0
+    dy: float = 0.0
+    _edge: np.ndarray | None = field(default=None, repr=False, compare=False)
+
+    @property
+    def edge(self) -> np.ndarray:
+        if self._edge is None:
+            self._edge = _edges(self.patch)
+        return self._edge
+
+    def to_json(self) -> dict:
+        h, w = self.patch.shape[:2]
+        return {"w": int(w), "h": int(h), "px": [int(v) for v in self.patch.reshape(-1)],
+                "dx": round(float(self.dx), 3), "dy": round(float(self.dy), 2)}
+
+    @classmethod
+    def from_json(cls, v) -> Symbol | None:
+        if not isinstance(v, dict):
+            return None
+        w, h, px = v.get("w"), v.get("h"), v.get("px")
+        if not (isinstance(w, int) and isinstance(h, int) and 4 <= w <= SYMBOL_MAX and 4 <= h <= SYMBOL_MAX):
+            return None
+        if not isinstance(px, list) or len(px) != w * h * 3 or \
+                not all(isinstance(c, int) and not isinstance(c, bool) and 0 <= c <= 255 for c in px):
+            return None
+        dx, dy = v.get("dx"), v.get("dy")
+        ok = all(isinstance(t, (int, float)) and not isinstance(t, bool) and math.isfinite(t) for t in (dx, dy))
+        if not ok or abs(dx) > 200 or abs(dy) > 200:
+            return None
+        return cls(np.array(px, np.uint8).reshape(h, w, 3), float(dx), float(dy))
+
+    def find(self, img: np.ndarray, scale: float, threshold: float = 0.6) -> tuple[float, float] | None:
+        """(x, y) of the symbol's center in img, or None if it is not clearly there."""
+        p = self.edge
+        if scale != 1.0:
+            p = cv2.resize(p, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+        if img.shape[0] < p.shape[0] or img.shape[1] < p.shape[1] or p.std() < 1e-3:
+            return None
+        res = cv2.matchTemplate(_edges(img), p, cv2.TM_CCOEFF_NORMED)
+        _mn, mx, _l, loc = cv2.minMaxLoc(res)
+        if mx < threshold:
+            return None
+        return loc[0] + p.shape[1] / 2, loc[1] + p.shape[0] / 2
+
+
+def _stable_symbol(stack: np.ndarray, min_px: int = 25,
+                   strip_lines: bool = False) -> tuple[np.ndarray, tuple[int, int, int, int]] | None:
+    """The part of a stack of aligned crops (N x h x w x 3) that is the same in every crop and has
+    detail in it: what rides along. strip_lines: ignore long straight lines across the crop (a bar's
+    border and frame). Returns (picture, its box x0, y0, x1, y1) or None."""
+    if stack.shape[0] < 8:
+        return None
+    med = np.median(stack, axis=0).astype(np.float32)
+    spread = np.median(np.abs(stack.astype(np.float32) - med), axis=0).max(axis=-1)
+    detail = _edges(med.astype(np.uint8))
+    mask = (spread < 14) & (detail > 60)
+    if strip_lines:
+        mask[mask.mean(axis=1) > 0.5, :] = False
+        mask[:, mask.mean(axis=0) > 0.6] = False
+    mask = cv2.dilate(mask.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    if mask.sum() < min_px:
+        return None
+    n, labels, stats, _c = cv2.connectedComponentsWithStats(mask.astype(np.uint8))
+    if n <= 1:
+        return None
+    i = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    x, y, w, h = (int(stats[i, k]) for k in (cv2.CC_STAT_LEFT, cv2.CC_STAT_TOP, cv2.CC_STAT_WIDTH, cv2.CC_STAT_HEIGHT))
+    if stats[i, cv2.CC_STAT_AREA] < min_px or w < 5 or h < 5:
+        return None
+    pad = 2
+    x0, y0 = max(0, x - pad), max(0, y - pad)
+    x1, y1 = min(med.shape[1], x + w + pad), min(med.shape[0], y + h + pad)
+    return med[y0:y1, x0:x1].astype(np.uint8), (x0, y0, x1, y1)
+
+
+# ---------------------------------------------------------------------- the look
+@dataclass
+class ReelLook:
+    """What one rod's reel looks like. Positions are at 1920x1080 inside the game window."""
+    track: list[int] = field(default_factory=list)     # left, top, right, bottom (bottom/right exclusive)
+    solid: bool = False
+    widths: list[float] = field(default_factory=list)  # bar widths, as shares of the track width
+    bar: Palette = field(default_factory=Palette)
+    fish: Palette = field(default_factory=Palette)
+    fish_out: Palette = field(default_factory=Palette)  # where the fish sticks out of the track
+    fish_w: float = 8.0
+    bar_symbol: Symbol | None = None    # a symbol drawn on the bar (a paw, arrows)
+    fish_symbol: Symbol | None = None   # a symbol that moves with the fish (a cat head)
+    reels: int = 0         # reels it was learned from
+    frames: int = 0        # labeled frames it was learned from
+    score: float = 0.0     # share of reel frames the learned reader could read (last check)
+    centered: float = 0.0  # how centered the fish sat in the bar (1 = dead center), last check
+    updated_at: float = 0.0
+
+    @property
+    def ready(self) -> bool:
+        return len(self.track) == 4 and bool(self.widths) and bool(self.bar)
+
+    def to_json(self) -> dict:
+        return {"version": VERSION, "track": list(self.track), "solid": self.solid,
+                "widths": [round(w, 4) for w in self.widths], "bar": self.bar.to_json(),
+                "fish": self.fish.to_json(), "fish_out": self.fish_out.to_json(),
+                "fish_w": round(self.fish_w, 2), "reels": self.reels, "frames": self.frames,
+                "bar_symbol": self.bar_symbol.to_json() if self.bar_symbol else None,
+                "fish_symbol": self.fish_symbol.to_json() if self.fish_symbol else None,
+                "score": round(self.score, 4), "centered": round(self.centered, 4),
+                "updated_at": self.updated_at}
+
+    @classmethod
+    def from_json(cls, d) -> ReelLook | None:
+        """Reads a saved look, checking every value (learned.json can be edited by hand)."""
+        if not isinstance(d, dict) or d.get("version") != VERSION:
+            return None
+
+        def num(v, lo, hi, default):
+            ok = isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+            return max(lo, min(hi, v)) if ok else default
+
+        track = d.get("track")
+        if not (isinstance(track, list) and len(track) == 4):
+            return None
+        tr = [int(num(v, 0, 8000, -1)) for v in track]
+        if min(tr) < 0 or tr[2] - tr[0] < 100 or not 8 <= tr[3] - tr[1] <= 120:
+            return None
+        widths = d.get("widths") if isinstance(d.get("widths"), list) else []
+        widths = [float(num(w, 0.03, 1.0, 0.0)) for w in widths[:MAX_WIDTHS]]
+        return cls(track=tr, solid=d.get("solid") is True, widths=[w for w in widths if w > 0],
+                   bar=Palette.from_json(d.get("bar")), fish=Palette.from_json(d.get("fish")),
+                   fish_out=Palette.from_json(d.get("fish_out")),
+                   fish_w=float(num(d.get("fish_w"), 2.0, 60.0, 8.0)),
+                   bar_symbol=Symbol.from_json(d.get("bar_symbol")),
+                   fish_symbol=Symbol.from_json(d.get("fish_symbol")),
+                   reels=int(num(d.get("reels"), 0, 1e6, 0)), frames=int(num(d.get("frames"), 0, 1e9, 0)),
+                   score=float(num(d.get("score"), 0.0, 1.0, 0.0)),
+                   centered=float(num(d.get("centered"), 0.0, 1.0, 0.0)),
+                   updated_at=float(num(d.get("updated_at"), 0.0, 1e11, 0.0)))
+
+    def summary(self) -> str:
+        w = ", ".join(f"{v * 100:.0f}%" for v in self.widths)
+        extra = "".join(f", {n} symbol" for n, v in (("bar", self.bar_symbol), ("fish", self.fish_symbol)) if v)
+        return (f"bar {w} of the track, main colors {', '.join(self.bar.colors[:4]) or 'none'}, "
+                f"fish {self.fish_w:.0f} px wide{extra}")
+
+    # ---------------------------------------------------------------- reading
+    def track_at(self, scale: float, origin: tuple[int, int] = (0, 0)) -> Track:
+        """The learned track, in a picture whose top-left is `origin` inside the game window."""
+        left, top, right, bottom = (int(round(v * scale)) for v in self.track)
+        return Track(top - origin[1], bottom - origin[1], left - origin[0], right - origin[0], self.solid)
+
+    def read(self, img: np.ndarray, track: Track, scale: float = 1.0,
+             last_fish: float | None = None, last_bar: float | None = None) -> ReelReading | None:
+        """The reel in `img` at `track` (from track_at, or the last reading). None if this rod's fish
+        is not there. A reel still sliding into place is found a few pixels off."""
+        best = None
+        h = track.bottom - track.top
+        for dy in (0, -2, 2, -4, 4, -6, 6):
+            t = Track(track.top + dy, track.top + dy + h, track.left, track.right, track.solid)
+            r = self._read_at(img, t, scale, last_fish, last_bar)
+            if r is not None and r.bar_found:
+                return r
+            if best is None and r is not None:
+                best = r
+        return best
+
+    def _read_at(self, img, t: Track, scale, last_fish, last_bar) -> ReelReading | None:
+        H, W = img.shape[:2]
+        if t.top < 0 or t.bottom > H or t.left < 0 or t.right > W or t.width < 50:
+            return None
+        q = max(1, (t.bottom - t.top) // 4)
+        band = img[t.top + q: t.bottom - q, t.left:t.right, :3]
+        fish_x = self._fish(img, t, band, scale, last_fish)
+        if fish_x is None:
+            fish_x = self._fish_by_symbol(img, t, scale)
+        if fish_x is None:
+            return None
+        bar = self._bar(band, t, scale, fish_x, last_bar)
+        if bar is None:
+            bar = self._bar_by_symbol(img, t, scale)
+        return ReelReading(t, fish_x, bar[0] if bar else None, bar[1] if bar else None,
+                           vision.find_progress(img, t, scale))
+
+    def _fish(self, img, t: Track, band, scale, last) -> float | None:
+        if not self.fish and not self.fish_out:
+            return None
+        share = self.fish.match(band).mean(axis=0) if self.fish else None
+        out = None
+        if self.fish_out:
+            a, b = (max(1, int(v * scale)) for v in OUT_ROWS)
+            out = np.zeros(band.shape[1])
+            for y0, y1 in ((t.top - b, t.top - a), (t.bottom + a, t.bottom + b)):
+                if y0 >= 0 and y1 <= img.shape[0]:
+                    out = np.maximum(out, self.fish_out.match(img[y0:y1, t.left:t.right]).mean(axis=0))
+        if share is not None and out is not None:
+            score = np.maximum(share, out) + 0.5 * np.minimum(share, out)
+        else:
+            score = share if share is not None else out
+        fw = self.fish_w * scale
+        runs = [r for r in _runs(score >= 0.6, max_gap=1) if max(1.0, 0.3 * fw) <= r[1] - r[0] <= 2.5 * fw + 3]
+        if not runs:
+            return None
+
+        def rank(r):
+            s = float(score[r[0]:r[1]].mean())
+            if last is not None:
+                s -= abs(t.left + (r[0] + r[1]) / 2 - last) / max(1, t.width)
+            return s
+        a, z = max(runs, key=rank)
+        return t.left + (a + z) / 2
+
+    def _fish_by_symbol(self, img, t: Track, scale) -> float | None:
+        """The fish from its symbol, when its colors are hard to see."""
+        s = self.fish_symbol
+        if s is None:
+            return None
+        cy = t.top + s.dy * scale
+        half = s.patch.shape[0] * scale / 2 + 4
+        y0, y1 = int(max(0, cy - half)), int(min(img.shape[0], cy + half))
+        x0, x1 = max(0, t.left - int(20 * scale)), min(img.shape[1], t.right + int(20 * scale))
+        hit = s.find(img[y0:y1, x0:x1], scale)
+        if hit is None:
+            return None
+        x = x0 + hit[0] - s.dx * scale
+        return x if t.left <= x <= t.right else None
+
+    def _bar_by_symbol(self, img, t: Track, scale) -> tuple[int, int] | None:
+        """The bar from its symbol (with its first learned width), when its colors are hard to see."""
+        s = self.bar_symbol
+        if s is None or not self.widths:
+            return None
+        pad = int(10 * scale)
+        y0, y1 = max(0, t.top - pad), min(img.shape[0], t.bottom + pad)
+        hit = s.find(img[y0:y1, t.left:t.right], scale)
+        if hit is None:
+            return None
+        w = self.widths[0] * t.width
+        cx = t.left + hit[0] - s.dx * w
+        a, z = int(round(cx - w / 2)), int(round(cx + w / 2))
+        if a < t.left - 4 or z > t.right + 4:
+            return None
+        return max(t.left, a), min(t.right, z)
+
+    def _bar(self, band, t: Track, scale, fish_x, last) -> tuple[int, int] | None:
+        share = self.bar.match(band).mean(axis=0)
+        cols = share >= 0.4
+        gap = int(max(6, 14 * scale))      # arrows and symbols drawn on the bar
+        if fish_x is not None:             # the fish line crosses the bar
+            gap = max(gap, int(self.fish_w * scale * 1.6) + 4)
+        runs = _runs(cols, max_gap=gap)
+        tw = max(1, t.width)
+        best, best_s = None, None
+        for a, z in runs:
+            frac = (z - a) / tw
+            off = min(abs(frac - w) / w for w in self.widths)
+            if off > WIDTH_TOL:
+                continue
+            s = off - 0.3 * float(share[a:z].mean())
+            if last is not None:
+                s += 0.5 * abs(t.left + (a + z) / 2 - last) / tw
+            if best_s is None or s < best_s:
+                best, best_s = (t.left + a, t.left + z), s
+        return best
+
+
+# ---------------------------------------------------------------------- learning
+@dataclass
+class Frame:
+    """One recorded frame of a reel. origin: where the picture's top-left sits in the game window.
+    track / bar / fish come from a reader (in the picture's own coordinates) and may be missing."""
+    img: np.ndarray
+    origin: tuple[int, int] = (0, 0)
+    track: Track | None = None
+    bar: tuple[int, int] | None = None
+    fish: float | None = None
+    reel: int = 0          # which reel it is from (the scene behind can change between reels)
+
+
+def label(img: np.ndarray, origin: tuple[int, int], scale: float, fish_color: str = "#454958",
+          tolerance: int = 25, style: str = "") -> Frame:
+    """A frame labeled by the general reader (whatever it can read of it)."""
+    f = Frame(img, origin)
+    try:
+        r = vision.find_reel(img, fish_color, tolerance, scale, style=style)
+    except (ValueError, IndexError):
+        r = None
+    if r is not None:
+        f.track, f.fish = r.track, r.fish_x
+        if r.bar_found:
+            f.bar = (int(r.bar_left), int(r.bar_right))
+    return f
+
+
+def _sample(px: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
+    px = px.reshape(-1, 3)
+    if px.shape[0] > n:
+        px = px[rng.choice(px.shape[0], n, replace=False)]
+    return px
+
+
+def _width_modes(widths: list[float]) -> list[float]:
+    """The bar widths a rod uses: the peaks of the readings' widths with real support."""
+    if not widths:
+        return []
+    w = np.sort(np.array(widths))
+    modes: list[list[float]] = []
+    for v in w:
+        if modes and v <= np.median(modes[-1]) * (1 + WIDTH_TOL * 0.7):
+            modes[-1].append(float(v))
+        else:
+            modes.append([float(v)])
+    need = max(3, int(0.1 * len(w)))
+    out = [float(np.median(m)) for m in modes if len(m) >= need]
+    support = {m: sum(1 for v in w if abs(v - m) / m <= WIDTH_TOL) for m in out}
+    out.sort(key=lambda m: -support[m])
+    # A second width only with real backing: misreads of one kind can pile up a small peak too.
+    return [m for m in out if support[m] >= 0.35 * support[out[0]]][:MAX_WIDTHS] if out else []
+
+
+def _consensus_track(frames: list[Frame], scale: float) -> tuple[list[int], bool] | None:
+    boxes = [(f.track.left + f.origin[0], f.track.top + f.origin[1], f.track.right + f.origin[0],
+              f.track.bottom + f.origin[1], f.track.solid) for f in frames if f.track is not None]
+    if len(boxes) < max(3, len(frames) // 5):
+        return None
+    arr = np.array([b[:4] for b in boxes], np.float64)
+    med = np.median(arr, axis=0)
+    # Only boxes near the usual spot: a reel still sliding into place sits lower.
+    near = np.abs(arr[:, 1] - med[1]) <= 6 * scale
+    if near.any():
+        med = np.median(arr[near], axis=0)
+    solid = sum(b[4] for b in boxes) > len(boxes) / 2
+    return [int(round(v / scale)) for v in med], solid
+
+
+def locate_track(frames: list[Frame], scale: float, screen_h: int | None = None) -> list[int] | None:
+    """Where the track is, with no colors at all: the rows where things keep moving sideways (the
+    bar and the fish) in the usual spot of a reel. Returns [left, top, right, bottom] at 1080p."""
+    imgs = [f for f in frames if f.img is not None]
+    if len(imgs) < 8 or any(f.origin != imgs[0].origin for f in imgs):
+        return None
+    h0 = min(f.img.shape[0] for f in imgs)
+    w0 = min(f.img.shape[1] for f in imgs)
+    ox, oy = imgs[0].origin
+    # How much each pixel changes during each reel (the scene behind can differ between reels),
+    # and the average picture of each reel (where the track's top and bottom edges stay put).
+    moving = np.zeros((h0, w0), np.float32)
+    edges = np.zeros(h0, np.float32)
+    full_w = REEL_TRACK_W * scale
+    cx = w0 / 2                    # a single reel is centered in the game window
+    x0, x1 = int(max(0, cx - full_w / 2)), int(min(w0, cx + full_w / 2))
+    reels = sorted({f.reel for f in imgs})
+    for reel in reels:
+        mine = [f for f in imgs if f.reel == reel]
+        step = max(1, len(mine) // 40)
+        gray = np.stack([cv2.cvtColor(np.ascontiguousarray(f.img[:h0, :w0, :3]), cv2.COLOR_BGR2GRAY)
+                         for f in mine[::step]]).astype(np.float32)
+        moving += gray.std(axis=0) / len(reels)
+        mean = gray.mean(axis=0)[:, x0:x1]
+        e = np.zeros(h0, np.float32)
+        e[1:] = np.median(np.abs(np.diff(mean, axis=0)), axis=1)    # an edge all along the track
+        edges += e / len(reels)
+    rows = moving[:, x0:x1].mean(axis=1)
+    sh = screen_h or h0 + oy
+    lo = max(1, int(REEL_TRACK_Y[0] * sh) - oy - int(30 * scale))
+    hi = min(h0, int(REEL_TRACK_Y[1] * sh) - oy)
+    if hi - lo < 10 or rows[lo:hi].max() < 4:
+        return None
+    # The track: a band where things keep moving, between a top and a bottom edge that do not.
+    peaks = [y for y in range(lo, hi) if edges[y] >= 3 and edges[y] >= edges[y - 1] and
+             (y + 1 >= h0 or edges[y] >= edges[y + 1])]
+    best, best_s = None, 0.0
+    for a in peaks:
+        for b in peaks:
+            if not 20 * scale <= b - a <= 50 * scale:
+                continue
+            inner = rows[a + 2: b - 1].mean()
+            outer = max(rows[max(0, a - 6): a - 1].mean(), rows[b + 1: b + 6].mean())
+            sc = (inner - outer) * min(edges[a], edges[b])
+            if sc > best_s:
+                best, best_s = (a, b), sc
+    if best is None:
+        return None
+    top, bottom = best
+    return [int(round((x0 + ox) / scale)), int(round((top + oy) / scale)),
+            int(round((x1 + ox) / scale)), int(round((bottom + oy) / scale))]
+
+
+def structure_labels(frames: list[Frame], look: ReelLook, scale: float) -> list[Frame]:
+    """Structure labels for each reel's frames on their own (see _structure_labels)."""
+    out: list[Frame] = []
+    for reel in sorted({f.reel for f in frames}):
+        out += _structure_labels([f for f in frames if f.reel == reel], look, scale)
+    return out
+
+
+def _structure_labels(frames: list[Frame], look: ReelLook, scale: float) -> list[Frame]:
+    """Labels frames with no colors known: the fish is the thin thing that moves where it sticks out
+    above or below the track, the bar is the block around the fish that looks unlike that stretch of
+    the track does when the bar is elsewhere."""
+    a_out, b_out = (max(1, int(v * scale)) for v in OUT_ROWS)
+    ts = [look.track_at(scale, f.origin) for f in frames]
+    ok = [i for i, t in enumerate(ts) if t.top - b_out >= 0 and t.bottom + b_out <= frames[i].img.shape[0]
+          and t.left >= 0 and t.right <= frames[i].img.shape[1]]
+    if len(ok) < MIN_LABELS:
+        return []
+    W = min(ts[i].width for i in ok)
+    q = max(1, (ts[ok[0]].bottom - ts[ok[0]].top) // 4)
+
+    def strips(i):
+        f, t = frames[i], ts[i]
+        img = f.img[:, t.left:t.left + W, :3].astype(np.int16)
+        band = np.median(img[t.top + q: t.bottom - q], axis=0)          # W x 3
+        return band, img[t.top - b_out: t.top - a_out], img[t.bottom + a_out: t.bottom + b_out]
+
+    data = [strips(i) for i in ok]
+    bands = np.stack([d[0] for d in data]).astype(np.float32)   # N x W x 3
+    above = np.stack([d[1] for d in data])                       # N x rows x W x 3
+    below = np.stack([d[2] for d in data])
+    # The fish: where it sticks out, the screen differs from the usual (median) picture of that spot.
+    out_bg = [np.median(s, axis=0) for s in (above, below)]
+    fish_xs: list[float | None] = []
+    fw_max = 45 * scale
+    for n in range(len(ok)):
+        diff = np.zeros(W)
+        for s, bg in zip((above, below), out_bg):
+            diff = np.maximum(diff, (np.abs(s[n] - bg).max(axis=-1) > 40).mean(axis=0))
+        runs = [r for r in _runs(diff >= 0.6, max_gap=1) if 2 * scale <= r[1] - r[0] <= fw_max]
+        fish_xs.append((sum(max(runs, key=lambda r: diff[r[0]:r[1]].sum())) / 2) if runs else None)
+    # The bar: its two ends are sharp color changes along the track that move (an edge that stays
+    # put belongs to the scene behind a see-through track). Arrows and symbols on the bar make
+    # moving edges too, so of all the pairs of moving edges around the fish, the one is taken whose
+    # width turns up in the most frames: the bar's width.
+    d = max(2, int(2 * scale))
+    edge = np.zeros(bands.shape[:2], np.float32)
+    edge[:, d:-d] = np.abs(bands[:, 2 * d:] - bands[:, :-2 * d]).max(axis=-1)
+    moving = edge - np.median(edge, axis=0)
+    fw_half = int(fw_max / 2)
+    cands: list[list[tuple[int, int]]] = []
+    for n in range(len(ok)):
+        fx = fish_xs[n]
+        if fx is None:
+            cands.append([])
+            continue
+        e = moving[n]
+        peak = (e > 25) & (e >= np.roll(e, 1)) & (e >= np.roll(e, -1))
+        c = int(fx)
+        xs = [x for x in np.flatnonzero(peak) if abs(x - c) > fw_half]
+        lefts = [0] + [x for x in xs if x < c]
+        rights = [x for x in xs if x > c] + [W]
+        cands.append([(l, r) for l in lefts for r in rights if r - l >= 0.08 * W])
+    grid = np.arange(0.08, 0.98, 0.01)
+    support = np.zeros(grid.size)
+    for pairs in cands:
+        hit = np.zeros(grid.size, bool)
+        for l, r in pairs:
+            hit |= np.abs((r - l) / W - grid) <= 0.012
+        support += hit
+    labels: list[tuple[int, int] | None] = [None] * len(ok)
+    if support.max() >= MIN_LABELS:
+        # Symbols and arrows on the bar split it into parts that fit around the fish as often as
+        # the whole bar does: of the widths that fit about as often as the best, take the widest.
+        best = float(grid[np.flatnonzero(support >= 0.85 * support.max()).max()])
+        for n, pairs in enumerate(cands):
+            fits = [p for p in pairs if abs((p[1] - p[0]) / W - best) <= 0.02]
+            if fits:
+                labels[n] = min(fits, key=lambda p: abs((p[1] - p[0]) / W - best))
+    out = []
+    for n, i in enumerate(ok):
+        if labels[n] is None or fish_xs[n] is None:
+            continue
+        t = ts[i]
+        out.append(Frame(frames[i].img, frames[i].origin, t, (t.left + labels[n][0], t.left + labels[n][1]),
+                         t.left + fish_xs[n], frames[i].reel))
+    return out
+
+
+def learn(frames: list[Frame], scale: float = 1.0, old: ReelLook | None = None,
+          seed: int = 7, screen_h: int | None = None) -> ReelLook | None:
+    """Learns a rod's reel look from recorded frames (see the module's notes). `old` adds its reads
+    of frames nobody else could read. Returns None if there is too little to go on."""
+    rng = np.random.default_rng(seed)
+    found = _consensus_track(frames, scale)
+    moved = locate_track(frames, scale, screen_h)
+    if found is not None:
+        box, solid = found
+        if moved is not None and abs(moved[1] - box[1]) > 6:
+            # The general reader and the movement disagree on where the track is: keep the spot
+            # where the shape reader finds the bar and fish in more frames.
+            n_found = len(structure_labels(frames, ReelLook(track=list(box), solid=solid), scale))
+            if len(structure_labels(frames, ReelLook(track=list(moved)), scale)) > max(MIN_LABELS, n_found):
+                box, solid = moved, False
+    elif old is not None and old.ready:
+        box, solid = old.track, old.solid
+    elif moved is not None:
+        box, solid = moved, False
+    else:
+        return None
+    base = ReelLook(track=list(box), solid=solid)
+
+    def at(f: Frame) -> Track:
+        return base.track_at(scale, f.origin)
+
+    labeled = [Frame(f.img, f.origin, at(f), f.bar, f.fish, f.reel) for f in frames
+               if f.bar is not None and f.fish is not None]
+    if old is not None and old.ready:
+        for f in frames:
+            if f.bar is None:
+                r = old.read(f.img, at(f), scale)
+                if r is not None and r.bar_found:
+                    labeled.append(Frame(f.img, f.origin, r.track, (r.bar_left, r.bar_right), r.fish_x, f.reel))
+    by_shape = structure_labels(frames, base, scale)
+    labeled = _pick_labels(labeled, by_shape, scale)
+    look = _learn_from(base, labeled, frames, scale, rng)
+    # Poor readings: also try the shape readings alone and with the others, and keep whichever
+    # look reads the recorded reels better.
+    if look is None or look.score < 0.97:
+        have = {id(f.img) for f in labeled}
+        for extra in (by_shape, labeled + [f for f in by_shape if id(f.img) not in have]):
+            alt = _learn_from(base, extra, frames, scale, rng)
+            if alt is not None and (look is None or alt.score > look.score + 0.01):
+                look = alt
+    if look is not None:
+        look.reels = old.reels if old else 0
+    return look
+
+
+def _pick_labels(general: list[Frame], shape: list[Frame], scale: float) -> list[Frame]:
+    """The general reader's labels, unless the shape reader keeps finding a bigger bar around them:
+    then the general reader only saw part of the bar (a pastel end that blends into a pale track),
+    and the shape reader's labels are used."""
+    if not general or not shape:
+        return general or shape
+    by_img = {id(f.img): f for f in shape}
+    both = [(g, by_img[id(g.img)]) for g in general if id(g.img) in by_img]
+    if len(both) < MIN_LABELS or len(shape) < 0.5 * len(general):
+        return general
+    tol = 6 * scale
+    agree = sum(abs(g.bar[0] - s.bar[0]) <= tol and abs(g.bar[1] - s.bar[1]) <= tol for g, s in both)
+    if agree >= 0.7 * len(both):
+        return general
+    inside = sum(s.bar[0] - tol <= g.bar[0] and g.bar[1] <= s.bar[1] + tol for g, s in both)
+    return shape if inside >= 0.6 * len(both) else general
+
+
+def _learn_from(base: ReelLook, labeled: list[Frame], frames: list[Frame], scale: float,
+                rng: np.random.Generator) -> ReelLook | None:
+    look = ReelLook(track=list(base.track), solid=base.solid)
+    tw = max(1.0, (base.track[2] - base.track[0]) * scale)
+    widths = _width_modes([(f.bar[1] - f.bar[0]) / tw for f in labeled])
+    if not widths:
+        return None
+    good = [f for f in labeled if min(abs((f.bar[1] - f.bar[0]) / tw - w) / w for w in widths) <= WIDTH_TOL]
+    if len(good) < MIN_LABELS:
+        return None
+    look.widths = widths
+    _palettes(look, good, scale, rng)
+    if not look.bar:
+        return None
+    # Second pass: the learned reader labels the frames that were not labeled yet, and the palettes
+    # are learned again from everything. This is how it catches shades the first readers missed.
+    have = {id(f.img) for f in good}
+    more = []
+    for f in frames:
+        if id(f.img) not in have:
+            r = look.read(f.img, look.track_at(scale, f.origin), scale)
+            if r is not None and r.bar_found:
+                more.append(Frame(f.img, f.origin, r.track, (r.bar_left, r.bar_right), r.fish_x, f.reel))
+    if more:
+        _palettes(look, good + more, scale, rng)
+    look.frames = len(good) + len(more)
+    _symbols(look, good + more, scale)
+    look.score, look.centered = check(look, frames, scale)
+    return look
+
+
+def _symbols(look: ReelLook, good: list[Frame], scale: float) -> None:
+    """The symbol on the bar and the one that moves with the fish: whatever stays put relative to
+    them in every frame while the scene behind changes."""
+    look.bar_symbol = look.fish_symbol = None
+    if len(good) < 8:
+        return
+    # On the bar: crops lined up on the bar's center, as wide as the narrowest bar.
+    main = look.widths[0]
+    on_main = [f for f in good if abs((f.bar[1] - f.bar[0]) / max(1, f.track.width) - main) / main <= WIDTH_TOL]
+    if len(on_main) >= 8:
+        w = min(f.bar[1] - f.bar[0] for f in on_main) - int(4 * scale)
+        pad = int(10 * scale)
+        crops = []
+        for f in on_main[:80]:
+            c = int(round((f.bar[0] + f.bar[1]) / 2))
+            x0, y0 = c - w // 2, f.track.top - pad
+            if x0 < 0 or y0 < 0 or x0 + w > f.img.shape[1] or f.track.bottom + pad > f.img.shape[0]:
+                continue
+            crop = f.img[y0: f.track.bottom + pad, x0: x0 + w, :3].copy()
+            fc = int(round(f.fish)) - x0           # the fish line is not part of the bar
+            if -20 < fc < w + 20:
+                crop[:, max(0, fc - int(look.fish_w * scale)): max(0, fc + int(look.fish_w * scale) + 1)] = 0
+            crops.append(crop)
+        found = _stable_symbol(np.stack(crops), strip_lines=True) if len(crops) >= 8 else None
+        if found is not None:
+            pic, (x0, y0, x1, y1) = found
+            if pic.shape[1] <= SYMBOL_MAX * scale and pic.shape[0] <= SYMBOL_MAX * scale:
+                pic = _to_1080(pic, scale)
+                look.bar_symbol = Symbol(pic, ((x0 + x1) / 2 - w / 2) / max(1, w),
+                                         ((y0 + y1) / 2 - pad) / scale)
+    # With the fish: crops lined up on the fish line, above and below the track.
+    half, up, down = int(36 * scale), int(80 * scale), int(50 * scale)
+    crops = []
+    for f in good[:80]:
+        c = int(round(f.fish))
+        y0, y1 = f.track.top - up, f.track.bottom + down
+        if c - half < 0 or y0 < 0 or c + half > f.img.shape[1] or y1 > f.img.shape[0]:
+            continue
+        crop = f.img[y0:y1, c - half: c + half, :3].copy()
+        crop[up - 1: up + (f.track.bottom - f.track.top) + 1] = 0     # the track itself (and the bar on it)
+        crops.append(crop)
+    found = _stable_symbol(np.stack(crops), min_px=int(40 * scale * scale)) if len(crops) >= 8 else None
+    if found is not None:
+        pic, (x0, y0, x1, y1) = found
+        th = good[0].track.bottom - good[0].track.top
+        if pic.shape[1] <= SYMBOL_MAX * scale and pic.shape[0] <= SYMBOL_MAX * scale \
+                and not (y0 < up and y1 > up + th):        # a plain line through the track is no symbol
+            look.fish_symbol = Symbol(_to_1080(pic, scale), ((x0 + x1) / 2 - half) / scale,
+                                      ((y0 + y1) / 2 - up) / scale)
+
+
+def _to_1080(pic: np.ndarray, scale: float) -> np.ndarray:
+    if scale == 1.0:
+        return pic
+    h, w = pic.shape[:2]
+    return cv2.resize(pic, (max(4, int(round(w / scale))), max(4, int(round(h / scale)))), interpolation=cv2.INTER_AREA)
+
+
+def _palettes(look: ReelLook, good: list[Frame], scale: float, rng: np.random.Generator) -> None:
+    bar_px, bg_px, fish_px, out_px, scene_px = [], [], [], [], []
+    a_out, b_out = (max(1, int(v * scale)) for v in OUT_ROWS)
+    per = max(40, 12000 // max(1, len(good)))
+    for f in good:
+        t = f.track
+        q = max(1, (t.bottom - t.top) // 4)
+        band = f.img[t.top + q: t.bottom - q, t.left:t.right, :3]
+        if band.size == 0:
+            continue
+        a, z = int(f.bar[0] - t.left), int(f.bar[1] - t.left)
+        fc = int(round(f.fish - t.left))
+        pad = max(2, int(3 * scale))
+        fhalf = max(2, int(look.fish_w * scale * 0.8))
+        fish_cols = np.zeros(band.shape[1], bool)
+        fish_cols[max(0, fc - fhalf - pad): fc + fhalf + pad + 1] = True
+        inside = np.zeros(band.shape[1], bool)
+        inside[max(0, a + pad): max(0, z - pad)] = True
+        outside = np.ones(band.shape[1], bool)
+        outside[max(0, a - pad): z + pad] = False
+        bar_px.append(_sample(band[:, inside & ~fish_cols], per, rng))
+        bg_px.append(_sample(band[:, outside & ~fish_cols], per, rng))
+        core = slice(max(0, fc - 1), fc + 2)
+        fish_px.append(_sample(band[:, core], 30, rng))
+        for y0, y1 in ((t.top - b_out, t.top - a_out), (t.bottom + a_out, t.bottom + b_out)):
+            if y0 >= 0 and y1 <= f.img.shape[0]:
+                strip = f.img[y0:y1, t.left:t.right, :3]
+                out_px.append(_sample(strip[:, core], 20, rng))
+                scene_px.append(_sample(strip[:, ~fish_cols], per // 3, rng))
+
+    def cat(parts):
+        parts = [p for p in parts if p.size]
+        return np.concatenate(parts) if parts else np.zeros((0, 3), np.uint8)
+    bar, bg, fish, out, scene = (cat(p) for p in (bar_px, bg_px, fish_px, out_px, scene_px))
+    # A bar color must not show in the track around the bar (a see-through track shows the scene).
+    look.bar = learn_palette(bar, bg)
+    look.fish = learn_palette(fish, cat([bg, bar]), 0.01)
+    look.fish_out = learn_palette(out, scene, 0.01)
+    # The fish's width: the run of fish colored columns around its center.
+    widths = []
+    if look.fish:
+        for f in good[:80]:
+            t = f.track
+            q = max(1, (t.bottom - t.top) // 4)
+            m = look.fish.match(f.img[t.top + q: t.bottom - q, t.left:t.right]).mean(axis=0) >= 0.6
+            fc = int(round(f.fish - t.left))
+            for a, z in _runs(m, max_gap=1):
+                if a <= fc + 1 and z >= fc - 1:
+                    widths.append(z - a)
+                    break
+    if widths:
+        look.fish_w = float(np.clip(np.median(widths) / scale, 2.0, 60.0))
+
+
+def check(look: ReelLook, frames: list[Frame], scale: float = 1.0) -> tuple[float, float]:
+    """(share of the frames that the look reads in full, how centered the fish was in the bar on
+    those: 1 at the bar's middle, 0 at or past its edge)."""
+    seen = read = 0
+    cent = []
+    for f in frames:
+        seen += 1
+        r = look.read(f.img, look.track_at(scale, f.origin), scale)
+        if r is not None and r.bar_found:
+            read += 1
+            cent.append(centered_share(r.fish_x, r.bar_left, r.bar_right))
+    if not seen:
+        return 0.0, 0.0
+    return read / seen, float(np.mean(cent)) if cent else 0.0
+
+
+def centered_share(fish_x: float, bar_left: float, bar_right: float) -> float:
+    """1 with the fish at the bar's middle, 0 at its edge or outside."""
+    half = max(1e-6, (bar_right - bar_left) / 2)
+    return max(0.0, 1 - abs(fish_x - (bar_left + bar_right) / 2) / half)
