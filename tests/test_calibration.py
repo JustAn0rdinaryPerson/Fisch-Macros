@@ -42,13 +42,16 @@ def yarn():
     return look
 
 
-@pytest.mark.parametrize("name,scene", [("white_red", "cave"), ("rainbow", "water"), ("shrinking", "snow")])
-def test_learned_look_reads_new_reels(name, scene):
+@pytest.mark.parametrize("name,scene,need", [("white_red", "cave", 0.9), ("rainbow", "water", 0.9),
+                                             ("shrinking", "snow", 0.9),
+                                             # gradient shades the scene shares: ends found by edge
+                                             ("yarn", "lava", 0.75)])
+def test_learned_look_reads_new_reels(name, scene, need):
     train, _ = _frames(STYLE[name], scene)
     look = reellook.learn(train, 1.0, screen_h=1080)
     assert look is not None and look.ready
     test, truth = _frames(STYLE[name], scene, reels=(9,))
-    assert _accuracy(look, test, truth) >= 0.9
+    assert _accuracy(look, test, truth) >= need
 
 
 def test_yarn_rod_learns_all_five_parts(yarn):
@@ -151,6 +154,12 @@ class FakeTuner:
     def save_look(self, look):
         self.saved = look
 
+    def save_bar_scan(self, colors, frac):
+        self.scan = (colors, frac)
+
+    def sample(self, what, value):
+        self.samples = getattr(self, "samples", []) + [(what, value)]
+
 
 def test_learner_records_reels_learns_and_keeps_refs(home):
     from fisch_macro import paths
@@ -177,6 +186,26 @@ def test_learner_records_reels_learns_and_keeps_refs(home):
     again = ReelLearner(FakeTuner())
     assert again.learn_from_refs(folder, wait=True)
     assert again.look is not None and again.look.ready
+
+
+def test_learner_adapts_mid_reel_and_fills_the_profile(home):
+    """It learns while the first reel is still going, not only after it, and copies what it
+    learned into the rod's profile (bar colors and size, fish line color)."""
+    from fisch_macro.core.calibration import ReelLearner
+    tuner = FakeTuner()
+    learner = ReelLearner(tuner)
+    learner.start_reel()
+    started = 0
+    for img, _box, _fish in simulate(STYLE["yarn"], "water", 150, 0):
+        learner.record(img, (0, 0), None, 1.0)
+        started += learner.learn_now(1.0, 1080, "Main", "Nico's Yarncaster|")
+        learner.wait()
+    assert started >= 2
+    assert learner.look is not None and learner.look.ready          # before the reel ended
+    assert tuner.scan[0] and 0.3 < tuner.scan[1] < 0.5
+    assert tuner.samples[-1][0] == "detection.fish_line_color"
+    # Not again until enough new frames came in.
+    assert not learner.learn_now(1.0, 1080)
 
 
 def test_short_reel_is_not_learned_from(home):
@@ -231,4 +260,8 @@ def test_calibration_dialog_shows_streak(home, qapp):
     dlg._progress({"phase": "macro", "streak": 4, "best": 6, "goal": 10, "reels": 9})
     assert dlg.progress.value() == 4 and dlg.progress.maximum() == 10
     assert "4 in a row" in dlg.detail.text()
+    from fisch_macro.ui.calibration import parts_text
+    look = reellook.ReelLook(track=[572, 909, 1348, 940], widths=[0.4])
+    text = parts_text(look)
+    assert "✓ Track" in text and "○ Bar colors" in text and "(none seen)" in text
     dlg.close()

@@ -284,6 +284,7 @@ class LiveEngine(FishingEngine):
                     self.learner.start_reel()
                 last_seen = now
                 self.learner.record(img, (0, 0), r.track if r is not None else None, scale)
+                self.learner.learn_now(scale, region[3], *self._rod_ids())
                 self.activity.emit()
             elif active_since is not None and now - last_seen > 1.2:
                 long_enough = last_seen - active_since >= 2.0
@@ -770,6 +771,7 @@ class LiveEngine(FishingEngine):
         if recording and not resumed:
             learner.start_reel()
         last_fish = last_bar = None
+        look_used = learner.look if learner is not None else None
         progress: list[tuple[float, float]] = []   # (time, fill), None read as full (it is solid when done)
         try:
             while True:
@@ -786,6 +788,11 @@ class LiveEngine(FishingEngine):
                     img, fish_color, tol, scale, known, hint, style=style, background=bg), last_fish, last_bar)
                 if recording:
                     learner.record(img, origin, r.track if r is not None else known, scale)
+                    learner.learn_now(scale, region[3], *self._rod_ids())
+                    if learner.look is not look_used:
+                        look_used = learner.look
+                        log.info("Calibration: now reading this reel with what it just learned: %s",
+                                 look_used.summary())
                 if r is None:
                     self.input.mouse_up()
                     if now - last_seen >= REEL_GONE_S:
