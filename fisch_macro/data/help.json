@@ -1,0 +1,25 @@
+{
+  "setup": [
+    {"title": "Open Fisch in Roblox", "text": "Join Fisch and stand at the water with your rod equipped. Full screen (F11) or a normal window both work. Keep Roblox at the size you play at."},
+    {"title": "Pick your screen size", "text": "On the Detection page, set Resolution preset to your monitor's size (Windows Settings > System > Display). Leave Follow the Roblox window on so the macro finds the game wherever it is."},
+    {"title": "Check what the macro sees", "text": "Still on the Detection page, press Test on screen while a shake button or the reel is showing. It says what it found. If it misses something, press Freeze screen (F10) and pick its color with the eyedropper."},
+    {"title": "Pick your rod", "text": "On the Fishing page, pick your rod and enchants. The macro tunes cast, shake and reel settings for that rod. Make one profile per rod on the Profiles page if you switch rods often."},
+    {"title": "Calibrate the rod", "text": "Press Calibrate on the Fishing page. Reel the first few fish yourself while it watches (or let it reel), and it keeps fishing until it catches 10 in a row. Do this once per rod."},
+    {"title": "Start fishing", "text": "Make sure Real fishing is picked under General > Fishing mode, click into Roblox and press F6. F7 pauses, F8 stops everything right away. The app shrinks to a small corner panel while it fishes."},
+    {"title": "Set your limits", "text": "On the Safety page, choose when to stop on its own: after some minutes or catches, after failed catches in a row, or when nothing happens. Random breaks are there too."}
+  ],
+  "faq": [
+    {"q": "Can I get banned for using this?", "a": "Yes, it is possible. Roblox's rules don't allow automation, and any account that runs a macro risks a ban. The macro only looks at the screen and presses mouse and keys like a person; it never touches Roblox's memory or files. Use it at your own risk."},
+    {"q": "Nothing happens when I press Start.", "a": "Click into the Roblox window first: the macro only sends input while Roblox is the focused window. Also check that General > Fishing mode is Real fishing, not Demo. The log at the bottom of the Dashboard says what it is waiting for."},
+    {"q": "It casts, but never shakes.", "a": "The shake button wasn't seen. Press Freeze screen (F10) while a shake button shows and pick its color with the eyedropper, or raise Color tolerance on the Detection page. Shake mode Navigation presses Enter instead and doesn't need to see the button."},
+    {"q": "It loses the fish while reeling.", "a": "Calibrate the rod on the Fishing page: the macro learns how that rod's reel looks and moves. Reel tracking (F4) shows live how well it keeps the fish inside your bar. Self-tuning keeps improving the reel as you fish."},
+    {"q": "My casts are never Perfect.", "a": "Pick Perfect cast under Cast mode on the Fishing page, then use Freeze screen (F10) while the power bar is green and pick the green with the eyedropper. Self-tuning also learns the timing for each rod."},
+    {"q": "Hotkeys don't work.", "a": "Another program may already use that key. Pick a different one on the Hotkeys page (click a key, press the new one). Hotkeys work while Roblox is focused."},
+    {"q": "I have two monitors.", "a": "That's fine. Leave Follow the Roblox window on (Detection page): the macro watches only the Roblox window, wherever it is, and screenshots only ever show Roblox."},
+    {"q": "My screen isn't 1920 × 1080.", "a": "Pick your size under Resolution preset on the Detection page, or Custom and type it in. Every position the macro uses is scaled to it."},
+    {"q": "Where are my settings? Can I edit them by hand?", "a": "In settings.toml in %APPDATA%\\FischyMacro. Every setting has a note explaining it. The app picks up your edits while the macro is stopped, and if a line has a mistake it tells you which one and keeps the last good settings."},
+    {"q": "How do I update?", "a": "The app checks for a new version when it opens and shows Update now when there is one. Updates come only from this project's GitHub releases and are checked against a signature before installing. About > Check for updates does it by hand."},
+    {"q": "Does the app send my data anywhere?", "a": "No. Everything stays on your PC. The only connection is the update check to GitHub, which you can turn off under General > Check for updates. Fish names and event banners are read with the text reader built into Windows, on your PC."},
+    {"q": "How do I report a problem?", "a": "Use Freeze screen (F10) to save a picture of what went wrong, and copy the log from the Dashboard. Then open an issue on the project's GitHub page. Check the picture first: it only shows the Roblox window, but make sure nothing private is in it."}
+  ]
+}
