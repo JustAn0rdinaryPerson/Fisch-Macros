@@ -197,29 +197,33 @@ class SessionController(QObject):
         engine.view_on = self._view_on
 
     def set_view(self, on: bool) -> None:
-        """The Reel tracking window opened or closed: the engine only sends frames while it is open."""
-        self._view_on = on
+        """A reel viewer (the Reel tracking window or the live overlay) opened or closed: the engine
+        only sends frames while at least one is open."""
+        self._viewers = max(0, getattr(self, "_viewers", 0) + (1 if on else -1))
+        self._view_on = self._viewers > 0
         if self.engine is not None:
-            self.engine.view_on = on
+            self.engine.view_on = self._view_on
 
     # ------------------------------------------------------------ controls
     def toggle(self) -> None:
         self.stop("stopped by you") if self.running else self.start()
 
-    def start(self, calibrate: bool = False, watch: bool = False) -> None:
+    def start(self, calibrate: bool = False, watch: bool = False, full: bool = False) -> None:
         """Starts fishing. calibrate: a calibration run, which fishes until it catches
-        learning.calibration_streak fish in a row; watch: you reel the first few fish yourself while
-        the macro only watches."""
+        learning.calibration_streak fish in a row (or learning.preset_check_streak for a rod started
+        from a preset, unless full); watch: you reel the first few fish yourself while the macro only
+        watches."""
         if self.running:
             return
         name, profile = self.get_profile()
         self.profile = profile
         self.calibrating = calibrate
+        self.tuner = self.make_tuner(name, profile, calibrate) if self.make_tuner else None
+        self._full_calibration = full
         self.calibration_info = {"phase": "watch" if watch else "macro", "goal": self._calibration_target(),
-                                 "streak": 0, "best": 0, "reels": 0} if calibrate else {}
+                                 "streak": 0, "best": 0, "reels": 0, "preset": self.preset_check} if calibrate else {}
         if hasattr(self.engine, "calibration"):
             self.engine.calibration = {"watch": watch, "goal": self._calibration_target()} if calibrate else None
-        self.tuner = self.make_tuner(name, profile, calibrate) if self.make_tuner else None
         self.engine.tuner = self.tuner
         self.stats = SessionStats(profile=name, rod=profile.get("rod", {}).get("name", ""))
         self.stats.resume_clock()
@@ -228,7 +232,10 @@ class SessionController(QObject):
         self._last_activity = time.time()
         self._schedule_break()
         self._clock.start()
-        if calibrate:
+        if calibrate and self.preset_check:
+            log.info("Quick check of the preset (%s) with profile \"%s\": it fishes until it catches %d in a row",
+                     self.tuner.state.preset.get("from", ""), name, self._calibration_target())
+        elif calibrate:
             log.info("Calibration started with profile \"%s\": it learns this rod's reel and keeps going until "
                      "it catches %d fish in a row", name, self._calibration_target())
         else:
@@ -305,8 +312,18 @@ class SessionController(QObject):
     def _on_activity(self) -> None:
         self._last_activity = time.time()
 
+    @property
+    def preset_check(self) -> bool:
+        """This calibration is only the short check of a rod started from a preset."""
+        from fisch_macro.core import presets
+        return (self.tuner is not None and not getattr(self, "_full_calibration", False)
+                and presets.needs_check(self.tuner.state))
+
     def _calibration_target(self) -> int:
-        return max(1, int(self.profile.get("learning", {}).get("calibration_streak", 10)))
+        learning = self.profile.get("learning", {})
+        if self.preset_check:
+            return max(1, int(learning.get("preset_check_streak", 3)))
+        return max(1, int(learning.get("calibration_streak", 10)))
 
     def _on_calibration_progress(self, info: dict) -> None:
         if not self.calibrating:

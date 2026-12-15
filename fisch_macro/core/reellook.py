@@ -426,8 +426,19 @@ class ReelLook:
             gap = max(gap, int(self.fish_w * scale * 1.6) + 4)
         runs = _runs(cols, max_gap=gap)
         tw = max(1, t.width)
+        # A bar can show wider gaps (gradient shades the scene has too, a big symbol): runs next to
+        # each other that together make a learned width, mostly filled, count as one bar.
+        spans = list(runs)
+        longest = max(self.widths) * (1 + WIDTH_TOL) * tw
+        for i in range(len(runs)):
+            for j in range(i + 1, len(runs)):
+                a, z = runs[i][0], runs[j][1]
+                if z - a > longest:
+                    break
+                if cols[a:z].mean() >= 0.6:
+                    spans.append((a, z))
         best, best_s = None, None
-        for a, z in runs:
+        for a, z in spans:
             frac = (z - a) / tw
             off = min(abs(frac - w) / w for w in self.widths)
             if off > WIDTH_TOL:
@@ -437,7 +448,35 @@ class ReelLook:
                 s += 0.5 * abs(t.left + (a + z) / 2 - last) / tw
             if best_s is None or s < best_s:
                 best, best_s = (t.left + a, t.left + z), s
+        if best is not None:
+            best = self._snap(band, t, best)
         return best
+
+    def _snap(self, band, t: Track, bar: tuple[int, int]) -> tuple[int, int]:
+        """A bar found shorter than its learned width lost an end to shades the scene has too (a
+        gradient's last colors): grow it on the side where a sharp edge sits at the learned width."""
+        a, z = bar[0] - t.left, bar[1] - t.left
+        W = band.shape[1]
+        w = min((v * t.width for v in self.widths), key=lambda v: abs(v - (z - a)))
+        short = int(round(w - (z - a)))
+        if short < 5:
+            return bar
+        prof = np.median(band, axis=0).astype(np.int16)
+        edge = np.zeros(W)
+        edge[2:-2] = np.abs(prof[4:] - prof[:-4]).max(axis=-1)
+
+        def peak(x: int) -> tuple[float, int]:
+            lo, hi = max(0, x - 4), min(W, x + 5)
+            if hi <= lo:
+                return 0.0, x
+            i = lo + int(np.argmax(edge[lo:hi]))
+            return float(edge[i]), i
+        right, left = peak(z + short), peak(a - short)
+        if max(right[0], left[0]) < 40:
+            return bar
+        if right[0] >= left[0]:
+            return t.left + a, t.left + right[1]
+        return t.left + left[1], t.left + z
 
 
 # ---------------------------------------------------------------------- learning

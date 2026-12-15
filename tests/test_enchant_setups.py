@@ -112,3 +112,23 @@ def test_stats_width_picks_between_disagreeing_readers():
     shape = [reellook.Frame(i, track=track, bar=(100, 500)) for i in imgs]     # 50%
     assert reellook._pick_labels(general, shape, 1.0, expected=0.5) is shape
     assert reellook._pick_labels(general, shape, 1.0, expected=0.3) is general
+
+
+def test_presets_keep_and_match_affixes():
+    import json as _json
+    from fisch_macro.core import presets
+    from fisch_macro.core.tuning import RodState
+    keeper = {"name": "Steady Rod", "enchant": "Steady Crown", "affix_twisted": "Twisted", "affix_quest": "",
+              "affix_limited": "Spooky (affix)"}
+    st = RodState("k")
+    st.look = {"version": reellook.VERSION}
+    d = presets.export(st, keeper)
+    assert d["affixes"] == ["Twisted", "", "Spooky (affix)"]
+    assert presets._affixes(d["affixes"]) == ("Twisted", "", "Spooky (affix)")
+    assert presets._affixes(None) == ("", "", "") and presets._affixes("x") == ("", "", "")
+    p = presets.Preset(rod="Steady Rod", enchant="Steady Crown", affixes=("Twisted", "", "Spooky (affix)"))
+    other = presets.Preset(rod="Steady Rod", enchant="Steady Crown")
+    assert presets.find(keeper, [other, p]) is p
+    assert presets.find(dict(keeper, affix_twisted="", affix_limited=""), [p, other]) is other
+    assert "Spooky (affix)" in p.label
+    _json.dumps(d)

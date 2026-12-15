@@ -89,6 +89,9 @@ class AppContext(QObject):
     def _make_tuner(self, name: str, profile: dict, calibrating: bool):
         if self.controller.engine.demo:
             return None     # demo catches are made up, so nothing is learned from them
+        from fisch_macro.core import presets
+        from fisch_macro.core.tuning import combo_key
+        presets.seed(self.learning, name, combo_key(profile), profile.get("rod", {}))
         return RodTuner(self.learning, name, profile, calibrating)
 
     def _migrate(self) -> None:
@@ -129,7 +132,7 @@ class AppContext(QObject):
         RodTuner(self.learning, self.store.active_profile, self.store.profile_values()).save_bar_scan(colors, frac)
         self.learned_changed.emit()
 
-    def calibrate(self, watch: bool = False) -> bool:
+    def calibrate(self, watch: bool = False, full: bool = False) -> bool:
         """Starts a calibration run: it learns this rod's reel (with you reeling the first few fish
         when watch is on) and fishes until it catches the goal in a row. False if it can't start."""
         if self.controller.running:
@@ -137,13 +140,50 @@ class AppContext(QObject):
         if self.controller.engine.demo:
             log.warning("Calibration needs Real fishing. Switch Fishing mode in General settings.")
             return False
-        self.controller.start(calibrate=True, watch=watch)
+        self.controller.start(calibrate=True, watch=watch, full=full)
         return True
 
     def rod_calibrated(self) -> bool:
-        """True if the active profile's rod has a learned reel look."""
+        """True if the active profile's rod has a learned reel look (from a preset counts too)."""
         st = self.current_tuning()
         return bool(st and st.look)
+
+    # ------------------------------------------------------------ rod presets
+    def seed_preset(self) -> None:
+        """Starts the active rod from a bundled preset if it has learned nothing yet."""
+        from fisch_macro.core import presets
+        from fisch_macro.core.tuning import combo_key
+        values = self.store.profile_values()
+        if presets.seed(self.learning, self.store.active_profile, combo_key(values), values.get("rod", {})):
+            self.learned_changed.emit()
+
+    def preset_check_pending(self) -> bool:
+        """The active rod runs on a preset that hasn't had its short check yet."""
+        from fisch_macro.core import presets
+        return presets.needs_check(self.current_tuning())
+
+    def export_preset(self, path) -> None:
+        """Saves the active rod's calibration as a preset file. Raises presets.PresetError."""
+        from fisch_macro.core import presets
+        st = self.current_tuning()
+        if st is None:
+            raise presets.PresetError("This rod isn't calibrated yet, so there is nothing to export. "
+                                      "Press Calibrate first.")
+        with self.learning.lock:
+            data = presets.export(st, self.store.profile_values().get("rod", {}))
+        presets.save(data, path)
+        log.info("Exported a preset for %s to %s", data["rod"], getattr(path, "name", path))
+
+    def import_preset(self, preset) -> None:
+        """Puts a checked preset (presets.load) on the active rod; it then needs only a short check."""
+        from fisch_macro.core import presets
+        from fisch_macro.core.tuning import combo_key
+        key = combo_key(self.store.profile_values())
+        with self.learning.lock:
+            presets.apply(self.learning.state(self.store.active_profile, key), preset)
+        self.learning.save()
+        log.info("Loaded the preset for %s. Calibrate runs a quick check of it.", preset.label)
+        self.learned_changed.emit()
 
     def reset_learning(self) -> None:
         from fisch_macro.core.tuning import combo_key
@@ -169,6 +209,11 @@ class AppContext(QObject):
         self.learned_changed.emit()
 
     def _calibration_ended(self, tuner, complete: bool) -> None:
+        if complete and tuner.state.preset:
+            from fisch_macro.core import presets
+            with self.learning.lock:
+                presets.mark_checked(tuner.state)
+            log.info("The preset passed its check.")
         if not complete:
             log.info("Calibration stopped early, so no colors were saved. What it learned so far is kept.")
             self.learned_changed.emit()
@@ -186,6 +231,8 @@ class AppContext(QObject):
         return self.store.get(path)
 
     def startup_messages(self) -> None:
+        if not self.controller.engine.demo:
+            self.seed_preset()
         if self.store.get("screenshots.auto_clean"):
             self.clean_screenshots(quiet=True)
         if self._initial_problem:
@@ -217,6 +264,8 @@ class AppContext(QObject):
         elif path.startswith("rod.") and path != "rod.auto_tune":
             if self.store.get("rod.auto_tune"):
                 self.apply_rod_suggestions()
+            if (path in ("rod.name", "rod.enchant", "rod.secondary_enchant") or path.startswith("rod.affix_")) and not self.controller.engine.demo:
+                self.seed_preset()
         elif path == "rod.auto_tune" and self.store.get(path):
             self.apply_rod_suggestions()
 
@@ -242,6 +291,8 @@ class AppContext(QObject):
             self.controller.stop("profile changed")
         self.store.set_active_profile(name)
         log.info("Switched to profile \"%s\"", name)
+        if not self.controller.engine.demo:
+            self.seed_preset()
         self.values_reloaded.emit()
         self.profiles_changed.emit()
 

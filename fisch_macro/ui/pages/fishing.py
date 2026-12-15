@@ -5,9 +5,11 @@ import html
 import math
 import time
 
-from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QMessageBox, QPushButton
+from pathlib import Path
 
-from fisch_macro.core import rods, tuning
+from PySide6.QtWidgets import QFileDialog, QGridLayout, QHBoxLayout, QMessageBox, QPushButton
+
+from fisch_macro.core import presets, rods, tuning
 from fisch_macro.ui.calibration import open_calibration
 from fisch_macro.ui.pages.base import Page, SettingsBlock
 from fisch_macro.ui.widgets import Card, connect_alive, label, safe_wiki_link
@@ -132,10 +134,22 @@ class LearningPanel(Card):
         self.calibrate.setToolTip("Learns this rod's reel (bar sizes, colors and symbols) and fishes until it "
                                   "catches enough in a row. Opens the calibration window.")
         self.calibrate.clicked.connect(lambda: open_calibration(ctx, self.window()))
+        self.export = QPushButton("Export preset…")
+        self.export.setObjectName("Outline")
+        self.export.setToolTip("Saves this rod's calibration as a small preset file to share. It holds only how "
+                               "the rod's reel looks and moves: no profile name, fish, dates or anything about you.")
+        self.export.clicked.connect(self._export)
+        self.import_ = QPushButton("Load preset…")
+        self.import_.setObjectName("Outline")
+        self.import_.setToolTip("Loads a rod preset file someone shared. This rod then needs only a quick check "
+                                "instead of a full calibration.")
+        self.import_.clicked.connect(self._import)
         reset = QPushButton("Reset learned values")
         reset.setObjectName("Danger")
         reset.clicked.connect(self._reset)
         bar.addWidget(self.calibrate)
+        bar.addWidget(self.export)
+        bar.addWidget(self.import_)
         bar.addWidget(reset)
         bar.addStretch(1)
         self.body.addLayout(bar)
@@ -145,6 +159,43 @@ class LearningPanel(Card):
                       lambda path, _v: path.startswith(("rod.", "reel.", "learning.")) and self.refresh())
         connect_alive(ctx.controller.running_changed, self, lambda _r: self.refresh())
         self.refresh()
+
+    def _export(self) -> None:
+        rod = (self.ctx.get("rod.name") or "rod").replace(" ", "-")
+        safe = "".join(c for c in rod if c.isalnum() or c in "-_") or "rod"
+        path, _ = QFileDialog.getSaveFileName(self, "Export rod preset", str(Path.home() / f"{safe}.fischy-preset.json"),
+                                              "Rod presets (*.json)")
+        if not path:
+            return
+        try:
+            self.ctx.export_preset(Path(path))
+        except presets.PresetError as exc:
+            QMessageBox.warning(self, "Export preset", str(exc))
+        except OSError as exc:
+            QMessageBox.warning(self, "Export preset", f"Couldn't save the file: {exc.strerror or exc}")
+        else:
+            QMessageBox.information(self, "Export preset", "Saved. Anyone can load it with Load preset… on the "
+                                    "Fishing page. It holds nothing personal.")
+
+    def _import(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Load rod preset", str(Path.home()), "Rod presets (*.json)")
+        if not path:
+            return
+        try:
+            preset = presets.load(Path(path))
+        except presets.PresetError as exc:
+            QMessageBox.warning(self, "Load preset", str(exc))
+            return
+        rod = self.ctx.get("rod.name") or ""
+        if preset.rod.casefold() != rod.casefold() and QMessageBox.question(
+                self, "Load preset", f"This preset is for {preset.rod}, but this profile uses {rod or 'no rod'}. "
+                "Load it anyway?") != QMessageBox.Yes:
+            return
+        if self.ctx.rod_calibrated() and QMessageBox.question(
+                self, "Load preset", "This replaces how the macro reads this rod's reel and its reel fine-tuning. "
+                "Fish it has seen stay. Carry on?") != QMessageBox.Yes:
+            return
+        self.ctx.import_preset(preset)
 
     def _reset(self) -> None:
         if QMessageBox.question(self, "Reset learned values",
@@ -157,9 +208,17 @@ class LearningPanel(Card):
         mode = self.ctx.get("learning.mode")
         running = self.ctx.controller.running
         self.calibrate.setEnabled(not running)
+        self.import_.setEnabled(not running)
+        self.export.setEnabled(bool(st and st.look) and not presets.needs_check(st))
+        self.calibrate.setText("Quick check" if presets.needs_check(st) else "Calibrate")
         reel = {"sensitivity": self.ctx.get("reel.sensitivity"), "prediction": self.ctx.get("reel.prediction"),
                 "dead_zone_px": self.ctx.get("reel.dead_zone_px")}
         parts = []
+        if st is not None and st.preset:
+            src = "bundled with the app" if st.preset.get("source") == "bundled" else "loaded from a file"
+            done = "passed its quick check" if st.preset.get("checked") else \
+                "needs a quick check (press Quick check)"
+            parts.append(f"Started from the preset for {st.preset.get('from', '')} ({src}); it {done}.")
         if st is not None and st.look:
             from fisch_macro.core.reellook import ReelLook
             look = ReelLook.from_json(st.look)
@@ -236,10 +295,9 @@ class FishingPage(Page):
         super().__init__(ctx, "Fishing", "Every setting has a short description. Press the i button for tips.",
                          max_width=860, parent=parent)
         self.banner = Card("This rod isn't calibrated yet")
-        self.banner.body.addWidget(label(
-            "Calibrate once per rod: the macro learns this rod's reel bar (sizes, colors and symbols) and "
-            "keeps fishing until it catches 10 in a row (the Calibration goal below). Takes a few minutes.", "Muted", wrap=True))
-        go = QPushButton("Calibrate now")
+        self.banner_text = label("", "Muted", wrap=True)
+        self.banner.body.addWidget(self.banner_text)
+        self.banner_go = go = QPushButton("Calibrate now")
         go.setObjectName("Primary")
         go.clicked.connect(lambda: open_calibration(ctx, self.window()))
         row = QHBoxLayout()
@@ -259,7 +317,7 @@ class FishingPage(Page):
         self.content.addWidget(LearningPanel(ctx))
         self.content.addWidget(SettingsBlock(ctx, ["learning"]))
         self.content.addStretch(1)
-        refresh = lambda *_a: self.banner.setVisible(not ctx.rod_calibrated())   # noqa: E731
+        refresh = self._refresh_banner
         ctx.learned_changed.connect(refresh)
         ctx.values_reloaded.connect(refresh)
         connect_alive(ctx.setting_changed, self, lambda path, _v: path.startswith("rod.") and refresh())
@@ -273,3 +331,21 @@ class FishingPage(Page):
         self._rod_rows["rod.secondary_enchant"].setVisible(not keeperbound)
         for pillar in rods.PILLARS:
             self._rod_rows[f"rod.affix_{pillar}"].setVisible(keeperbound)
+
+    def _refresh_banner(self, *_a) -> None:
+        quick = self.ctx.preset_check_pending()
+        self.banner.setVisible(quick or not self.ctx.rod_calibrated())
+        if quick:
+            self.banner.title.setText("Quick check for this rod")
+            self.banner_text.setText(
+                "This rod starts from a preset (a finished calibration), so it only needs a quick check: the "
+                f"macro fishes until it catches {self.ctx.get('learning.preset_check_streak')} in a row. "
+                "Takes a minute or two.")
+            self.banner_go.setText("Quick check now")
+        else:
+            self.banner.title.setText("This rod isn't calibrated yet")
+            self.banner_text.setText(
+                "Calibrate once per rod: the macro learns this rod's reel bar (sizes, colors and symbols) and keeps "
+                f"fishing until it catches {self.ctx.get('learning.calibration_streak')} in a row (the Calibration "
+                "goal below). Takes a few minutes.")
+            self.banner_go.setText("Calibrate now")
