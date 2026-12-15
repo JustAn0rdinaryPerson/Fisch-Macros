@@ -74,7 +74,8 @@ class AboutPage(Page):
             f'<a href="https://fischipedia.org/wiki/Fishing_Rods">Fishing Rods</a> and '
             f'<a href="https://fischipedia.org/wiki/Enchanting">Enchanting</a> (CC BY-SA), '
             f'retrieved {src["rods_retrieved"]}.<br>'
-            'Fonts: Fredoka and Inter, both under the SIL Open Font License.<br>'
+            'Fonts: Fredoka, Inter, Audiowide, Orbitron, Chakra Petch, Russo One and Quicksand, all under the SIL Open '
+            'Font License.<br>'
             'Not affiliated with Roblox or the makers of Fisch. All sea art in this app is original.', "Muted", wrap=True)
         text.setOpenExternalLinks(True)
         credits.body.addWidget(text)

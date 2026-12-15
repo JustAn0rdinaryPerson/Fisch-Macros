@@ -319,7 +319,7 @@ class SeaBackground(QWidget):
                     "x": col_x + rnd.uniform(-0.02, 0.02), "y": rnd.uniform(0, 1),
                     "r": rnd.uniform(2.0, 7.5), "speed": rnd.uniform(0.0012, 0.0035),
                     "phase": rnd.uniform(0, 6.28), "alpha": rnd.uniform(0.5, 1.0),
-                    "color": rnd.choice(("#7DF9FF", "#C08BFF", "#FF7AD9")),
+                    "color": rnd.choice(("#7DF9FF", "#C08BFF", "#FF7AD9")), "k": len(self._bubbles),
                 })
         self._t = 0.0
         self._timer = QTimer(self)
@@ -425,7 +425,9 @@ class SeaBackground(QWidget):
             if kind == "bubbles":
                 bubble(p, QPointF(rect.center()), b["r"], fade)
             else:
-                mote(p, QPointF(rect.center()), b["r"] * 0.5, b["color"], fade)
+                colors = self.pal.mote_colors
+                color = colors[b["k"] % len(colors)] if colors else b["color"]
+                mote(p, QPointF(rect.center()), b["r"] * 0.5, color, fade)
 
 
 def mote(p: QPainter, c: QPointF, r: float, color: str, alpha: float) -> None:
@@ -517,14 +519,15 @@ def paint_glass(widget: QWidget, p: QPainter, pal: Palette | None = None, radius
                 rect: QRectF | None = None, strength: float = 1.0) -> None:
     """Liquid glass: the background seen through a lens, a tint, and light catching the edges."""
     r = QRectF(rect or QRectF(widget.rect())).adjusted(0.5, 0.5, -0.5, -0.5)
+    sea = find_sea(widget)
+    if pal is None:
+        pal = sea.pal if sea is not None else DEEP_SEA
+    radius = max(2.0, radius * pal.corner)
     path = QPainterPath()
     path.addRoundedRect(r, radius, radius)
     p.save()
     p.setRenderHint(QPainter.Antialiasing)
     p.setClipPath(path)
-    sea = find_sea(widget)
-    if pal is None:
-        pal = sea.pal if sea is not None else DEEP_SEA
     opacity = LOOK["opacity"] / 100
     liquid = LOOK["style"] == "liquid"
     if sea is not None:
@@ -578,7 +581,36 @@ def paint_glass(widget: QWidget, p: QPainter, pal: Palette | None = None, radius
         edge.setColorAt(1, faded)
         p.setPen(QPen(QBrush(edge), 1.0))
     p.drawPath(path)
+    if pal.neon:
+        _neon_edge(p, path, pal.neon, strength)
+    if pal.brackets:
+        _brackets(p, r, pal.brackets, strength)
     p.restore()
+
+
+def _neon_edge(p: QPainter, path: QPainterPath, color: str, strength: float) -> None:
+    """A glowing neon tube along the glass edge (the glow falls inside, where the widget can paint)."""
+    p.save()
+    p.setClipPath(path)
+    for width, a in ((9.0, 0.10), (5.0, 0.18), (2.6, 0.45)):
+        p.setPen(QPen(_alpha(color, a * strength), width))
+        p.drawPath(path)
+    p.restore()
+    p.setPen(QPen(_alpha(color, 0.95 * strength), 1.2))
+    p.drawPath(path)
+
+
+def _brackets(p: QPainter, r: QRectF, color: str, strength: float) -> None:
+    """Bright L-shaped marks on the four corners, like a sci-fi heads-up display."""
+    arm = max(6.0, min(16.0, min(r.width(), r.height()) * 0.22))
+    inset = 1.5
+    a = r.adjusted(inset, inset, -inset, -inset)
+    corners = ((a.topLeft(), 1, 1), (a.topRight(), -1, 1), (a.bottomLeft(), 1, -1), (a.bottomRight(), -1, -1))
+    for width, alpha in ((6.0, 0.22), (2.4, 1.0)):
+        p.setPen(QPen(_alpha(color, alpha * strength), width, Qt.SolidLine, Qt.SquareCap))
+        for c, sx, sy in corners:
+            p.drawLine(c, QPointF(c.x() + sx * arm, c.y()))
+            p.drawLine(c, QPointF(c.x(), c.y() + sy * arm))
 
 
 class GlassPanel(QWidget):

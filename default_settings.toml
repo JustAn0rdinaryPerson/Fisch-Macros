@@ -22,12 +22,16 @@ active_profile = "Default"
 # Shallow water is a lighter turquoise version for a bright room. Aurora is
 # northern lights over a mountain lake. Sunset pier is golden hour over the
 # sea. Glowing abyss is the dark deep sea with glowing jellyfish, easy on the
-# eyes at night. Pearl is a soft, light pastel look. The settings under Look
-# and feel change the glass, the accent color and the background picture of
-# any theme.
+# eyes at night. Pearl is a soft, light pastel look. Retrowave is a neon
+# sunset over a glowing grid. Grid legacy is a glowing digital world with
+# light trails and sharp sci-fi panels. Neon rain is a rainy cyberpunk city at
+# night. Magma is a volcano with lava and floating embers. Glacier is a
+# bright, icy polar morning. The settings under Look and feel change the
+# glass, the accent color and the background picture of any theme.
 # Default "deep_sea". Options: "deep_sea" (Deep sea), "shallow_water" (Shallow
 # water), "aurora" (Aurora), "sunset" (Sunset pier), "abyss" (Glowing abyss),
-# "pearl" (Pearl).
+# "pearl" (Pearl), "retrowave" (Retrowave), "grid" (Grid legacy), "neon_rain"
+# (Neon rain), "magma" (Magma), "glacier" (Glacier).
 theme = "deep_sea"
 
 # Fishing mode: Real fishing plays the game for you. Demo only pretends, so
