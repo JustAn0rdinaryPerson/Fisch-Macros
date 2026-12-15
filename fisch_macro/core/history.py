@@ -36,7 +36,8 @@ CREATE TABLE IF NOT EXISTS catches (
     overshoots INTEGER NOT NULL DEFAULT 0,
     too_slow INTEGER NOT NULL DEFAULT 0,
     reason TEXT NOT NULL DEFAULT '',
-    demo INTEGER NOT NULL DEFAULT 0
+    demo INTEGER NOT NULL DEFAULT 0,
+    centered REAL
 );
 CREATE INDEX IF NOT EXISTS catches_rod ON catches (rod, fish);
 """
@@ -51,6 +52,19 @@ class FishRow:
     heaviest_kg: float | None
     avg_reel_s: float
     last_at: float
+
+
+@dataclass
+class RodDay:
+    rod: str
+    day: float              # start of the day (unix time)
+    caught: int
+    reels: int
+    centered: float | None  # average centering score, None if no reel was measured
+
+    @property
+    def rate(self) -> float:
+        return self.caught / self.reels if self.reels else 0.0
 
 
 @dataclass
@@ -83,6 +97,9 @@ class History:
         self.path = Path(path)
         self.db = sqlite3.connect(self.path)
         self.db.executescript(SCHEMA)
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(catches)")}
+        if "centered" not in cols:          # history.db from before per-rod stats
+            self.db.execute("ALTER TABLE catches ADD COLUMN centered REAL")
         self.db.commit()
 
     def add(self, stats, stop_reason: str, demo: bool) -> None:
@@ -100,9 +117,10 @@ class History:
         m = rec.mistakes or {}
         self.db.execute(
             "INSERT INTO catches (at, profile, rod, enchants, ok, fish, kg, kind, reel_s, overshoots, too_slow,"
-            " reason, demo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " reason, demo, centered) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (rec.at, profile, rod, enchants, int(rec.ok), rec.fish, rec.kg, rec.kind, rec.reel_s,
-             int(m.get("overshoot", 0)), int(m.get("too slow", 0)), rec.reason, int(demo)))
+             int(m.get("overshoot", 0)), int(m.get("too slow", 0)), rec.reason, int(demo),
+             getattr(rec, "centered", None)))
         self.db.commit()
 
     def fish_by_rod(self, profile: str | None = None, since: float | None = None,
@@ -123,6 +141,26 @@ class History:
         sql += " GROUP BY rod, f ORDER BY rod, f = '(name not read)', SUM(ok) DESC, f"
         return [FishRow(r[0], r[1], int(r[2] or 0), int(r[3] or 0), r[4], float(r[5] or 0), float(r[6] or 0))
                 for r in self.db.execute(sql, args)]
+
+    def rod_trend(self, profile: str | None = None, since: float | None = None, include_demo: bool = True,
+                  bucket_s: int = 86400) -> list[RodDay]:
+        """Catch rate and centering score per rod and day (local time), oldest first. Shake timeouts
+        don't count: they say nothing about the rod's reel."""
+        offset = -time.localtime().tm_gmtoff
+        sql = ("SELECT rod, CAST((at - ?) / ? AS INTEGER) AS d, SUM(ok), COUNT(*), AVG(centered),"
+               " COUNT(centered) FROM catches WHERE reason != 'shake timeout'")
+        args: list = [offset, bucket_s]
+        if profile:
+            sql += " AND profile = ?"
+            args.append(profile)
+        if since:
+            sql += " AND at >= ?"
+            args.append(since)
+        if not include_demo:
+            sql += " AND demo = 0"
+        sql += " GROUP BY rod, d ORDER BY rod, d"
+        return [RodDay(r[0] or "(no rod)", r[1] * bucket_s + offset, int(r[2] or 0), int(r[3] or 0),
+                       r[4] if r[5] else None) for r in self.db.execute(sql, args)]
 
     def sessions(self, profile: str | None = None, since: float | None = None,
                  include_demo: bool = True) -> list[SessionRow]:

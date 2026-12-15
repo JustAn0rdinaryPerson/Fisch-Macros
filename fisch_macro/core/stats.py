@@ -16,6 +16,7 @@ class CatchRecord:
     kg: float | None = None
     kind: str = ""         # how the fish moved: calm, fast or erratic ("" if not reeled)
     mistakes: dict = field(default_factory=dict)   # e.g. {"overshoot": 2, "too slow": 1}
+    centered: float | None = None   # how centered the fish sat in your bar on average (1 = dead center)
 
 
 @dataclass

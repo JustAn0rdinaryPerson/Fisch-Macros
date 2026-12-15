@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
 
 from fisch_macro.settings import schema
-from fisch_macro.ui.widgets import SettingRow, label
+from fisch_macro.ui.widgets import SettingRow, ToggleSwitch, connect_alive, label
 
 
 class Page(QScrollArea):
@@ -46,6 +46,22 @@ class Page(QScrollArea):
         if intro:
             self.content.addWidget(label(intro, "Faint", wrap=True))
 
+    def add_view_toggle(self) -> None:
+        """The Advanced switch in the page heading (general.show_advanced): off shows the Basic view."""
+        if getattr(self, "view_toggle", None) is not None:
+            return
+        self.head_extra.addWidget(label("Advanced", "Muted"))
+        self.view_toggle = ToggleSwitch(self.pal)
+        self.view_toggle.setToolTip("Shows every setting. Off shows only the few that most people need.")
+        self.view_toggle.setAccessibleName("Show advanced settings")
+        self.view_toggle.setChecked(bool(self.ctx.get("general.show_advanced")))
+        self.view_toggle.toggled.connect(lambda on: self.ctx.get("general.show_advanced") != on
+                                         and self.ctx.set("general.show_advanced", on))
+        self.head_extra.addWidget(self.view_toggle)
+        sync = lambda *_a: self.view_toggle.setChecked(bool(self.ctx.get("general.show_advanced")))  # noqa: E731
+        connect_alive(self.ctx.setting_changed, self, lambda path, _v: path == "general.show_advanced" and sync())
+        self.ctx.values_reloaded.connect(sync)
+
 
 class SettingsBlock(QWidget):
     """Rows for one or more settings groups, kept in sync with the store."""
@@ -58,27 +74,54 @@ class SettingsBlock(QWidget):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(8)
         self.rows: dict[str, SettingRow] = {}
+        self.off: set[str] = set()      # rows that don't apply right now (e.g. affixes on a normal rod)
+        self.headers: list[tuple[list[QWidget], list[str]]] = []   # a group's title widgets and its rows
         for key in group_keys:
             g = schema.group(key)
+            heads: list[QWidget] = []
             if show_titles:
-                lay.addSpacing(4)
-                lay.addWidget(label(g.title, "H2"))
+                heads.append(label(g.title, "H2"))
                 if g.intro:
-                    lay.addWidget(label(g.intro, "Faint", wrap=True))
+                    heads.append(label(g.intro, "Faint", wrap=True))
+                for w in heads:
+                    lay.addWidget(w)
             for s in g.settings:
                 row = SettingRow(s, ctx.palette)
                 row.changed.connect(ctx.set)
                 self.rows[s.path] = row
                 lay.addWidget(row)
+            self.headers.append((heads, [s.path for s in g.settings]))
+        self.hidden_note = label("Some settings are hidden because they tune themselves or rarely need "
+                                 "changing. Turn on Advanced (top right) to see them all.", "Faint", wrap=True)
+        lay.addWidget(self.hidden_note)
         self.refresh()
+        self.apply_view()
         ctx.values_reloaded.connect(self.refresh)
+        ctx.values_reloaded.connect(self.apply_view)
         ctx.setting_changed.connect(self._one_changed)
+
+    @property
+    def has_advanced(self) -> bool:
+        return any(not row.s.basic for row in self.rows.values())
+
+    def apply_view(self) -> None:
+        """Basic view: only the key settings. Advanced (general.show_advanced): every setting."""
+        advanced = bool(self.ctx.get("general.show_advanced"))
+        for path, row in self.rows.items():
+            row.setVisible((advanced or row.s.basic) and path not in self.off)
+        for heads, paths in self.headers:
+            shown = any(self.rows[p].s.basic for p in paths) or advanced
+            for w in heads:
+                w.setVisible(shown)
+        self.hidden_note.setVisible(not advanced and self.has_advanced)
 
     def refresh(self) -> None:
         for path, row in self.rows.items():
             row.set_value(self.ctx.get(path))
 
     def _one_changed(self, path: str, value) -> None:
+        if path == "general.show_advanced":
+            self.apply_view()
         row = self.rows.get(path)
         if row is not None and row._value != value:
             row.set_value(value)
@@ -93,3 +136,5 @@ class SettingsPage(Page):
         self.block = SettingsBlock(ctx, group_keys)
         self.content.addWidget(self.block)
         self.content.addStretch(1)
+        if self.block.has_advanced:
+            self.add_view_toggle()

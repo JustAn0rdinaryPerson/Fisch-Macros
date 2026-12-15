@@ -9,13 +9,13 @@
       "intro": "How the app looks and behaves.",
       "settings": [
         {
-          "key": "theme", "name": "Theme", "type": "choice", "default": "deep_sea",
+          "key": "theme", "basic": true, "name": "Theme", "type": "choice", "default": "deep_sea",
           "options": [["deep_sea", "Deep sea"], ["shallow_water", "Shallow water"], ["aurora", "Aurora"], ["sunset", "Sunset pier"], ["abyss", "Glowing abyss"], ["pearl", "Pearl"]],
           "summary": "Changes the app's background picture and colors. You can also click a preview at the top of this page.",
           "details": "Deep sea is the sunlit underwater look. Shallow water is a lighter turquoise version for a bright room. Aurora is northern lights over a mountain lake. Sunset pier is golden hour over the sea. Glowing abyss is the dark deep sea with glowing jellyfish, easy on the eyes at night. Pearl is a soft, light pastel look. The settings under Look and feel change the glass, the accent color and the background picture of any theme."
         },
         {
-          "key": "engine", "name": "Fishing mode", "type": "choice", "default": "live",
+          "key": "engine", "basic": true, "name": "Fishing mode", "type": "choice", "default": "live",
           "options": [["live", "Real fishing"], ["demo", "Demo (test mode)"]],
           "summary": "Real fishing plays the game for you. Demo only pretends, so you can try the app without Roblox.",
           "details": "Real fishing watches your screen and clicks for you, but only while Roblox is the focused window. Demo makes up casts and catches to fill in the dashboard and never touches your mouse or keyboard. Demo sessions are marked in History. Changes apply the next time you press Start."
@@ -47,9 +47,14 @@
           "details": "Info shows each cast and catch. Debug shows every detection step and is the one to use when you report a bug. Warning shows only problems."
         },
         {
-          "key": "check_for_updates", "name": "Check for updates", "type": "bool", "default": true,
+          "key": "check_for_updates", "basic": true, "name": "Check for updates", "type": "bool", "default": true,
           "summary": "Looks for a newer version when the app opens and every few hours, and offers a one-click update.",
           "details": "This is the only time the app goes online. It only asks GitHub, over a secure connection, for this project's newest release, sends nothing about you, and only installs updates signed by the project. Turn it off to never connect; you can still check by hand on the About page."
+        },
+        {
+          "key": "show_advanced", "basic": true, "name": "Show advanced settings", "type": "bool", "default": false,
+          "summary": "Shows every setting. Off shows only the few that most people need.",
+          "details": "Most settings tune themselves (calibration and self-tuning) or have good defaults, so they are hidden until you turn this on. Hidden settings still work with their current values. The Advanced switch at the top of each settings page does the same thing."
         }
       ]
     },
@@ -61,12 +66,12 @@
       "intro": "Fine-tune the liquid glass, the accent color and the background picture of the theme you picked.",
       "settings": [
         {
-          "key": "accent_color", "name": "Accent color", "type": "color", "default": "",
+          "key": "accent_color", "basic": true, "name": "Accent color", "type": "color", "default": "",
           "summary": "The color of the Start button, highlights and charts. Leave it empty to use the theme's own color.",
           "details": "Click the swatch to pick any color, or type one like \"#FF7AD9\". Reset goes back to the theme's color. Text on the Start button switches between dark and white so it stays readable."
         },
         {
-          "key": "background_image", "name": "Background picture", "type": "image", "default": "",
+          "key": "background_image", "basic": true, "name": "Background picture", "type": "image", "default": "",
           "summary": "Puts your own picture (PNG, JPG, WEBP or BMP) behind the glass instead of the theme's painted scene.",
           "details": "Click Choose to pick a picture on this PC. It is scaled to fill the window without stretching, so wide pictures (16:9, like 1920x1080) fit best. The picture stays where it is and never leaves your PC; if you move or delete it, the theme's own scene comes back. Pictures over 40 MB are skipped. Clear goes back to the theme's scene."
         },
@@ -101,7 +106,7 @@
       "intro": "Where the app sits on your screen.",
       "settings": [
         {
-          "key": "mode", "name": "Window mode", "type": "choice", "default": "windowed",
+          "key": "mode", "basic": true, "name": "Window mode", "type": "choice", "default": "windowed",
           "options": [["fullscreen", "Full screen"], ["windowed", "Windowed"], ["compact", "Compact corner"]],
           "summary": "Full screen, a normal resizable window, or a small panel in a corner.",
           "details": "Full screen fills your monitor with the full dashboard. Windowed lets you drag and resize the app freely. Compact corner is a small always-on-top panel pinned to a corner of the screen. F9 cycles through them."
@@ -132,37 +137,37 @@
       "intro": "Tell the macro which rod you are holding so it can tune itself to that rod's stats.",
       "settings": [
         {
-          "key": "name", "name": "Rod", "type": "rod", "default": "Flimsy Rod",
+          "key": "name", "basic": true, "name": "Rod", "type": "rod", "default": "Flimsy Rod",
           "summary": "The fishing rod you have equipped in game.",
           "details": "Each rod has its own lure speed, control and resilience, which change how long bites take, how big your reel bar is and how much the fish jumps around. The rod list comes from the official Fisch Wiki and lives in rods.json, so it is easy to update when the game adds rods."
         },
         {
-          "key": "enchant", "name": "Enchant", "type": "enchant", "default": "",
+          "key": "enchant", "basic": true, "name": "Enchant", "type": "enchant", "default": "",
           "summary": "The main enchant on your rod, or its Sovereign enchant, if it has one.",
           "details": "Enchants add to the rod's stats, for example Controlled gives a bigger reel bar and Hasty makes fish bite sooner. Sovereign enchants (Steady Crown, Immortal Might, Menacing Spirit and the rest, from a Sovereign Relic at the Statue of Sovereignty) are listed at the end: they take both enchant slots, so picking one switches the secondary enchant off and lets you pick up to three affixes instead. Leave it on None if the rod is not enchanted."
         },
         {
-          "key": "secondary_enchant", "name": "Secondary enchant", "type": "enchant2", "default": "",
+          "key": "secondary_enchant", "basic": true, "name": "Secondary enchant", "type": "enchant2", "default": "",
           "summary": "A secondary enchant (cosmic, or a secondary event or quest enchant like Peppermint or Invincible), if your rod has one.",
           "details": "Secondary enchants come from Cosmic Relics and some event and quest relics. Their stat bonuses add on top of the main enchant. A rod with a Sovereign enchant can't have one: the Sovereign enchant takes this slot too."
         },
         {
-          "key": "affix_twisted", "name": "Twisted pillar affix", "type": "affix", "default": "",
+          "key": "affix_twisted", "basic": true, "name": "Twisted pillar affix", "type": "affix", "default": "",
           "summary": "Only with a Sovereign enchant: the affix from the Twisted pillar (a Twisted or Crested Relic), if any.",
           "details": "When you enchant with a Sovereign Relic at Keeper Level 4, the Statue of Sovereignty's three affix pillars can each hold one more relic, and each adds an affix on top of the Sovereign enchant. The Twisted pillar gives Twisted (+30% progress speed, -0.1 control) or Crested. Ignored unless the main enchant is a Sovereign enchant."
         },
         {
-          "key": "affix_quest", "name": "Quest pillar affix", "type": "affix", "default": "",
+          "key": "affix_quest", "basic": true, "name": "Quest pillar affix", "type": "affix", "default": "",
           "summary": "Only with a Sovereign enchant: the affix from the Quest pillar (Song of the Deep, Dune or Invincible Relic), if any.",
           "details": "The Quest pillar gives Sanctified (+10% progress speed), Sifting or Unshakeable (both infinite max kg). Ignored unless the main enchant is a Sovereign enchant."
         },
         {
-          "key": "affix_limited", "name": "Limited pillar affix", "type": "affix", "default": "",
+          "key": "affix_limited", "basic": true, "name": "Limited pillar affix", "type": "affix", "default": "",
           "summary": "Only with a Sovereign enchant: the affix from the Limited pillar (an event relic such as Spooky, Festive or Valentine's), if any.",
           "details": "The Limited pillar takes one event relic and adds its affix, for example Spooky (+0.05 control, a slightly bigger reel bar) or Frightful (+20% progress speed, -10% resilience). Ignored unless the main enchant is a Sovereign enchant."
         },
         {
-          "key": "infusion", "name": "Mella infusion", "type": "int", "default": 0, "min": -5, "max": 30, "step": 1, "unit": "%",
+          "key": "infusion", "basic": true, "name": "Mella infusion", "type": "int", "default": 0, "min": -5, "max": 30, "step": 1, "unit": "%",
           "summary": "The percentage Mella added to this rod at the Infusion Altar (the essence and fish offering). 0 if you never infused it.",
           "details": "Mella, the mermaid in the Sunken Reliquary at Tide Falls, changes all of a rod's base stats (luck, lure speed, control, resilience, progress speed and max kg) by one percentage: -5% to +25% for essences plus an Exotic and a Secret fish, +15% to +25% for a Divine Secret, or +30% with a Siren's Tear. Enchants are not infused. Use the number she told you, e.g. 18 for \"improved your rod by 18%\" or -3 for \"hindered\". A new infusion replaces the old one."
         },
@@ -181,7 +186,7 @@
       "intro": "Throwing the line.",
       "settings": [
         {
-          "key": "mode", "name": "Cast style", "type": "choice", "default": "perfect",
+          "key": "mode", "basic": true, "name": "Cast style", "type": "choice", "default": "perfect",
           "options": [["perfect", "Perfect cast"], ["quick", "Quick cast"], ["timed", "Hold for a set time"]],
           "summary": "How the mouse is let go when casting.",
           "details": "Perfect cast holds the mouse while the power bar next to your character fills, and lets go the moment the fill reaches the green Perfect zone at the top, for a Perfect cast every time. Quick cast just clicks, so the line goes out instantly without caring about power. Hold for a set time holds for exactly Cast hold time."
@@ -221,7 +226,7 @@
       "intro": "Answering the shake prompts after a bite.",
       "settings": [
         {
-          "key": "mode", "name": "Shake mode", "type": "choice", "default": "click",
+          "key": "mode", "basic": true, "name": "Shake mode", "type": "choice", "default": "click",
           "options": [["click", "Click"], ["navigation", "Navigation"]],
           "summary": "Click finds and clicks each shake circle. Navigation presses Enter and never needs to see the circle.",
           "details": "Click looks for each shake circle on screen and clicks it; if it cannot see a circle for 1.5 seconds while shaking, it also tries backslash + Enter as a backup. Navigation turns on Roblox's keyboard UI navigation (backslash) after the cast, which selects the shake button for you, and keeps pressing Enter until the reel shows up, so it works on any background. It only turns navigation back off once the reel appears. Try Navigation if Click gets stuck on shakes."
@@ -286,7 +291,7 @@
       "intro": "The macro watches its own mistakes and slowly dials in the reel and cast for this rod.",
       "settings": [
         {
-          "key": "mode", "name": "Self-tuning", "type": "choice", "default": "learn",
+          "key": "mode", "basic": true, "name": "Self-tuning", "type": "choice", "default": "learn",
           "options": [["learn", "Learn and use"], ["locked", "Use, but stop changing"], ["off", "Off"]],
           "summary": "Lets the macro fine-tune the reel and Perfect cast for this rod as it fishes.",
           "details": "While fishing, the macro notes its mistakes: the bar overshooting the fish, reacting too slowly when the fish darts away, twitching while already on the fish, or a cast that was not Perfect. After each catch it nudges the settings a small step to fix the most common mistake. Calm, fast and jumpy fish each get their own values. Changes always stay within safe limits around your own settings (half to double), and if catches get worse it goes back to the best values it has seen. Learn and use keeps learning. Use, but stop changing keeps what it has learned without changing it further, which is good once the rod is dialed in. Off ignores everything learned and uses your settings exactly. Your settings on this page are never overwritten: the learned values sit on top and can be reset any time."
@@ -324,18 +329,18 @@
       "intro": "How the macro finds things on screen. Color defaults are starting guesses until detection is tuned in game.",
       "settings": [
         {
-          "key": "resolution", "name": "Resolution preset", "type": "choice", "default": "1920x1080",
+          "key": "resolution", "basic": true, "name": "Resolution preset", "type": "choice", "default": "1920x1080",
           "options": [["1920x1080", "1920 × 1080 (default)"], ["2560x1440", "2560 × 1440"], ["3840x2160", "3840 × 2160"], ["1366x768", "1366 × 768"], ["1600x900", "1600 × 900"], ["1280x720", "1280 × 720"], ["2560x1080", "2560 × 1080 (ultrawide)"], ["3440x1440", "3440 × 1440 (ultrawide)"], ["custom", "Custom"]],
           "summary": "The screen size Roblox runs at. Every screen position the macro uses is scaled from 1920 × 1080 to this size.",
           "details": "Pick the one that matches your monitor (Windows Settings > System > Display > Display resolution). Pick Custom for any other size and type it in Custom width and Custom height."
         },
         {
-          "key": "custom_width", "name": "Custom width", "type": "int", "default": 1920, "min": 640, "max": 7680, "step": 1, "unit": "px",
+          "key": "custom_width", "basic": true, "name": "Custom width", "type": "int", "default": 1920, "min": 640, "max": 7680, "step": 1, "unit": "px",
           "summary": "Your screen width in pixels. Only used when Resolution preset is Custom.",
           "details": "Find it in Windows Settings > System > Display > Display resolution. It is the first number."
         },
         {
-          "key": "custom_height", "name": "Custom height", "type": "int", "default": 1080, "min": 480, "max": 4320, "step": 1, "unit": "px",
+          "key": "custom_height", "basic": true, "name": "Custom height", "type": "int", "default": 1080, "min": 480, "max": 4320, "step": 1, "unit": "px",
           "summary": "Your screen height in pixels. Only used when Resolution preset is Custom.",
           "details": "Find it in Windows Settings > System > Display > Display resolution. It is the second number."
         },
@@ -356,7 +361,7 @@
           "details": "Only set this if Test on screen cannot find the reel. Press Freeze screen (F10) during a reel and drag a box tightly around the dark track (not the progress bar under it). The macro then reads your bar and the fish line inside that box."
         },
         {
-          "key": "follow_window", "name": "Follow the Roblox window", "type": "bool", "default": true,
+          "key": "follow_window", "basic": true, "name": "Follow the Roblox window", "type": "bool", "default": true,
           "summary": "Places the watched area over the Roblox window, wherever it is and whatever its size.",
           "details": "Useful when Roblox runs in a window instead of full screen, or on a second monitor. The default area is fitted to the game part of the window each time the macro looks. A region you picked yourself is always kept exactly as drawn. Turn this off to use the Resolution preset instead."
         },
@@ -371,7 +376,7 @@
           "details": "Your bar has to follow this line. Your own bar is found by its shape, because the game tints it white, brown, green, red or purple depending on the fish and your rod, so it has no color setting."
         },
         {
-          "key": "color_tolerance", "name": "Color tolerance", "type": "int", "default": 25, "min": 0, "max": 100, "step": 1,
+          "key": "color_tolerance", "basic": true, "name": "Color tolerance", "type": "int", "default": 25, "min": 0, "max": 100, "step": 1,
           "summary": "How close a pixel must be to the chosen colors to count.",
           "details": "Raise it if Test on screen misses shake buttons or the fish line in some places, for example in bright snow. Lower it if it finds things that are not there."
         },
@@ -395,17 +400,17 @@
       "intro": "Failsafes and limits that stop the macro on its own.",
       "settings": [
         {
-          "key": "stop_on_focus_loss", "name": "Stop if Roblox loses focus", "type": "bool", "default": true,
+          "key": "stop_on_focus_loss", "basic": true, "name": "Stop if Roblox loses focus", "type": "bool", "default": true,
           "summary": "Pauses when you click away from Roblox so it never clicks into another window.",
           "details": "Strongly recommended. Without it, clicks could land in Discord, your browser or anything else you switch to."
         },
         {
-          "key": "stop_after_minutes", "name": "Stop after minutes", "type": "int", "default": 0, "min": 0, "max": 1440, "step": 5, "unit": "min",
+          "key": "stop_after_minutes", "basic": true, "name": "Stop after minutes", "type": "int", "default": 0, "min": 0, "max": 1440, "step": 5, "unit": "min",
           "summary": "Ends the session after this many minutes. 0 means no limit.",
           "details": "Handy for leaving it running for a set time, for example 60 for one hour."
         },
         {
-          "key": "stop_after_catches", "name": "Stop after catches", "type": "int", "default": 0, "min": 0, "max": 10000, "step": 10,
+          "key": "stop_after_catches", "basic": true, "name": "Stop after catches", "type": "int", "default": 0, "min": 0, "max": 10000, "step": 10,
           "summary": "Ends the session after this many fish. 0 means no limit.",
           "details": "Use it to stop before your inventory fills up."
         },
@@ -420,7 +425,7 @@
           "details": "Catches disconnects, deaths and teleports, when the game is no longer showing anything the macro expects."
         },
         {
-          "key": "breaks_enabled", "name": "Random breaks", "type": "bool", "default": false,
+          "key": "breaks_enabled", "basic": true, "name": "Random breaks", "type": "bool", "default": false,
           "summary": "Takes short pauses at random times during long sessions.",
           "details": "When on, the macro pauses for a random length of time (between the two break lengths below) every so often (between the two intervals below)."
         },
@@ -447,6 +452,32 @@
       ]
     },
     {
+      "key": "goals",
+      "title": "Session goals",
+      "scope": "profile",
+      "page": "safety",
+      "intro": "Stop on a goal and, if you like, get a Discord message. Stop after catches and Stop after minutes above count as goals too.",
+      "settings": [
+        {
+          "key": "stop_on_fish", "name": "Stop when catching", "type": "text", "default": "",
+          "summary": "Fish names, separated by commas. The macro stops as soon as it catches one of them.",
+          "details": "For example: Megalodon, Ancient Kraken. Parts of names work too, and capital letters don't matter. Names come from the catch message, so Read fish names (Fishing page) must be on. Leave empty to never stop for a fish."
+        },
+        {
+          "key": "stop_over_kg", "name": "Stop on a fish heavier than", "type": "float", "default": 0,
+          "min": 0, "max": 100000, "step": 10, "unit": "kg",
+          "summary": "Stops as soon as a caught fish weighs at least this much. 0 is off.",
+          "details": "The weight is read from the catch message, so Read fish names (Fishing page) must be on."
+        },
+        {
+          "key": "discord", "name": "Discord alert", "type": "choice", "default": "off",
+          "options": [["off", "Off"], ["goals", "When a goal is reached"], ["any", "Whenever the macro stops"]],
+          "summary": "Sends a short message to your own Discord channel when the macro stops.",
+          "details": "Set up the webhook in the Discord alert card on this page: in Discord, open the channel's settings > Integrations > Webhooks, make one and copy its URL. The message says why the macro stopped, how many fish it caught and for how long. The webhook address is kept only on this PC (encrypted with your Windows account), never in settings.toml or a shared profile, and it is only ever sent to Discord over a checked HTTPS connection."
+        }
+      ]
+    },
+    {
       "key": "screenshots",
       "title": "Screenshots",
       "scope": "global",
@@ -454,7 +485,7 @@
       "intro": "Debug screenshots and each rod's reference shots, kept only on your PC.",
       "settings": [
         {
-          "key": "auto_clean", "name": "Clean up automatically", "type": "bool", "default": true,
+          "key": "auto_clean", "basic": true, "name": "Clean up automatically", "type": "bool", "default": true,
           "summary": "Deletes old debug screenshots by itself when the app starts and after each session.",
           "details": "Only loose debug screenshots are deleted: the ones saved when a catch fails and the Freeze screen pictures. Each rod's reference shots (a few pictures calibration keeps of the rod's reel to learn from again later) are always kept while the rod's learned look is kept. Reference shots of rods whose learning you reset are deleted."
         },
@@ -478,7 +509,7 @@
       "intro": "Tells you when an event you care about starts in your server, by reading the banner that pops up at the top middle of the game screen. It runs separately from fishing and never delays a cast or a reel.",
       "settings": [
         {
-          "key": "enabled", "name": "Watch for server events", "type": "bool", "default": false,
+          "key": "enabled", "basic": true, "name": "Watch for server events", "type": "bool", "default": false,
           "summary": "Reads the event banner at the top middle of the game and alerts you about the events you pick below.",
           "details": "It only looks at that thin strip of the screen, about every second and a half, on a low-priority helper that holds off reading while the macro casts or reels. The text is read with the OCR built into Windows, on this PC; nothing is sent anywhere. It needs Windows 10 or 11 with an OCR language installed (English comes with English Windows)."
         },
@@ -489,7 +520,7 @@
           "details": "Whenever the app is open is handy when you fish by hand or wait around for an event. Either way the banner is only read while Roblox is the window in front, so nothing else on your screen is ever read."
         },
         {
-          "key": "events", "name": "Events to alert on", "type": "events",
+          "key": "events", "basic": true, "name": "Events to alert on", "type": "events",
           "default": ["megalodon", "kraken", "scylla", "leviathan", "sea_leviathan", "strange_whirlpool", "meteors", "blue_moon", "admin"],
           "summary": "Pick which events give you an alert. Click Choose to see every event, sorted into hunts, world events, seasonal and admin events.",
           "details": "The list comes from the server notices on the official Fisch wiki. An event is recognized by the words in its banner, for example \"has been spotted\" for a Megalodon. Messages saying an event ended, like \"got away\", never alert. In settings.toml this is a list of event ids, for example [\"megalodon\", \"admin\"]."
@@ -500,7 +531,7 @@
           "details": "Useful right after a game update adds an event this version does not know yet. The alert shows the banner's text. Now and then it may alert on other text that shows up at the top of the screen."
         },
         {
-          "key": "desktop_notification", "name": "Windows notification", "type": "bool", "default": true,
+          "key": "desktop_notification", "basic": true, "name": "Windows notification", "type": "bool", "default": true,
           "summary": "Shows a Windows notification with the event's name and the banner text.",
           "details": "It pops up in the corner of the screen even while the game is full screen (unless Windows Do not disturb is on). Every alert is also written to the live log and to Recent events on the Alerts page."
         },
@@ -529,32 +560,32 @@
       "intro": "Keys that work even while Roblox is focused. Click a key, then press the new one.",
       "settings": [
         {
-          "key": "start_stop", "name": "Start / Stop", "type": "hotkey", "default": "F6",
+          "key": "start_stop", "basic": true, "name": "Start / Stop", "type": "hotkey", "default": "F6",
           "summary": "Starts the macro, or stops it and resets to idle.",
           "details": "Works even while Roblox is the active window."
         },
         {
-          "key": "pause", "name": "Pause / Resume", "type": "hotkey", "default": "F7",
+          "key": "pause", "basic": true, "name": "Pause / Resume", "type": "hotkey", "default": "F7",
           "summary": "Freezes the macro where it is without losing session stats.",
           "details": "Press again to carry on from where it stopped."
         },
         {
-          "key": "emergency_stop", "name": "Emergency stop", "type": "hotkey", "default": "F8",
+          "key": "emergency_stop", "basic": true, "name": "Emergency stop", "type": "hotkey", "default": "F8",
           "summary": "Instantly stops everything and releases any held mouse button or key.",
           "details": "Use it if something goes wrong. It always works, even if the app looks frozen."
         },
         {
-          "key": "cycle_window", "name": "Cycle window mode", "type": "hotkey", "default": "F9",
+          "key": "cycle_window", "basic": true, "name": "Cycle window mode", "type": "hotkey", "default": "F9",
           "summary": "Switches between full screen, windowed and compact corner.",
           "details": "The same as the window mode button in the top bar."
         },
         {
-          "key": "snapshot", "name": "Freeze screen", "type": "hotkey", "default": "F10",
+          "key": "snapshot", "basic": true, "name": "Freeze screen", "type": "hotkey", "default": "F10",
           "summary": "Freezes a picture of your screen so you can outline the reel bar and pick colors.",
           "details": "Press it while the reel minigame, a shake button or the green power bar is showing. On the frozen picture you can drag a box around the reel bar, and use the eyedropper to pick the shake button, fish line or Perfect cast color. Nothing is clicked in the game."
         },
         {
-          "key": "reel_view", "name": "Reel tracking", "type": "hotkey", "default": "F4",
+          "key": "reel_view", "basic": true, "name": "Reel tracking", "type": "hotkey", "default": "F4",
           "summary": "Opens or closes a live window that shows how well the macro tracks your bar and the fish.",
           "details": "During each reel it shows the picture the macro reads with your bar, the fish and the track drawn on top, a graph of the last few seconds, and how often the fish stays inside your bar. Screen captures leave the window out, so it never confuses the macro, even on top of the game."
         },

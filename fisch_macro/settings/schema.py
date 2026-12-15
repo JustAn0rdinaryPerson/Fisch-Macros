@@ -40,6 +40,7 @@ class Setting:
     step: float | None = None
     unit: str = ""
     options: tuple[tuple[str, str], ...] = ()
+    basic: bool = False      # shown in the Basic view; the rest only with Show advanced settings
 
     @property
     def path(self) -> str:
@@ -74,7 +75,7 @@ class Setting:
         if self.type in ("int", "float"):
             text = f"{value:g}" if isinstance(value, float) else str(value)
             return f"{text} {self.unit}".strip()
-        if self.type in ("rod", "enchant", "enchant2", "affix", "color", "hotkey", "image"):
+        if self.type in ("rod", "enchant", "enchant2", "affix", "color", "hotkey", "image", "text"):
             return f'"{value}"' if value else '"" (none)'
         if self.type == "events":
             return "[" + ", ".join(f'"{v}"' for v in value) + "]" if value else "[] (none)"
@@ -119,6 +120,10 @@ class Setting:
             if is_network_path(value):
                 raise ValueError(f"{self.name} must be a picture on this PC, not on a network share")
             return value
+        if t == "text":
+            if not isinstance(value, str):
+                raise ValueError(f"{self.name} must be text in quotes")
+            return " ".join(value.split())[:300]          # one line, no control characters
         if t == "events":
             if not isinstance(value, (list, tuple)) or not all(isinstance(v, str) for v in value):
                 raise ValueError(f'{self.name} must be a list of event ids in quotes, like ["megalodon", "admin"]')
@@ -155,6 +160,7 @@ def groups() -> tuple[Group, ...]:
                 default=s["default"], summary=s["summary"], details=s["details"],
                 scope=g["scope"], min=s.get("min"), max=s.get("max"), step=s.get("step"),
                 unit=s.get("unit", ""), options=tuple(tuple(o) for o in s.get("options", [])),
+                basic=s.get("basic") is True,
             )
             for s in g["settings"]
         )

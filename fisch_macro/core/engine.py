@@ -138,6 +138,20 @@ class DemoEngine(FishingEngine):
         self._go(MacroState.CAUGHT if ok else MacroState.FAILED, 900)
 
 
+def goal_fish(goals: dict, rec: CatchRecord) -> str:
+    """The stop reason if this catch reaches a fish goal (a fish on the list, or heavier than the
+    weight goal), else ""."""
+    if not rec.ok:
+        return ""
+    names = [n.strip().casefold() for n in str(goals.get("stop_on_fish", "") or "").split(",") if n.strip()]
+    if rec.fish and any(n in rec.fish.casefold() for n in names):
+        return f"caught {rec.fish}"
+    kg = float(goals.get("stop_over_kg", 0) or 0)
+    if kg and rec.kg is not None and rec.kg >= kg:
+        return f"caught a {rec.kg:g} kg fish{' (' + rec.fish + ')' if rec.fish else ''}"
+    return ""
+
+
 class SessionController(QObject):
     """Runs one engine, keeps session stats and enforces the safety settings."""
 
@@ -159,6 +173,7 @@ class SessionController(QObject):
         self.make_tuner = None           # callable (name, profile, calibrating) -> RodTuner, set by the app
         self.tuner = None
         self.calibrating = False
+        self.goal_reached = False
         self.calibration_info: dict = {}
         self.stats = SessionStats()
         self.running = False
@@ -244,9 +259,11 @@ class SessionController(QObject):
         self.stats_changed.emit()
         self.engine.start()
 
-    def stop(self, reason: str = "stopped by you") -> None:
+    def stop(self, reason: str = "stopped by you", goal: bool = False) -> None:
+        """Stops fishing. goal: it stopped because a session goal was reached (see goal_reached)."""
         if not self.running:
             return
+        self.goal_reached = goal
         self.engine.stop()
         self.engine.release_inputs()
         self.stats.pause_clock()
@@ -346,7 +363,11 @@ class SessionController(QObject):
         safety = self.profile.get("safety", {})
         limit = safety.get("stop_after_catches", 0)
         if limit and self.stats.caught >= limit:
-            self.stop(f"reached {limit} catches")
+            self.stop(f"reached {limit} catches", goal=True)
+            return
+        goal = goal_fish(self.profile.get("goals", {}), rec)
+        if goal:
+            self.stop(goal, goal=True)
             return
         max_fail = safety.get("max_failed_in_row", 0)
         if max_fail and self.calibrating:
@@ -371,7 +392,7 @@ class SessionController(QObject):
             return
         minutes = safety.get("stop_after_minutes", 0)
         if minutes and self.stats.elapsed(now) >= minutes * 60:
-            self.stop(f"reached {minutes} minutes")
+            self.stop(f"reached {minutes} minutes", goal=True)
             return
         idle = safety.get("idle_timeout_s", 120)
         if now - self._last_activity >= idle:

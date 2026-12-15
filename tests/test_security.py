@@ -61,10 +61,10 @@ def test_workflow_actions_are_pinned_to_commits():
         assert re.search(r"@[0-9a-f]{40}$", ref), f"{ref} is not pinned to a commit"
 
 
-def test_only_the_updater_uses_the_network():
+def test_only_the_updater_and_discord_alerts_use_the_network():
     banned = ("import socket", "urllib", "requests", "http.client", "QNetwork", "websocket")
     for path in (ROOT / "fisch_macro").rglob("*.py"):
-        if path == ROOT / "fisch_macro" / "updater.py":
+        if path in (ROOT / "fisch_macro" / "updater.py", ROOT / "fisch_macro" / "notify.py"):
             continue
         text = path.read_text(encoding="utf-8")
         for word in banned:
@@ -116,3 +116,14 @@ def test_no_signing_key_in_the_repo():
                 continue
             pub = Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
             assert base64.b64encode(pub).decode() != PUBLIC_KEY, f"the update signing key is in {path}"
+
+
+def test_discord_alerts_only_know_discord_https_addresses():
+    import re
+    text = (ROOT / "fisch_macro" / "notify.py").read_text(encoding="utf-8")
+    for url in re.findall(r"[a-z]+://[^\s\"'<]+", text):
+        if "(?" in url:          # the address pattern itself
+            continue
+        assert url.startswith("https://discord.com/api/webhooks/"), url
+    assert "verify_mode = ssl.CERT_NONE" not in text and "_create_unverified_context" not in text
+    assert "HTTPHandler()" not in text and "FileHandler" not in text

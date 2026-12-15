@@ -307,6 +307,7 @@ class FishingPage(Page):
         self.content.addWidget(self.banner)
         top = SettingsBlock(ctx, ["rod"])
         self.content.addWidget(top)
+        self._rod_block = top
         self._rod_rows = top.rows
         self._sync_enchant_rows()
         ctx.values_reloaded.connect(self._sync_enchant_rows)
@@ -316,6 +317,7 @@ class FishingPage(Page):
         self.content.addWidget(SettingsBlock(ctx, ["casting", "shake", "reel"]))
         self.content.addWidget(LearningPanel(ctx))
         self.content.addWidget(SettingsBlock(ctx, ["learning"]))
+        self.add_view_toggle()
         self.content.addStretch(1)
         refresh = self._refresh_banner
         ctx.learned_changed.connect(refresh)
@@ -328,9 +330,9 @@ class FishingPage(Page):
         pickers that fit the rod's setup are shown."""
         e = rods.find_enchant(self.ctx.get("rod.enchant"))
         keeperbound = e is not None and e.sovereign
-        self._rod_rows["rod.secondary_enchant"].setVisible(not keeperbound)
-        for pillar in rods.PILLARS:
-            self._rod_rows[f"rod.affix_{pillar}"].setVisible(keeperbound)
+        affixes = {f"rod.affix_{p}" for p in rods.PILLARS}
+        self._rod_block.off = affixes if not keeperbound else {"rod.secondary_enchant"}
+        self._rod_block.apply_view()
 
     def _refresh_banner(self, *_a) -> None:
         quick = self.ctx.preset_check_pending()

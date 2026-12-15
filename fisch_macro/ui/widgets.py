@@ -691,6 +691,13 @@ class SettingRow(QFrame):
             self.events = EventPicker()
             self.events.changed.connect(lambda v: self._emit(v))
             lay.addWidget(self.events, 1)
+        elif t == "text":
+            self.text = QLineEdit()
+            self.text.setMaxLength(300)
+            self.text.setPlaceholderText(s.summary[:80])
+            self.text.setAccessibleName(s.name)
+            self.text.editingFinished.connect(lambda: self._emit(self.text.text(), update_controls=True))
+            lay.addWidget(self.text, 1)
         elif t == "hotkey":
             self.hotkey = HotkeyButton()
             self.hotkey.captured.connect(lambda v: self._emit(v))
@@ -774,6 +781,8 @@ class SettingRow(QFrame):
                 self.image.set_value(value)
             elif t == "hotkey":
                 self.hotkey.set_value(value)
+            elif t == "text":
+                self.text.setText(value)
             elif t == "events":
                 self.events.set_value(value)
             elif t == "region":
