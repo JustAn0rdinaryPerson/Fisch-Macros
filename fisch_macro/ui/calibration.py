@@ -29,6 +29,18 @@ def symbol_pixmap(patch: np.ndarray, size: int = 48) -> QPixmap:
     return QPixmap.fromImage(img).scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
 
+def parts_text(look) -> str:
+    """Which parts of the reel are learned so far, one mark each."""
+    if look is None:
+        return ""
+    have = [("Track", bool(look.track)), ("Bar size", bool(look.widths)), ("Bar colors", bool(look.bar)),
+            ("Fish colors", bool(look.fish) or bool(look.fish_out))]
+    marks = [f"{'✓' if ok else '○'} {name}" for name, ok in have]
+    marks.append(f"{'✓' if look.bar_symbol else '–'} Symbol on the bar{'' if look.bar_symbol else ' (none seen)'}")
+    marks.append(f"{'✓' if look.fish_symbol else '–'} Symbol with the fish{'' if look.fish_symbol else ' (none seen)'}")
+    return "    ".join(marks)
+
+
 class CalibrationDialog(QDialog):
     def __init__(self, ctx, parent=None):
         super().__init__(parent)
@@ -84,6 +96,8 @@ class CalibrationDialog(QDialog):
             row.addWidget(w)
         row.addStretch(1)
         lay.addWidget(learned)
+        self.parts = label("", "Muted", wrap=True)
+        lay.addWidget(self.parts)
         self.summary = label("Nothing learned for this rod yet.", "Faint", wrap=True)
         lay.addWidget(self.summary)
 
@@ -152,6 +166,7 @@ class CalibrationDialog(QDialog):
                 w.deleteLater()
         for pix in (self.bar_symbol, self.fish_symbol):
             pix.clear()
+        self.parts.setText(parts_text(look))
         if look is None:
             return
         for color in look.bar.colors[:6] + look.fish.colors[:2]:
