@@ -894,7 +894,8 @@ class LiveEngine(FishingEngine):
         fish, kg = self._read_catch(grabber, region, scale) if ok else ("", None)
         if self.tuner and fish:
             self.tuner.record_fish(fish, kg, ok, report)
-        self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, report, fish, kg)
+        self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, report, fish, kg,
+                     centered=sum(centered) / len(centered) if centered else None)
 
     def _reel_dual(self, grabber: Grabber, shake_s: float, first: vision.ReelReading,
                    region: list[int], scale: float) -> None:
@@ -1044,7 +1045,8 @@ class LiveEngine(FishingEngine):
             self.tuner.sample("detection.fish_line_color", color)
 
     def _finish(self, ok: bool, reason: str, reel_s: float, shake_s: float,
-                report: ReelReport | None = None, fish: str = "", kg: float | None = None) -> None:
+                report: ReelReport | None = None, fish: str = "", kg: float | None = None,
+                centered: float | None = None) -> None:
         if ok:
             log.info("Reel complete, fish caught (%.1f s)", reel_s)
         else:
@@ -1053,7 +1055,7 @@ class LiveEngine(FishingEngine):
                 self._save_debug(reason)
         self.catch_finished.emit(CatchRecord(
             time.time(), ok, reel_s=reel_s, shake_s=shake_s, reason=reason, fish=fish, kg=kg,
-            kind=report.kind if report else "", mistakes=report.mistakes if report else {}))
+            kind=report.kind if report else "", mistakes=report.mistakes if report else {}, centered=centered))
         self._go(MacroState.CAUGHT if ok else MacroState.FAILED)
 
     def _save_debug(self, reason: str, img=None) -> None:
