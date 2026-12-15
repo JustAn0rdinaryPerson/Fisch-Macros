@@ -23,6 +23,7 @@ from fisch_macro.ui.pages.dashboard import DashboardPage
 from fisch_macro.ui.pages.detection import DetectionPage
 from fisch_macro.ui.pages.fishing import FishingPage
 from fisch_macro.ui.pages.help import HelpPage
+from fisch_macro.ui.pages.health import HealthPage
 from fisch_macro.ui.pages.history import HistoryPage
 from fisch_macro.ui.pages.info import AboutPage, ModulesPage, general_page, hotkeys_page, safety_page
 from fisch_macro.ui.pages.profiles import ProfilesPage
@@ -33,7 +34,8 @@ log = logging.getLogger("fisch_macro")
 
 PAGES = [
     ("dashboard", "Dashboard", DashboardPage), ("fishing", "Fishing", FishingPage),
-    ("detection", "Detection", DetectionPage), ("safety", "Safety", safety_page),
+    ("detection", "Detection", DetectionPage), ("health", "Health check", HealthPage),
+    ("safety", "Safety", safety_page),
     ("alerts", "Alerts", alerts_page), ("hotkeys", "Hotkeys", hotkeys_page), ("profiles", "Profiles", ProfilesPage),
     ("history", "History", HistoryPage), ("screenshots", "Screenshots", screenshots_page),
     ("modules", "Modules", ModulesPage),
@@ -316,7 +318,9 @@ class MainWindow(QMainWindow):
             "start_stop": ctx.controller.toggle, "pause": ctx.controller.toggle_pause,
             "emergency_stop": ctx.controller.emergency_stop, "cycle_window": self.cycle_mode,
             "snapshot": self.freeze_screen, "reel_view": self.toggle_reel_view,
+            "overlay": self.toggle_overlay,
         })
+        self._overlay = None
         self._snapshot = None
         self._reel_view = None
         self._local_shortcuts: list[QShortcut] = []
@@ -334,6 +338,11 @@ class MainWindow(QMainWindow):
             except RuntimeError:
                 pass
         self._snapshot = open_snapshot(self.ctx)
+
+    def toggle_overlay(self) -> None:
+        """Shows or hides the see-through live overlay over the game."""
+        from fisch_macro.ui.overlay import toggle_overlay
+        self._overlay = toggle_overlay(self.ctx.controller, self._overlay)
 
     def toggle_reel_view(self) -> None:
         """Opens the Reel tracking window, or closes it if it is open."""

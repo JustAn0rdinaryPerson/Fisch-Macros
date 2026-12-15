@@ -228,6 +228,7 @@ class RodState:
     physics_samples: int = 0
     bar_colors: list = field(default_factory=list)   # the reel bar's own colors, from a scan
     look: dict = field(default_factory=dict)         # the rod's reel look (core/reellook.py), as saved
+    preset: dict = field(default_factory=dict)       # {"from", "source", "checked"} if started from a preset
     calibrated_at: float = 0.0
     updated_at: float = 0.0
 
@@ -238,7 +239,7 @@ class RodState:
             "fish": {k: vars(v) for k, v in self.fish.items()},
             "colors": self.colors, "bar_frac": self.bar_frac,
             "push": self.push, "fall": self.fall, "physics_samples": self.physics_samples,
-            "bar_colors": self.bar_colors, "look": self.look,
+            "bar_colors": self.bar_colors, "look": self.look, "preset": self.preset,
             "calibrated_at": self.calibrated_at, "updated_at": self.updated_at,
         }
 
@@ -266,6 +267,10 @@ class RodState:
             from fisch_macro.core.reellook import ReelLook
             look = ReelLook.from_json(d["look"])          # checked value by value
             st.look = look.to_json() if look else {}
+        pre = d.get("preset")
+        if isinstance(pre, dict) and isinstance(pre.get("from"), str):
+            st.preset = {"from": pre["from"][:120], "source": "bundled" if pre.get("source") == "bundled" else "file",
+                         "checked": pre.get("checked") is True}
         st.calibrated_at = _num(d.get("calibrated_at"), 0.0)
         st.updated_at = _num(d.get("updated_at"), 0.0)
         st.clamp()

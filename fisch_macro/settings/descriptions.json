@@ -292,6 +292,12 @@
           "min": 3, "max": 30, "step": 1, "unit": "in a row",
           "summary": "Calibration keeps going until the macro catches this many fish in a row with this rod.",
           "details": "Calibrate (the button above these settings) first learns how this rod's reel looks: where the track sits, every width and color the bar takes (also when it changes color off the fish), the fish line's colors, and any symbol on the bar or riding on the fish. You can reel a few fish yourself while it watches, or let the macro reel from the start. Then the macro fishes on its own and keeps learning until it catches this many in a row, and shows how close it is. It also measures the shake button, fish line and Perfect cast colors where you fish and saves them to this profile."
+        },
+        {
+          "key": "preset_check_streak", "name": "Preset quick check", "type": "int", "default": 3,
+          "min": 1, "max": 10, "step": 1, "unit": "in a row",
+          "summary": "For a rod that starts from a preset, the quick check stops after this many fish in a row.",
+          "details": "A preset is a finished calibration of a rod, bundled with the app or shared by someone with Export preset. A rod with a preset doesn't need the full calibration: Quick check fishes with the preset until it catches this many in a row, fine-tuning to your screen as it goes. If the check keeps missing, tick Calibrate fully instead in the calibration window. Presets hold only how a rod's reel looks and moves, never anything about the person who made them."
         }
       ]
     },
@@ -536,6 +542,11 @@
           "key": "reel_view", "name": "Reel tracking", "type": "hotkey", "default": "F4",
           "summary": "Opens or closes a live window that shows how well the macro tracks your bar and the fish.",
           "details": "During each reel it shows the picture the macro reads with your bar, the fish and the track drawn on top, a graph of the last few seconds, and how often the fish stays inside your bar. Screen captures leave the window out, so it never confuses the macro, even on top of the game."
+        },
+        {
+          "key": "overlay", "name": "Live overlay", "type": "hotkey", "default": "F3",
+          "summary": "Shows or hides see-through outlines over the game that show what the macro detects.",
+          "details": "During each reel it outlines the track in blue, your bar in green (yellow while the mouse button is held) and the fish as an orange line, right on top of Roblox, with a small label saying what the macro is doing. Clicks pass straight through it to the game. Screen captures leave it out, so the macro never sees its own outlines; on a Windows version that can't do that, the overlay stays closed and Reel tracking (F4) is the way to watch instead."
         }
       ]
     }

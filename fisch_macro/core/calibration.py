@@ -25,6 +25,7 @@ log = logging.getLogger("fisch_macro")
 
 POOL_MAX = 360          # frames kept from recent reels
 PER_REEL_MAX = 90       # frames kept from one reel
+MID_REEL_FRAMES = 20    # learn again mid-reel after this many new frames of it
 LEARN_GOOD = 0.9        # a look that reads this share of the frames needs no more learning while fishing
 
 
@@ -46,6 +47,7 @@ class ReelLearner:
         self.reels_learned = 0
         self.last_centered: float | None = None
         self.learning = False
+        self._mid_at = 0
 
     # ------------------------------------------------------------------ state
     @property
@@ -71,6 +73,7 @@ class ReelLearner:
         self._reel = []
         self._seen = 0
         self._reel_no += 1
+        self._mid_at = 0
 
     def record(self, img: np.ndarray, origin: tuple[int, int], track: Track | None, scale: float) -> None:
         """Keeps a crop of the frame around the track (or the usual reel spot)."""
@@ -120,6 +123,23 @@ class ReelLearner:
             self._thread.join()
         return True
 
+    def learn_now(self, scale: float, screen_h: int, profile: str = "", key: str = "") -> bool:
+        """Mid-reel: learns from the recent reels plus this reel so far, in the background, so the
+        macro reads the rod's reel better while it is still reeling (the reader picks up the new
+        look on the next frame). Only while the look is missing or weak, or calibrating, and only
+        once enough new frames of this reel came in."""
+        if not self.wanted or len(self._reel) - self._mid_at < MID_REEL_FRAMES:
+            return False
+        if self._thread is not None and self._thread.is_alive():
+            return False
+        self._mid_at = len(self._reel)
+        with self._lock:
+            pool = (self._pool + self._reel)[-POOL_MAX:]
+        self._thread = threading.Thread(target=self._learn, args=(pool, scale, screen_h, profile, key, False),
+                                        name="reel-learning", daemon=True)
+        self._thread.start()
+        return True
+
     def learn_from_refs(self, folder, profile: str = "", key: str = "", wait: bool = False) -> bool:
         """Learns the look again from the rod's saved reference shots (no new reels needed)."""
         frames, scale = shots.load_refs(folder)
@@ -133,6 +153,16 @@ class ReelLearner:
         if wait:
             self._thread.join()
         return True
+
+    def _to_profile(self, look: ReelLook) -> None:
+        """What was learned also goes into the rod's profile: the bar's colors and size (the general
+        reader's hint) and, while calibrating, the fish line's color."""
+        try:
+            self.tuner.save_bar_scan(list(look.bar.colors[:3]), float(look.widths[0]) if look.widths else 0.0)
+            if look.fish.colors and getattr(self.tuner, "calibrating", False):
+                self.tuner.sample("detection.fish_line_color", look.fish.colors[0])
+        except (AttributeError, TypeError, ValueError) as exc:
+            log.debug("Could not copy the learned look into the profile: %s", exc)
 
     def wait(self, timeout: float | None = None) -> None:
         t = self._thread
@@ -173,6 +203,7 @@ class ReelLearner:
                      new.score * 100, new.centered * 100)
             if self.tuner is not None:
                 self.tuner.save_look(new)
+                self._to_profile(new)
                 if save_refs and profile:
                     try:
                         labeled = [f for f in pool if f.bar is not None]

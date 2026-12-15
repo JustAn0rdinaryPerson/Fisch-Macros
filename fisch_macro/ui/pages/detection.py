@@ -79,6 +79,13 @@ class DetectionPage(Page):
                                     "tracking hotkey (F4) opens it from inside Roblox.")
         self.view_button.clicked.connect(self.reel_view)
         side.addWidget(self.view_button)
+        self.overlay_button = QPushButton("Live overlay")
+        self.overlay_button.setObjectName("Outline")
+        self.overlay_button.setToolTip("Shows or hides see-through outlines right over the game: the track, your bar "
+                                       "and the fish, as the macro reads them. Clicks pass through it. The Live "
+                                       "overlay hotkey (F3) does the same from inside Roblox.")
+        self.overlay_button.clicked.connect(lambda: (self.ctx.actions.get("overlay") or (lambda: None))())
+        side.addWidget(self.overlay_button)
         self.result = label("", "Muted", wrap=True)
         side.addWidget(self.result)
         self.screen_info = label("", "Faint", wrap=True)

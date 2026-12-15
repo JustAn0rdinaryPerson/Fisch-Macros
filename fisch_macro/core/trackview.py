@@ -24,6 +24,7 @@ class ReelSample:
     readings: list = field(default_factory=list)   # one vision.ReelReading (or None) per reel
     held: list = field(default_factory=list)       # per reel: was its button held after this frame
     ended: bool = False                            # the reel is over
+    region: tuple | None = None                    # screen x, y, w, h the picture shows (before shrinking)
 
 
 def shrink(img: np.ndarray, readings: list) -> tuple[np.ndarray, list]:
