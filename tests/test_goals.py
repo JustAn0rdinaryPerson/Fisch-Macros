@@ -59,6 +59,25 @@ def test_notifier_sends_in_background_and_spaces_messages():
     done.wait(5)
     assert sent == [(HOOK, "one")]
     assert not n.post("two")                         # too soon after the last one
+    assert notify.Notifier(sender=lambda u, t: None, loader=lambda: HOOK).post("x")
+
+
+def test_notifier_can_queue_instead_of_dropping(monkeypatch):
+    import threading
+    monkeypatch.setattr(notify, "MIN_GAP_S", 0.2)
+    sent, done = [], threading.Event()
+
+    def sender(url, text):
+        sent.append(text)
+        if len(sent) == 2:
+            done.set()
+    n = notify.Notifier(sender=sender, loader=lambda: HOOK)
+    assert n.post("first")
+    assert not n.post("dropped")                     # too soon, and not asked to wait
+    assert n.post("queued", wait=True)               # too soon, so sent a moment later instead
+    assert done.wait(5) and sent == ["first", "queued"]
+    monkeypatch.setattr(notify, "MAX_WAIT_S", 0.0)
+    assert not n.post("too far back", wait=True)     # never piles up a long backlog
     assert not notify.Notifier(sender=lambda u, t: None, loader=lambda: "").post("x")
 
 
@@ -69,7 +88,7 @@ def test_session_end_sends_alert_only_when_asked(home, qapp):
     posted = []
 
     class Fake:
-        def post(self, text, on_result=None):
+        def post(self, text, on_result=None, wait=False):
             posted.append(text)
             return True
     ctx.notifier = Fake()

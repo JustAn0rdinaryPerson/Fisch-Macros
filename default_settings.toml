@@ -201,16 +201,21 @@ keep_days = 7
 max_mb = 300
 
 [alerts]
-# EVENT ALERTS: Tells you when an event you care about starts in your server,
-# by reading the banner that pops up at the top middle of the game screen. It
-# runs separately from fishing and never delays a cast or a reel.
+# EVENT ALERTS: Sends a message to your own Discord channel when an event you
+# care about starts in your server, by reading the banner that pops up at the
+# top middle of the game screen. Alerts go only to Discord (set up your
+# webhook in the Discord alert card on this page). It runs separately from
+# fishing and never delays a cast or a reel.
 
 # Watch for server events: Reads the event banner at the top middle of the
-# game and alerts you about the events you pick below. It only looks at that
-# thin strip of the screen, about every second and a half, on a low-priority
-# helper that holds off reading while the macro casts or reels. The text is
-# read with the OCR built into Windows, on this PC; nothing is sent anywhere.
-# It needs Windows 10 or 11 with an OCR language installed (English comes with
+# game and sends a Discord message about the events you pick below. It only
+# looks at that thin strip of the screen, about every second and a half, on a
+# low-priority helper that holds off reading while the macro casts or reels.
+# The text is read with the OCR built into Windows, on this PC; no screenshot
+# ever leaves it. Only the alert (the event's name and the banner text) is
+# sent, to your own Discord webhook over a checked HTTPS connection. Every
+# alert is also written to the live log and to Recent events on this page. It
+# needs Windows 10 or 11 with an OCR language installed (English comes with
 # English Windows).
 # Default false. true or false.
 enabled = false
@@ -254,18 +259,6 @@ events = ["megalodon", "kraken", "scylla", "leviathan", "sea_leviathan", "strang
 # top of the screen.
 # Default false. true or false.
 other_banners = false
-
-# Windows notification: Shows a Windows notification with the event's name and
-# the banner text. It pops up in the corner of the screen even while the game
-# is full screen (unless Windows Do not disturb is on). Every alert is also
-# written to the live log and to Recent events on the Alerts page.
-# Default true. true or false.
-desktop_notification = true
-
-# Play a sound: Plays the Windows notification sound when an alert fires. Uses
-# your normal Windows sound, so its volume follows your system volume.
-# Default true. true or false.
-sound = true
 
 # Repeat the same alert after: How long to wait before alerting about the same
 # event again. A banner stays up for a few seconds and some events announce

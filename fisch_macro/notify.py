@@ -10,8 +10,8 @@ Security, in plain words:
   sharing a profile never includes it, and it is never in the code or the repository. On Windows
   it is encrypted with your Windows account (DPAPI), so another account on the PC can't read it.
 - It is never written to the log; errors only say what went wrong, not the address.
-- Messages hold only what the macro did (why it stopped, catches, time, fish), and @mentions are
-  switched off.
+- Messages hold only what the macro did (why it stopped, catches, time, fish) or which server event
+  started (with the banner's text), and @mentions are switched off.
 """
 from __future__ import annotations
 
@@ -35,6 +35,7 @@ WEBHOOK = re.compile(r"^https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/we
 TIMEOUT = 10
 MIN_GAP_S = 5.0          # never more than one message every few seconds
 MAX_LEN = 1800
+MAX_WAIT_S = 60.0       # how far ahead messages may queue up when they must not be dropped
 
 
 class NotifyError(Exception):
@@ -189,18 +190,26 @@ class Notifier:
         self._last = 0.0
         self._lock = threading.Lock()
 
-    def post(self, text: str, on_result=None) -> bool:
-        """Starts sending; False if no webhook is set or one was sent moments ago."""
+    def post(self, text: str, on_result=None, wait: bool = False) -> bool:
+        """Starts sending; False if no webhook is set or one was sent moments ago.
+
+        With wait=True a message that comes too soon is sent a few seconds later instead of being
+        dropped (up to MAX_WAIT_S of backlog), so an event alert never gets lost behind another message.
+        """
         url = self.loader()
         if not url:
             return False
         with self._lock:
             now = time.monotonic()
-            if now - self._last < MIN_GAP_S:
+            slot = max(now, self._last + MIN_GAP_S)
+            if slot > now and (not wait or slot - now > MAX_WAIT_S):
                 return False
-            self._last = now
+            self._last = slot
+        delay = slot - now
 
         def run():
+            if delay > 0:
+                time.sleep(delay)
             try:
                 self.sender(url, text)
                 log.info("Sent the Discord alert")
