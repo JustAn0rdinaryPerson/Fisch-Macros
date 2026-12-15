@@ -357,11 +357,16 @@ class LiveEngine(FishingEngine):
         return vision.Track(y, y + rr[3], x, x + rr[2])
 
     def _view(self, img, readings: list, held: list, ended: bool = False) -> None:
-        """Sends a reel frame to the Reel tracking window, if it is open (a few dozen a second)."""
+        """Sends a reel frame to the Reel tracking window and the live overlay, if either is open
+        (a few dozen a second)."""
         if not self.view_on or not (ended or self._view_gate.ready()):
             return
         small, rs = trackview.shrink(img, readings) if img is not None else (None, list(readings))
-        self.reel_sample.emit(trackview.ReelSample(time.monotonic(), small, rs, list(held), ended))
+        region = None
+        if img is not None:
+            r, _scale = watch_region(self._get)
+            region = (r[0], r[1], img.shape[1], img.shape[0])
+        self.reel_sample.emit(trackview.ReelSample(time.monotonic(), small, rs, list(held), ended, region))
 
     def _style(self) -> str:
         """Rods whose reel looks nothing like the usual one get their own reader."""

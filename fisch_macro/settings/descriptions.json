@@ -542,6 +542,11 @@
           "key": "reel_view", "name": "Reel tracking", "type": "hotkey", "default": "F4",
           "summary": "Opens or closes a live window that shows how well the macro tracks your bar and the fish.",
           "details": "During each reel it shows the picture the macro reads with your bar, the fish and the track drawn on top, a graph of the last few seconds, and how often the fish stays inside your bar. Screen captures leave the window out, so it never confuses the macro, even on top of the game."
+        },
+        {
+          "key": "overlay", "name": "Live overlay", "type": "hotkey", "default": "F3",
+          "summary": "Shows or hides see-through outlines over the game that show what the macro detects.",
+          "details": "During each reel it outlines the track in blue, your bar in green (yellow while the mouse button is held) and the fish as an orange line, right on top of Roblox, with a small label saying what the macro is doing. Clicks pass straight through it to the game. Screen captures leave it out, so the macro never sees its own outlines; on a Windows version that can't do that, the overlay stays closed and Reel tracking (F4) is the way to watch instead."
         }
       ]
     }

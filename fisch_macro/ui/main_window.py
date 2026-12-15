@@ -315,7 +315,9 @@ class MainWindow(QMainWindow):
             "start_stop": ctx.controller.toggle, "pause": ctx.controller.toggle_pause,
             "emergency_stop": ctx.controller.emergency_stop, "cycle_window": self.cycle_mode,
             "snapshot": self.freeze_screen, "reel_view": self.toggle_reel_view,
+            "overlay": self.toggle_overlay,
         })
+        self._overlay = None
         self._snapshot = None
         self._reel_view = None
         self._local_shortcuts: list[QShortcut] = []
@@ -333,6 +335,11 @@ class MainWindow(QMainWindow):
             except RuntimeError:
                 pass
         self._snapshot = open_snapshot(self.ctx)
+
+    def toggle_overlay(self) -> None:
+        """Shows or hides the see-through live overlay over the game."""
+        from fisch_macro.ui.overlay import toggle_overlay
+        self._overlay = toggle_overlay(self.ctx.controller, self._overlay)
 
     def toggle_reel_view(self) -> None:
         """Opens the Reel tracking window, or closes it if it is open."""
