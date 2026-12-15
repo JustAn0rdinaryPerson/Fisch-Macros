@@ -311,6 +311,17 @@ snapshot = "F10"
 # Default "F4".
 reel_view = "F4"
 
+# Live overlay: Shows or hides see-through outlines over the game that show
+# what the macro detects. During each reel it outlines the track in blue, your
+# bar in green (yellow while the mouse button is held) and the fish as an
+# orange line, right on top of Roblox, with a small label saying what the
+# macro is doing. Clicks pass straight through it to the game. Screen captures
+# leave it out, so the macro never sees its own outlines; on a Windows version
+# that can't do that, the overlay stays closed and Reel tracking (F4) is the
+# way to watch instead.
+# Default "F3".
+overlay = "F3"
+
 # ---------------- Profile: Default ----------------
 
 [profiles.Default.rod]

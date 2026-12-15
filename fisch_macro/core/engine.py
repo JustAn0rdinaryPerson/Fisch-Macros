@@ -198,10 +198,12 @@ class SessionController(QObject):
         engine.view_on = self._view_on
 
     def set_view(self, on: bool) -> None:
-        """The Reel tracking window opened or closed: the engine only sends frames while it is open."""
-        self._view_on = on
+        """A reel viewer (the Reel tracking window or the live overlay) opened or closed: the engine
+        only sends frames while at least one is open."""
+        self._viewers = max(0, getattr(self, "_viewers", 0) + (1 if on else -1))
+        self._view_on = self._viewers > 0
         if self.engine is not None:
-            self.engine.view_on = on
+            self.engine.view_on = self._view_on
 
     # ------------------------------------------------------------ controls
     def toggle(self) -> None:
