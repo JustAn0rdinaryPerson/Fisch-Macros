@@ -524,6 +524,17 @@ read_fish_names = true
 # Default 10 in a row. Range 3 in a row to 30 in a row.
 calibration_streak = 10
 
+# Preset quick check: For a rod that starts from a preset, the quick check
+# stops after this many fish in a row. A preset is a finished calibration of a
+# rod, bundled with the app or shared by someone with Export preset. A rod
+# with a preset doesn't need the full calibration: Quick check fishes with the
+# preset until it catches this many in a row, fine-tuning to your screen as it
+# goes. If the check keeps missing, tick Calibrate fully instead in the
+# calibration window. Presets hold only how a rod's reel looks and moves,
+# never anything about the person who made them.
+# Default 3 in a row. Range 1 in a row to 10 in a row.
+preset_check_streak = 3
+
 [profiles.Default.detection]
 # DETECTION: How the macro finds things on screen. Color defaults are starting
 # guesses until detection is tuned in game.
