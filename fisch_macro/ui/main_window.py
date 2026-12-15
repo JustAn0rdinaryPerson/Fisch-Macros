@@ -22,6 +22,7 @@ from fisch_macro.ui.pages.alerts import alerts_page
 from fisch_macro.ui.pages.dashboard import DashboardPage
 from fisch_macro.ui.pages.detection import DetectionPage
 from fisch_macro.ui.pages.fishing import FishingPage
+from fisch_macro.ui.pages.help import HelpPage
 from fisch_macro.ui.pages.history import HistoryPage
 from fisch_macro.ui.pages.info import AboutPage, ModulesPage, general_page, hotkeys_page, safety_page
 from fisch_macro.ui.pages.profiles import ProfilesPage
@@ -36,7 +37,7 @@ PAGES = [
     ("alerts", "Alerts", alerts_page), ("hotkeys", "Hotkeys", hotkeys_page), ("profiles", "Profiles", ProfilesPage),
     ("history", "History", HistoryPage), ("screenshots", "Screenshots", screenshots_page),
     ("modules", "Modules", ModulesPage),
-    ("general", "General", general_page), ("about", "About", AboutPage),
+    ("general", "General", general_page), ("help", "Help", HelpPage), ("about", "About", AboutPage),
 ]
 MODES = [("fullscreen", "Full screen"), ("windowed", "Windowed"), ("compact", "Compact corner")]
 RAIL_BELOW = 900
