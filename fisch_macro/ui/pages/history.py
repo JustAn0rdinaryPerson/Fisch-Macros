@@ -10,9 +10,11 @@ from PySide6.QtWidgets import (
 )
 
 from fisch_macro.ui.pages.base import Page
+from fisch_macro.ui.rod_trend import RodTrendChart
 from fisch_macro.ui.widgets import Card, label
 
 RANGES = [("All time", None), ("Today", 0), ("Last 7 days", 7), ("Last 30 days", 30)]
+ROD_COLUMNS = ["Rod", "Reels", "Catch rate", "Fish centered in bar", "Last 7 days"]
 FISH_COLUMNS = ["Rod", "Fish", "Caught", "Lost", "Heaviest", "Avg reel", "Last caught"]
 COLUMNS = ["Started", "Length", "Profile", "Rod", "Caught", "Failed", "Success", "Per hour", "Best streak",
            "Stopped because"]
@@ -63,6 +65,35 @@ class HistoryPage(Page):
         self.empty = label("No sessions yet. Press Start to try the demo, then Stop: the session shows up here.",
                            "Faint", wrap=True)
         self.content.addWidget(self.empty)
+
+        rod_card = Card("Rods over time")
+        rod_card.body.addWidget(label(
+            "How each rod does: the share of reels it catches, and how centered it keeps the fish in your bar "
+            "(100% is dead center; measured during reels since this version). Uses the same filters as above. "
+            "Hover the chart for each day's numbers.", "Muted", wrap=True))
+        pick = QHBoxLayout()
+        pick.addWidget(label("Rod", "Muted"))
+        self.rod_pick = QComboBox()
+        self.rod_pick.setMinimumWidth(220)
+        pick.addWidget(self.rod_pick)
+        pick.addStretch(1)
+        rod_card.body.addLayout(pick)
+        self.rod_chart = RodTrendChart(ctx.palette)
+        rod_card.body.addWidget(self.rod_chart)
+        self.rod_table = QTableWidget(0, len(ROD_COLUMNS))
+        self.rod_table.setHorizontalHeaderLabels(ROD_COLUMNS)
+        self.rod_table.verticalHeader().hide()
+        self.rod_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.rod_table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.rod_table.setShowGrid(False)
+        self.rod_table.setAlternatingRowColors(True)
+        self.rod_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.rod_table.horizontalHeader().setStretchLastSection(True)
+        self.rod_table.setMinimumHeight(140)
+        rod_card.body.addWidget(self.rod_table)
+        self.content.addWidget(rod_card)
+        self.rod_pick.currentIndexChanged.connect(self._show_rod)
+        self._trend: dict[str, list] = {}
 
         fish_card = Card("Fish by rod")
         fish_card.body.addWidget(label(
@@ -126,6 +157,7 @@ class HistoryPage(Page):
         self.totals.setText(f"{len(self._rows)} sessions · {caught} fish caught · {failed} failed · "
                             f"{hours:.1f} hours fishing")
         self.empty.setVisible(not self._rows)
+        self._refresh_rods(since)
         fish = self.ctx.history.fish_by_rod(self.profile.currentData(), since, self.demo.isChecked())
         self.fish_table.setRowCount(len(fish))
         for r, f in enumerate(fish):
@@ -137,6 +169,49 @@ class HistoryPage(Page):
                 if c in (2, 3, 4, 5):
                     item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 self.fish_table.setItem(r, c, item)
+
+    def _refresh_rods(self, since) -> None:
+        days = self.ctx.history.rod_trend(self.profile.currentData(), since, self.demo.isChecked())
+        self._trend = {}
+        for d in days:
+            self._trend.setdefault(d.rod, []).append(d)
+        week = time.time() - 7 * 86400
+        rods = sorted(self._trend, key=lambda k: -sum(d.reels for d in self._trend[k]))
+        self.rod_table.setRowCount(len(rods))
+        for r, rod in enumerate(rods):
+            ds = self._trend[rod]
+            reels = sum(d.reels for d in ds)
+            caught = sum(d.caught for d in ds)
+            measured = [d for d in ds if d.centered is not None]
+            cent = (sum(d.centered * d.reels for d in measured) / max(1, sum(d.reels for d in measured))
+                    if measured else None)
+            recent = [d for d in ds if d.day >= week - 86400]
+            older = [d for d in ds if d.day < week - 86400]
+            trend = ""
+            if recent and older:
+                rate_new = sum(d.caught for d in recent) / max(1, sum(d.reels for d in recent))
+                rate_old = sum(d.caught for d in older) / max(1, sum(d.reels for d in older))
+                diff = round((rate_new - rate_old) * 100)
+                trend = f"{'+' if diff > 0 else ''}{diff} points catch rate" if diff else "same catch rate"
+            cells = [rod, str(reels), f"{caught / reels * 100:.0f}%" if reels else "",
+                     f"{cent * 100:.0f}%" if cent is not None else "not measured yet", trend]
+            for c, text in enumerate(cells):
+                item = QTableWidgetItem(text)
+                if c in (1, 2, 3):
+                    item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                self.rod_table.setItem(r, c, item)
+        current = self.rod_pick.currentData()
+        self.rod_pick.blockSignals(True)
+        self.rod_pick.clear()
+        for rod in rods:
+            self.rod_pick.addItem(rod, rod)
+        idx = self.rod_pick.findData(current)
+        self.rod_pick.setCurrentIndex(max(idx, 0))
+        self.rod_pick.blockSignals(False)
+        self._show_rod()
+
+    def _show_rod(self, *_a) -> None:
+        self.rod_chart.set_days(self._trend.get(self.rod_pick.currentData(), []))
 
     def _export(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "Export history", "fisch_history.csv", "CSV files (*.csv)")
