@@ -100,3 +100,26 @@ def test_old_profiles_move_to_the_smart_controller_once(home, qapp):
     assert ctx2.get("reel.controller") == "smart"
     ctx2.set("reel.controller", "pd")            # picked by hand afterwards: stays
     assert AppContext().get("reel.controller") == "pd"
+
+
+def test_sovereign_enchant_shows_the_affix_pickers(home, qapp):
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.pages.fishing import FishingPage
+
+    ctx = AppContext()
+    page = FishingPage(ctx)
+    rows = page._rod_rows
+    assert not rows["rod.secondary_enchant"].isHidden() and rows["rod.affix_twisted"].isHidden()
+    ctx.set("rod.name", "Steady Rod")
+    ctx.set("rod.enchant", "Steady Crown")
+    assert rows["rod.secondary_enchant"].isHidden()
+    for pillar in ("twisted", "quest", "limited"):
+        assert not rows[f"rod.affix_{pillar}"].isHidden()
+    combo = rows["rod.affix_twisted"].combo
+    assert {combo.itemData(i) for i in range(combo.count())} == {"", "Twisted", "Crested (affix)"}
+    ctx.set("rod.affix_limited", "Spooky (affix)")
+    assert ctx.rod_combo().control == round(0.1 + 0.1 + 0.05, 3)
+    assert ctx.get("reel.dead_zone_px") == round(8 * (0.3 + 0.25) / 0.3)   # auto-tuned from the bar
+    ctx.set("rod.enchant", "Hasty")
+    assert not rows["rod.secondary_enchant"].isHidden() and rows["rod.affix_limited"].isHidden()
+    page.deleteLater()

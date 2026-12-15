@@ -22,8 +22,18 @@ BASE_BAR = 0.30       # the reel bar is 30% of the track at 0 control (official 
 MAX_LURE = 99         # lure speed above 99% has no extra effect (official wiki)
 
 
+# Sovereign enchants fill both enchant slots (the rod becomes Keeperbound). Next to one, each of the
+# Statue of Sovereignty's three affix pillars can add one affix (official wiki, Enchanting page).
+PILLARS = ("twisted", "quest", "limited")
+PILLAR_NAMES = {"twisted": "Twisted pillar", "quest": "Quest pillar", "limited": "Limited pillar"}
+
+
 def _f(value) -> float:
-    return math.inf if value == "inf" else float(value)
+    if value == "inf":
+        return math.inf
+    if value == "-inf":
+        return -math.inf
+    return float(value)
 
 
 @dataclass(frozen=True)
@@ -52,6 +62,11 @@ class Enchant:
     progress_speed: float
     effect: str
     affects_reel: bool = False
+    pillar: str = ""      # affixes only: twisted, quest or limited
+
+    @property
+    def sovereign(self) -> bool:
+        return self.slot == "sovereign"
 
 
 @dataclass
@@ -66,6 +81,16 @@ class Combined:
     max_kg: float | None = None
     infusion: int = 0
     notes: list[str] = field(default_factory=list)
+
+    @property
+    def keeperbound(self) -> bool:
+        """The rod has a Sovereign enchant (which takes both enchant slots)."""
+        return any(e.sovereign for e in self.enchants)
+
+    @property
+    def bar(self) -> float:
+        """Width of the reel bar as a share of the track, from the combined control."""
+        return bar_fraction(self.control)
 
 
 @dataclass
@@ -91,10 +116,22 @@ def rods() -> list[Rod]:
     return [Rod(**_stats(r)) for r in _raw("rods.json")["rods"]]
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)
 def enchants(slot: str | None = None) -> list[Enchant]:
+    """Every enchant, or those that fit one slot: primary, secondary, sovereign or affix."""
     items = [Enchant(**_stats(e)) for e in _raw("enchants.json")["enchants"]]
-    return [e for e in items if slot is None or e.slot in (slot, "both")]
+    if slot in ("primary", "secondary"):
+        return [e for e in items if e.slot in (slot, "both")]
+    return [e for e in items if slot is None or e.slot == slot]
+
+
+def main_enchants() -> list[Enchant]:
+    """What the main enchant picker offers: primary enchants, then the Sovereign ones."""
+    return enchants("primary") + enchants("sovereign")
+
+
+def affixes(pillar: str) -> list[Enchant]:
+    return [e for e in enchants("affix") if e.pillar == pillar]
 
 
 def sources() -> dict[str, str]:
@@ -130,25 +167,89 @@ def infuse(value: float, percent: float) -> float:
     return value * (1 + percent / 100)
 
 
-def combine(rod_name: str, enchant: str = "", secondary: str = "", infusion: float = 0) -> Combined:
-    """The rod's stats with its infusion (base stats only, as on the wiki) plus both enchants."""
+def pick(enchant: str = "", secondary: str = "", affix_names=()) -> tuple[list[Enchant], list[str]]:
+    """The enchants a rod really has, from what the profile names, and notes about any that were left out.
+
+    A normal rod: a primary enchant plus a secondary one. A Keeperbound rod: one Sovereign enchant (it takes
+    both slots, so a secondary enchant is switched off) plus up to one affix from each of the three pillars.
+    """
+    main, second = find_enchant(enchant), find_enchant(secondary)
+    notes: list[str] = []
+    if main is not None and main.slot not in ("primary", "both", "sovereign"):
+        notes.append(f"{main.name} can't be a main enchant, so it was left out.")
+        main = None
+    if main is not None and main.sovereign:
+        picked = [main]
+        if second is not None:
+            notes.append(f"{main.name} is a Sovereign enchant: it takes both enchant slots, so {second.name} "
+                         "is switched off (the rod is Keeperbound).")
+        used: set[str] = set()
+        for name in affix_names:
+            a = find_enchant(name)
+            if a is None:
+                continue
+            if a.slot != "affix" or a.pillar in used:
+                notes.append(f"{a.name} doesn't fit a free affix pillar, so it was left out.")
+                continue
+            used.add(a.pillar)
+            picked.append(a)
+        return picked, notes
+    picked = [main] if main is not None else []
+    if second is not None:
+        if second.slot in ("secondary", "both"):
+            picked.append(second)
+        else:
+            notes.append(f"{second.name} can't be a secondary enchant, so it was left out.")
+    if any(find_enchant(n) for n in affix_names):
+        notes.append("Affixes only work next to a Sovereign enchant, so they were left out.")
+    return picked, notes
+
+
+def affix_names(r: dict) -> list[str]:
+    """The affixes a profile's rod settings name, in pillar order."""
+    return [str(r.get(f"affix_{p}", "") or "") for p in PILLARS]
+
+
+def combine_profile(r: dict) -> Combined:
+    """combine() for a profile's "rod" settings."""
+    return combine(r.get("name", ""), r.get("enchant", ""), r.get("secondary_enchant", ""),
+                   r.get("infusion", 0), affix_names(r))
+
+
+def enchant_names(r: dict) -> list[str]:
+    """The names of the enchants a profile's rod really uses, main enchant first."""
+    picked, _ = pick(r.get("enchant", ""), r.get("secondary_enchant", ""), affix_names(r))
+    return [e.name for e in picked]
+
+
+def combine(rod_name: str, enchant: str = "", secondary: str = "", infusion: float = 0,
+            affix_names=()) -> Combined:
+    """The rod's stats with its infusion (base stats only, as on the wiki) plus every enchant it has:
+    primary + secondary, or a Sovereign enchant + its affixes."""
     rod = find_rod(rod_name)
-    picked = [e for e in (find_enchant(enchant), find_enchant(secondary)) if e]
+    picked, pick_notes = pick(enchant, secondary, affix_names)
     pct = max(INFUSION_MIN, min(INFUSION_MAX, int(infusion or 0)))
     out = Combined(rod, picked, infusion=pct)
     for key in STAT_KEYS:
         base = infuse(getattr(rod, key), pct)
         setattr(out, key, base + sum(getattr(e, key) for e in picked))
     for key in ("lure_speed", "luck", "resilience", "progress_speed"):
+        if math.isnan(getattr(out, key)):     # +inf and -inf together: the rod's own stat wins
+            setattr(out, key, infuse(getattr(rod, key), pct))
         if not math.isinf(getattr(out, key)):
             setattr(out, key, round(getattr(out, key), 2))
     out.control = round(out.control, 3)
     out.max_kg = None if rod.max_kg is None else infuse(rod.max_kg, pct)
+    if any("infinite max kg" in e.effect.lower() for e in picked):
+        out.max_kg = None
+    out.notes.extend(pick_notes)
     if pct:
         word = "improved" if pct > 0 else "hindered"
         out.notes.append(f"Mella's infusion {word} {rod.name}'s base stats by {pct:+d}% (enchants are not infused).")
     if rod.slashes:
         out.notes.append(f"{rod.name} slashes or stuns the fish while reeling.")
+    if math.isinf(rod.resilience) and rod.resilience < 0:
+        out.notes.append(f"{rod.name} has -infinite resilience: resilience enchants and bait make no difference.")
     if rod.big_shake_button:
         out.notes.append(f"{rod.name} has a bigger shake button.")
     for e in picked:

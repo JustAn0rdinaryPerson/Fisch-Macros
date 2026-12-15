@@ -172,7 +172,7 @@ Northstar Line|99|125|0.05|25|100000|0|0|0|0
 Nutcracker Caster|60|100|0.1|15|75000|0|1|0|0
 Olympian Godbreaker|98.1|265|0.18|19.81|inf|35|0|0|0
 Omniscient Spinecaster|120|300|0.05|30|inf|50|1|0|0
-Onirifalx|777|277|0.17|0|inf|75|0|0|0
+Onirifalx|777|277|0.17|-inf|inf|70|0|0|0
 Oppressor|300|310|0.1|35|inf|45|1|0|0
 Original No-Life Rod|99|100|0.2|10|inf|0|0|0|0
 Paintbrush|1618|333|0.123|45|123456789|314|0|0|0
@@ -216,6 +216,7 @@ Ruinous Oath|95|300|0.08|25|inf|0|1|0|0
 Sand Castle Caster|70|100|0.05|20|6000|0|0|0|0
 Sanguine Spire|100|100|0.125|25|inf|30|1|0|0
 Santa's Miracle Rod|125|125|0.25|25|inf|0|0|0|0
+Santa's Wishkeeper|125|255|0.2|25|inf|10|0|0|0
 Scalding Hook|82|180|0.12|30|400000|20|0|0|0
 Scarlet Ravager|90|125|0.2|20|125000|20|0|0|0
 Scarlet Spincaster Rod|50|170|-0.2|150|250000|0|0|0|0

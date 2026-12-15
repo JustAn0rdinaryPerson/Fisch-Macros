@@ -203,7 +203,7 @@ class AppContext(QObject):
     def _catch_recorded(self, rec) -> None:
         name, profile = self.controller.stats.profile, self.controller.profile
         r = profile.get("rod", {})
-        enchants = " + ".join(e for e in (r.get("enchant", ""), r.get("secondary_enchant", "")) if e)
+        enchants = " + ".join(rods.enchant_names(r))
         self.history.add_catch(rec, name, r.get("name", ""), enchants, self.controller.engine.demo)
         self.history_changed.emit()
         self.learned_changed.emit()
@@ -264,14 +264,17 @@ class AppContext(QObject):
         elif path.startswith("rod.") and path != "rod.auto_tune":
             if self.store.get("rod.auto_tune"):
                 self.apply_rod_suggestions()
-            if path in ("rod.name", "rod.enchant", "rod.secondary_enchant") and not self.controller.engine.demo:
+            if (path in ("rod.name", "rod.enchant", "rod.secondary_enchant") or path.startswith("rod.affix_")) and not self.controller.engine.demo:
                 self.seed_preset()
         elif path == "rod.auto_tune" and self.store.get(path):
             self.apply_rod_suggestions()
 
+    def rod_settings(self) -> dict:
+        """The active profile's "rod" settings (rod, enchants, affixes, infusion)."""
+        return {s.key: self.get(s.path) for s in schema.group("rod").settings}
+
     def rod_combo(self) -> rods.Combined:
-        return rods.combine(self.get("rod.name"), self.get("rod.enchant"), self.get("rod.secondary_enchant"),
-                            self.get("rod.infusion"))
+        return rods.combine_profile(self.rod_settings())
 
     def apply_rod_suggestions(self) -> None:
         sug = rods.suggest(self.rod_combo())

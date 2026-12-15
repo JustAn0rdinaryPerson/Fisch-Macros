@@ -31,7 +31,24 @@ Rods (`rods.json`):
 | `big_shake_button` | `true` for rods with a larger shake button (Steady Rod) |
 | `wiki` | Link to the rod's wiki page (abilities, how to get it) |
 
-Enchants (`enchants.json`) use the same stat fields plus `category` (regular, exalted, cosmic, quest, twisted, sovereign, sovereign_secondary, limited), `slot` (`primary` for normal enchant relics, `secondary` for cosmic and sovereign secondary enchants), `effect` (a short summary) and `affects_reel` (`true` if it slashes, stuns or freezes the fish). Only flat, always-on bonuses are filled in as numbers; chance or weather based effects stay in the text.
+Enchants (`enchants.json`) use the same stat fields plus `category` (regular, exalted, cosmic, quest, twisted, miscellaneous, sovereign, affix, limited), `slot`, `pillar`, `effect` (a short summary) and `affects_reel` (`true` if it slashes, stuns or freezes the fish). Only flat, always-on bonuses are filled in as numbers; chance or weather based effects stay in the text.
+
+## Enchant setups
+
+A rod is set up one of two ways (official wiki, [Enchanting](https://fischipedia.org/wiki/Enchanting)):
+
+| Setup | Main enchant | Secondary | Affixes |
+| --- | --- | --- | --- |
+| Normal | one `primary` (or `both`) enchant | one `secondary` (or `both`) enchant | none |
+| Keeperbound | one `sovereign` enchant (from a Sovereign Relic) | none: the Sovereign enchant takes both slots | up to three, one per pillar |
+
+The Statue of Sovereignty's affix pillars (Keeper Level 4) each hold one relic, so a Keeperbound rod can carry up to one affix from each `pillar`:
+
+- `twisted`: Twisted or Crested (Twisted or Crested Relic)
+- `quest`: Sanctified, Sifting or Unshakeable (Song of the Deep, Dune or Invincible Relic)
+- `limited`: one event affix, such as Spooky, Festive or Valentine's
+
+The Fishing page shows the secondary picker for a normal rod and the three affix pickers for a Keeperbound one, so every valid setup can be picked and nothing else. If the settings file names an impossible setup, `combine()` leaves out what doesn't fit and says why. The Sovereign Power Level is not modelled: the macro assumes the enchant works at full power.
 
 ## Adding a new rod
 
@@ -47,10 +64,14 @@ When **Tune settings to rod** is on, picking a rod or enchant updates these sett
 | Combined stat | Setting it changes |
 | --- | --- |
 | Lure speed (capped at 99%) | Max wait for bite: 60 s x (1 - lure/100), at least 10 s |
-| Control | Bar width (30% + control): reel dead zone and sensitivity |
+| Control | Bar width (30% + control): reel dead zone and sensitivity, and the reference bar size for calibration |
 | Resilience | Reel sensitivity (calmer fish, gentler steering) |
 | Negative resilience, or a bar under 30% | Switches the reel controller to PD with more prediction |
 | Progress speed | Reel timeout |
 | Bigger shake button | Shorter shake click delay |
 
 These are starting values worked out from the stats. They will be tuned once the fishing loop is tested in game.
+
+## The bar size as a calibration reference
+
+The Fishing page shows the combined reel bar size (30% of the track plus the combined control of the rod, its enchants and its affixes). Calibration gets the same number: when its two bar readers disagree on a frame, it trusts the one that sees a bar of that size, it keeps a bar width at that size even if it was seen less often than usual, and it logs a warning if no learned bar width is near it (usually a sign that the rod or enchants picked don't match the rod in game). Some rods change their bar during the reel (Santa's Wishkeeper squeezes it while you hold, Onirifalx loses control with each perfect catch), so the stats are a reference point, not a rule.

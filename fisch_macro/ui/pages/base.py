@@ -74,6 +74,7 @@ class SettingsBlock(QWidget):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(8)
         self.rows: dict[str, SettingRow] = {}
+        self.off: set[str] = set()      # rows that don't apply right now (e.g. affixes on a normal rod)
         self.headers: list[tuple[list[QWidget], list[str]]] = []   # a group's title widgets and its rows
         for key in group_keys:
             g = schema.group(key)
@@ -106,8 +107,8 @@ class SettingsBlock(QWidget):
     def apply_view(self) -> None:
         """Basic view: only the key settings. Advanced (general.show_advanced): every setting."""
         advanced = bool(self.ctx.get("general.show_advanced"))
-        for row in self.rows.values():
-            row.setVisible(advanced or row.s.basic)
+        for path, row in self.rows.items():
+            row.setVisible((advanced or row.s.basic) and path not in self.off)
         for heads, paths in self.headers:
             shown = any(self.rows[p].s.basic for p in paths) or advanced
             for w in heads:

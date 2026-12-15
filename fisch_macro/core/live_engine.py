@@ -22,7 +22,7 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import catchinfo, reellook, trackview, vision, win32
+from fisch_macro.core import catchinfo, reellook, rods, trackview, vision, win32
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core.capture import Grabber, watch_region
 from fisch_macro.core.engine import FishingEngine
@@ -232,10 +232,12 @@ class LiveEngine(FishingEngine):
     # ------------------------------------------------------------ reel look
     def _start_learner(self) -> None:
         tol, _shake, fish_color = self._colors()
+        bar = rods.combine_profile(self.profile.get("rod", {})).bar
         self.learner = ReelLearner(self.tuner, self._style(), fish_color, tol,
-                                   on_change=lambda info: self.calibration_progress.emit(info))
+                                   on_change=lambda info: self.calibration_progress.emit(info), expected_width=bar)
         look = self.learner.look
         if look is not None:
+            look.expected = bar    # the rod's enchants may have changed since it was learned
             log.info("Using this rod's learned reel look: %s", look.summary())
         elif self.tuner is not None:
             from fisch_macro.core import shots

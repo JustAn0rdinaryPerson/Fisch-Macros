@@ -131,13 +131,14 @@ There are 52 settings in 9 groups (the live list is `fisch_macro/settings/descri
 
 ### Rod and enchants
 
-Added during the build: pick the equipped rod, its enchant and secondary enchant, and the macro tunes the casting, shake and reel settings to the combined stats. Data and rules: [`docs/rods.md`](rods.md).
+Added during the build: pick the equipped rod, its enchant and secondary enchant (or a Sovereign enchant with up to three affixes), and the macro tunes the casting, shake and reel settings to the combined stats. Data and rules: [`docs/rods.md`](rods.md).
 
 | Setting | Default | Options | What it does |
 | --- | --- | --- | --- |
 | Rod | Flimsy Rod | Every rod in `rods.json` | The fishing rod you have equipped in game. |
 | Enchant | None | Every primary enchant | The main enchant on your rod. |
-| Secondary enchant | None | Cosmic and sovereign secondary enchants | A secondary enchant, if the rod has one. |
+| Secondary enchant | None | Cosmic and secondary event or quest enchants | A secondary enchant, if the rod has one. Hidden for a Sovereign enchant, which takes both slots. |
+| Twisted / Quest / Limited pillar affix | None | That pillar's affixes | Only with a Sovereign enchant: up to one affix per pillar. |
 | Tune settings to rod | On | On / Off | Updates casting, shake and reel settings when you change rod or enchant. |
 
 ### Casting

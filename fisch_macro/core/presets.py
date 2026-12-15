@@ -22,6 +22,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from fisch_macro.core import rods
 from fisch_macro.core.tuning import FISH_KINDS, RodState, _is_hex
 from fisch_macro.paths import resource_dir
 
@@ -42,12 +43,13 @@ class Preset:
     rod: str
     enchant: str = ""
     secondary_enchant: str = ""
+    affixes: tuple[str, str, str] = ("", "", "")   # Sovereign affixes: twisted, quest, limited pillar
     state: RodState | None = None     # the checked values, as a RodState with nothing personal in it
     source: str = "file"              # "bundled" or "file"
 
     @property
     def label(self) -> str:
-        parts = [self.rod] + [e for e in (self.enchant, self.secondary_enchant) if e]
+        parts = [self.rod] + [e for e in (self.enchant, self.secondary_enchant, *self.affixes) if e]
         return " + ".join(parts)
 
 
@@ -72,6 +74,7 @@ def export(state: RodState, rod: dict) -> dict:
         "format": FORMAT, "version": VERSION,
         "rod": _text(rod.get("name")), "enchant": _text(rod.get("enchant")),
         "secondary_enchant": _text(rod.get("secondary_enchant")),
+        "affixes": [_text(a) for a in rods.affix_names(rod)],
         "look": look,
         "reel": {k: {"sens_factor": round(t.sens_factor, 4), "pred_offset": round(t.pred_offset, 4),
                      "dead_factor": round(t.dead_factor, 4)} for k, t in state.reel.items()},
@@ -119,7 +122,14 @@ def parse(text: str, source: str = "file") -> Preset:
         raise PresetError("That preset has no usable reel look in it.")
     state.bar_frac = min(max(state.bar_frac, 0.0), 1.0)
     return Preset(rod=rod, enchant=_text(d.get("enchant")), secondary_enchant=_text(d.get("secondary_enchant")),
-                  state=state, source=source)
+                  affixes=_affixes(d.get("affixes")), state=state, source=source)
+
+
+def _affixes(v) -> tuple[str, str, str]:
+    """The preset's three pillar affixes; anything else (old presets have none) reads as none."""
+    items = [_text(a) for a in v[:3]] if isinstance(v, list) else []
+    items += [""] * (3 - len(items))
+    return items[0], items[1], items[2]
 
 
 def load(path: Path, source: str = "file") -> Preset:
@@ -159,7 +169,8 @@ def find(rod: dict, presets: list[Preset] | None = None) -> Preset | None:
     matches = [p for p in (bundled() if presets is None else presets) if _same(p.rod, name)]
     for p in matches:
         if _same(p.enchant, _text(rod.get("enchant"))) and \
-                _same(p.secondary_enchant, _text(rod.get("secondary_enchant"))):
+                _same(p.secondary_enchant, _text(rod.get("secondary_enchant"))) and \
+                all(_same(a, _text(b)) for a, b in zip(p.affixes, rods.affix_names(rod))):
             return p
     return matches[0] if matches else None
 

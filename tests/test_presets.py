@@ -42,7 +42,7 @@ def test_export_round_trips_and_holds_nothing_personal(look, tmp_path):
     text = json.dumps(data)
     for personal in ("Secret Fish", "1765000000", "Main", "profile", "calibrated_at", "path"):
         assert personal not in text
-    assert set(data) == {"format", "version", "rod", "enchant", "secondary_enchant", "look", "reel", "cast",
+    assert set(data) == {"format", "version", "rod", "enchant", "secondary_enchant", "affixes", "look", "reel", "cast",
                          "push", "fall", "bar_frac", "bar_colors", "colors"}
     presets.save(data, tmp_path / "p.json")
     p = presets.load(tmp_path / "p.json")

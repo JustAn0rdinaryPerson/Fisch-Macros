@@ -75,7 +75,7 @@ class Setting:
         if self.type in ("int", "float"):
             text = f"{value:g}" if isinstance(value, float) else str(value)
             return f"{text} {self.unit}".strip()
-        if self.type in ("rod", "enchant", "enchant2", "color", "hotkey", "image", "text"):
+        if self.type in ("rod", "enchant", "enchant2", "affix", "color", "hotkey", "image", "text"):
             return f'"{value}"' if value else '"" (none)'
         if self.type == "events":
             return "[" + ", ".join(f'"{v}"' for v in value) + "]" if value else "[] (none)"
@@ -132,7 +132,7 @@ class Setting:
             # Catalog order, no repeats. Ids this version does not know (a typo, or an event a later
             # version removed) are dropped rather than throwing away the whole list.
             return [i for i in events.ids() if i in picked]
-        if t in ("hotkey", "rod", "enchant", "enchant2"):
+        if t in ("hotkey", "rod", "enchant", "enchant2", "affix"):
             if isinstance(value, str):
                 return value.strip()
             raise ValueError(f"{self.name} must be text in quotes")

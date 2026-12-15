@@ -31,8 +31,11 @@ LEARN_GOOD = 0.9        # a look that reads this share of the frames needs no mo
 
 class ReelLearner:
     def __init__(self, tuner=None, style: str = "", fish_color: str = "#454958", tolerance: int = 25,
-                 on_change: Callable[[dict], None] | None = None):
+                 on_change: Callable[[dict], None] | None = None, expected_width: float | None = None):
         self.tuner = tuner
+        # The bar width the rod's combined stats give (rod + enchants + affixes): a reference point for
+        # the bar sizes calibration learns.
+        self.expected_width = expected_width
         self.style = style
         self.fish_color = fish_color
         self.tolerance = tolerance
@@ -182,7 +185,7 @@ class ReelLearner:
                     f.track, f.bar, f.fish = lab.track, lab.bar, lab.fish
                     f._labeled = True
             old = self.look
-            new = reellook.learn(pool, scale, old=old, screen_h=screen_h)
+            new = reellook.learn(pool, scale, old=old, screen_h=screen_h, expected=self.expected_width)
             if new is None:
                 log.info("Calibration: not enough of the reel seen yet to learn this rod's look")
                 return
@@ -195,6 +198,10 @@ class ReelLearner:
                     return
                 new.reels = old.reels
             new.reels += len({f.reel for f in pool})
+            if new.matches_stats is False:
+                log.warning("Calibration: the reel bar measured %s of the track, but this rod and its enchants "
+                            "should give %.0f%%. Check the rod and enchants picked on the Fishing page.",
+                            ", ".join(f"{w * 100:.0f}%" for w in new.widths), new.expected * 100)
             new.updated_at = time.time()
             self.look = new
             self.reels_learned += 1

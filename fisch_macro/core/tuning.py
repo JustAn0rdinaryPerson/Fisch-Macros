@@ -34,6 +34,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from fisch_macro.core import rods
 from fisch_macro.core.reel import DEFAULT_FALL, DEFAULT_PUSH, PUSH_RANGE, BarModel
 
 log = logging.getLogger("fisch_macro")
@@ -61,6 +62,11 @@ ROLLBACK_MIN_REELS = 6          # ...but only after this many reels since the be
 
 def combo_key(profile: dict) -> str:
     r = profile.get("rod", {})
+    names = rods.enchant_names(r)
+    first = rods.find_enchant(names[0]) if names else None
+    if first is not None and first.sovereign:
+        # A Keeperbound rod: the Sovereign enchant and its affixes (one per pillar).
+        return " | ".join([r.get("name", "") or "?", first.name, "-"] + names[1:])
     parts = [r.get("name", "") or "?", r.get("enchant", "") or "-", r.get("secondary_enchant", "") or "-"]
     return " | ".join(parts)
 

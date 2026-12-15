@@ -143,13 +143,28 @@
         },
         {
           "key": "enchant", "basic": true, "name": "Enchant", "type": "enchant", "default": "",
-          "summary": "The main enchant on your rod, if it has one.",
-          "details": "Enchants add to the rod's stats, for example Controlled gives a bigger reel bar and Hasty makes fish bite sooner. Leave it on None if the rod is not enchanted."
+          "summary": "The main enchant on your rod, or its Sovereign enchant, if it has one.",
+          "details": "Enchants add to the rod's stats, for example Controlled gives a bigger reel bar and Hasty makes fish bite sooner. Sovereign enchants (Steady Crown, Immortal Might, Menacing Spirit and the rest, from a Sovereign Relic at the Statue of Sovereignty) are listed at the end: they take both enchant slots, so picking one switches the secondary enchant off and lets you pick up to three affixes instead. Leave it on None if the rod is not enchanted."
         },
         {
           "key": "secondary_enchant", "basic": true, "name": "Secondary enchant", "type": "enchant2", "default": "",
-          "summary": "A secondary enchant (cosmic, affix or a secondary event enchant like Peppermint), if your rod has one.",
-          "details": "Secondary enchants come from cosmic relics, sovereign affixes and some event relics. Their stat bonuses add on top of the main enchant."
+          "summary": "A secondary enchant (cosmic, or a secondary event or quest enchant like Peppermint or Invincible), if your rod has one.",
+          "details": "Secondary enchants come from Cosmic Relics and some event and quest relics. Their stat bonuses add on top of the main enchant. A rod with a Sovereign enchant can't have one: the Sovereign enchant takes this slot too."
+        },
+        {
+          "key": "affix_twisted", "basic": true, "name": "Twisted pillar affix", "type": "affix", "default": "",
+          "summary": "Only with a Sovereign enchant: the affix from the Twisted pillar (a Twisted or Crested Relic), if any.",
+          "details": "When you enchant with a Sovereign Relic at Keeper Level 4, the Statue of Sovereignty's three affix pillars can each hold one more relic, and each adds an affix on top of the Sovereign enchant. The Twisted pillar gives Twisted (+30% progress speed, -0.1 control) or Crested. Ignored unless the main enchant is a Sovereign enchant."
+        },
+        {
+          "key": "affix_quest", "basic": true, "name": "Quest pillar affix", "type": "affix", "default": "",
+          "summary": "Only with a Sovereign enchant: the affix from the Quest pillar (Song of the Deep, Dune or Invincible Relic), if any.",
+          "details": "The Quest pillar gives Sanctified (+10% progress speed), Sifting or Unshakeable (both infinite max kg). Ignored unless the main enchant is a Sovereign enchant."
+        },
+        {
+          "key": "affix_limited", "basic": true, "name": "Limited pillar affix", "type": "affix", "default": "",
+          "summary": "Only with a Sovereign enchant: the affix from the Limited pillar (an event relic such as Spooky, Festive or Valentine's), if any.",
+          "details": "The Limited pillar takes one event relic and adds its affix, for example Spooky (+0.05 control, a slightly bigger reel bar) or Frightful (+20% progress speed, -10% resilience). Ignored unless the main enchant is a Sovereign enchant."
         },
         {
           "key": "infusion", "basic": true, "name": "Mella infusion", "type": "int", "default": 0, "min": -5, "max": 30, "step": 1, "unit": "%",
@@ -158,7 +173,7 @@
         },
         {
           "key": "auto_tune", "name": "Tune settings to rod", "type": "bool", "default": true,
-          "summary": "Updates the casting, shake and reel settings when you change rod or enchant.",
+          "summary": "Updates the casting, shake and reel settings when you change rod, enchant or affix.",
           "details": "The macro works out good starting values from the combined stats, for example a shorter bite wait for fast-lure rods, a wider dead zone for rods with a big reel bar, and a calmer reel for high-resilience rods. You can still change any value afterwards. Turn this off to keep your own values when you switch rods."
         }
       ]

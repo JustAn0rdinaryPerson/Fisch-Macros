@@ -344,18 +344,49 @@ overlay = "F3"
 # Default "Flimsy Rod".
 name = "Flimsy Rod"
 
-# Enchant: The main enchant on your rod, if it has one. Enchants add to the
-# rod's stats, for example Controlled gives a bigger reel bar and Hasty makes
-# fish bite sooner. Leave it on None if the rod is not enchanted.
+# Enchant: The main enchant on your rod, or its Sovereign enchant, if it has
+# one. Enchants add to the rod's stats, for example Controlled gives a bigger
+# reel bar and Hasty makes fish bite sooner. Sovereign enchants (Steady Crown,
+# Immortal Might, Menacing Spirit and the rest, from a Sovereign Relic at the
+# Statue of Sovereignty) are listed at the end: they take both enchant slots,
+# so picking one switches the secondary enchant off and lets you pick up to
+# three affixes instead. Leave it on None if the rod is not enchanted.
 # Default "" (none).
 enchant = ""
 
-# Secondary enchant: A secondary enchant (cosmic, affix or a secondary event
-# enchant like Peppermint), if your rod has one. Secondary enchants come from
-# cosmic relics, sovereign affixes and some event relics. Their stat bonuses
-# add on top of the main enchant.
+# Secondary enchant: A secondary enchant (cosmic, or a secondary event or
+# quest enchant like Peppermint or Invincible), if your rod has one. Secondary
+# enchants come from Cosmic Relics and some event and quest relics. Their stat
+# bonuses add on top of the main enchant. A rod with a Sovereign enchant can't
+# have one: the Sovereign enchant takes this slot too.
 # Default "" (none).
 secondary_enchant = ""
+
+# Twisted pillar affix: Only with a Sovereign enchant: the affix from the
+# Twisted pillar (a Twisted or Crested Relic), if any. When you enchant with a
+# Sovereign Relic at Keeper Level 4, the Statue of Sovereignty's three affix
+# pillars can each hold one more relic, and each adds an affix on top of the
+# Sovereign enchant. The Twisted pillar gives Twisted (+30% progress speed,
+# -0.1 control) or Crested. Ignored unless the main enchant is a Sovereign
+# enchant.
+# Default "" (none).
+affix_twisted = ""
+
+# Quest pillar affix: Only with a Sovereign enchant: the affix from the Quest
+# pillar (Song of the Deep, Dune or Invincible Relic), if any. The Quest
+# pillar gives Sanctified (+10% progress speed), Sifting or Unshakeable (both
+# infinite max kg). Ignored unless the main enchant is a Sovereign enchant.
+# Default "" (none).
+affix_quest = ""
+
+# Limited pillar affix: Only with a Sovereign enchant: the affix from the
+# Limited pillar (an event relic such as Spooky, Festive or Valentine's), if
+# any. The Limited pillar takes one event relic and adds its affix, for
+# example Spooky (+0.05 control, a slightly bigger reel bar) or Frightful
+# (+20% progress speed, -10% resilience). Ignored unless the main enchant is a
+# Sovereign enchant.
+# Default "" (none).
+affix_limited = ""
 
 # Mella infusion: The percentage Mella added to this rod at the Infusion Altar
 # (the essence and fish offering). 0 if you never infused it. Mella, the
@@ -369,9 +400,9 @@ secondary_enchant = ""
 infusion = 0
 
 # Tune settings to rod: Updates the casting, shake and reel settings when you
-# change rod or enchant. The macro works out good starting values from the
-# combined stats, for example a shorter bite wait for fast-lure rods, a wider
-# dead zone for rods with a big reel bar, and a calmer reel for high-
+# change rod, enchant or affix. The macro works out good starting values from
+# the combined stats, for example a shorter bite wait for fast-lure rods, a
+# wider dead zone for rods with a big reel bar, and a calmer reel for high-
 # resilience rods. You can still change any value afterwards. Turn this off to
 # keep your own values when you switch rods.
 # Default true. true or false.
