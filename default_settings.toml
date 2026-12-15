@@ -83,6 +83,14 @@ log_level = "info"
 # Default true. true or false.
 check_for_updates = true
 
+# Show advanced settings: Shows every setting. Off shows only the few that
+# most people need. Most settings tune themselves (calibration and self-
+# tuning) or have good defaults, so they are hidden until you turn this on.
+# Hidden settings still work with their current values. The Advanced switch at
+# the top of each settings page does the same thing.
+# Default false. true or false.
+show_advanced = false
+
 [appearance]
 # LOOK AND FEEL: Fine-tune the liquid glass, the accent color and the
 # background picture of the theme you picked.

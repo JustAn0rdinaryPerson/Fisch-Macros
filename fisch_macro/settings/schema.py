@@ -40,6 +40,7 @@ class Setting:
     step: float | None = None
     unit: str = ""
     options: tuple[tuple[str, str], ...] = ()
+    basic: bool = False      # shown in the Basic view; the rest only with Show advanced settings
 
     @property
     def path(self) -> str:
@@ -155,6 +156,7 @@ def groups() -> tuple[Group, ...]:
                 default=s["default"], summary=s["summary"], details=s["details"],
                 scope=g["scope"], min=s.get("min"), max=s.get("max"), step=s.get("step"),
                 unit=s.get("unit", ""), options=tuple(tuple(o) for o in s.get("options", [])),
+                basic=s.get("basic") is True,
             )
             for s in g["settings"]
         )

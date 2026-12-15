@@ -87,6 +87,7 @@ class DetectionPage(Page):
         row.addLayout(side, 2)
         self.content.addLayout(row)
         self.block = SettingsBlock(ctx, ["detection"], show_titles=False)
+        self.add_view_toggle()
         self.content.addWidget(self.block)
         self.content.addStretch(1)
         region_row = self.block.rows["detection.region"]
