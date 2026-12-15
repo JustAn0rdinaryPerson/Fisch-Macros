@@ -302,6 +302,7 @@ class FishingPage(Page):
         self.content.addWidget(SettingsBlock(ctx, ["casting", "shake", "reel"]))
         self.content.addWidget(LearningPanel(ctx))
         self.content.addWidget(SettingsBlock(ctx, ["learning"]))
+        self.add_view_toggle()
         self.content.addStretch(1)
         refresh = self._refresh_banner
         ctx.learned_changed.connect(refresh)
