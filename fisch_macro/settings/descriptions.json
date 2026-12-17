@@ -473,7 +473,7 @@
           "key": "discord", "name": "Discord alert", "type": "choice", "default": "off",
           "options": [["off", "Off"], ["goals", "When a goal is reached"], ["any", "Whenever the macro stops"]],
           "summary": "Sends a short message to your own Discord channel when the macro stops.",
-          "details": "Set up the webhook in the Discord alert card on this page: in Discord, open the channel's settings > Integrations > Webhooks, make one and copy its URL. The message says why the macro stopped, how many fish it caught and for how long. The webhook address is kept only on this PC (encrypted with your Windows account), never in settings.toml or a shared profile, and it is only ever sent to Discord over a checked HTTPS connection."
+          "details": "Set up Discord on the Discord & alerts page (a webhook, or your own bot). The message says why the macro stopped, how many fish it caught and for how long. The webhook address is kept only on this PC (encrypted with your Windows account), never in settings.toml or a shared profile, and it is only ever sent to Discord over a checked HTTPS connection."
         }
       ]
     },
@@ -506,7 +506,7 @@
       "title": "Event alerts",
       "scope": "global",
       "page": "alerts",
-      "intro": "Sends a message to your own Discord channel when an event you care about starts in your server, by reading the banner that pops up at the top middle of the game screen. Alerts go only to Discord (set up your webhook in the Discord alert card on this page). It runs separately from fishing and never delays a cast or a reel.",
+      "intro": "Sends a message to your own Discord channel when an event you care about starts in your server, by reading the banner that pops up at the top middle of the game screen. Alerts go only to Discord (set up a webhook or your bot at the top of this page). It runs separately from fishing and never delays a cast or a reel.",
       "settings": [
         {
           "key": "enabled", "basic": true, "name": "Watch for server events", "type": "bool", "default": false,
@@ -582,7 +582,7 @@
         {
           "key": "status", "name": "Macro status", "type": "bool", "default": true,
           "summary": "Posts in #macro-status when the macro starts, pauses, resumes and stops.",
-          "details": "Also posts the stop alert from Discord alert (Safety page) here when the bot or a webhook for #macro-status is set up, instead of to the Alerts page webhook."
+          "details": "Also where the stop alert from Discord alert (Safety page) goes: the bot's #macro-status, or the webhook you saved for it, or the Everything webhook."
         },
         {
           "key": "goals", "name": "Goals and streaks", "type": "bool", "default": true,

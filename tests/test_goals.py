@@ -104,13 +104,20 @@ def test_session_end_sends_alert_only_when_asked(home, qapp):
     assert ctx.get("goals.stop_on_fish") == "Megalodon, Kraken"
 
 
-def test_safety_page_has_goals_and_discord_card(home, qapp):
+def test_safety_page_points_to_discord_and_everything_webhook_is_the_main_one(home, qapp):
+    from fisch_macro import notify
     from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.pages.discord import discord_page
     from fisch_macro.ui.pages.info import safety_page
-    page = safety_page(AppContext())
-    page.discord.edit.setText("not a webhook")
-    page.discord._save()
-    assert "isn't a Discord webhook" in page.discord.status.text()
-    page.discord.edit.setText(HOOK)
-    page.discord._save()
-    assert "••••••" in page.discord.status.text() and page.discord.edit.text() == ""
+    ctx = AppContext()
+    safety_page(ctx)
+    page = discord_page(ctx)
+    assert page.hook_kinds.currentData() == notify.EVERYTHING
+    page.hook_edit.setText("not a webhook")
+    page.hook_save.click()
+    assert "isn't a Discord webhook" in page.hook_status.text()
+    page.hook_edit.setText(HOOK)
+    page.hook_save.click()
+    assert "••••••" in page.hook_list.text() and page.hook_edit.text() == ""
+    assert notify.load_webhook() == HOOK                     # the same webhook the stop and goal alerts use
+    ctx.discord.hub.shutdown()

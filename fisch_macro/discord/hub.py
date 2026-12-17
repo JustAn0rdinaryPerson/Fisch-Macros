@@ -5,8 +5,7 @@ Two ways to set it up (see docs/discord-bot.md):
 - Your own bot: makes the channels for you and also answers questions (/stats, /worth...).
 
 Messages wait in a small queue and go out one by one on a background thread, so fishing never waits
-on the internet. The main webhook from the Alerts page still gets event alerts and stop alerts when
-nothing more specific is set, exactly as before, so this object stands in for the webhook sender.
+on the internet. This object stands in for the plain webhook sender everywhere.
 """
 from __future__ import annotations
 
@@ -25,7 +24,7 @@ log = logging.getLogger("fisch_macro")
 WEBHOOK_CHANNELS = ("alerts", "status")   # what the plain webhook sent before there was a bot
 CHANNEL_GAP_S = 1.2                        # Discord allows 5 messages per 5 s in one channel
 QUEUE_MAX = 300
-EVERYTHING = "all"       # the webhook key used for every kind of post without its own
+EVERYTHING = notify.EVERYTHING   # the main webhook, used for every kind of post without its own
 
 
 class DiscordHub:
@@ -253,7 +252,7 @@ class DiscordHub:
         if str(i.get("guild_id", "")) != str(self.config.get("guild_id", "")):
             text = "I only answer in the server I was set up in."
         elif self.owner_only and user != str(self.config.get("owner_id", "")):
-            text = "Only the server owner can ask me about the macro (Discord page > Who can ask)."
+            text = "Only the server owner can ask me about the macro (Discord & alerts page > Who can ask)."
         else:
             data = i.get("data") or {}
             opts = {o.get("name"): o.get("value") for o in (data.get("options") or []) if isinstance(o, dict)}

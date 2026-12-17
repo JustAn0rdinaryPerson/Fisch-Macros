@@ -1,11 +1,13 @@
-"""Discord page: post to your server with webhooks (easy) or your own bot (full), and pick what gets posted."""
+"""Discord & alerts page: post to your server with webhooks (easy) or your own bot (full), event alerts, and what
+gets posted."""
 from __future__ import annotations
 
 import threading
+import time
 
 from PySide6.QtCore import QObject, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLineEdit, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLineEdit, QListWidget, QPushButton, QVBoxLayout, QWidget
 
 from fisch_macro import notify
 from fisch_macro.discord import layout
@@ -38,7 +40,7 @@ def discord_page(ctx) -> SettingsPage:
         "yourself always has it.\n"
         "2. Pick below what goes in that channel, paste the link and press Save.\n"
         "3. Repeat for other channels if you want posts split up. Anything without its own webhook goes to the "
-        "\"Everything\" one. Event and stop alerts still use the Alerts page webhook if nothing here covers them.",
+        "\"Everything\" one.",
         "Faint", wrap=True))
     kinds = QComboBox()
     kinds.addItem("Everything (one channel for all posts)", EVERYTHING)
@@ -136,9 +138,36 @@ def discord_page(ctx) -> SettingsPage:
     row4.addWidget(remove)
     card.body.addLayout(row4)
 
-    page = SettingsPage(ctx, "Discord", "Post everything the macro tracks to your Discord server: the easy way "
-                                        "with webhooks, or the full way with your own bot that also answers "
-                                        "questions.", ["discord"], top=_stack(easy, card))
+    # ---------------------------------------------------------------- event alerts
+    alerts = ctx.alerts
+    ev = Card("Recent event alerts")
+    ev.body.addWidget(label("Server events spotted since the app opened, newest first. Turn on Watch for server "
+                            "events below and pick the events you want.", "Faint", wrap=True))
+    rowa = QHBoxLayout()
+    alert_status = label("", "Muted")
+    alert_test = QPushButton("Send a test alert")
+    alert_test.setObjectName("Outline")
+    alert_test.clicked.connect(alerts.test)
+    rowa.addWidget(alert_status, 1)
+    rowa.addWidget(alert_test)
+    ev.body.addLayout(rowa)
+    sent = label("", "Faint", wrap=True)
+    ev.body.addWidget(sent)
+    listing = QListWidget()
+    listing.setMinimumHeight(120)
+    for item in alerts.recent:
+        listing.addItem(_alert_line(item))
+    ev.body.addWidget(listing)
+
+    page = SettingsPage(ctx, "Discord & alerts", "Post event alerts and everything the macro tracks to your "
+                                                 "Discord server: the easy way with webhooks, or the full way "
+                                                 "with your own bot that also answers questions.",
+                        ["alerts", "discord"], top=_stack(easy, card, ev))
+    connect_alive(alerts.status_changed, page,
+                  lambda text: alert_status.setText(f"Event watcher: {text}" if text else ""))
+    alert_status.setText(f"Event watcher: {alerts.status}" if alerts.status else "")
+    connect_alive(alerts.alerted, page, lambda item: listing.insertItem(0, _alert_line(item)))
+    connect_alive(alerts.discord_result, page, lambda ok, msg: sent.setText("Sent to Discord." if ok else msg))
 
     def run(job: str, fn) -> None:
         def work():
@@ -265,7 +294,13 @@ def discord_page(ctx) -> SettingsPage:
     page.setup_button, page.servers = setup, servers
     page.hook_kinds, page.hook_edit, page.hook_save, page.hook_status = kinds, hook_edit, hook_save, hook_status
     page.hook_list = hook_list
+    page.recent_list, page.sent_label, page.alert_status_label = listing, sent, alert_status
     return page
+
+
+def _alert_line(item) -> str:
+    when, found = item
+    return f"{time.strftime('%H:%M:%S', time.localtime(when))}   {found.name}   ·   {found.text}"
 
 
 def _try(fn, relay: _Relay) -> None:

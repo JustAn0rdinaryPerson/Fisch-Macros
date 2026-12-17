@@ -18,7 +18,7 @@ from fisch_macro.discord.api import GATEWAY, USER_AGENT
 
 log = logging.getLogger("fisch_macro")
 
-FATAL = {4004: "Discord says the bot token is wrong or was reset. Paste the new token on the Discord page.",
+FATAL = {4004: "Discord says the bot token is wrong or was reset. Paste the new token on the Discord & alerts page.",
          4010: "Discord refused the connection (invalid shard).", 4011: "Discord refused the connection (sharding).",
          4012: "Discord refused the connection (API version).", 4013: "Discord refused the connection (intents).",
          4014: "Discord refused the connection (intents not allowed)."}

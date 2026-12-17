@@ -211,9 +211,13 @@ def edit(url: str, message_id: str, text: str) -> None:
 
 
 # ------------------------------------------------------------------ one webhook per channel
+EVERYTHING = "all"       # the main webhook: every kind of post that has no webhook of its own
+
+
 class Webhooks:
-    """Extra webhooks, one per kind of post (catches, fish worth, ...), for people without a bot. Kept like
-    the main webhook: on this PC only (discord_webhooks.json), encrypted with your Windows account."""
+    """Webhooks for people without a bot: one for everything (EVERYTHING, which is the main webhook above)
+    and extra ones per kind of post (catches, fish worth, ...). The extra ones are kept like the main one:
+    on this PC only (discord_webhooks.json), encrypted with your Windows account."""
 
     def __init__(self, path=None):
         self.path = path or (paths.data_dir() / "discord_webhooks.json")
@@ -234,8 +238,11 @@ class Webhooks:
                     url = _unprotect(blob["data"], bool(blob.get("dpapi"))).decode()
                 except (KeyError, ValueError, TypeError, NotifyError):
                     continue
-                if valid(url):
+                if valid(url) and key != EVERYTHING:
                     out[key] = url
+            main = load_webhook()
+            if main:
+                out = {EVERYTHING: main, **out}
             self._cache = out
         return dict(self._cache)
 
@@ -244,6 +251,10 @@ class Webhooks:
 
     def set(self, key: str, url: str) -> None:
         url = url.strip()
+        if key == EVERYTHING:
+            save_webhook(url) if url else forget_webhook()
+            self._cache = None
+            return
         if url and not valid(url):
             raise NotifyError("That isn't a Discord webhook address. It starts with https://discord.com/api/webhooks/.")
         d = self._read()

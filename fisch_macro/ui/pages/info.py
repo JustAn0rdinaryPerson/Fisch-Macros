@@ -210,9 +210,9 @@ def general_page(ctx) -> SettingsPage:
 def safety_page(ctx) -> SettingsPage:
     page = SettingsPage(ctx, "Safety", "Every setting has a short description. Press the i button for tips.",
                         ["safety", "goals"])
-    from fisch_macro.ui.discord_card import DiscordCard
-    page.discord = DiscordCard(ctx)
-    page.content.insertWidget(page.content.count() - 1, page.discord)
+    page.content.insertWidget(page.content.count() - 1, label(
+        "The stop and goal alerts are posted to Discord: set that up on the Discord & alerts page.", "Faint",
+        wrap=True))
     return page
 
 

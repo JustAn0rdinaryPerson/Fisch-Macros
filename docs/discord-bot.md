@@ -21,15 +21,15 @@ with webhooks and the token encrypted by your Windows account). None of it is in
 1. In Discord, make the channel(s) you want. One channel for everything is fine, or one per kind of post.
 2. Open a channel's settings (the gear next to its name) > **Integrations** > **Webhooks** > **New Webhook**,
    then **Copy Webhook URL**. You can rename the webhook (for example "Fischy Macro") and give it a picture.
-3. In Fischy Macro open the **Discord** page. Under **Easy way**, pick what goes in that channel
+3. In Fischy Macro open the **Discord & alerts** page. Under **Easy way**, pick what goes in that channel
    (**Everything**, or one kind like #catches or #fish-worth), paste the link and press **Save**, then
    **Send a test**.
 4. Repeat for other channels if you want posts split up. Anything without its own webhook goes to the
    **Everything** one.
 
 Treat a webhook link like a password: anyone who has it can post in that channel. If one leaks, delete the
-webhook in Discord and make a new one. Event and stop alerts still go to the webhook on the **Alerts** page if
-nothing on the Discord page covers them.
+webhook in Discord and make a new one. The **Everything** webhook is the same one older versions called the
+Discord alert webhook, so if you saved one before, it's already there.
 
 ## Full way: your own bot
 
@@ -56,7 +56,7 @@ The bot runs inside the app, so there's nothing to host, but it's only online wh
 3. *Recommended*, so nobody else can add your bot to their server: open **Installation**, set **Install Link**
    to **None** and press **Save Changes**. Then go back to **Bot**, turn off **Public Bot** and press **Save
    Changes**. (Discord won't let you turn off Public Bot while an install link is set.)
-4. In Fischy Macro open the **Discord** page, paste the token under **Full way** and press **Save**. Your
+4. In Fischy Macro open the **Discord & alerts** page, paste the token under **Full way** and press **Save**. Your
    browser opens the invite page.
 5. On the invite page pick your server and press **Authorize**. The bot only asks for three permissions:
    View Channels, Send Messages and Manage Channels (to make its channels). If your server isn't in the list,
@@ -81,7 +81,7 @@ any time: it only adds what's missing and never changes or deletes anything else
 | --- | --- |
 | #ask-the-bot | Where you ask the bot things (commands below) |
 | #macro-status | Started, paused, resumed, stopped and why |
-| #event-alerts | Server events spotted on screen (turn them on and pick events on the **Alerts** page) |
+| #event-alerts | Server events spotted on screen (turn on **Watch for server events** and pick events on the **Discord & alerts** page) |
 | #catches | Every fish landed: name, weight, rarity and what it sells for |
 | #rare-catches | Legendary and rarer fish, mutated fish, and catches worth more than **Rare catch value** |
 | #lost-fish | Fish that got away and shakes that timed out, with the reason |
@@ -93,7 +93,7 @@ any time: it only adds what's missing and never changes or deletes anything else
 | #app-updates | New versions of Fischy Macro |
 
 With webhooks you pick the channel for each; the bot makes these for you. Turn any of them off under
-**What gets posted** on the Discord page. Demo (test mode) sessions are left out
+**What gets posted** on the Discord & alerts page. Demo (test mode) sessions are left out
 unless you turn on **Include demo sessions**.
 
 ## Asking the bot (bot only)
@@ -138,5 +138,5 @@ To refresh the prices after a game update, edit `tools/wiki-data/fish.psv` and `
   formatting).
 - Webhooks only let the app post; they can't read anything in your server. **Remove** next to a webhook
   deletes it from your PC; delete it in Discord too if you're done with it.
-- **Remove bot from this app** on the Discord page deletes the token and setup from your PC. To shut the bot
+- **Remove bot from this app** on the Discord & alerts page deletes the token and setup from your PC. To shut the bot
   down for good, also delete the application in the Developer Portal, or press Reset Token there.
