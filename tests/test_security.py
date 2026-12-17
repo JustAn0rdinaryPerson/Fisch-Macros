@@ -61,10 +61,12 @@ def test_workflow_actions_are_pinned_to_commits():
         assert re.search(r"@[0-9a-f]{40}$", ref), f"{ref} is not pinned to a commit"
 
 
-def test_only_the_updater_and_discord_alerts_use_the_network():
+def test_only_the_updater_and_discord_use_the_network():
     banned = ("import socket", "urllib", "requests", "http.client", "QNetwork", "websocket")
+    allowed = (ROOT / "fisch_macro" / "updater.py", ROOT / "fisch_macro" / "notify.py",
+               ROOT / "fisch_macro" / "discord" / "api.py", ROOT / "fisch_macro" / "discord" / "gateway.py")
     for path in (ROOT / "fisch_macro").rglob("*.py"):
-        if path in (ROOT / "fisch_macro" / "updater.py", ROOT / "fisch_macro" / "notify.py"):
+        if path in allowed:
             continue
         text = path.read_text(encoding="utf-8")
         for word in banned:
@@ -127,3 +129,29 @@ def test_discord_alerts_only_know_discord_https_addresses():
         assert url.startswith("https://discord.com/api/webhooks/"), url
     assert "verify_mode = ssl.CERT_NONE" not in text and "_create_unverified_context" not in text
     assert "HTTPHandler()" not in text and "FileHandler" not in text
+
+
+def test_discord_bot_only_knows_discord_addresses():
+    import re
+    for name in ("api.py", "gateway.py"):
+        text = (ROOT / "fisch_macro" / "discord" / name).read_text(encoding="utf-8")
+        for url in re.findall(r"[a-z]+://[^\s\"'<,)]+", text):
+            assert url.startswith(("https://discord.com/api/", "wss://gateway.discord.gg",
+                                   "https://discord.com/oauth2/authorize", "https://discord.com/api/v10/")), url
+        assert "verify_mode = ssl.CERT_NONE" not in text and "_create_unverified_context" not in text
+        assert "check_hostname = False" not in text
+
+
+def test_discord_token_never_goes_to_settings_or_log(home, caplog):
+    import logging
+    from fisch_macro.discord.api import Config
+    token = "MTIzNDU2Nzg5MDEyMzQ1Njc4.GAbcde.ThisIsNotARealTokenJustAShapeForTests12345"
+    caplog.set_level(logging.DEBUG, logger="fisch_macro")
+    cfg = Config()
+    cfg.set_token(token)
+    assert Config().token() == token
+    raw = (home / "discord_bot.json").read_text(encoding="utf-8")
+    assert token not in raw and token.split(".")[2] not in raw
+    for f in home.rglob("*.toml"):
+        assert token not in f.read_text(encoding="utf-8")
+    assert token not in caplog.text

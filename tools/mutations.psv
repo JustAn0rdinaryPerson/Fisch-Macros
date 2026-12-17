@@ -1,0 +1,404 @@
+# name | kind (m = mutation, a = attribute) | value multiplier
+# From the Mutations page of the official Fisch Wiki (https://fischipedia.org/wiki/Mutations).
+# Left out: ones whose value is random or zero (Sizes, Glitched, Surreal, Unsellable, Pancake, Putrid).
+Aether|m|15
+Miraculous|m|12.25
+Ascended|m|12
+Northstarry|m|12
+Darkheart|m|11.8
+Fury|m|11.7
+Seamphonic|m|11.5
+Oppressed|m|11.2
+Purgatorial|m|11.2
+Hades' Curse|m|11.1
+Golden Part|m|11
+Rhythmic|m|11
+Hadal|m|11
+Ocean's Apex|m|11
+Energy|m|10.85
+Singularity|m|10.618
+Omniscient|m|10.6
+Abaia's Spite|m|10.5
+Departed|m|10.5
+Ocean's Ruin|m|10.2
+Olympian|m|10
+Northstar|m|10
+Flora|m|10
+Infernal|m|10
+Myriapodic|m|10
+Photical|m|10
+Plagued|m|10
+Snowy|m|10
+Super-Tanned|m|10
+Tryhard|m|10
+Gravitas|m|9.81
+Requies|m|9.8
+Wired|m|9.77
+Astraeus|m|9.6
+Fabulous|m|9.6
+Poseidon's Blessing|m|9.55
+Jack-o'|m|9.5
+Permafrost|m|9.5
+Sanctified|m|9.5
+Verdant|m|9.5
+Withered|m|9.5
+Darkness|m|9.4
+Royal|m|9.4
+Reality-Torn|m|9.35
+Zeus's Storm|m|9.3
+Nebula|m|9.2
+Embraced|m|9.1
+Contraband|m|9.088
+Dutchman's Curse|m|9
+Empyrean|m|9
+Frostbitten|m|9
+Luminous|m|9
+Monstrous|m|9
+Nocturnal|m|9
+Scalded|m|9
+Split|m|9
+Thalassic|m|9
+Titanium|m|9
+Umbra|m|9
+Despotism|m|8.9
+Nightmare|m|8.8
+Stitched|m|8.8
+Synth|m|8.8
+Mossy|m|8.7
+Puritas|m|8.7
+Igneous|m|8.65
+Breezed|m|8.6
+Ignited|m|8.6
+Stormy|m|8.6
+Terra|m|8.6
+Cosmos|m|8.55
+Noctic|m|8.5
+Oblivion|m|8.5
+Soultorn|m|8.5
+Blessed|m|8.5
+Distraught|m|8.5
+Evil|m|8.5
+Jack's Curse|m|8.5
+Santa|m|8.5
+Serene|m|8.5
+Sovereign|m|8.5
+Tidal Surge|m|8.5
+Floral|m|8.4
+Obsidian|m|8.3
+Melody|m|8.18
+Popsicle|m|8.16
+Bouka|m|8.01
+Idol|m|8.01
+Supersonic|m|8.01
+Counterfeit|m|8
+Birthday|m|8
+Birthday Candle|m|8
+Sour|m|8
+Alien|m|8
+Atomic|m|8
+Chlorowoken|m|8
+Crimsonwrath|m|8
+Doomsekkar|m|8
+Fragmented|m|8
+Frostnova|m|8
+Galaxy|m|8
+Glacial|m|8
+Gleebous|m|8
+Glowy|m|8
+Heartburst|m|8
+Jingle Bell|m|8
+Lovely|m|8
+Madness|m|8
+Mastered|m|8
+Mayhem|m|8
+Otherworldly|m|8
+Paradise|m|8
+Petrified|m|8
+Prism|m|8
+Radiant|m|8
+Spectral|m|8
+Spicy|m|8
+Vitalic|m|8
+Wonderstruck|m|8
+Candied|m|7.8
+Tentacle Surge|m|7.8
+Jackpot|m|7.77
+Wicked|m|7.7
+Forest Spirit|m|7.5
+Gusty|m|7.5
+Mourned|m|7.5
+Soultouched|m|7.5
+Liberty|m|7.42026
+Feeding Frenzy|m|7.4
+Necrotic|m|7.4
+Patriotic|m|7.4
+Acidic|m|7.3
+Light|m|7.2
+Magical|m|7.2
+Crystalline|m|7.1
+Bathyal|m|7
+Bellona's Fury|m|7
+Bliss|m|7
+Cragged|m|7
+Diurnal|m|7
+Eldritch|m|7
+Fluttering|m|7
+Holiday|m|7
+Lustrous|m|7
+Mango|m|7
+Refracted|m|7
+Sacratus|m|7
+Shrouded|m|7
+Starshell|m|7
+Suppression|m|7
+Sweet|m|7
+Tidal|m|7
+Tropical|m|7
+Unstable|m|7
+Veilfallen|m|7
+Experimental|m|7
+Sunlit|m|6.8
+Fruit-Crowned|m|6.7
+Siren's Spite|m|6.66
+Tormented|m|6.66
+Banana|m|6.5
+Blueberry|m|6.5
+Lavender|m|6.5
+Lemon|m|6.5
+Lime|m|6.5
+Strawberry|m|6.5
+Aurora|m|6.5
+Cursed Touch|m|6.5
+Flowed|m|6.5
+Luminescent|m|6.5
+Prismatic|m|6.5
+Prismize|m|6.5
+Refined|m|6.5
+Relic|m|6.5
+Tainted|m|6.5
+Venomous|m|6.5
+Oscar|m|6.4
+Subspace|m|6.4
+Sunken|m|6.3
+Chaotic|m|6.2
+Summer|m|6.2
+Lucky Gold|m|6.14
+Holly|m|6
+Beached|m|6
+Bioluminescent|m|6
+Bloom|m|6
+Boglin|m|6
+Chilled|m|6
+Doomed|m|6
+Dune|m|6
+Eerie|m|6
+Fallen|m|6
+Fortune|m|6
+Frightful|m|6
+Frostbite|m|6
+Gravy|m|6
+Grim|m|6
+Guiltbound|m|6
+Haunted|m|6
+Heavenly|m|6
+Nova|m|6
+Nuclear|m|6
+Rainbow|m|6
+Sand Castled|m|6
+Snowman|m|6
+Spooky|m|6
+Squalled|m|6
+Toxic|m|6
+Vile|m|6
+Anomalous|m|5.55
+King's Blessing|m|5.5
+Abyssal|m|5.5
+Mythical|m|5.5
+Ribboned|m|5.5
+Wisp|m|5.5
+Solar|m|5.3
+Clockwork|m|5.25
+Glyphed|m|5.2
+Nice|m|5.2
+Spirit|m|5.2
+Colossal Ink|m|5
+Corvid|m|5
+Galactic|m|5
+Nullified|m|5
+Cookie|m|5
+Icicled|m|5
+Lobster|m|5
+Ashen Fortune|m|5
+Barnacle|m|5
+Baubled|m|5
+Carrot|m|5
+Creamsicle|m|5
+Electric Shock|m|5
+Emberflame|m|5
+Frosty the|m|5
+Gemstone|m|5
+Gingerbread|m|5
+Greedy|m|5
+Idol's Spirit|m|5
+Levitas|m|5
+Merry|m|5
+Nico's Nyantics|m|5
+Nutty|m|5
+Olympian Infliction|m|5
+Paranormal|m|5
+Peppermint|m|5
+Rainbow Cluster|m|5
+Sandstormy|m|5
+Sanguine|m|5
+Skeletal|m|5
+Terro|m|5
+Thankful|m|5
+Electrified|m|4.9
+Blossomed|m|4.6
+Blarney|m|4.5
+Clover|m|4.5
+Lost|m|4.5
+Rose|m|4.5
+Blackwater|m|4.5
+Bunny|m|4.5
+Phantom|m|4.5
+Wrath|m|4.5
+Harmonized|m|4.2
+Doomsday|m|4
+Easter|m|4
+Firework|m|4
+Amped|m|4
+Atlantean|m|4
+Blue Moon|m|4
+Boreal|m|4
+Bubblegum|m|4
+Celestial|m|4
+Cracked|m|4
+Crimson|m|4
+Cursed|m|4
+Entrenched|m|4
+Fungal|m|4
+Hades' Infliction|m|4
+Lovestruck|m|4
+Lumpy|m|4
+Marrow|m|4
+Moon-Kissed|m|4
+Pumpkin|m|4
+Revitalized|m|4
+Rewind|m|4
+Rockstar|m|4
+Stardust|m|4
+Tiki|m|4
+Zeus's Infliction|m|3.8
+Aureolin|m|3.5
+Beach Ball|m|3.5
+Brined|m|3.5
+Crystalized|m|3.5
+Dreaming|m|3.5
+Lucid|m|3.5
+Poseidon's Infliction|m|3.5
+Solarblaze|m|3.5
+Vined|m|3.5
+Fossilized|m|3.3
+Mesmerized|m|3.2
+Minty|m|3.2
+Apollo's Infliction|m|3.2
+Awesome|m|3
+Brother|m|3
+Ghastly|m|3
+Pirouette|m|3
+Astral|m|3
+Aurulent|m|3
+Bellona's Infliction|m|3
+Blighted|m|3
+Brown Wood|m|3
+Ember|m|3
+Floatie|m|3
+Green Leaf|m|3
+Hexed|m|3
+Mother Nature|m|3
+Quiet|m|3
+Scavenged|m|3
+Scorched|m|3
+Sinister|m|2.9
+Kaito's Blessing|m|2.8
+New Years|m|2.6
+Honey|m|2.6
+Batty|m|2.5
+Gifted|m|2.5
+Webbed|m|2.5
+Chocolate|m|2.5
+Alpha|a|2.5
+Aureate|m|2.5
+Botanic|m|2.5
+Lunar|m|2.5
+Marshmallow|m|2.5
+Midas|m|2.5
+Naughty|m|2.5
+Purified|m|2.5
+Skrunkly|m|2.5
+Splashed|m|2.5
+Sludged|m|2.5
+Festive|m|2.4
+Sleet|m|2.4
+Oak|m|2.3
+Jolly|m|2.2
+Electric|m|2.1
+Beachy|m|2
+Honked|m|2
+Smurf|m|2
+Aurelian|m|2
+Candy|m|2
+Forgotten|m|2
+Golden|m|2
+Lightning|m|2
+Mace|m|2
+Shady|m|2
+Shiny|a|1.85
+Sparkling|a|1.85
+Coral|m|1.8
+Silver|m|1.8
+Studded|m|1.8
+Glossy|m|1.6
+Cement|m|1.5
+Albino|m|1.5
+Aurous|m|1.5
+Darkened|m|1.5
+Frozen|m|1.5
+Mosaic|m|1.5
+Tanned|m|1.5
+Negative|m|1.3
+Translucent|m|1.3
+Fixer|m|1.25
+Mission Specialist|m|1.25
+Paleontologist|m|1.25
+Amber|m|1.2
+Sandy|m|1.2
+Stone|m|1.1
+Corn|m|1.02
+Lightened|m|1.01
+Fabricated|m|1
+Neon|m|1
+Blue|m|1
+Female|m|1
+Green|m|1
+Pink|m|1
+Red|m|1
+Upside-Down|m|1
+Yellow|m|1
+Seasonal|m|1
+Poisoned|m|0.9
+Rotting|m|0.88
+Rusty|m|0.7
+67|m|0.67
+Possessed|a|0.666
+Rooted|m|0.66
+Soulless|m|0.66
+Charred|m|0.5
+Unlucky|m|0.5
+Decayed|m|0.45
+Noxious|m|0.3
+Dirty|m|0.3
+Husk|m|0.14
+Exploded|m|0.1
+Part|m|0.01

@@ -1,0 +1,225 @@
+"""Runs your Discord bot inside the app: sends to the right channel, answers commands.
+
+Messages wait in a small queue and go out one by one on a background thread, so fishing never waits
+on the internet. Without a bot set up, event alerts and stop alerts still go to your webhook exactly
+as before (notify.py), so this object stands in for the webhook sender everywhere.
+"""
+from __future__ import annotations
+
+import logging
+import queue
+import threading
+import time
+
+from fisch_macro import notify
+from fisch_macro.discord import answers, layout
+from fisch_macro.discord.api import Config, DiscordError, Rest
+from fisch_macro.discord.gateway import Gateway
+
+log = logging.getLogger("fisch_macro")
+
+WEBHOOK_CHANNELS = ("alerts", "status")   # what the plain webhook sent before there was a bot
+CHANNEL_GAP_S = 1.2                        # Discord allows 5 messages per 5 s in one channel
+QUEUE_MAX = 300
+
+
+class DiscordHub:
+    def __init__(self, config: Config | None = None, webhook=None, source: answers.Source | None = None,
+                 rest_factory=Rest, gateway_factory=Gateway):
+        self.config = config or Config()
+        self.webhook = webhook or notify.Notifier()
+        self.source = source or answers.Source()
+        self.rest_factory = rest_factory
+        self.gateway_factory = gateway_factory
+        self.enabled: dict[str, bool] = {}
+        self.owner_only = True
+        self.status_text, self.status_ok = "Not set up yet.", False
+        self.on_status = []                 # callables (text, ok), called from any thread
+        self._q: queue.Queue = queue.Queue(maxsize=QUEUE_MAX)
+        self._boards: dict[str, str] = {}   # channel key -> newest text waiting to be shown
+        self._board_lock = threading.Lock()
+        self._last_sent: dict[str, float] = {}
+        self._gateway = None
+        self._dropped = 0
+        self._worker = threading.Thread(target=self._work, name="discord-send", daemon=True)
+        self._worker.start()
+
+    # ------------------------------------------------------------ the webhook sender's interface
+    def loader(self):
+        """Truthy when messages can go somewhere (bot set up, or a webhook saved)."""
+        return self.config.ready or self.webhook.loader()
+
+    def post(self, text: str, on_result=None, wait: bool = False, channel: str = "alerts") -> bool:
+        """Sends to the bot's channel for `channel`, or else to the webhook for alerts and status."""
+        if self.bot_on(channel):
+            try:
+                self._q.put_nowait(("send", channel, text, on_result))
+                return True
+            except queue.Full:
+                self._dropped += 1
+                return False
+        if channel in WEBHOOK_CHANNELS and not self.config.ready:
+            return self.webhook.post(text, on_result, wait=wait)
+        return False
+
+    def bot_on(self, channel: str) -> bool:
+        return bool(self.config.ready and self.enabled.get(channel, True) and self.config.channel(channel))
+
+    def board(self, channel: str, text: str) -> None:
+        """Keeps one message in the channel up to date (the #fish-worth total). Only the newest text is sent."""
+        if not self.bot_on(channel):
+            return
+        with self._board_lock:
+            first = channel not in self._boards
+            self._boards[channel] = text
+        if first:
+            try:
+                self._q.put_nowait(("board", channel, None, None))
+            except queue.Full:
+                pass
+
+    def new_board(self, channel: str) -> None:
+        """The next board update starts a fresh message (a new run)."""
+        msgs = dict(self.config.get("boards") or {})
+        if msgs.pop(channel, None) is not None:
+            self.config.set(boards=msgs)
+
+    # ------------------------------------------------------------ sending
+    def _work(self) -> None:
+        while True:
+            kind, channel, text, on_result = self._q.get()
+            if kind == "stop":
+                self._q.task_done()
+                return
+            gap = CHANNEL_GAP_S - (time.monotonic() - self._last_sent.get(channel, 0.0))
+            if gap > 0:
+                time.sleep(gap)
+            ok, msg = True, "Sent."
+            try:
+                rest = self.rest_factory(self.config.token())
+                cid = self.config.channel(channel)
+                if kind == "send":
+                    rest.send(cid, text)
+                else:
+                    with self._board_lock:
+                        text = self._boards.pop(channel, None)
+                    if text is not None:
+                        self._show_board(rest, channel, cid, text)
+            except DiscordError as exc:
+                ok, msg = False, str(exc)
+                log.warning("Discord bot couldn't post in #%s: %s", _name(channel), exc)
+                if exc.status == 401:
+                    self._set_status(str(exc), False)
+            except Exception as exc:  # noqa: BLE001 - never let one message stop the sender
+                ok, msg = False, "Something went wrong sending to Discord."
+                log.warning("Discord bot send failed: %s", type(exc).__name__)
+            self._last_sent[channel] = time.monotonic()
+            if self._dropped:
+                log.warning("Discord bot skipped %d messages: too many at once", self._dropped)
+                self._dropped = 0
+            if on_result:
+                try:
+                    on_result(ok, msg)
+                except RuntimeError:        # its window was closed meanwhile
+                    pass
+            self._q.task_done()
+
+    def _show_board(self, rest, channel: str, cid: str, text: str) -> None:
+        msgs = dict(self.config.get("boards") or {})
+        mid = msgs.get(channel)
+        if mid:
+            try:
+                rest.edit(cid, mid, text)
+                return
+            except DiscordError as exc:
+                if exc.status != 404:
+                    raise
+        msgs[channel] = rest.send(cid, text)
+        self.config.set(boards=msgs)
+
+    # ------------------------------------------------------------ the live connection
+    def start(self) -> None:
+        """Connects the bot (to receive commands) when it is set up."""
+        self.stop_gateway()
+        if not self.config.ready:
+            self._set_status("Not set up yet." if not self.config.token() else
+                             "Token saved. Invite the bot, then press Set up my server.", False)
+            return
+        self._set_status("Connecting…", False)
+        self._gateway = self.gateway_factory(self.config.token(), self.handle_interaction, self._set_status)
+        self._gateway.start()
+
+    def stop_gateway(self) -> None:
+        if self._gateway is not None:
+            self._gateway.stop()
+            self._gateway = None
+
+    def shutdown(self) -> None:
+        self.stop_gateway()
+        try:
+            self._q.put_nowait(("stop", "", None, None))
+        except queue.Full:
+            pass
+
+    def _set_status(self, text: str, ok: bool) -> None:
+        self.status_text, self.status_ok = text, ok
+        for cb in list(self.on_status):
+            try:
+                cb(text, ok)
+            except RuntimeError:
+                pass
+
+    # ------------------------------------------------------------ setup
+    def save_token(self, token: str) -> str:
+        """Saves the token and checks it with Discord. Returns the invite link."""
+        self.stop_gateway()
+        self.config.set_token(token)
+        rest = self.rest_factory(self.config.token())
+        me = rest.call("GET", "/users/@me") or {}
+        app_id = str(me.get("id") or self.config.get("app_id") or "")
+        self.config.set(app_id=app_id, bot_name=str(me.get("username", ""))[:40])
+        from fisch_macro.discord.api import invite_url
+        return invite_url(app_id)
+
+    def guilds(self) -> list[dict]:
+        return layout.bot_guilds(self.rest_factory(self.config.token()))
+
+    def set_up(self, guild_id: str) -> dict:
+        """Makes the channels and commands in the chosen server, then connects."""
+        rest = self.rest_factory(self.config.token())
+        result = layout.set_up(rest, guild_id, str(self.config.get("app_id", "")))
+        self.config.set(guild_id=result["guild_id"], guild_name=result["guild_name"],
+                        owner_id=result["owner_id"], channels=result["channels"], boards={})
+        rest.send(result["channels"]["ask"], "Hi! I'm your Fischy Macro bot. Ask me things here with /stats, "
+                                            "/worth, /fish, /price or /ask. Type /help to see everything.")
+        self.start()
+        return result
+
+    def forget(self) -> None:
+        self.stop_gateway()
+        self.config.forget()
+        self._set_status("Not set up yet.", False)
+
+    # ------------------------------------------------------------ commands
+    def handle_interaction(self, i: dict) -> None:
+        if i.get("type") != 2:
+            return
+        rest = self.rest_factory(self.config.token())
+        user = str(((i.get("member") or {}).get("user") or i.get("user") or {}).get("id", ""))
+        if str(i.get("guild_id", "")) != str(self.config.get("guild_id", "")):
+            text = "I only answer in the server I was set up in."
+        elif self.owner_only and user != str(self.config.get("owner_id", "")):
+            text = "Only the server owner can ask me about the macro (Discord page > Who can ask)."
+        else:
+            data = i.get("data") or {}
+            opts = {o.get("name"): o.get("value") for o in (data.get("options") or []) if isinstance(o, dict)}
+            try:
+                text = answers.answer(self.source, str(data.get("name", "")), opts)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Discord command /%s failed: %s", data.get("name"), exc)
+                text = "Sorry, something went wrong working that out."
+        rest.reply(str(i.get("id", "")), str(i.get("token", "")), text)
+
+
+def _name(key: str) -> str:
+    return next((c.name for c in layout.CHANNELS if c.key == key), key)

@@ -7,6 +7,9 @@ tomlkit==0.15.3
 # Checks the signature on app updates (Ed25519), see fisch_macro/updater.py.
 cryptography==51.0.1
 mss==10.2.0
+# The Discord bot's live connection (receives your slash commands), see fisch_macro/discord/gateway.py.
+# Pure Python, no other packages.
+websockets==15.0.1
 opencv-python-headless==5.1.0.95
 numpy==2.2.6; python_version < "3.12"
 numpy==2.5.5; python_version >= "3.12"

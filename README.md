@@ -48,6 +48,7 @@ Developers: `pip install --require-hashes -r requirements-dev.lock`, then `pytho
 - **Knows catch from loss**: the "You just caught a ..." message settles every reel, so an instant catch (no reel, or one that ends in a blink) counts as a catch and the macro stays in step. If a cast is pressed while the game is still busy and no power bar shows, it casts again. See [`docs/self-tuning.md`](docs/self-tuning.md).
 - **Fish by rod**: after each catch the fish's name and weight are read from the catch message with the text reader built into Windows (on your PC, nothing sent anywhere), and History shows every fish each rod has caught.
 - **Event alerts**: turn on Alerts and pick events (hunts like Megalodon or Kraken, Strange Whirlpools, Meteors, admin events and more, 71 in all from the official Fisch Wiki). The app reads the banner at the top middle of the game with the Windows text reader, on your PC, and sends a message to your own Discord channel (alerts go only to Discord; paste your webhook in the Discord alert card on the Alerts page). It runs on its own low-priority helper and never reads while the macro casts or reels, so fishing timing comes first.
+- **Your own Discord bot**: sets up a server you own with a channel for everything the macro tracks (status, event alerts, every catch, rare catches, lost fish, a live **total fish worth** for the run, hourly reports, session summaries, streaks, logs and updates) and answers questions like `/worth`, `/price Megalodon 60000 Shiny` or `/ask how much have I made today?`. Fish values use the official Fisch Wiki's prices and mutation multipliers. It runs inside the app, nothing to host, and your server and bot token stay on your PC. Setup steps: [`docs/discord-bot.md`](docs/discord-bot.md).
 - Dashboard with catches, success rate, catches per hour, average reel time, streaks, a catches-over-time chart, a success/fail donut, recent catches and a live log.
 - Failsafes: stop after a time or catch limit, after repeated failures, or when nothing is detected; random breaks.
 - Global hotkeys (Start/Stop F6, Pause F7, Emergency stop F8, Cycle window mode F9, Freeze screen F10) that work while Roblox is focused.
@@ -89,10 +90,12 @@ Detection is written for 1920x1080 and scales to any screen. Pick your resolutio
 ```
 fisch_macro/
   app.py              start-up
-  updater.py          update check, signature check, download and install (the only network code)
+  updater.py          update check, signature check, download and install
+  notify.py           Discord webhook alerts
+  discord/            your own Discord bot: server setup, posting, commands (api.py and gateway.py are its only network code)
   core/               real engine (live_engine.py), vision, reel controller, Windows input, demo engine, session + failsafes, stats, history, hotkeys, rod data logic
   settings/           descriptions.json, settings store (tomlkit), default file generator
-  data/               rods.json, enchants.json
+  data/               rods.json, enchants.json, fish.json and mutations.json (fish prices), events.json
   modules/            plug-in point for auto appraise, auto sell, Discord alerts
   ui/                 themes, painted backgrounds, liquid glass, widgets, pages, compact view, region picker, wizard
 installer/            Inno Setup script for FischyMacro-Setup.exe
@@ -104,7 +107,7 @@ Both engines subclass `FishingEngine` in `core/engine.py`. The real one (`core/l
 
 ## Privacy
 
-No telemetry and no accounts. The only network use is the update check, which asks GitHub for this repo's newest release and sends nothing about you (just a `FischyMacro-Updater/<version>` user agent). It can be turned off. The repo contains no personal data, file paths, screenshots of anyone's game, or webhook URLs.
+No telemetry and no accounts. The app only goes online for the update check, which asks GitHub for this repo's newest release and sends nothing about you (just a `FischyMacro-Updater/<version>` user agent) and can be turned off, and for Discord, only if you set it up yourself: your webhook or your own bot, talking only to Discord's own addresses (see [`docs/discord-bot.md`](docs/discord-bot.md#security)). The repo contains no personal data, file paths, screenshots of anyone's game, Discord servers, bot tokens or webhook URLs.
 
 ## Security
 

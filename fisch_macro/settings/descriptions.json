@@ -543,6 +543,75 @@
       ]
     },
     {
+      "key": "discord",
+      "title": "What the bot posts",
+      "scope": "global",
+      "page": "discord",
+      "intro": "Pick which channels the bot posts in. Each one only works after Set up my server above has made the channels.",
+      "settings": [
+        {
+          "key": "catches", "basic": true, "name": "Every catch", "type": "bool", "default": true,
+          "summary": "Posts each fish the macro lands in #catches, with its weight and what it sells for.",
+          "details": "The fish's name and weight are read from the catch message (Read fish names, on the Fishing page). The value uses the official Fisch Wiki's fish prices and its rule: price per kg times the weight, times any mutation in the name, rounded up. Turn it off if the channel moves too fast for you; #rare-catches and the totals still work."
+        },
+        {
+          "key": "rare_value", "name": "Rare catch value", "type": "int", "default": 10000, "min": 0, "max": 10000000, "step": 1000, "unit": "C$",
+          "summary": "Also posts a catch in #rare-catches when it sells for at least this much.",
+          "details": "Legendary and rarer fish (Mythical, Exotic, Secret, Limited, Apex and so on) and mutated fish always go to #rare-catches whatever this is. 0 turns the value check off, so only rarity and mutations count."
+        },
+        {
+          "key": "lost", "name": "Lost fish", "type": "bool", "default": true,
+          "summary": "Posts in #lost-fish when a fish gets away or a shake times out, with the reason.",
+          "details": "Handy for spotting a problem from your phone: lots of shake timeouts usually means the shake circles aren't being found, lots of escapes means the reel needs calibrating."
+        },
+        {
+          "key": "worth", "basic": true, "name": "Fish worth total", "type": "bool", "default": true,
+          "summary": "Keeps one message in #fish-worth showing what everything caught this run is worth.",
+          "details": "The message is edited as you catch fish (at most every 15 seconds), so the channel doesn't fill up. Each new run starts a new message. Catches whose name or weight couldn't be read aren't counted, and the message says how many."
+        },
+        {
+          "key": "hourly", "name": "Hourly report", "type": "bool", "default": true,
+          "summary": "Every hour while fishing, posts the catches, value and catch rate of the last hour in #hourly-report.",
+          "details": "Only while the macro runs. Paused time doesn't count toward the hour."
+        },
+        {
+          "key": "summary", "name": "Session summary", "type": "bool", "default": true,
+          "summary": "Posts a full report in #session-summary when a fishing session ends.",
+          "details": "Shows how long it ran, why it stopped, catches and losses, catch rate, best streak, total value and the most valuable fish."
+        },
+        {
+          "key": "status", "name": "Macro status", "type": "bool", "default": true,
+          "summary": "Posts in #macro-status when the macro starts, pauses, resumes and stops.",
+          "details": "Also posts the stop alert from Discord alert (Safety page) here when the bot is set up, instead of to the webhook."
+        },
+        {
+          "key": "goals", "name": "Goals and streaks", "type": "bool", "default": true,
+          "summary": "Posts in #goals-and-streaks when a session goal is reached or you beat your best streak.",
+          "details": "A new best streak is posted every 5 catches in a row past your previous best for the session, so it doesn't post on every catch."
+        },
+        {
+          "key": "logs", "name": "Warnings and errors", "type": "bool", "default": true,
+          "summary": "Sends the log's warnings and errors to #logs, a few at a time.",
+          "details": "Lines are collected and sent together at most every 30 seconds. Only warnings and errors are sent, never the normal catch-by-catch lines, and never anything about the bot's token."
+        },
+        {
+          "key": "updates", "name": "App updates", "type": "bool", "default": true,
+          "summary": "Posts in #app-updates when a new version of Fischy Macro is ready or was installed.",
+          "details": "Only one message per new version."
+        },
+        {
+          "key": "owner_only", "basic": true, "name": "Only the server owner can ask", "type": "bool", "default": true,
+          "summary": "The bot only answers commands from the server's owner.",
+          "details": "Your stats are yours: with this on, anyone else in the server who types a command gets a polite no. Turn it off to let everyone in your server ask the bot."
+        },
+        {
+          "key": "include_demo", "basic": true, "name": "Include demo sessions", "type": "bool", "default": false,
+          "summary": "Also posts catches and reports from Demo (test mode) sessions.",
+          "details": "Off by default so made-up demo catches never mix with your real ones. Turn it on to try the bot without Roblox."
+        }
+      ]
+    },
+    {
       "key": "hotkeys",
       "title": "Hotkeys",
       "scope": "global",

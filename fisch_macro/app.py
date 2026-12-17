@@ -32,6 +32,7 @@ def main(argv: list[str] | None = None) -> int:
     window = MainWindow(ctx)
     window.start()
     ctx.updater.start()
+    ctx.discord.start()
     ctx.startup_messages()
     if window.first_run:
         FirstRunWizard(ctx, window).exec()

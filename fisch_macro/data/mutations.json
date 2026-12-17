@@ -1,0 +1,2012 @@
+{
+ "_source": "Official Fisch Wiki (fischipedia.org), Mutations page. CC BY-SA.",
+ "_retrieved": "2026-12-17",
+ "_notes": "A fish has at most one mutation; attributes (Shiny, Sparkling, Alpha...) stack on top. The sell value is multiplied by each.",
+ "mutations": [
+  {
+   "name": "Aether",
+   "kind": "mutation",
+   "multiplier": 15
+  },
+  {
+   "name": "Miraculous",
+   "kind": "mutation",
+   "multiplier": 12.25
+  },
+  {
+   "name": "Ascended",
+   "kind": "mutation",
+   "multiplier": 12
+  },
+  {
+   "name": "Northstarry",
+   "kind": "mutation",
+   "multiplier": 12
+  },
+  {
+   "name": "Darkheart",
+   "kind": "mutation",
+   "multiplier": 11.8
+  },
+  {
+   "name": "Fury",
+   "kind": "mutation",
+   "multiplier": 11.7
+  },
+  {
+   "name": "Seamphonic",
+   "kind": "mutation",
+   "multiplier": 11.5
+  },
+  {
+   "name": "Oppressed",
+   "kind": "mutation",
+   "multiplier": 11.2
+  },
+  {
+   "name": "Purgatorial",
+   "kind": "mutation",
+   "multiplier": 11.2
+  },
+  {
+   "name": "Hades' Curse",
+   "kind": "mutation",
+   "multiplier": 11.1
+  },
+  {
+   "name": "Golden Part",
+   "kind": "mutation",
+   "multiplier": 11
+  },
+  {
+   "name": "Rhythmic",
+   "kind": "mutation",
+   "multiplier": 11
+  },
+  {
+   "name": "Hadal",
+   "kind": "mutation",
+   "multiplier": 11
+  },
+  {
+   "name": "Ocean's Apex",
+   "kind": "mutation",
+   "multiplier": 11
+  },
+  {
+   "name": "Energy",
+   "kind": "mutation",
+   "multiplier": 10.85
+  },
+  {
+   "name": "Singularity",
+   "kind": "mutation",
+   "multiplier": 10.618
+  },
+  {
+   "name": "Omniscient",
+   "kind": "mutation",
+   "multiplier": 10.6
+  },
+  {
+   "name": "Abaia's Spite",
+   "kind": "mutation",
+   "multiplier": 10.5
+  },
+  {
+   "name": "Departed",
+   "kind": "mutation",
+   "multiplier": 10.5
+  },
+  {
+   "name": "Ocean's Ruin",
+   "kind": "mutation",
+   "multiplier": 10.2
+  },
+  {
+   "name": "Olympian",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Northstar",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Flora",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Infernal",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Myriapodic",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Photical",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Plagued",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Snowy",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Super-Tanned",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Tryhard",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Gravitas",
+   "kind": "mutation",
+   "multiplier": 9.81
+  },
+  {
+   "name": "Requies",
+   "kind": "mutation",
+   "multiplier": 9.8
+  },
+  {
+   "name": "Wired",
+   "kind": "mutation",
+   "multiplier": 9.77
+  },
+  {
+   "name": "Astraeus",
+   "kind": "mutation",
+   "multiplier": 9.6
+  },
+  {
+   "name": "Fabulous",
+   "kind": "mutation",
+   "multiplier": 9.6
+  },
+  {
+   "name": "Poseidon's Blessing",
+   "kind": "mutation",
+   "multiplier": 9.55
+  },
+  {
+   "name": "Jack-o'",
+   "kind": "mutation",
+   "multiplier": 9.5
+  },
+  {
+   "name": "Permafrost",
+   "kind": "mutation",
+   "multiplier": 9.5
+  },
+  {
+   "name": "Sanctified",
+   "kind": "mutation",
+   "multiplier": 9.5
+  },
+  {
+   "name": "Verdant",
+   "kind": "mutation",
+   "multiplier": 9.5
+  },
+  {
+   "name": "Withered",
+   "kind": "mutation",
+   "multiplier": 9.5
+  },
+  {
+   "name": "Darkness",
+   "kind": "mutation",
+   "multiplier": 9.4
+  },
+  {
+   "name": "Royal",
+   "kind": "mutation",
+   "multiplier": 9.4
+  },
+  {
+   "name": "Reality-Torn",
+   "kind": "mutation",
+   "multiplier": 9.35
+  },
+  {
+   "name": "Zeus's Storm",
+   "kind": "mutation",
+   "multiplier": 9.3
+  },
+  {
+   "name": "Nebula",
+   "kind": "mutation",
+   "multiplier": 9.2
+  },
+  {
+   "name": "Embraced",
+   "kind": "mutation",
+   "multiplier": 9.1
+  },
+  {
+   "name": "Contraband",
+   "kind": "mutation",
+   "multiplier": 9.088
+  },
+  {
+   "name": "Dutchman's Curse",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Empyrean",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Frostbitten",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Luminous",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Monstrous",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Nocturnal",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Scalded",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Split",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Thalassic",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Titanium",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Umbra",
+   "kind": "mutation",
+   "multiplier": 9
+  },
+  {
+   "name": "Despotism",
+   "kind": "mutation",
+   "multiplier": 8.9
+  },
+  {
+   "name": "Nightmare",
+   "kind": "mutation",
+   "multiplier": 8.8
+  },
+  {
+   "name": "Stitched",
+   "kind": "mutation",
+   "multiplier": 8.8
+  },
+  {
+   "name": "Synth",
+   "kind": "mutation",
+   "multiplier": 8.8
+  },
+  {
+   "name": "Mossy",
+   "kind": "mutation",
+   "multiplier": 8.7
+  },
+  {
+   "name": "Puritas",
+   "kind": "mutation",
+   "multiplier": 8.7
+  },
+  {
+   "name": "Igneous",
+   "kind": "mutation",
+   "multiplier": 8.65
+  },
+  {
+   "name": "Breezed",
+   "kind": "mutation",
+   "multiplier": 8.6
+  },
+  {
+   "name": "Ignited",
+   "kind": "mutation",
+   "multiplier": 8.6
+  },
+  {
+   "name": "Stormy",
+   "kind": "mutation",
+   "multiplier": 8.6
+  },
+  {
+   "name": "Terra",
+   "kind": "mutation",
+   "multiplier": 8.6
+  },
+  {
+   "name": "Cosmos",
+   "kind": "mutation",
+   "multiplier": 8.55
+  },
+  {
+   "name": "Noctic",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Oblivion",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Soultorn",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Blessed",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Distraught",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Evil",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Jack's Curse",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Santa",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Serene",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Sovereign",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Tidal Surge",
+   "kind": "mutation",
+   "multiplier": 8.5
+  },
+  {
+   "name": "Floral",
+   "kind": "mutation",
+   "multiplier": 8.4
+  },
+  {
+   "name": "Obsidian",
+   "kind": "mutation",
+   "multiplier": 8.3
+  },
+  {
+   "name": "Melody",
+   "kind": "mutation",
+   "multiplier": 8.18
+  },
+  {
+   "name": "Popsicle",
+   "kind": "mutation",
+   "multiplier": 8.16
+  },
+  {
+   "name": "Bouka",
+   "kind": "mutation",
+   "multiplier": 8.01
+  },
+  {
+   "name": "Idol",
+   "kind": "mutation",
+   "multiplier": 8.01
+  },
+  {
+   "name": "Supersonic",
+   "kind": "mutation",
+   "multiplier": 8.01
+  },
+  {
+   "name": "Counterfeit",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Birthday",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Birthday Candle",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Sour",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Alien",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Atomic",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Chlorowoken",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Crimsonwrath",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Doomsekkar",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Fragmented",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Frostnova",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Galaxy",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Glacial",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Gleebous",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Glowy",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Heartburst",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Jingle Bell",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Lovely",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Madness",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Mastered",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Mayhem",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Otherworldly",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Paradise",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Petrified",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Prism",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Radiant",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Spectral",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Spicy",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Vitalic",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Wonderstruck",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
+   "name": "Candied",
+   "kind": "mutation",
+   "multiplier": 7.8
+  },
+  {
+   "name": "Tentacle Surge",
+   "kind": "mutation",
+   "multiplier": 7.8
+  },
+  {
+   "name": "Jackpot",
+   "kind": "mutation",
+   "multiplier": 7.77
+  },
+  {
+   "name": "Wicked",
+   "kind": "mutation",
+   "multiplier": 7.7
+  },
+  {
+   "name": "Forest Spirit",
+   "kind": "mutation",
+   "multiplier": 7.5
+  },
+  {
+   "name": "Gusty",
+   "kind": "mutation",
+   "multiplier": 7.5
+  },
+  {
+   "name": "Mourned",
+   "kind": "mutation",
+   "multiplier": 7.5
+  },
+  {
+   "name": "Soultouched",
+   "kind": "mutation",
+   "multiplier": 7.5
+  },
+  {
+   "name": "Liberty",
+   "kind": "mutation",
+   "multiplier": 7.42026
+  },
+  {
+   "name": "Feeding Frenzy",
+   "kind": "mutation",
+   "multiplier": 7.4
+  },
+  {
+   "name": "Necrotic",
+   "kind": "mutation",
+   "multiplier": 7.4
+  },
+  {
+   "name": "Patriotic",
+   "kind": "mutation",
+   "multiplier": 7.4
+  },
+  {
+   "name": "Acidic",
+   "kind": "mutation",
+   "multiplier": 7.3
+  },
+  {
+   "name": "Light",
+   "kind": "mutation",
+   "multiplier": 7.2
+  },
+  {
+   "name": "Magical",
+   "kind": "mutation",
+   "multiplier": 7.2
+  },
+  {
+   "name": "Crystalline",
+   "kind": "mutation",
+   "multiplier": 7.1
+  },
+  {
+   "name": "Bathyal",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Bellona's Fury",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Bliss",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Cragged",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Diurnal",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Eldritch",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Fluttering",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Holiday",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Lustrous",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Mango",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Refracted",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Sacratus",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Shrouded",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Starshell",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Suppression",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Sweet",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Tidal",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Tropical",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Unstable",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Veilfallen",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Experimental",
+   "kind": "mutation",
+   "multiplier": 7
+  },
+  {
+   "name": "Sunlit",
+   "kind": "mutation",
+   "multiplier": 6.8
+  },
+  {
+   "name": "Fruit-Crowned",
+   "kind": "mutation",
+   "multiplier": 6.7
+  },
+  {
+   "name": "Siren's Spite",
+   "kind": "mutation",
+   "multiplier": 6.66
+  },
+  {
+   "name": "Tormented",
+   "kind": "mutation",
+   "multiplier": 6.66
+  },
+  {
+   "name": "Banana",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Blueberry",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Lavender",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Lemon",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Lime",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Strawberry",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Aurora",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Cursed Touch",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Flowed",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Luminescent",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Prismatic",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Prismize",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Refined",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Relic",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Tainted",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Venomous",
+   "kind": "mutation",
+   "multiplier": 6.5
+  },
+  {
+   "name": "Oscar",
+   "kind": "mutation",
+   "multiplier": 6.4
+  },
+  {
+   "name": "Subspace",
+   "kind": "mutation",
+   "multiplier": 6.4
+  },
+  {
+   "name": "Sunken",
+   "kind": "mutation",
+   "multiplier": 6.3
+  },
+  {
+   "name": "Chaotic",
+   "kind": "mutation",
+   "multiplier": 6.2
+  },
+  {
+   "name": "Summer",
+   "kind": "mutation",
+   "multiplier": 6.2
+  },
+  {
+   "name": "Lucky Gold",
+   "kind": "mutation",
+   "multiplier": 6.14
+  },
+  {
+   "name": "Holly",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Beached",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Bioluminescent",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Bloom",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Boglin",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Chilled",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Doomed",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Dune",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Eerie",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Fallen",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Fortune",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Frightful",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Frostbite",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Gravy",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Grim",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Guiltbound",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Haunted",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Heavenly",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Nova",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Nuclear",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Rainbow",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Sand Castled",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Snowman",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Spooky",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Squalled",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Toxic",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Vile",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Anomalous",
+   "kind": "mutation",
+   "multiplier": 5.55
+  },
+  {
+   "name": "King's Blessing",
+   "kind": "mutation",
+   "multiplier": 5.5
+  },
+  {
+   "name": "Abyssal",
+   "kind": "mutation",
+   "multiplier": 5.5
+  },
+  {
+   "name": "Mythical",
+   "kind": "mutation",
+   "multiplier": 5.5
+  },
+  {
+   "name": "Ribboned",
+   "kind": "mutation",
+   "multiplier": 5.5
+  },
+  {
+   "name": "Wisp",
+   "kind": "mutation",
+   "multiplier": 5.5
+  },
+  {
+   "name": "Solar",
+   "kind": "mutation",
+   "multiplier": 5.3
+  },
+  {
+   "name": "Clockwork",
+   "kind": "mutation",
+   "multiplier": 5.25
+  },
+  {
+   "name": "Glyphed",
+   "kind": "mutation",
+   "multiplier": 5.2
+  },
+  {
+   "name": "Nice",
+   "kind": "mutation",
+   "multiplier": 5.2
+  },
+  {
+   "name": "Spirit",
+   "kind": "mutation",
+   "multiplier": 5.2
+  },
+  {
+   "name": "Colossal Ink",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Corvid",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Galactic",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Nullified",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Cookie",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Icicled",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Lobster",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Ashen Fortune",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Barnacle",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Baubled",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Carrot",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Creamsicle",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Electric Shock",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Emberflame",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Frosty the",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Gemstone",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Gingerbread",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Greedy",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Idol's Spirit",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Levitas",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Merry",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Nico's Nyantics",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Nutty",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Olympian Infliction",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Paranormal",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Peppermint",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Rainbow Cluster",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Sandstormy",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Sanguine",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Skeletal",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Terro",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Thankful",
+   "kind": "mutation",
+   "multiplier": 5
+  },
+  {
+   "name": "Electrified",
+   "kind": "mutation",
+   "multiplier": 4.9
+  },
+  {
+   "name": "Blossomed",
+   "kind": "mutation",
+   "multiplier": 4.6
+  },
+  {
+   "name": "Blarney",
+   "kind": "mutation",
+   "multiplier": 4.5
+  },
+  {
+   "name": "Clover",
+   "kind": "mutation",
+   "multiplier": 4.5
+  },
+  {
+   "name": "Lost",
+   "kind": "mutation",
+   "multiplier": 4.5
+  },
+  {
+   "name": "Rose",
+   "kind": "mutation",
+   "multiplier": 4.5
+  },
+  {
+   "name": "Blackwater",
+   "kind": "mutation",
+   "multiplier": 4.5
+  },
+  {
+   "name": "Bunny",
+   "kind": "mutation",
+   "multiplier": 4.5
+  },
+  {
+   "name": "Phantom",
+   "kind": "mutation",
+   "multiplier": 4.5
+  },
+  {
+   "name": "Wrath",
+   "kind": "mutation",
+   "multiplier": 4.5
+  },
+  {
+   "name": "Harmonized",
+   "kind": "mutation",
+   "multiplier": 4.2
+  },
+  {
+   "name": "Doomsday",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Easter",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Firework",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Amped",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Atlantean",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Blue Moon",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Boreal",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Bubblegum",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Celestial",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Cracked",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Crimson",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Cursed",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Entrenched",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Fungal",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Hades' Infliction",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Lovestruck",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Lumpy",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Marrow",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Moon-Kissed",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Pumpkin",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Revitalized",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Rewind",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Rockstar",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Stardust",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Tiki",
+   "kind": "mutation",
+   "multiplier": 4
+  },
+  {
+   "name": "Zeus's Infliction",
+   "kind": "mutation",
+   "multiplier": 3.8
+  },
+  {
+   "name": "Aureolin",
+   "kind": "mutation",
+   "multiplier": 3.5
+  },
+  {
+   "name": "Beach Ball",
+   "kind": "mutation",
+   "multiplier": 3.5
+  },
+  {
+   "name": "Brined",
+   "kind": "mutation",
+   "multiplier": 3.5
+  },
+  {
+   "name": "Crystalized",
+   "kind": "mutation",
+   "multiplier": 3.5
+  },
+  {
+   "name": "Dreaming",
+   "kind": "mutation",
+   "multiplier": 3.5
+  },
+  {
+   "name": "Lucid",
+   "kind": "mutation",
+   "multiplier": 3.5
+  },
+  {
+   "name": "Poseidon's Infliction",
+   "kind": "mutation",
+   "multiplier": 3.5
+  },
+  {
+   "name": "Solarblaze",
+   "kind": "mutation",
+   "multiplier": 3.5
+  },
+  {
+   "name": "Vined",
+   "kind": "mutation",
+   "multiplier": 3.5
+  },
+  {
+   "name": "Fossilized",
+   "kind": "mutation",
+   "multiplier": 3.3
+  },
+  {
+   "name": "Mesmerized",
+   "kind": "mutation",
+   "multiplier": 3.2
+  },
+  {
+   "name": "Minty",
+   "kind": "mutation",
+   "multiplier": 3.2
+  },
+  {
+   "name": "Apollo's Infliction",
+   "kind": "mutation",
+   "multiplier": 3.2
+  },
+  {
+   "name": "Awesome",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Brother",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Ghastly",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Pirouette",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Astral",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Aurulent",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Bellona's Infliction",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Blighted",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Brown Wood",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Ember",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Floatie",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Green Leaf",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Hexed",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Mother Nature",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Quiet",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Scavenged",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Scorched",
+   "kind": "mutation",
+   "multiplier": 3
+  },
+  {
+   "name": "Sinister",
+   "kind": "mutation",
+   "multiplier": 2.9
+  },
+  {
+   "name": "Kaito's Blessing",
+   "kind": "mutation",
+   "multiplier": 2.8
+  },
+  {
+   "name": "New Years",
+   "kind": "mutation",
+   "multiplier": 2.6
+  },
+  {
+   "name": "Honey",
+   "kind": "mutation",
+   "multiplier": 2.6
+  },
+  {
+   "name": "Batty",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Gifted",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Webbed",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Chocolate",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Alpha",
+   "kind": "attribute",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Aureate",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Botanic",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Lunar",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Marshmallow",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Midas",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Naughty",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Purified",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Skrunkly",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Splashed",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Sludged",
+   "kind": "mutation",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Festive",
+   "kind": "mutation",
+   "multiplier": 2.4
+  },
+  {
+   "name": "Sleet",
+   "kind": "mutation",
+   "multiplier": 2.4
+  },
+  {
+   "name": "Oak",
+   "kind": "mutation",
+   "multiplier": 2.3
+  },
+  {
+   "name": "Jolly",
+   "kind": "mutation",
+   "multiplier": 2.2
+  },
+  {
+   "name": "Electric",
+   "kind": "mutation",
+   "multiplier": 2.1
+  },
+  {
+   "name": "Beachy",
+   "kind": "mutation",
+   "multiplier": 2
+  },
+  {
+   "name": "Honked",
+   "kind": "mutation",
+   "multiplier": 2
+  },
+  {
+   "name": "Smurf",
+   "kind": "mutation",
+   "multiplier": 2
+  },
+  {
+   "name": "Aurelian",
+   "kind": "mutation",
+   "multiplier": 2
+  },
+  {
+   "name": "Candy",
+   "kind": "mutation",
+   "multiplier": 2
+  },
+  {
+   "name": "Forgotten",
+   "kind": "mutation",
+   "multiplier": 2
+  },
+  {
+   "name": "Golden",
+   "kind": "mutation",
+   "multiplier": 2
+  },
+  {
+   "name": "Lightning",
+   "kind": "mutation",
+   "multiplier": 2
+  },
+  {
+   "name": "Mace",
+   "kind": "mutation",
+   "multiplier": 2
+  },
+  {
+   "name": "Shady",
+   "kind": "mutation",
+   "multiplier": 2
+  },
+  {
+   "name": "Shiny",
+   "kind": "attribute",
+   "multiplier": 1.85
+  },
+  {
+   "name": "Sparkling",
+   "kind": "attribute",
+   "multiplier": 1.85
+  },
+  {
+   "name": "Coral",
+   "kind": "mutation",
+   "multiplier": 1.8
+  },
+  {
+   "name": "Silver",
+   "kind": "mutation",
+   "multiplier": 1.8
+  },
+  {
+   "name": "Studded",
+   "kind": "mutation",
+   "multiplier": 1.8
+  },
+  {
+   "name": "Glossy",
+   "kind": "mutation",
+   "multiplier": 1.6
+  },
+  {
+   "name": "Cement",
+   "kind": "mutation",
+   "multiplier": 1.5
+  },
+  {
+   "name": "Albino",
+   "kind": "mutation",
+   "multiplier": 1.5
+  },
+  {
+   "name": "Aurous",
+   "kind": "mutation",
+   "multiplier": 1.5
+  },
+  {
+   "name": "Darkened",
+   "kind": "mutation",
+   "multiplier": 1.5
+  },
+  {
+   "name": "Frozen",
+   "kind": "mutation",
+   "multiplier": 1.5
+  },
+  {
+   "name": "Mosaic",
+   "kind": "mutation",
+   "multiplier": 1.5
+  },
+  {
+   "name": "Tanned",
+   "kind": "mutation",
+   "multiplier": 1.5
+  },
+  {
+   "name": "Negative",
+   "kind": "mutation",
+   "multiplier": 1.3
+  },
+  {
+   "name": "Translucent",
+   "kind": "mutation",
+   "multiplier": 1.3
+  },
+  {
+   "name": "Fixer",
+   "kind": "mutation",
+   "multiplier": 1.25
+  },
+  {
+   "name": "Mission Specialist",
+   "kind": "mutation",
+   "multiplier": 1.25
+  },
+  {
+   "name": "Paleontologist",
+   "kind": "mutation",
+   "multiplier": 1.25
+  },
+  {
+   "name": "Amber",
+   "kind": "mutation",
+   "multiplier": 1.2
+  },
+  {
+   "name": "Sandy",
+   "kind": "mutation",
+   "multiplier": 1.2
+  },
+  {
+   "name": "Stone",
+   "kind": "mutation",
+   "multiplier": 1.1
+  },
+  {
+   "name": "Corn",
+   "kind": "mutation",
+   "multiplier": 1.02
+  },
+  {
+   "name": "Lightened",
+   "kind": "mutation",
+   "multiplier": 1.01
+  },
+  {
+   "name": "Fabricated",
+   "kind": "mutation",
+   "multiplier": 1
+  },
+  {
+   "name": "Neon",
+   "kind": "mutation",
+   "multiplier": 1
+  },
+  {
+   "name": "Blue",
+   "kind": "mutation",
+   "multiplier": 1
+  },
+  {
+   "name": "Female",
+   "kind": "mutation",
+   "multiplier": 1
+  },
+  {
+   "name": "Green",
+   "kind": "mutation",
+   "multiplier": 1
+  },
+  {
+   "name": "Pink",
+   "kind": "mutation",
+   "multiplier": 1
+  },
+  {
+   "name": "Red",
+   "kind": "mutation",
+   "multiplier": 1
+  },
+  {
+   "name": "Upside-Down",
+   "kind": "mutation",
+   "multiplier": 1
+  },
+  {
+   "name": "Yellow",
+   "kind": "mutation",
+   "multiplier": 1
+  },
+  {
+   "name": "Seasonal",
+   "kind": "mutation",
+   "multiplier": 1
+  },
+  {
+   "name": "Poisoned",
+   "kind": "mutation",
+   "multiplier": 0.9
+  },
+  {
+   "name": "Rotting",
+   "kind": "mutation",
+   "multiplier": 0.88
+  },
+  {
+   "name": "Rusty",
+   "kind": "mutation",
+   "multiplier": 0.7
+  },
+  {
+   "name": "67",
+   "kind": "mutation",
+   "multiplier": 0.67
+  },
+  {
+   "name": "Possessed",
+   "kind": "attribute",
+   "multiplier": 0.666
+  },
+  {
+   "name": "Rooted",
+   "kind": "mutation",
+   "multiplier": 0.66
+  },
+  {
+   "name": "Soulless",
+   "kind": "mutation",
+   "multiplier": 0.66
+  },
+  {
+   "name": "Charred",
+   "kind": "mutation",
+   "multiplier": 0.5
+  },
+  {
+   "name": "Unlucky",
+   "kind": "mutation",
+   "multiplier": 0.5
+  },
+  {
+   "name": "Decayed",
+   "kind": "mutation",
+   "multiplier": 0.45
+  },
+  {
+   "name": "Noxious",
+   "kind": "mutation",
+   "multiplier": 0.3
+  },
+  {
+   "name": "Dirty",
+   "kind": "mutation",
+   "multiplier": 0.3
+  },
+  {
+   "name": "Husk",
+   "kind": "mutation",
+   "multiplier": 0.14
+  },
+  {
+   "name": "Exploded",
+   "kind": "mutation",
+   "multiplier": 0.1
+  },
+  {
+   "name": "Part",
+   "kind": "mutation",
+   "multiplier": 0.01
+  }
+ ]
+}

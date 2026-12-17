@@ -1,12 +1,18 @@
-"""Rebuilds fisch_macro/data/rods.json and enchants.json from the pipe-separated tables in tools/.
+"""Rebuilds fisch_macro/data/rods.json, enchants.json, fish.json and mutations.json from the
+pipe-separated tables in tools/.
 
 Usage:
-    python tools/import_wiki_data.py
+    python tools/import_wiki_data.py          (everything)
+    python tools/import_wiki_data.py fish     (only fish.json and mutations.json, for fish prices)
 
 tools/rods.psv columns:
     name | lure | luck | control | resilience | max_kg | progress_speed | slashes | big_shake_button | removed
 tools/enchants.psv columns:
     name | category | lure | luck | control | resilience | progress_speed | affects_reel | effect
+tools/fish.psv columns (the wiki's fish data: FishInfobox base_weight and base_value):
+    name | rarity | base weight kg | value in C$ at the base weight
+tools/mutations.psv columns (Mutations page):
+    name | kind (m = mutation, a = attribute) | value multiplier
 
 Both tables were collected from the official Fisch Wiki (https://fischipedia.org): rod stats from each
 rod page's infobox, enchant effects from the Enchanting page. "inf" means infinite. To update after a
@@ -86,8 +92,52 @@ def enchants() -> list[dict]:
     return out
 
 
+def _rows(name: str) -> list[list[str]]:
+    lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
+    return [[c.strip() for c in ln.split("|")] for ln in lines if ln.strip() and not ln.startswith("#")]
+
+
+def fish() -> list[dict]:
+    out, seen = [], set()
+    for name, rarity, kg, value in _rows("fish.psv"):
+        if name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        out.append({"name": name, "rarity": rarity, "base_kg": num(kg), "base_value": num(value)})
+    return out
+
+
+def mutations() -> list[dict]:
+    return [{"name": n, "kind": "attribute" if k == "a" else "mutation", "multiplier": num(m)}
+            for n, k, m in _rows("mutations.psv")]
+
+
+def write_fish(today: str) -> None:
+    f, m = fish(), mutations()
+    (DATA / "fish.json").write_text(json.dumps({
+        "_source": "Official Fisch Wiki (fischipedia.org), each fish page's infobox (base_weight, base_value). "
+                   "CC BY-SA.",
+        "_retrieved": today,
+        "_notes": "base_value is the sell value in C$ of an unmutated fish at base_kg. Value scales linearly "
+                  "with weight: price per kg = base_value / base_kg. See fisch_macro/core/worth.py.",
+        "fish": f,
+    }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (DATA / "mutations.json").write_text(json.dumps({
+        "_source": "Official Fisch Wiki (fischipedia.org), Mutations page. CC BY-SA.",
+        "_retrieved": today,
+        "_notes": "A fish has at most one mutation; attributes (Shiny, Sparkling, Alpha...) stack on top. The "
+                  "sell value is multiplied by each.",
+        "mutations": m,
+    }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(f)} fish, {len(m)} mutations and attributes")
+
+
 def main() -> None:
+    import sys
     today = date.today().isoformat()
+    write_fish(today)
+    if sys.argv[1:] == ["fish"]:
+        return
     r, e = rods(), enchants()
     (DATA / "rods.json").write_text(json.dumps({
         "_source": "Official Fisch Wiki (fischipedia.org), each rod page's infobox. CC BY-SA.",
