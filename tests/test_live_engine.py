@@ -379,8 +379,10 @@ def test_calibration_learns_the_power_bar_and_shake_button(monkeypatch, tmp_path
     monkeypatch.setitem(globals(), "PROFILE", prof)
     tuner = _tuner_engine(monkeypatch, tmp_path, calibrating=True)
     script = [(0.1, "none"), (0.3, "rbar0.2"), (0.5, "rbar0.4"), (0.7, "rbar0.6"), (0.9, "rbar0.8"),
-              (1.1, "rbar1.0"), (1.5, "none"), (2.5, "shake_plain"), (2.9, "reel"), (3.3, "reel_done")]
-    eng, catches, _ = run_engine(monkeypatch, script, seconds=5)
+              (1.1, "rbar1.0"), (1.5, "none"), (2.5, "shake_plain"), (3.7, "reel"), (4.1, "reel_done")]
+    # The shake button stays up for over a second: learning it takes 3 sightings, and slow CI runners
+    # (Windows) only see a few frames in 0.4 s.
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=6)
     assert catches and catches[0].ok
     assert eng.cast_learner.power is not None and tuner.state.power_look
     assert eng.cast_learner.shake is not None and tuner.state.shake_look
