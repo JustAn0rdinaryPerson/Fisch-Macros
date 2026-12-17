@@ -19,6 +19,7 @@ from fisch_macro.ui import icons, theme
 from fisch_macro.ui.compact import CompactView
 from fisch_macro.ui import decor
 from fisch_macro.ui.decor import BrandMark, GlassPanel, SeaBackground
+from fisch_macro.ui.pages.calculators import CalculatorsPage
 from fisch_macro.ui.pages.dashboard import DashboardPage
 from fisch_macro.ui.pages.detection import DetectionPage
 from fisch_macro.ui.pages.discord import discord_page
@@ -39,7 +40,8 @@ PAGES = [
     ("safety", "Safety", safety_page),
     ("discord", "Discord & alerts", discord_page),
     ("hotkeys", "Hotkeys", hotkeys_page), ("profiles", "Profiles", ProfilesPage),
-    ("history", "History", HistoryPage), ("screenshots", "Screenshots", screenshots_page),
+    ("history", "History", HistoryPage), ("calculators", "Calculators", CalculatorsPage),
+    ("screenshots", "Screenshots", screenshots_page),
     ("modules", "Modules", ModulesPage),
     ("general", "General", general_page), ("help", "Help", HelpPage), ("about", "About", AboutPage),
 ]
