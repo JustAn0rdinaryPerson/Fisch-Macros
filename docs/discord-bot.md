@@ -77,7 +77,7 @@ then times its mutation and attributes (Shiny, Sparkling...), rounded up again. 
 the "You just caught a ..." message, so a catch whose name or weight couldn't be read isn't counted (the
 totals say how many). Values are merchant prices before event or weather boosts.
 
-To refresh the prices after a game update, edit `tools/fish.psv` and `tools/mutations.psv` and run
+To refresh the prices after a game update, edit `tools/wiki-data/fish.psv` and `tools/wiki-data/mutations.psv` and run
 `python tools/import_wiki_data.py fish`.
 
 ## Security

@@ -1,3 +1,0 @@
-# Only what tools/sign_release.py needs in the release job. After changing this file run:
-#   uv pip compile tools/release-requirements.txt --generate-hashes --universal --python-version 3.10 -o tools/release-requirements.lock
-cryptography==51.0.1
