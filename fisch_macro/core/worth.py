@@ -30,6 +30,7 @@ class Fish:
     rarity: str
     base_kg: float
     base_value: float
+    xp: float = 0.0              # XP for catching it
 
     @property
     def per_kg(self) -> float:
@@ -64,7 +65,8 @@ def _key(text: str) -> str:
 @lru_cache(maxsize=1)
 def _fish() -> dict[str, Fish]:
     d = json.loads((resource_dir() / "data" / "fish.json").read_text(encoding="utf-8"))
-    return {_key(f["name"]): Fish(f["name"], f["rarity"], float(f["base_kg"]), float(f["base_value"]))
+    return {_key(f["name"]): Fish(f["name"], f["rarity"], float(f["base_kg"]), float(f["base_value"]),
+                                  float(f.get("xp") or 0))
             for f in d["fish"] if f.get("base_kg") and f.get("base_value") is not None}
 
 
@@ -72,6 +74,16 @@ def _fish() -> dict[str, Fish]:
 def _mutations() -> dict[str, tuple[str, str, float]]:
     d = json.loads((resource_dir() / "data" / "mutations.json").read_text(encoding="utf-8"))
     return {_key(m["name"]): (m["name"], m["kind"], float(m["multiplier"])) for m in d["mutations"]}
+
+
+def all_fish() -> list[Fish]:
+    """Every fish with a known price, sorted by name."""
+    return sorted(_fish().values(), key=lambda f: f.name.casefold())
+
+
+def mutations(kind: str) -> list[tuple[str, float]]:
+    """[(name, multiplier)] for one kind ("mutation" or "attribute"), sorted by name."""
+    return sorted(((n, m) for n, k, m in _mutations().values() if k == kind), key=lambda x: x[0].casefold())
 
 
 def find_fish(name: str) -> Fish | None:
