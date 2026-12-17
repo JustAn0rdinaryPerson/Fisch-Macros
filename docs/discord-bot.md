@@ -1,32 +1,79 @@
-# Your own Discord bot
+# Discord: webhooks or your own bot
 
-Fischy Macro can run your own Discord bot. It sets up a **Fischy Macro** section in a server you own, with
-a channel for everything the macro tracks, keeps a live total of what your fish are worth, and answers
-questions about your fishing.
+Fischy Macro can post everything it tracks to your Discord server: event alerts, every catch, rare catches,
+lost fish, a live total of what your fish are worth, hourly reports, session summaries, streaks, logs and
+updates. There are two ways to set it up:
 
-The bot runs inside the app while it is open: there is nothing to host. Your server, its channels and the
-bot's token are only ever stored on your PC (`%APPDATA%\FischyMacro\discord_bot.json`, with the token
-encrypted by your Windows account). None of it is in this repository or in `settings.toml`, so sharing a
-profile never shares your bot.
+| | Easy way: webhooks | Full way: your own bot |
+| --- | --- | --- |
+| Setup | Copy a link from a channel's settings, paste it in the app | Make an app in Discord's Developer Portal, invite it, let it set up your server |
+| Time | 1 minute per channel | About 10 minutes the first time |
+| Posts | Everything below, to the channels you pick | Everything below, in channels it makes for you |
+| Ask questions (`/stats`, `/worth`...) | No | Yes |
+| You need | Manage Webhooks in the channel (any server you made has it) | Your own server (or Manage Server), a Discord account with a verified email, and 2FA on your account if the server requires it for moderators |
 
-## Set it up (about 3 minutes)
+Your webhooks, bot token, server and channels are only ever stored on your PC (in `%APPDATA%\FischyMacro\`,
+with webhooks and the token encrypted by your Windows account). None of it is in this repository or in
+`settings.toml`, so sharing a profile never shares them.
 
-1. **Make a server** in Discord if you don't have one for this yet (the **+** at the bottom of your server
-   list > Create My Own). You need to own it, or have Manage Server in it.
-2. **Make the bot.** Open the [Discord Developer Portal](https://discord.com/developers/applications) and sign
-   in. Press **New Application**, give it a name (for example "Fischy Bot") and create it.
-3. Open **Bot** on the left and press **Reset Token**, then **Copy**. This token is the bot's password: never
-   paste it anywhere except the app, and never share it. (You don't need to turn on any "Privileged Gateway
-   Intents": the bot asks for none.)
-4. In Fischy Macro open the **Discord** page, paste the token and press **Save**. Your browser opens the
-   invite page.
+## Easy way: webhooks (no bot)
+
+1. In Discord, make the channel(s) you want. One channel for everything is fine, or one per kind of post.
+2. Open a channel's settings (the gear next to its name) > **Integrations** > **Webhooks** > **New Webhook**,
+   then **Copy Webhook URL**. You can rename the webhook (for example "Fischy Macro") and give it a picture.
+3. In Fischy Macro open the **Discord & alerts** page. Under **Easy way**, pick what goes in that channel
+   (**Everything**, or one kind like #catches or #fish-worth), paste the link and press **Save**, then
+   **Send a test**.
+4. Repeat for other channels if you want posts split up. Anything without its own webhook goes to the
+   **Everything** one.
+
+Treat a webhook link like a password: anyone who has it can post in that channel. If one leaks, delete the
+webhook in Discord and make a new one. The **Everything** webhook is the same one older versions called the
+Discord alert webhook, so if you saved one before, it's already there.
+
+## Full way: your own bot
+
+The bot runs inside the app, so there's nothing to host, but it's only online while Fischy Macro is open.
+
+### What you need
+
+- A Discord account with a **verified email** (Discord asks for this before you can make apps).
+- A **server you own**, or one where you have **Manage Server**. Only someone with Manage Server can add a
+  bot. To make one: the **+** at the bottom of your server list > **Create My Own**.
+- If the server has **Require 2FA for moderator actions** on (Server Settings > Safety Setup), your own
+  account needs **two-factor authentication** (User Settings > My Account > Enable Authenticator App).
+  Otherwise Discord won't let the bot make channels. Servers you just made don't have this on.
+
+### Steps
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and sign in. Press
+   **New Application**, give it a name (for example "Fischy Bot"), tick the box to agree to Discord's
+   Developer Terms and Policy, and press **Create**.
+2. Open **Bot** on the left and press **Reset Token**, then **Copy**. Discord may ask for your password or 2FA
+   code first, and it only shows the token once: if you lose it, just reset it again. This token is the
+   bot's password: never paste it anywhere except the app, and never share it. You don't need to turn on any
+   **Privileged Gateway Intents**: the bot asks for none.
+3. *Recommended*, so nobody else can add your bot to their server: open **Installation**, set **Install Link**
+   to **None** and press **Save Changes**. Then go back to **Bot**, turn off **Public Bot** and press **Save
+   Changes**. (Discord won't let you turn off Public Bot while an install link is set.)
+4. In Fischy Macro open the **Discord & alerts** page, paste the token under **Full way** and press **Save**. Your
+   browser opens the invite page.
 5. On the invite page pick your server and press **Authorize**. The bot only asks for three permissions:
-   View Channels, Send Messages and Manage Channels (to make its channels).
+   View Channels, Send Messages and Manage Channels (to make its channels). If your server isn't in the list,
+   you don't have Manage Server there.
 6. Back in the app press **Find my servers**, pick your server and press **Set up my server**.
 
-That's it. The status line shows **Online as ...** once the bot is connected. You can press **Set up my
-server** again any time: it only adds what's missing and never changes or deletes anything else in your
-server.
+The status line shows **Online as ...** once the bot is connected. You can press **Set up my server** again
+any time: it only adds what's missing and never changes or deletes anything else in your server.
+
+### If something goes wrong
+
+- **"The bot token is wrong or was reset"**: press Reset Token in the portal and paste the new one.
+- **"requires two-factor authentication"**: see *What you need* above.
+- **"The bot isn't allowed to do that"**: press **Invite to my server** again and authorize it, or check its
+  role still has Manage Channels and Send Messages.
+- **No servers found**: the bot hasn't been invited yet (step 5).
+- You can use both ways at once: anything the bot covers goes through the bot, the rest through webhooks.
 
 ## The channels
 
@@ -34,7 +81,7 @@ server.
 | --- | --- |
 | #ask-the-bot | Where you ask the bot things (commands below) |
 | #macro-status | Started, paused, resumed, stopped and why |
-| #event-alerts | Server events spotted on screen (turn them on and pick events on the **Alerts** page) |
+| #event-alerts | Server events spotted on screen (turn on **Watch for server events** and pick events on the **Discord & alerts** page) |
 | #catches | Every fish landed: name, weight, rarity and what it sells for |
 | #rare-catches | Legendary and rarer fish, mutated fish, and catches worth more than **Rare catch value** |
 | #lost-fish | Fish that got away and shakes that timed out, with the reason |
@@ -45,10 +92,11 @@ server.
 | #logs | The log's warnings and errors, a few at a time |
 | #app-updates | New versions of Fischy Macro |
 
-Turn any of them off under **What the bot posts** on the Discord page. Demo (test mode) sessions are left out
+With webhooks you pick the channel for each; the bot makes these for you. Turn any of them off under
+**What gets posted** on the Discord & alerts page. Demo (test mode) sessions are left out
 unless you turn on **Include demo sessions**.
 
-## Asking the bot
+## Asking the bot (bot only)
 
 Type these in #ask-the-bot (they work in any channel of your server):
 
@@ -88,5 +136,7 @@ To refresh the prices after a game update, edit `tools/wiki-data/fish.psv` and `
   typed to it.
 - Messages never ping anyone, and text read off the screen is shown exactly as written (no links or
   formatting).
-- **Remove bot from this app** on the Discord page deletes the token and setup from your PC. To shut the bot
+- Webhooks only let the app post; they can't read anything in your server. **Remove** next to a webhook
+  deletes it from your PC; delete it in Discord too if you're done with it.
+- **Remove bot from this app** on the Discord & alerts page deletes the token and setup from your PC. To shut the bot
   down for good, also delete the application in the Developer Portal, or press Reset Token there.

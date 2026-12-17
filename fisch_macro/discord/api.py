@@ -177,7 +177,13 @@ class Rest:
                         wait = 1.0
                     self._sleep(min(max(wait, 0.2), 15.0))
                     continue
-                raise _http_error(exc.code) from None
+                code = 0
+                if exc.code == 403:
+                    try:
+                        code = int(json.loads(exc.read(4096) or b"{}").get("code", 0))
+                    except (ValueError, AttributeError, TypeError):
+                        code = 0
+                raise _http_error(exc.code, code) from None
             except notify.NotifyError as exc:
                 raise DiscordError(str(exc)) from None
             except (urllib.error.URLError, OSError, ValueError) as exc:
@@ -216,9 +222,14 @@ def _id(value) -> str:
     return value
 
 
-def _http_error(code: int) -> DiscordError:
+def _http_error(code: int, discord_code: int = 0) -> DiscordError:
     if code == 401:
         return DiscordError("Discord says the bot token is wrong or was reset. Paste the new token.", code)
+    if code == 403 and discord_code == 60003:
+        return DiscordError("Your server requires two-factor authentication (2FA) for moderators, so the bot can "
+                            "only make channels if your own Discord account has 2FA on. Turn it on (User Settings "
+                            "> My Account > Enable Authenticator App) and press Set up my server again, or turn "
+                            "the requirement off (Server Settings > Safety Setup).", code)
     if code == 403:
         return DiscordError("The bot isn't allowed to do that in your server. Invite it again with the "
                             "Invite link so it gets the Manage Channels and Send Messages permissions.", code)

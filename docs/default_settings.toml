@@ -203,9 +203,9 @@ max_mb = 300
 [alerts]
 # EVENT ALERTS: Sends a message to your own Discord channel when an event you
 # care about starts in your server, by reading the banner that pops up at the
-# top middle of the game screen. Alerts go only to Discord (set up your
-# webhook in the Discord alert card on this page). It runs separately from
-# fishing and never delays a cast or a reel.
+# top middle of the game screen. Alerts go only to Discord (set up a webhook
+# or your bot at the top of this page). It runs separately from fishing and
+# never delays a cast or a reel.
 
 # Watch for server events: Reads the event banner at the top middle of the
 # game and sends a Discord message about the events you pick below. It only
@@ -275,8 +275,9 @@ cooldown_min = 5
 check_every_ms = 1500
 
 [discord]
-# WHAT THE BOT POSTS: Pick which channels the bot posts in. Each one only
-# works after Set up my server above has made the channels.
+# WHAT GETS POSTED: Pick what gets posted to Discord. Each one goes to the
+# bot's channel once Set up my server has made it, or else to the webhook you
+# saved for it (or the Everything webhook).
 
 # Every catch: Posts each fish the macro lands in #catches, with its weight
 # and what it sells for. The fish's name and weight are read from the catch
@@ -323,8 +324,9 @@ hourly = true
 summary = true
 
 # Macro status: Posts in #macro-status when the macro starts, pauses, resumes
-# and stops. Also posts the stop alert from Discord alert (Safety page) here
-# when the bot is set up, instead of to the webhook.
+# and stops. Also where the stop alert from Discord alert (Safety page) goes:
+# the bot's #macro-status, or the webhook you saved for it, or the Everything
+# webhook.
 # Default true. true or false.
 status = true
 
@@ -838,13 +840,11 @@ stop_on_fish = ""
 stop_over_kg = 0
 
 # Discord alert: Sends a short message to your own Discord channel when the
-# macro stops. Set up the webhook in the Discord alert card on this page: in
-# Discord, open the channel's settings > Integrations > Webhooks, make one and
-# copy its URL. The message says why the macro stopped, how many fish it
-# caught and for how long. The webhook address is kept only on this PC
-# (encrypted with your Windows account), never in settings.toml or a shared
-# profile, and it is only ever sent to Discord over a checked HTTPS
-# connection.
+# macro stops. Set up Discord on the Discord & alerts page (a webhook, or your
+# own bot). The message says why the macro stopped, how many fish it caught
+# and for how long. The webhook address is kept only on this PC (encrypted
+# with your Windows account), never in settings.toml or a shared profile, and
+# it is only ever sent to Discord over a checked HTTPS connection.
 # Default "off". Options: "off" (Off), "goals" (When a goal is reached), "any"
 # (Whenever the macro stops).
 discord = "off"

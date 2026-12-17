@@ -7,7 +7,8 @@ Security, in plain words:
   Redirects are refused, so a message can't be sent anywhere else.
 - The webhook address is a secret (anyone with it can post to your channel). It is stored only on
   this PC, in the app's data folder (discord_webhook.json), never in settings.toml, so exporting or
-  sharing a profile never includes it, and it is never in the code or the repository. On Windows
+  sharing a profile never includes it, and it is never in the code or the repository. Extra webhooks
+  for single channels (Discord page) are kept the same way in discord_webhooks.json. On Windows
   it is encrypted with your Windows account (DPAPI), so another account on the PC can't read it.
 - It is never written to the log; errors only say what went wrong, not the address.
 - Messages hold only what the macro did (why it stopped, catches, time, fish) or which server event
@@ -161,19 +162,20 @@ def payload(text: str) -> bytes:
                        "allowed_mentions": {"parse": []}}).encode()
 
 
-def send(url: str, text: str) -> None:
-    """Posts one message. Raises NotifyError with a plain reason."""
-    if not valid(url):
+def _call(method: str, url: str, text: str) -> bytes:
+    """One request to a webhook address. Raises NotifyError with a plain reason."""
+    base = url.split("?")[0].split("/messages/")[0]
+    if not valid(base):
         raise NotifyError("No valid Discord webhook is set.")
-    req = urllib.request.Request(url.strip(), data=payload(text), method="POST", headers={
+    req = urllib.request.Request(url.strip(), data=payload(text), method=method, headers={
         "Content-Type": "application/json", "User-Agent": f"FischyMacro/{__version__}"})
     try:
         with _opener().open(req, timeout=TIMEOUT) as resp:
-            resp.read(4096)
+            return resp.read(65536)
     except urllib.error.HTTPError as exc:
         if exc.code in (401, 403, 404):
-            raise NotifyError("Discord says this webhook doesn't exist any more. Make a new one and enter it "
-                              "again.") from None
+            raise NotifyError("Discord says this webhook (or its message) doesn't exist any more. Make a new "
+                              "webhook and enter it again.") from None
         if exc.code == 429:
             raise NotifyError("Discord asked us to slow down; the message was skipped.") from None
         raise NotifyError(f"Discord answered with error {exc.code}.") from None
@@ -184,6 +186,87 @@ def send(url: str, text: str) -> None:
         if isinstance(reason, ssl.SSLError) or isinstance(exc, ssl.SSLError):
             raise NotifyError("The secure connection to Discord could not be verified, so it was stopped.") from None
         raise NotifyError("Could not reach Discord. Check your internet connection.") from None
+
+
+def send(url: str, text: str) -> None:
+    """Posts one message. Raises NotifyError with a plain reason."""
+    _call("POST", url.strip(), text)
+
+
+def send_kept(url: str, text: str) -> str:
+    """Posts a message and returns its id, so it can be edited later (the #fish-worth total)."""
+    raw = _call("POST", url.strip() + "?wait=true", text)
+    try:
+        mid = str(json.loads(raw).get("id", ""))
+    except (ValueError, AttributeError):
+        mid = ""
+    return mid if re.fullmatch(r"\d{5,25}", mid) else ""
+
+
+def edit(url: str, message_id: str, text: str) -> None:
+    """Changes a message this webhook posted earlier."""
+    if not re.fullmatch(r"\d{5,25}", str(message_id)):
+        raise NotifyError("Refused an unexpected message id.")
+    _call("PATCH", f"{url.strip()}/messages/{message_id}", text)
+
+
+# ------------------------------------------------------------------ one webhook per channel
+EVERYTHING = "all"       # the main webhook: every kind of post that has no webhook of its own
+
+
+class Webhooks:
+    """Webhooks for people without a bot: one for everything (EVERYTHING, which is the main webhook above)
+    and extra ones per kind of post (catches, fish worth, ...). The extra ones are kept like the main one:
+    on this PC only (discord_webhooks.json), encrypted with your Windows account."""
+
+    def __init__(self, path=None):
+        self.path = path or (paths.data_dir() / "discord_webhooks.json")
+        self._cache: dict[str, str] | None = None
+
+    def _read(self) -> dict:
+        try:
+            d = json.loads(self.path.read_text(encoding="utf-8"))
+            return d if isinstance(d, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def all(self) -> dict[str, str]:
+        if self._cache is None:
+            out = {}
+            for key, blob in self._read().items():
+                try:
+                    url = _unprotect(blob["data"], bool(blob.get("dpapi"))).decode()
+                except (KeyError, ValueError, TypeError, NotifyError):
+                    continue
+                if valid(url) and key != EVERYTHING:
+                    out[key] = url
+            main = load_webhook()
+            if main:
+                out = {EVERYTHING: main, **out}
+            self._cache = out
+        return dict(self._cache)
+
+    def get(self, key: str) -> str:
+        return self.all().get(key, "")
+
+    def set(self, key: str, url: str) -> None:
+        url = url.strip()
+        if key == EVERYTHING:
+            save_webhook(url) if url else forget_webhook()
+            self._cache = None
+            return
+        if url and not valid(url):
+            raise NotifyError("That isn't a Discord webhook address. It starts with https://discord.com/api/webhooks/.")
+        d = self._read()
+        if url:
+            blob, dpapi = _protect(url.encode())
+            d[key] = {"dpapi": dpapi, "data": blob}
+        else:
+            d.pop(key, None)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(d), encoding="utf-8")
+        tmp.replace(self.path)
+        self._cache = None
 
 
 class Notifier:

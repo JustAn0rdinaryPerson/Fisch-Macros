@@ -287,11 +287,11 @@ def test_alerts_page_and_event_dialog(home, qapp):
     from PySide6.QtCore import Qt
     from fisch_macro.ui.context import AppContext
     from fisch_macro.ui.event_picker import EventDialog
-    from fisch_macro.ui.pages.alerts import alerts_page
+    from fisch_macro.ui.pages.discord import discord_page
 
     ctx = AppContext()
     ctx.notifier = FakeNotifier()
-    page = alerts_page(ctx)
+    page = discord_page(ctx)
     ctx.alerts.test()
     qapp.processEvents()
     assert page.recent_list.count() == 1
