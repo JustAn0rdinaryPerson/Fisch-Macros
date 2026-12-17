@@ -234,7 +234,7 @@ def check(current: str = __version__) -> UpdateInfo | None:
 
 # ----------------------------------------------------------------- download
 def updates_dir() -> Path:
-    return paths.data_dir() / "updates"
+    return paths.updates_dir()
 
 
 def clear_downloads() -> None:
