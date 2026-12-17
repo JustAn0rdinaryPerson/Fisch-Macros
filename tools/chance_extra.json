@@ -1,0 +1,2287 @@
+{
+"rods": {
+"Abyssal Specter Rod": {
+"l": 90,
+"w": null
+},
+"Adventurer's Rod": {
+"l": 50,
+"w": 104
+},
+"Antler Rod": {
+"l": 45,
+"w": 200
+},
+"Arctic Rod": {
+"l": 45,
+"w": 7500
+},
+"Astraeus Serenade": {
+"l": 400,
+"w": null
+},
+"Astral Rod": {
+"l": 30,
+"w": 1000
+},
+"Astralhook Rod": {
+"l": 200,
+"w": null
+},
+"Auric Rod": {
+"l": 45,
+"w": 25000
+},
+"Aurora Rod": {
+"l": 60,
+"w": 6000
+},
+"Avalanche Rod": {
+"l": 68,
+"w": 65000
+},
+"Azure Of Lagoon": {
+"l": 105,
+"w": 200000
+},
+"Bat Whisperer Rod": {
+"l": 96,
+"w": 200000
+},
+"Blade Of Glorp": {
+"l": 888,
+"w": null
+},
+"Blazebringer Rod": {
+"l": 90,
+"w": 5000,
+"p": [
+{
+"luck": 10,
+"c": [
+[
+"passiveState",
+"any",
+[
+"Stage 2"
+]
+]
+]
+},
+{
+"luck": 25,
+"c": [
+[
+"passiveState",
+"any",
+[
+"Stage 3"
+]
+]
+]
+}
+]
+},
+"Bone Blade": {
+"l": 0,
+"w": 1000000
+},
+"Boreal Rod": {
+"l": 50,
+"w": 14000
+},
+"Brick Built Rod": {
+"l": 80,
+"w": 200
+},
+"Brick Rod": {
+"l": 75,
+"w": null
+},
+"Brother's Rod": {
+"l": 70,
+"w": 3000
+},
+"Buddy Bond Rod": {
+"l": 5,
+"w": 300
+},
+"Candy Cane Rod": {
+"l": 25,
+"w": 150
+},
+"Carbon Rod": {
+"l": 25,
+"w": 600
+},
+"Carrot Rod": {
+"l": 125,
+"w": 10000
+},
+"Celestial Rod": {
+"l": 60,
+"w": 350000,
+"p": [
+{
+"luck": 100,
+"c": [
+[
+"passiveState",
+"any",
+[
+"Active"
+]
+]
+]
+}
+]
+},
+"Cerulean Fang Rod": {
+"l": 190,
+"w": null
+},
+"Challenger's Rod": {
+"l": 110,
+"w": 200000
+},
+"Champions Rod": {
+"l": 65,
+"w": 100000
+},
+"Christmas Tree Rod": {
+"l": 75,
+"w": null
+},
+"Chrysalis": {
+"l": 150,
+"w": null
+},
+"Cinder Block Rod": {
+"l": 1000,
+"w": 100000000000
+},
+"Cinderstring": {
+"l": 175,
+"w": null
+},
+"Clickbait Caster": {
+"l": 225,
+"w": null
+},
+"Cornucopia Rod": {
+"l": 112.7,
+"w": 250000
+},
+"Cryolash": {
+"l": 149,
+"w": 150000
+},
+"Crystalized Rod": {
+"l": 45,
+"w": 25000
+},
+"Demon-Slayer": {
+"l": -50,
+"w": null
+},
+"Depthseeker Rod": {
+"l": 70,
+"w": 70000
+},
+"Destiny Rod": {
+"l": 250,
+"w": 77777
+},
+"Dreambreaker": {
+"l": 215,
+"w": null
+},
+"Dusekkar Rod": {
+"l": 166,
+"w": 700000
+},
+"Duskwire": {
+"l": 175,
+"w": -757575
+},
+"Eardrum": {
+"l": 125,
+"w": 100000
+},
+"Egg Rod": {
+"l": 75,
+"w": 20000
+},
+"Eidolon Rod": {
+"l": 50,
+"w": null
+},
+"Elder Mossripper": {
+"l": 215,
+"w": null
+},
+"Electric Guitar": {
+"l": 444,
+"w": 444444444
+},
+"Ethereal Prism Rod": {
+"l": 195,
+"w": 250000
+},
+"Event Horizon Rod": {
+"l": 30,
+"w": 1000
+},
+"Evil Pitchfork": {
+"l": 120,
+"w": null
+},
+"Experimental Rod": {
+"l": 123.4567,
+"w": 123.4567
+},
+"Fabulous Rod": {
+"l": 500,
+"w": null
+},
+"Fallen Snowblade": {
+"l": 319,
+"w": 21512406
+},
+"Fang of the Eclipse": {
+"l": 80,
+"w": 25000,
+"p": [
+{
+"luck": 150,
+"strength": 9007199254740991,
+"c": [
+[
+"passiveState",
+"any",
+[
+"Active"
+]
+]
+]
+}
+]
+},
+"Fast Rod": {
+"l": 10,
+"w": 175
+},
+"Firefly Rod": {
+"l": 55,
+"w": 175
+},
+"Firework Rod": {
+"l": 45,
+"w": 25000,
+"fb": {
+"Eternal Frostwhale": 0.2
+}
+},
+"Fischer's Rod": {
+"l": 10,
+"w": 100
+},
+"Fischmas Rod": {
+"l": 45,
+"w": 2200
+},
+"Fish Photographer": {
+"l": 250,
+"w": null
+},
+"Fixer's Rod": {
+"l": 60,
+"w": 5000
+},
+"Flimsy Rod": {
+"l": 0,
+"w": 10.4
+},
+"Fortune Rod": {
+"l": 200,
+"w": 3000
+},
+"Free Spirit Rod": {
+"l": 150,
+"w": 5000
+},
+"Friendly Rod": {
+"l": 105,
+"w": null
+},
+"Frog Rod": {
+"l": 100,
+"w": 650,
+"p": [
+{
+"luck_multiply": 0.5,
+"c": [
+[
+"passiveState",
+"any",
+[
+"1 Frog Active"
+]
+]
+]
+},
+{
+"luck_multiply": 1,
+"c": [
+[
+"passiveState",
+"any",
+[
+"2 Frogs Active"
+]
+]
+]
+},
+{
+"luck_multiply": 1.5,
+"c": [
+[
+"passiveState",
+"any",
+[
+"3 Frogs Active"
+]
+]
+]
+}
+]
+},
+"Frost Warden Rod": {
+"l": 45,
+"w": 2200
+},
+"Frostbane Rod": {
+"l": 85,
+"w": 1500,
+"p": [
+{
+"strength": 9007199254740991,
+"c": [
+[
+"weather",
+"any",
+[
+"Winter"
+]
+],
+[
+"time",
+"any",
+[
+"Night"
+]
+]
+]
+},
+{
+"strength": 9007199254740991,
+"c": [
+[
+"weather",
+"any",
+[
+"Winter"
+]
+]
+]
+}
+]
+},
+"Frostfire Rod": {
+"l": 35,
+"w": 2200
+},
+"Fungal Rod": {
+"l": 45,
+"w": 200
+},
+"Gingerbread Rod": {
+"l": 65,
+"w": 2000
+},
+"Great Dreamer Rod": {
+"l": 147,
+"w": 15000
+},
+"Great Rod of Oscar": {
+"l": 280,
+"w": 100000
+},
+"Haunted Rod": {
+"l": 50,
+"w": 1000
+},
+"Heaven's Rod": {
+"l": 225,
+"w": 200000
+},
+"Ice Warpers Rod": {
+"l": 60,
+"w": 75000
+},
+"Jack-o-Blazer": {
+"l": 166.6,
+"w": null
+},
+"Jinglestar Rod": {
+"l": 122.5,
+"w": null
+},
+"Katana Rod": {
+"l": 150,
+"w": null
+},
+"Kings Rod": {
+"l": 85,
+"w": null
+},
+"Kraken Rod": {
+"l": 185,
+"w": 115000
+},
+"Krampus's Rod": {
+"l": 15,
+"w": 50000,
+"p": [
+{
+"luck": 25,
+"c": [
+[
+"passiveState",
+"any",
+[
+"Luck"
+]
+]
+]
+},
+{
+"luck": 25,
+"c": [
+[
+"passiveState",
+"any",
+[
+"Both"
+]
+]
+]
+}
+]
+},
+"Leviathan's Fang Rod": {
+"l": 180,
+"w": 230000
+},
+"Lobster Rod": {
+"l": 110,
+"w": 50000
+},
+"Long Rod": {
+"l": 80,
+"w": 250
+},
+"Lucid Rod": {
+"l": 100,
+"w": 500000
+},
+"Lucky Rod": {
+"l": 177,
+"w": 175
+},
+"Luminescent Oath": {
+"l": 100,
+"w": 25000
+},
+"Maelstrom": {
+"l": 85,
+"w": null
+},
+"Magma Rod": {
+"l": 55,
+"w": 1200
+},
+"Magnet Rod": {
+"l": 0,
+"w": 10000
+},
+"Merchant Rod": {
+"l": 60,
+"w": 5000
+},
+"Merlin's Staff": {
+"l": 102.54,
+"w": null
+},
+"Midas Rod": {
+"l": 79,
+"w": 4000
+},
+"Mission Specialist's Rod": {
+"l": 60,
+"w": 5000
+},
+"Mythical Rod": {
+"l": 60,
+"w": 2500
+},
+"Nates Blade": {
+"l": 444,
+"w": null
+},
+"Necrotic Rod": {
+"l": 143,
+"w": 400000
+},
+"New Years Rod": {
+"l": 126,
+"w": 26000
+},
+"Nico's Yarncaster": {
+"l": 75,
+"w": 10000
+},
+"nilCaster": {
+"l": 101,
+"w": 1010101
+},
+"No-Life Rod": {
+"l": 105,
+"w": null
+},
+"Noctone": {
+"l": 155,
+"w": 200000
+},
+"Nocturnal Rod": {
+"l": 70,
+"w": 10000
+},
+"North Pole": {
+"l": 177,
+"w": null
+},
+"North-Star Rod": {
+"l": 30,
+"w": 875
+},
+"Onirifalx": {
+"l": 777,
+"w": null
+},
+"Original No-Life Rod": {
+"l": 100,
+"w": null
+},
+"Paintbrush": {
+"l": 333,
+"w": 123456789
+},
+"Paleontologist's Rod": {
+"l": 150,
+"w": 5000
+},
+"Paper Fan Rod": {
+"l": 75,
+"w": 1500
+},
+"Patriot Rod": {
+"l": 100,
+"w": 742025
+},
+"Pen Rod": {
+"l": 150,
+"w": null
+},
+"Peppermint Rod": {
+"l": 50,
+"w": 10000
+},
+"Phoenix Rod": {
+"l": 80,
+"w": 8000
+},
+"Plastic Rod": {
+"l": 15,
+"w": 100
+},
+"Polaris Serenade": {
+"l": 400,
+"w": null
+},
+"Popsicle Rod": {
+"l": 150,
+"w": 100
+},
+"Poseidon Rod": {
+"l": 165,
+"w": 100000
+},
+"Precision Rod": {
+"l": 150,
+"w": 12000
+},
+"Rainbow Cluster Rod": {
+"l": 180,
+"w": 50000
+},
+"Random Rod": {
+"l": 1000,
+"w": null
+},
+"Rapid Rod": {
+"l": 49,
+"w": 800
+},
+"Reinforced Rod": {
+"l": 65,
+"w": null
+},
+"Relic Rod": {
+"l": 125,
+"w": 250000
+},
+"Resourceful Rod": {
+"l": 60,
+"w": 1000
+},
+"Riptide Rod": {
+"l": 100,
+"w": 3500,
+"p": [
+{
+"luck": 30,
+"c": [
+[
+"passiveState",
+"any",
+[
+"Active"
+]
+]
+]
+}
+]
+},
+"Rod of the Cosmos": {
+"l": 135,
+"w": 10000
+},
+"Rod Of The Depths": {
+"l": 130,
+"w": 30000
+},
+"Rod Of The Eternal King": {
+"l": 160,
+"w": 75000,
+"p": [
+{
+"luck": 150,
+"c": [
+[
+"passiveState",
+"any",
+[
+"Active"
+]
+]
+]
+}
+]
+},
+"Rod Of The Exalted One": {
+"l": 170,
+"w": 57000
+},
+"Rod Of The Forgotten Fang": {
+"l": 145,
+"w": 300000
+},
+"Rod Of The Zenith": {
+"l": 145,
+"w": 250000
+},
+"Rod Of Time": {
+"l": 25,
+"w": 2500
+},
+"Rose Rend": {
+"l": 115,
+"w": 100000
+},
+"Ruinous Oath": {
+"l": 500,
+"w": null
+},
+"Sanguine Spire": {
+"l": 100,
+"w": null
+},
+"Santa's Miracle Rod": {
+"l": 125,
+"w": null
+},
+"Scarlet Ravager": {
+"l": 125,
+"w": 125000
+},
+"Scarlet Spincaster Rod": {
+"l": 170,
+"w": 250000
+},
+"Scurvy Rod": {
+"l": 50,
+"w": 2000
+},
+"Seasons Rod": {
+"l": 70,
+"w": 8000
+},
+"Seraphic Rod": {
+"l": 150,
+"w": null
+},
+"Shamrock Rod": {
+"l": 150,
+"w": 5000
+},
+"Silly Fun Happy Rod": {
+"l": 250,
+"w": null
+},
+"Smurf Rod": {
+"l": 80,
+"w": 200
+},
+"Sovereign Doombringer": {
+"l": 150,
+"w": null
+},
+"Spiritbinder": {
+"l": 25,
+"w": 150000
+},
+"Spooky Rod": {
+"l": 66,
+"w": 150000
+},
+"Steady Rod": {
+"l": 35,
+"w": 250000
+},
+"Stone Rod": {
+"l": 40,
+"w": 50000
+},
+"Summit Rod": {
+"l": 75,
+"w": 200000
+},
+"Sunken Rod": {
+"l": 150,
+"w": 25000
+},
+"Superstar Rod": {
+"l": 70,
+"w": 10000
+},
+"Sword of Darkness": {
+"l": 250,
+"w": 1000000
+},
+"Tempest Rod": {
+"l": 120,
+"w": 80000
+},
+"Test Rod": {
+"l": 150,
+"w": 150000
+},
+"The Boom Ball": {
+"l": 0,
+"w": 500000000
+},
+"The Lost Rod": {
+"l": 90,
+"w": 55000
+},
+"Tidal Wave Rod": {
+"l": 65,
+"w": 8500
+},
+"Toxic Spire Rod": {
+"l": 248,
+"w": 100000
+},
+"Training Rod": {
+"l": -70,
+"w": 9
+},
+"Treasure Rod": {
+"l": 130,
+"w": 10000
+},
+"Trident Rod": {
+"l": 150,
+"w": 6000
+},
+"Tryhard Rod": {
+"l": 999,
+"w": 999999999999999
+},
+"Upside-Down Rod": {
+"l": 0,
+"w": 10.4
+},
+"Verdant Shear Rod": {
+"l": 75,
+"w": 2000
+},
+"Vinefang Rod": {
+"l": 117,
+"w": 25000
+},
+"Vineweaver Rod": {
+"l": 117,
+"w": 50000
+},
+"Volcanic Rod": {
+"l": 90,
+"w": 50000
+},
+"Voyager Rod": {
+"l": 85,
+"w": 300000
+},
+"Wicked Fang Rod": {
+"l": 140,
+"w": null
+},
+"Wildflower Rod": {
+"l": 75,
+"w": 700
+},
+"Wind Elemental": {
+"l": 555,
+"w": null
+},
+"Wingripper": {
+"l": 222,
+"w": null
+},
+"Wisdom Rod": {
+"l": 80,
+"w": 2000
+},
+"Zeus Rod": {
+"l": 90,
+"w": 65000
+}
+},
+"bait": {
+"Ant": [
+5,
+40
+],
+"Astrolure": [
+60,
+175
+],
+"Aurora Bait": [
+30,
+100
+],
+"Bagel": [
+0,
+25
+],
+"Beach Ball": [
+5,
+5
+],
+"Beached Pearl": [
+300,
+250
+],
+"Beetle Grub": [
+15,
+70
+],
+"Candy Corn": [
+90,
+150
+],
+"Centipede": [
+60,
+200
+],
+"Chocolate Fish": [
+150,
+200
+],
+"Coal": [
+0,
+45
+],
+"Colossal Ink Bait": [
+150,
+150
+],
+"Cookie Crumble": [
+190,
+320
+],
+"Coral": [
+0,
+50
+],
+"Cranberry Cluster": [
+90,
+70
+],
+"Crawlurion": [
+30,
+25
+],
+"Cricket": [
+25,
+90
+],
+"Crystal Bananas": [
+90,
+150
+],
+"Deep Coral": [
+-10,
+50
+],
+"Dragonfly": [
+50,
+160
+],
+"Earthworm": [
+10,
+60
+],
+"Ember Berries": [
+45,
+120
+],
+"Fish Head": [
+0,
+150
+],
+"Flakes": [
+0,
+55
+],
+"Frostnova Bait": [
+150,
+120
+],
+"Fruitcake Flakes": [
+180,
+135
+],
+"Gale Grub": [
+-10,
+85
+],
+"Garbage": [
+-250,
+0
+],
+"Glass Beetle": [
+-80,
+125
+],
+"Glowworm": [
+100,
+300
+],
+"Gobstopper": [
+500,
+500
+],
+"Golden Coin": [
+1000,
+1000
+],
+"Golden Shrimp Bait": [
+90,
+120
+],
+"Golden Tentacle": [
+40,
+150
+],
+"Golden Worm": [
+100,
+200
+],
+"Gourd Bites": [
+80,
+100
+],
+"Gummy Fish": [
+85,
+130
+],
+"Hallow-Pop": [
+65,
+155
+],
+"Hangman's Hook": [
+35,
+150
+],
+"Holly Berry": [
+30,
+80
+],
+"Hourglass Bait": [
+150,
+150
+],
+"Insect": [
+0,
+35
+],
+"Instant Catcher": [
+-20,
+0
+],
+"Kraken Tentacle": [
+35,
+100
+],
+"Lagoon Leech": [
+-10,
+75
+],
+"Lucky": [
+150,
+200
+],
+"Luminous Larva": [
+175,
+200
+],
+"Lushrooms": [
+20,
+50
+],
+"Maggot": [
+35,
+50
+],
+"Magnet": [
+0,
+200
+],
+"Meteor": [
+65,
+55
+],
+"Minnow": [
+0,
+65
+],
+"Mist Worms": [
+80,
+100
+],
+"Moonhaze": [
+230,
+225
+],
+"Neuro Slug": [
+100,
+90
+],
+"Night Shrimp": [
+90,
+100
+],
+"Nightmare Larva": [
+35,
+120
+],
+"Nullbit": [
+120,
+120
+],
+"Peppermint Worm": [
+30,
+50
+],
+"Phantom Leech": [
+30,
+55
+],
+"Pumpkin Pieces": [
+150,
+120
+],
+"Rapid Catcher": [
+0,
+0
+],
+"Sapphire Krill": [
+150,
+150
+],
+"Seaweed": [
+0,
+35
+],
+"Shark Head": [
+30,
+225
+],
+"Shrimp": [
+25,
+45
+],
+"Singularity": [
+0,
+0
+],
+"Snail": [
+-30,
+80
+],
+"Snare": [
+-10,
+125
+],
+"Sour Gummy Worm": [
+85,
+195
+],
+"Squid": [
+45,
+55
+],
+"Stag Beetle": [
+35,
+120
+],
+"Star": [
+120,
+120
+],
+"Starlight Worm": [
+100,
+300
+],
+"Stud Bait": [
+40,
+150
+],
+"Super Flakes": [
+70,
+100
+],
+"Taco": [
+100,
+100
+],
+"Toxic Jelly Core": [
+90,
+180
+],
+"Truffle Worm": [
+0,
+300
+],
+"Tryhard Worm": [
+0,
+50000
+],
+"UFO": [
+177,
+110
+],
+"Umbrella": [
+50,
+125
+],
+"Weird Algae": [
+200,
+100
+],
+"Whale Bait": [
+20,
+180
+],
+"Worm": [
+0,
+25
+]
+},
+"ench": {
+"Breezed": {
+"luck": 200,
+"c": [
+[
+"weather",
+"any",
+[
+"Windy"
+]
+]
+]
+},
+"Divine": {
+"luck": 50
+},
+"Herculean": {
+"strength": 25000
+},
+"Immortal": {
+"luck": 75
+},
+"Invincible": {
+"strength": 9007199254740991
+},
+"Lucky": {
+"luck": 25
+},
+"Mystical": {
+"luck": 25
+},
+"Peppermint": {
+"luck": 25
+},
+"Putrid": {
+"luck": -10
+},
+"Quality": {
+"luck": 20
+},
+"Rage": {
+"luck": -50
+},
+"Storming": {
+"luck": 100,
+"c": [
+[
+"weather",
+"any",
+[
+"Rain"
+]
+]
+]
+},
+"Unbreakable": {
+"strength": 10000
+},
+"Weak": {
+"strength_percent": -10
+}
+},
+"fixed": [
+{
+"n": "Atomic Nuke Skeletal Serpent",
+"ch": 0.0005,
+"c": [
+[
+"otherConditions",
+"contains_any",
+[
+"atomic nuke"
+]
+]
+],
+"f": [
+"Skeletal Serpent"
+]
+},
+{
+"n": "Song of the Deep",
+"ch": 0.0004,
+"c": [
+[
+"rod",
+"any",
+[
+"Rod Of The Exalted One"
+]
+],
+[
+"masteryCompleted",
+"any",
+[
+true
+]
+]
+],
+"f": [
+"Song of the Deep"
+]
+},
+{
+"n": "Cosmic Relics",
+"ch": 0.02,
+"c": [
+[
+"rod",
+"any",
+[
+"Rod of the Cosmos"
+]
+],
+[
+"weather",
+"any",
+[
+"Starfall"
+]
+]
+],
+"f": [
+"Cosmic Relic"
+]
+},
+{
+"n": "Friend Fish",
+"ch": 0.1,
+"c": [
+[
+"rod",
+"any",
+[
+"Friendly Rod"
+]
+]
+],
+"f": [
+"Friend Fish"
+]
+},
+{
+"n": "Fischgiving",
+"ch": 0.004,
+"c": [
+[
+"limitedEvents",
+"contains_any",
+[
+"Fischgiving"
+]
+]
+],
+"f": [
+"Turkey"
+]
+},
+{
+"n": "SourGummy",
+"ch": 0.002,
+"c": [
+[
+"limitedEvents",
+"contains_any",
+[
+"FischFright 2025"
+]
+]
+],
+"f": [
+"Xtra Sour Gummy Pack"
+]
+},
+{
+"n": "Birthday Cake",
+"ch": 0.00125,
+"c": [
+[
+"limitedEvents",
+"contains_any",
+[
+"Anniversary"
+]
+]
+],
+"f": [
+"Birthday Cake"
+]
+},
+{
+"n": "BabysFirstBalloon",
+"ch": 0.0025,
+"c": [
+[
+"limitedEvents",
+"contains_any",
+[
+"Anniversary"
+]
+]
+],
+"f": [
+"Baby's First Balloon"
+]
+},
+{
+"n": "Birthday Gift",
+"ch": 0.005,
+"c": [
+[
+"limitedEvents",
+"contains_any",
+[
+"Anniversary"
+]
+]
+],
+"f": [
+"Birthday Gift"
+]
+},
+{
+"n": "Cosmic Relics",
+"ch": 0.001,
+"c": [
+[
+"rod",
+"any",
+[
+"Rod of the Cosmos"
+]
+]
+],
+"f": [
+"Cosmic Relic"
+]
+},
+{
+"n": "Exalted Relics",
+"ch": 0.0005,
+"c": [
+[
+"rod",
+"not",
+[
+"Rod Of The Exalted One"
+]
+],
+[
+"enchant",
+"not",
+[
+"Scavenger"
+]
+]
+],
+"f": [
+"Exalted Relic"
+]
+},
+{
+"n": "Exalted Relics",
+"ch": 0.000875,
+"c": [
+[
+"rod",
+"not",
+[
+"Rod Of The Exalted One"
+]
+],
+[
+"enchant",
+"any",
+[
+"Scavenger"
+]
+]
+],
+"f": [
+"Exalted Relic"
+]
+},
+{
+"n": "Exalted Relics",
+"ch": 0.002,
+"c": [
+[
+"rod",
+"any",
+[
+"Rod Of The Exalted One"
+]
+],
+[
+"enchant",
+"not",
+[
+"Scavenger"
+]
+]
+],
+"f": [
+"Exalted Relic"
+]
+},
+{
+"n": "Exalted Relics",
+"ch": 0.0035,
+"c": [
+[
+"rod",
+"any",
+[
+"Rod Of The Exalted One"
+]
+],
+[
+"enchant",
+"any",
+[
+"Scavenger"
+]
+]
+],
+"f": [
+"Exalted Relic"
+]
+},
+{
+"n": "Enchant Relics",
+"ch": 0.002857142857142857,
+"c": [
+[
+"enchant",
+"not",
+[
+"Scavenger"
+]
+]
+],
+"f": [
+"Enchant Relic"
+]
+},
+{
+"n": "Enchant Relics",
+"ch": 0.008571428571428572,
+"c": [
+[
+"enchant",
+"any",
+[
+"Scavenger"
+]
+]
+],
+"f": [
+"Enchant Relic"
+]
+},
+{
+"n": "Emoji Fish",
+"ch": 1e-05,
+"c": [],
+"f": [
+"🐟",
+"🦑",
+"🦈",
+"🐋",
+"🐡"
+]
+},
+{
+"n": "Him",
+"ch": 1e-06,
+"c": [],
+"f": [
+"Him"
+]
+}
+],
+"admin": {
+"🐟": {
+"🐟": 1
+},
+"67 Warriors": {
+"Mustard": 33,
+"Mango": 1,
+"Frank": 33,
+"Mustard Hat": 33
+},
+"Aliens": {
+"UFO": 10,
+"Alien Buddy": 15,
+"JellyBop": 25,
+"Parasite": 25,
+"Alien Hat": 25
+},
+"Apex Leviathans": {
+"Apex Leviathan": 5
+},
+"Blackout": {
+"Flashlight": 1
+},
+"Bloop Fishes": {
+"Bloop Fish": 2
+},
+"Bucket Bloom": {
+"Mustard": 50
+},
+"Buffed Goldstorm": {
+"Golden Nessie": 3,
+"Golden Scylla": 10,
+"Golden Coin": 20
+},
+"Christmas Tide": {
+"Christmas Scylla": 15,
+"Christmas Bloop Fish": 3,
+"Christmas Leviathan": 8
+},
+"CORRUPTION": {
+"Corrupted Kraken": 15,
+"Corrupted Megalodon": 5,
+"Corrupted Mosslurker": 7,
+"Corrupted Floppy": 25,
+"Corrupted Scylla": 10
+},
+"Cosmic Relics": {
+"Cosmic Relic": 0.5
+},
+"Crates": {
+"Admin Fish Barrel": 20,
+"Admin Crate": 20,
+"Admin Bait Crate": 20
+},
+"EARTHQUAKE": {
+"Lusca": 5,
+"Akkorokamui": 5,
+"Charybdis": 5
+},
+"Egg Horde": {
+"Stationary Egg": 7.14,
+"Bouncing Egg": 7.14,
+"Brainfreeze Egg": 0.1,
+"Shadow Egg": 7.14,
+"Bluesteel Egg": 7.14,
+"Royal Egg": 7.14,
+"Puzzle Egg": 7.14,
+"Gygax Egg": 7.14,
+"Bombastic Egg": 7.14,
+"Brighteyes Egg": 7.14,
+"Kind Egg": 7.14,
+"Golden Egg": 7.14,
+"Blinking Egg": 7.14,
+"Wanwood Egg": 7.14,
+"Cracked Egg": 7.14
+},
+"EMOJIS!": {
+"🐟": 1,
+"🐋": 1,
+"🦈": 1,
+"🐡": 1,
+"🦑": 1
+},
+"Fischmas Day": {
+"Christmas Megalodon": 5,
+"Christmas Kraken": 5,
+"Christmas Ancient Megalodon": 5,
+"Christmas Ancient Kraken": 5,
+"Christmas Scylla": 5,
+"Christmas Mossjaw": 5,
+"Christmas Bloop Fish": 5,
+"Christmas Phantom Megalodon": 5,
+"Christmas Leviathan": 5
+},
+"Food": {
+"Turkey Leg": 20,
+"Cheezburger": 70,
+"Bloxy Cola": 10
+},
+"Galaxy": {
+"Star": 20,
+"Moon": 2,
+"Rocket Ship": 5
+},
+"GHASTLY TIDE": {
+"Scylla": 25,
+"The Kraken": 25,
+"Ancient Megalodon": 25,
+"Ghost": 40,
+"Colossal Blue Dragon": 25,
+"Blue Whale": 25,
+"Phantom Megalodon": 25,
+"Mosslurker": 25
+},
+"Glitchstorm": {
+"Broken Scylla": 3,
+"Glitched Shades": 20,
+"Glitch Cap": 20
+},
+"Global Shark Hunt": {
+"Great Hammerhead Shark": 20,
+"Whale Shark": 20,
+"Cookiecutter Shark": 40,
+"Great White Shark": 20
+},
+"Goldstorm": {
+"Golden Nessie": 0.01,
+"Golden Scylla": 0.1,
+"Golden Coin": 5
+},
+"HEAVENLY SPARKLES": {
+"Fischipedia Accurate Pickle": 100
+},
+"Icestorm": {
+"Snowman": 20,
+"Fridge": 10,
+"Frostwyrm": 8,
+"Snowflake": 35
+},
+"Leviathan Rampage": {
+"Leviathan": 25,
+"Profane Leviathan": 15
+},
+"Lucky Cosmic Relics": {
+"Cosmic Relic": 15
+},
+"Lucky Relic Storm": {
+"Enchant Relic": 25,
+"Cosmic Relic": 10,
+"Exalted Relic": 15
+},
+"MADNESS": {
+"Ancient Orca": 3,
+"Alien Buddy": 2,
+"Supersized Mosslurker": 2,
+"🐡": 3,
+"Snowman": 2,
+"Golden Scylla": 2,
+"Moon": 2,
+"🐋": 3,
+"Poltergeist": 2,
+"Mosslurker": 3,
+"UFO": 2,
+"Singularity": 2,
+"Broken Scylla": 2,
+"🦈": 3,
+"8-Bit Mr. Tentacles": 2,
+"Baby Bloop Fish": 3,
+"Fischipedia Accurate Pickle": 2,
+"Frank": 2,
+"Cheezburger": 2,
+"Parasite": 2,
+"Ghost": 2,
+"Snowflake": 2,
+"Fridge": 2,
+"Mustard Hat": 2,
+"Bloop Fish": 3,
+"Moby": 3,
+"Ancient Kraken": 3,
+"Bloop Cosmetic Crate": 3,
+"🐟": 3,
+"🦑": 3,
+"Supersized Driftwood": 2,
+"Venoblossom": 2,
+"Golden Nessie": 2,
+"Supersized Floppy": 2,
+"Lightning Bolt": 2,
+"Supersized Scylla": 2,
+"Dr. Ishmael": 2,
+"Rocket Ship": 2,
+"Golden Coin": 2,
+"Mango Whale": 2,
+"Ghoul": 2,
+"Gargantuan Taco": 2,
+"Flashlight": 2,
+"Black Iron Bucket": 2
+},
+"Mango": {
+"Mango Smoothie": 2,
+"Mango": 10,
+"Mango Whale": 0.1
+},
+"MAYHEM": {
+"Ancient Orca": 4,
+"Ghost": 6,
+"🐡": 5,
+"Snowman": 5,
+"Snowflake": 6,
+"Golden Scylla": 5,
+"Bloop Fish": 3,
+"🐋": 5,
+"Poltergeist": 3,
+"Singularity": 2,
+"Moby": 4,
+"Golden Nessie": 3,
+"🦈": 5,
+"Ancient Kraken": 4,
+"🦑": 5,
+"Bloop Cosmetic Crate": 5,
+"Baby Bloop Fish": 5,
+"Golden Coin": 6,
+"🐟": 5,
+"Ghoul": 5,
+"Flashlight": 5,
+"Fridge": 3,
+"Black Iron Bucket": 1
+},
+"MEGA MAYHEM": {
+"Ancient Orca": 2,
+"Supersized Mosslurker": 1,
+"🐡": 5,
+"Snowman": 5,
+"Golden Scylla": 5,
+"Moon": 2,
+"🐋": 5,
+"Poltergeist": 3,
+"Bloxy Cola": 2,
+"Singularity": 2,
+"Ancient Kraken": 2,
+"🦈": 5,
+"Bloop Cosmetic Crate": 3,
+"Baby Bloop Fish": 5,
+"Cheezburger": 2,
+"Ghost": 4,
+"Snowflake": 2,
+"Fridge": 3,
+"Bloop Fish": 2,
+"Broken Scylla": 2,
+"Rocket Ship": 2,
+"8-Bit Mr. Tentacles": 2,
+"Dr. Ishmael": 2,
+"Turkey Leg": 2,
+"Golden Nessie": 3,
+"Colossal Ethereal Dragon": 2,
+"Supersized Scylla": 1,
+"🦑": 5,
+"Supersized Floppy": 1,
+"Supersized Bloop Fish": 1,
+"Golden Coin": 2,
+"🐟": 5,
+"Ghoul": 5,
+"Moby": 2,
+"Flashlight": 2,
+"Black Iron Bucket": 1
+},
+"NARWHALS!": {
+"Magician Narwhal": 25,
+"Narwhal": 50
+},
+"Nulltide": {
+"Singularity": 0.01
+},
+"Overgrowth": {
+"Fern": 35,
+"Pine Tree": 10,
+"Venoblossom": 1
+},
+"Pond Emperor Uprising": {
+"Baby Pond Emperor": 100
+},
+"Pure Chaos": {
+"Ancient Orca": 4,
+"Ghost": 6,
+"🐡": 5,
+"Snowman": 5,
+"Snowflake": 6,
+"Golden Scylla": 5,
+"Bloop Fish": 3,
+"🐋": 5,
+"Poltergeist": 3,
+"Singularity": 2,
+"Moby": 4,
+"Golden Nessie": 3,
+"🦈": 5,
+"Ancient Kraken": 4,
+"🦑": 5,
+"Bloop Cosmetic Crate": 5,
+"Baby Bloop Fish": 5,
+"Golden Coin": 6,
+"🐟": 5,
+"Ghoul": 5,
+"Flashlight": 5,
+"Fridge": 3,
+"Black Iron Bucket": 1
+},
+"Rainstorm": {
+"Raindrop": 50,
+"Lightning Bolt": 1,
+"Cloud": 15
+},
+"Relic Storm": {
+"Enchant Relic": 12,
+"Cosmic Relic": 1,
+"Exalted Relic": 7
+},
+"Secret Storm": {
+"Ancient Orca": 5,
+"🐡": 3,
+"Great Goldcursed Shark": 5,
+"Dogefin": 5,
+"Long Pike": 5,
+"Molten Ripple": 5,
+"🐋": 3,
+"Moby": 5,
+"Gem Blobfish": 5,
+"Toilet Fish": 5,
+"Ancient Kraken": 5,
+"🦈": 3,
+"Resin": 5,
+"🦑": 3,
+"Bloop Cosmetic Crate": 5,
+"Baby Bloop Fish": 5,
+"Abyssborn Monstrosity": 5,
+"🐟": 3,
+"Manatee": 5,
+"Mustard": 5,
+"Scylla": 5,
+"Banana": 5
+},
+"Semi Chaos": {
+"Ancient Orca": 4,
+"Ghost": 5,
+"🐡": 3,
+"Snowman": 3,
+"Snowflake": 5,
+"Golden Scylla": 3,
+"Bloop Fish": 1,
+"🐋": 3,
+"Poltergeist": 1,
+"Singularity": 1,
+"Moby": 4,
+"Golden Nessie": 1,
+"🦈": 3,
+"Ancient Kraken": 4,
+"🦑": 3,
+"Bloop Cosmetic Crate": 3,
+"Baby Bloop Fish": 3,
+"Golden Coin": 5,
+"🐟": 3,
+"Ghoul": 3,
+"Flashlight": 3,
+"Fridge": 1,
+"Black Iron Bucket": 1
+},
+"SHARKKSSSSS": {
+"Bull Shark": 5,
+"Frilled Shark": 17.95,
+"Megalodon": 1,
+"Great Goldcursed Shark": 2.5,
+"Scalloped Hammerhead": 2.5,
+"Whale Shark": 2.5,
+"Nurse Shark": 5,
+"Great Hammerhead Shark": 2.5,
+"Phantom Megalodon": 0.05,
+"Carrot Shark": 5,
+"Maelstorm Shark": 5,
+"Icebeard Shark": 5,
+"Goblin Shark": 5,
+"Ginsu Shark": 5,
+"Barbed Shark": 5,
+"Cookiecutter Shark": 5,
+"Ancient Megalodon": 1,
+"Crystal Frilled Shark": 5,
+"Great White Shark": 2.5,
+"Umbral Shark": 5,
+"Kitefin Shark": 5,
+"Gemstone Whale Shark": 5
+},
+"Skies of Anguish": {
+"Tarnished Moongill": 20,
+"Black Iron Bucket": 0.1,
+"Banana": 50
+},
+"Snowstorm": {
+"Fridge": 0.1,
+"Snowman": 1,
+"Snowflake": 5
+},
+"Spectral Tide": {
+"Ghoul": 1,
+"Poltergeist": 0.1,
+"Ghost": 10
+},
+"SUNKEN SEAS STORM": {
+"Scylla": 10,
+"The Kraken": 10,
+"Ancient Megalodon": 10,
+"Colossal Blue Dragon": 10,
+"Phantom Megalodon": 10,
+"Mosslurker": 10
+},
+"Supersizer": {
+"Supersized Floppy": 10,
+"Supersized Sea Pickle": 10,
+"Supersized Mosslurker": 10,
+"Supersized Bloop Fish": 10,
+"Supersized Driftwood": 10,
+"Supersized Scylla": 5
+},
+"Tacos": {
+"Taco": 30,
+"Gargantuan Taco": 5
+},
+"Tentacles": {
+"8-Bit Mr. Tentacles": 2,
+"Mr. Tentacles": 20,
+"Cousin Tentacles": 15,
+"Mrs. Tentacles": 8,
+"Tentacles Junior": 8,
+"Dr. Ishmael": 0.4
+},
+"Volcano": {
+"Lava Bucket": 10,
+"Basalt": 30,
+"Obsidian": 30
+}
+},
+"lim": {
+"Archaeologist": [
+{
+"on": [
+"Moosewood/Surrounding Ocean",
+"Moosewood/Seaweed and Mini-Island",
+"Moosewood/Docks",
+"Moosewood/Freshwater Pond"
+],
+"add": [
+"Barracuda's Spine",
+"Fossil Fan",
+"Claw Gill"
+],
+"rm": []
+},
+{
+"on": [
+"Roslit Bay/Freshwater Pond",
+"Roslit Bay/Freshwater Pond Seaweed",
+"Roslit Bay/Coral Reef",
+"Roslit Bay/Surrounding Ocean"
+],
+"add": [
+"Spine Bone",
+"Spine Blade",
+"Shark Fang"
+],
+"rm": []
+},
+{
+"on": [
+"Mushgrove Swamp"
+],
+"add": [
+"Nessie's Spine"
+],
+"rm": []
+},
+{
+"on": [
+"Snowcap Island/Freshwater Pond",
+"Snowcap Island/Surrounding Ocean"
+],
+"add": [
+"Spined Fin"
+],
+"rm": []
+},
+{
+"on": [
+"Forsaken Shores/Coral Reef",
+"Forsaken Shores/Surrounding Ocean",
+"Forsaken Shores/Freshwater Pond"
+],
+"add": [
+"Ancient Serpent Spine",
+"Ancient Serpent Skull"
+],
+"rm": []
+}
+],
+"Winter's Edge": [
+{
+"on": [
+"Ocean",
+"Ocean/Deep Ocean"
+],
+"add": [
+"Glacier Glowfish",
+"Frozen Fangfish",
+"Hollow Flake Catfish",
+"Crystal Carp",
+"Hollyscale Trout"
+],
+"rm": []
+}
+],
+"FischFright 2025": [
+{
+"on": [
+"Ancient Archives",
+"Ancient Isle/Algae Hunt",
+"Ancient Isle/Freshwater Pond",
+"Ancient Isle/Surrounding Ocean",
+"Ancient Isle/Waterfall",
+"Animal Hunt/First Sea",
+"Apex Fish Hunt/Mosslurker",
+"Atlantis/Ancient Kraken Hunt",
+"Atlantis/Ethereal Abyss",
+"Atlantis/Kraken Hunt",
+"Atlantis/Kraken Pool",
+"Atlantis/Poseidon Temple",
+"Atlantis/Sunken Depths",
+"Atlantis/Surrounding Ocean",
+"Atlantis/Zeus's Rod Room",
+"Baby Bloop Fish Hunt",
+"Birthday Megalodon Hunt",
+"Bloop Fish Hunt",
+"Blue Moon/First Sea",
+"Boreal Pines",
+"Boreal Pines/Cave",
+"Boreal Pines/Frostwyrm Hunt",
+"Boreal Pines/Ice Fishing",
+"Boreal Pines/Peak",
+"Brine Pool/Unused",
+"Castaway Cliffs",
+"Colossal Ancient Dragon Hunt",
+"Colossal Blue Dragon Hunt",
+"Colossal Ethereal Dragon Hunt",
+"Crimson Cavern",
+"Cryogenic Canal",
+"Crypt of the Green One",
+"Crystal Cove",
+"Cultist Lair",
+"Cultist Lair/Hall of Whispers",
+"Cultist Lair/Hall of Whispers/Cathulid Abundance",
+"Cultist Lair/Passage of Oaths",
+"Cultist Lair/Passage of Oaths/Cathulith Abundance",
+"Cultist Lair/The Sanctum",
+"Cultist Lair/The Sanctum/Leviathan Hunt",
+"Cultist Lair/The Sanctum/Profane Leviathan Hunt",
+"Cults Curse",
+"Cursed Isle",
+"Default",
+"Desolate Deep/Brine Pool",
+"Desolate Deep/Desolate Pocket",
+"Earthquake",
+"Fischfest",
+"FischFright 2024/Frightful Pool",
+"FischFright 2025/Frightful Pool",
+"FischFright 2025/Frightful Village",
+"FischFright 2025/Nessie's Catacomb",
+"Fischmas/Winter Village",
+"Forsaken Shores/Algae Hunt",
+"Forsaken Shores/Coral Reef",
+"Forsaken Shores/Freshwater Pond",
+"Forsaken Shores/Surrounding Ocean",
+"Frigid Cavern",
+"Glacial Grotto",
+"Glacial Ridge",
+"Glacial Ridge/Cryoshock Cellar",
+"Glacial Ridge/Northstar Village",
+"Golden Tide",
+"Grand Reef",
+"Grand Reef/Atlantean Storm",
+"Jurassic Island Ocean Pool",
+"Jurassic Island Pool",
+"Keepers Altar",
+"LEGO Pool",
+"LEGO Pool/Studolodon Hunt",
+"Lost Jungle",
+"Lost Jungle/Elder Mossjaw Hunt",
+"Lost Jungle/Mossjaw Hunt",
+"Lovestorm/Normal",
+"Lovestorm/Supercharged",
+"Lucky Event/Blarney McBreeze",
+"Lucky Event/Clover McRich",
+"Lucky Event/O'Mango Goldgrin",
+"Lucky Event/Plumrick O'Luck",
+"Lucky Event/Rowdy McCharm",
+"Lucky Event/Sunny O'Coin",
+"Luminescent Cavern",
+"Lushgrove/Carrot Garden",
+"Maple Meadow",
+"Mariana's Veil/Abyssal Zenith",
+"Mariana's Veil/Calm Zone",
+"Mariana's Veil/Challenger's Deep",
+"Mariana's Veil/Scylla Hunt",
+"Mariana's Veil/Veil of the Forsaken",
+"Mariana's Veil/Volcanic Vents",
+"Megalodon Hunt/Eclipse and Weekend",
+"Megalodon Hunt/Normal",
+"Mineshaft",
+"Moosewood/Docks",
+"Moosewood/Freshwater Pond",
+"Moosewood/Seaweed and Mini-Island",
+"Moosewood/Surrounding Ocean",
+"Mushgrove Swamp",
+"Mushgrove Swamp/Algae Hunt",
+"Narwhal Hunt/Beluga/First Sea",
+"Narwhal Hunt/Magician Narwhal/First Sea",
+"Narwhal Hunt/Narwhal/First Sea",
+"New Years",
+"Northern Summit/Surrounding Ocean",
+"Ocean",
+"Ocean/Deep Ocean",
+"Ocean/Harvesters Spike",
+"Ocean/Hidden Scallop Abundance",
+"Ocean/Strange Whirlpool",
+"Ocean/The Arch",
+"Ocean/Unused",
+"Octophant Hunt/Octophant Catchable",
+"Octophant Hunt/Octophant Uncatchable",
+"Orca Migration/Ancient",
+"Orca Migration/Normal",
+"Overgrowth Caves",
+"Roslit Bay/Ashfall",
+"Roslit Bay/Clam Abundance",
+"Roslit Bay/Coral Reef",
+"Roslit Bay/Crash Site",
+"Roslit Bay/Freshwater Pond",
+"Roslit Bay/Freshwater Pond Seaweed",
+"Roslit Bay/Roslit Volcano",
+"Roslit Bay/Roslit Volcano/Eruption",
+"Roslit Bay/Surrounding Ocean",
+"Shark Hunt/Great Hammerhead Shark",
+"Shark Hunt/Great White Shark",
+"Shark Hunt/Whale Shark",
+"Smurf Pool",
+"Smurf Storm Pool",
+"Snowcap Island/Algae Hunt",
+"Snowcap Island/Freshwater Pond",
+"Snowcap Island/Snowburrow",
+"Snowcap Island/Surrounding Ocean",
+"Sunstone Island",
+"Sunstone Island/Crate Cave",
+"Terrapin Island/Olm Cave",
+"Terrapin Island/Surrounding Ocean",
+"The Depths",
+"The Depths/Absolute Darkness",
+"Trading Plaza/AFK Pool",
+"Treasure Island",
+"Vertigo/Vertigos Dip",
+"Whale Migration/Moby",
+"Whale Migration/Normal"
+],
+"add": [
+"Jack-o-Lantern",
+"Scarecrow"
+],
+"rm": []
+}
+]
+}
+}

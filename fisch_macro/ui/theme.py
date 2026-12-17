@@ -343,6 +343,8 @@ QPushButton:disabled {{ color: {p.faint}; background: transparent; }}
 QPushButton#Primary {{ {accent} color: {p.on_accent}; font-weight: 700; }}
 QPushButton#Primary:hover {{ background: {p.seafoam_text}; }}
 QPushButton#Primary:disabled {{ background: {p.field}; color: {p.faint}; border-color: {p.glass_border}; }}
+QPushButton#Segment {{ min-height: 34px; padding: 0 18px; border-radius: 17px; font-weight: 600; color: {p.mist}; }}
+QPushButton#Segment:checked {{ {accent} color: {p.on_accent}; }}
 QPushButton#Outline {{ border: 1px solid {p.seafoam}; color: {p.seafoam_text}; }}
 QPushButton#Danger {{ border: 1px solid {p.coral}; color: {p.coral_text}; }}
 QPushButton#Run {{ {accent} color: {p.on_accent}; border-radius: 21px; font-weight: 700; font-size: 15px; min-height: 42px; max-height: 42px; min-width: 120px; padding: 0 18px; }}

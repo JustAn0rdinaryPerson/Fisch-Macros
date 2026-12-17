@@ -4,6 +4,7 @@ pipe-separated tables in tools/.
 Usage:
     python tools/import_wiki_data.py          (everything)
     python tools/import_wiki_data.py fish     (only fish.json and mutations.json, for fish prices)
+    python tools/import_wiki_data.py chances  (only catch_chances.json, for the Catch chance calculator)
 
 tools/rods.psv columns:
     name | lure | luck | control | resilience | max_kg | progress_speed | slashes | big_shake_button | removed
@@ -132,12 +133,102 @@ def write_fish(today: str) -> None:
     print(f"{len(f)} fish, {len(m)} mutations and attributes")
 
 
+def _extras(cells: list[str]) -> dict:
+    out = {}
+    for cell in cells:
+        key, _, value = cell.partition("=")
+        out[key] = value
+    return out
+
+
+def _names(text: str) -> list[str]:
+    return [n for n in (x.strip() for x in text.split(",")) if n and n.upper() != "NONE!"]
+
+
+def chance_fish() -> dict[str, dict]:
+    """tools/chance_fish.psv -> {name: fish}. Only the fields the catch chance maths needs."""
+    out = {}
+    for row in _rows("chance_fish.psv"):
+        name, rarity, base, min_kg, *rest = row
+        ex = _extras(rest)
+        f = {"rarity": rarity, "base_chance": num(base), "min_kg": num(min_kg)}
+        for key, field in (("W", "weather"), ("S", "seasons"), ("B", "bait")):
+            if ex.get(key):
+                f[field] = _names(ex[key])
+        if ex.get("T"):
+            f["time"] = ex["T"]
+        for key, field in (("H", "divisor"), ("G", "global_chance")):
+            if ex.get(key):
+                f[field] = num(ex[key])
+        if ex.get("C"):
+            f["crate"] = True
+        if ex.get("K"):
+            f["turkey"] = True
+        out[name] = f
+    return out
+
+
+def chance_pools(fish_names: set[str]) -> list[dict]:
+    """tools/chance_pools.psv -> pools. Abundance spots that name a mutation instead of a fish are left out."""
+    out = []
+    for row in _rows("chance_pools.psv"):
+        name, display, fish_list, *flags = row
+        pool = {"name": name, "display": display or name, "fish": [f for f in fish_list.split(";") if f]}
+        for flag in flags:
+            key, _, value = flag.partition("=")
+            if key == "L":
+                pool["limited"] = True
+            elif key == "N":
+                pool["no_wormhole"] = True
+            elif key == "P":
+                pool["lucky_pools"] = True
+            elif key == "F":
+                pool["force_abundance"] = True
+            elif key == "H":
+                pool["hunt_fish"] = [f for f in value.split(";") if f]
+            elif key == "A":
+                spots = {}
+                for spot in value.split(";"):
+                    fish, _, rest = spot.partition(":")
+                    chance, _, kind = rest.partition(":")
+                    if fish in fish_names and kind == "l" and fish not in spots:
+                        spots[fish] = num(chance) if chance else None
+                if spots:
+                    pool["abundance"] = spots
+        out.append(pool)
+    return out
+
+
+def write_chances(today: str) -> None:
+    fish = chance_fish()
+    pools = chance_pools(set(fish))
+    extra = json.loads((ROOT / "chance_extra.json").read_text(encoding="utf-8"))
+    (DATA / "catch_chances.json").write_text(json.dumps({
+        "_source": "Official Fisch Wiki (fischipedia.org), MediaWiki:FischTools-Data.json and the catch chance "
+                   "rules in MediaWiki:FischTools.js (the wiki's Fish Chance Calculator). CC BY-SA.",
+        "_retrieved": today,
+        "_notes": "See fisch_macro/core/chance.py for how these turn into catch chances. rods: l = luck, w = max "
+                  "kg (null = infinite), p = passive stat sets with conditions, fb = fixed fish boosts. bait: "
+                  "[universal luck, preferred luck]. fixed: pools with a fixed chance per catch. admin: admin "
+                  "event fish weights (their total, in %, is the event's share of catches). lim: limited events "
+                  "that add fish to pools.",
+        "fish": fish,
+        "pools": pools,
+        **extra,
+    }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"{len(fish)} fish and {len(pools)} pools for the catch chance calculator")
+
+
 def main() -> None:
     import sys
     today = date.today().isoformat()
+    if sys.argv[1:] == ["chances"]:
+        write_chances(today)
+        return
     write_fish(today)
     if sys.argv[1:] == ["fish"]:
         return
+    write_chances(today)
     r, e = rods(), enchants()
     (DATA / "rods.json").write_text(json.dumps({
         "_source": "Official Fisch Wiki (fischipedia.org), each rod page's infobox. CC BY-SA.",

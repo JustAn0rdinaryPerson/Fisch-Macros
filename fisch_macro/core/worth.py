@@ -74,6 +74,16 @@ def _mutations() -> dict[str, tuple[str, str, float]]:
     return {_key(m["name"]): (m["name"], m["kind"], float(m["multiplier"])) for m in d["mutations"]}
 
 
+def all_fish() -> list[Fish]:
+    """Every fish with a known price, sorted by name."""
+    return sorted(_fish().values(), key=lambda f: f.name.casefold())
+
+
+def mutations(kind: str) -> list[tuple[str, float]]:
+    """[(name, multiplier)] for one kind ("mutation" or "attribute"), sorted by name."""
+    return sorted(((n, m) for n, k, m in _mutations().values() if k == kind), key=lambda x: x[0].casefold())
+
+
 def find_fish(name: str) -> Fish | None:
     return _fish().get(_key(name))
 

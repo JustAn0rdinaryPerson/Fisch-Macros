@@ -1,0 +1,787 @@
+# name | rarity | base chance weight | min weight kg | extras
+# From the official Fisch Wiki's chance calculator data (https://fischipedia.org/wiki/MediaWiki:FischTools-Data.json,
+# the data behind the wiki's old Fish Chance Calculator). Extras: W= weather, T= time, S= seasons, B= preferred bait,
+# H= final chance divisor, G= fixed global chance in %, C=1 crate, K=1 turkey rule. Only fish that appear in a
+# fishing pool are listed. Rebuild with: python tools/import_wiki_data.py chances
+🐋|Secret|0|0.1
+🐟|Secret|0|0.1
+🐡|Secret|0|0.1
+🦈|Secret|0|0.1
+🦑|Secret|0|0.1
+Abyss Snapper|Uncommon|55|1.5|W=Foggy|S=Autumn|B=Fish Head
+Abyssacuda|Rare|20|5.5|S=Spring,Summer|B=Minnow
+Abyssal Bearded Seadevil|Uncommon|60|18|S=Winter|B=Insect
+Abyssal Devourer|Mythical|0.1|1200|T=Night|B=Truffle Worm
+Abyssal Goliath|Mythical|0.08|700|T=Night|B=Truffle Worm
+Abyssal Grenadier|Mythical|10|70|W=Windy|T=Night|S=Winter|B=Fish Head
+Abyssal King|Legendary|0.4|300|T=Night|B=Truffle Worm
+Abyssal Maw|Limited|18|600
+Abyssal Slickhead|Common|90|2|W=Rain|T=Night|S=Summer|B=Minnow
+Abyssborn Monstrosity|Secret|1|2400|W=Rain|T=Night|S=Winter|B=Luminous Larva
+Acanthodii|Unusual|41|13|S=Winter
+Akkorokamui|Apex|1|1000000|B=Meteor,Stag Beetle
+Alligator|Legendary|0.9|150|W=Foggy,Rain|T=Night|S=Spring|B=Fish Head
+Alligator Gar|Rare|45|20|S=Summer
+Amberjack|Uncommon|75|20|W=Clear,Rain|T=Day|S=Spring|B=Minnow
+Amblypterus|Mythical|0.005|70|T=Day|B=Fish Head
+Anchovy|Common|100|0.1|W=Clear|T=Day|S=Spring
+Ancient Algae|Limited|40|2.5
+Ancient Depth Serpent|Exotic|0.01|500|T=Night|B=Truffle Worm
+Ancient Eel|Legendary|0.4|100|T=Night|S=Spring,Summer|B=Coal
+Ancient Fragment|Fragment|0.01|0.1
+Ancient Kraken|Secret|0.000001|100000|T=Night|B=Truffle Worm
+Ancient Megalodon|Exotic|2|50000|B=Shark Head
+Ancient Orca|Secret|1e-8|2000|B=Shark Head
+Ancient Serpent Skull|Limited|0.005|5
+Ancient Serpent Spine|Limited|0.01|3
+Ancient Wood|Legendary|0.5|0.1
+Angelfish|Unusual|40|0.5|W=Clear|B=Worm
+Anglerfish|Rare|12|0.5|W=Foggy|T=Night|S=Winter,Autumn|B=Squid
+Anomalocaris|Uncommon|65|10|T=Night|B=Minnow
+Antarctic Icefish|Rare|30|1|S=Winter|B=Bagel
+Aqua Scribe|Common|85|0.4|W=Clear|T=Day|B=Seaweed
+Arapaima|Rare|15|100|W=Rain,Foggy|B=Minnow
+Arctic Char|Uncommon|40|2|S=Spring,Autumn|B=Insect
+Ashclaw|Apex|1|200000|B=Coal
+Ashcloud Archerfish|Limited|1|1000|W=Foggy|B=Coal
+Atlantean Alchemist|Rare|10|20|W=Clear|T=Night|B=Fish Head
+Atlantean Anchovy|Common|85|0.2
+Atlantean Guardian|Unusual|35|4|B=Fish Head
+Atlantean Sardine|Common|90|0.3|T=Day
+Atolla Jellyfish|Mythical|5|20|W=Foggy|T=Night|S=Autumn|B=Truffle Worm
+Aurora Trout|Mythical|0.5|200|W=Clear|T=Night|S=Winter|B=Truffle Worm
+Axolotl|Legendary|0.05|0.5|T=Night|S=Spring,Autumn|B=Insect
+Azure Studfish|Limited|130|0.9|B=Stud Bait
+Baby Bloop Fish|Secret|1|50|W=Rain|T=Night|S=Autumn|B=Luminous Larva
+Baby Pond Emperor|Exotic|1|0.5|W=Clear|S=Winter|B=Squid
+Baby's First Balloon|Limited|0|0.1
+Bait Crate|Uncommon|15|8|B=Magnet|C=1
+Banana|Secret|0.005|0.4|W=Rain|S=Summer|H=8
+Banditfish|Rare|1050|15|S=Spring|B=Insect
+Barbed Shark|Legendary|0.08|700|B=Fish Head
+Barracuda|Uncommon|60|5.5|T=Day|B=Worm
+Barracuda's Spine|Limited|40|2.5
+Barreleye Fish|Mythical|0.01|5|T=Night|S=Summer|B=Deep Coral
+Basalt|Trash|55|15|B=Magnet
+Basic Present|Limited|9|9|B=Magnet|C=1
+Bauble Bass|Limited|32|1.3|W=Clear|S=Winter
+Beach Ball Pufferfish|Limited|86|0.5|W=Clear|T=Night|S=Summer
+Bellfin|Limited|30|1.5|W=Clear|S=Winter
+Beluga|Apex|4|800|W=Clear|T=Night|S=Spring,Summer|B=Squid
+Birgeria|Unusual|15|50|T=Day|B=Worm
+Birthday Cake|Limited|0|1.8
+Birthday Dumbo Octopus|Limited|70|1.7
+Birthday Gift|Limited|0|2
+Birthday Goldfish|Limited|50|2
+Birthday Megalodon|Limited|1|50010|H=20
+Birthday Squid|Limited|80|0.7
+Black Dragon Fish|Rare|10|15|T=Night|B=Deep Coral
+Black Ghost Knifefish|Rare|12|5|W=Foggy|T=Night|S=Autumn|B=Insect
+Black Veil Ray|Limited|60|1
+Blackfish|Uncommon|80|0.5|T=Night|B=Worm
+Blarney McBreeze|Limited|3|65|W=Rain|S=Spring|B=Lucky
+Blind Swamp Eel|Unusual|25|1.8|W=Rain|T=Night|S=Summer|B=Worm
+Blisterback Blenny|Mythical|0.01|1000|W=Clear|T=Day|S=Summer|B=Fish Head
+Blistered Eel|Limited|80|11.5|W=Windy|B=Worm
+Blisterfish|Common|120|0.8|W=Rain|T=Night|S=Autumn|B=Worm
+Blobfish|Exotic|1|0.8|B=Shrimp
+Bloodscript Eel|Limited|3|18
+Bloop Fish|Apex|1|200000|W=Rain|T=Night|S=Autumn|B=Luminous Larva
+Blue Langanose|Unusual|80|60|W=Clear|S=Winter|B=Seaweed
+Blue Ribbon Eel|Rare|45|1.5|W=Foggy|T=Night|S=Autumn|B=Flakes
+Blue Tang|Uncommon|60|0.3|T=Day|S=Summer|B=Flakes
+Blue Whale|Exotic|5|130000|S=Summer|B=Shrimp
+Bluefin Tuna|Rare|35|100|S=Summer|B=Minnow
+Bluefish|Unusual|40|0.4|W=Clear|T=Day|S=Summer|B=Flakes
+Bluegem Angelfish|Common|105|3|B=Shrimp
+Bluegill|Common|85|0.1|W=Clear|S=Summer,Spring|B=Insect
+Bluelip Batfish|Common|100|2|W=Rain|T=Day|S=Winter|B=Worm
+Bog Lantern Goby|Legendary|70|1.5|W=Foggy|S=Winter|B=Crystal Bananas
+Bone|Trash|100|1|B=Magnet
+Bone Lanternfish|Limited|60|1
+Boot|Trash|17|1.2|B=Magnet
+Boots|Exotic|0.05|1.2
+Borealis Snapper|Legendary|1|80|W=Clear|T=Night|S=Winter|B=Fish Head
+Bountiful Bait Crate|Limited|1|8|S=Autumn|B=Magnet|C=1
+Bowfin|Uncommon|60|3|W=Rain|T=Night|S=Spring,Summer|B=Worm
+Brainy Smurf|Limited|10|9|W=Rain
+Bream|Common|75|1.1|W=Foggy|T=Day|S=Spring,Winter|B=Worm
+Brickhorse|Limited|85|2|B=Stud Bait
+Brine Phantom|Legendary|0.05|480|W=Foggy|T=Night|S=Autumn|B=Fish Head
+Brine Shrimp|Uncommon|2250|0.1|T=Day
+Bronze Corydoras|Uncommon|70|1.5|W=Rain|T=Day|S=Spring,Autumn|B=Beetle Grub
+Buccaneer Barracuda|Uncommon|60|9|T=Night|S=Winter|B=Deep Coral
+Bull Shark|Legendary|0.3|90|W=Rain,Foggy|S=Spring|B=Fish Head
+Burbot|Uncommon|50|1|W=Foggy|S=Autumn|B=Minnow
+Burnt Betta|Limited|0.05|200|W=Windy|B=Squid
+Butterflyfish|Uncommon|40|0.2|W=Clear,Foggy|T=Day|B=Flakes
+Candle Carp|Limited|50|2|W=Windy|T=Night|S=Autumn|B=Sour Gummy Worm
+Candy Cane|Limited|35|0.8|W=Clear|S=Winter
+Candy Cane Carp|Limited|60|1|T=Day|S=Winter|B=Peppermint Worm
+Candy Cane Cod|Limited|45|0.9|W=Clear|S=Winter
+Candy Fish|Limited|10|0.5|W=Clear|S=Winter|B=Flakes
+Captain's Goldfish|Mythical|0.001|1|T=Day|S=Summer|B=Truffle Worm
+Carbon Crate|Rare|2|16|B=Magnet|C=1
+Cardinal Studfish|Limited|75|1.9|B=Stud Bait
+Cardinal Tetra|Common|80|1|W=Clear|T=Day|S=Summer|B=Earthworm
+Carol Carp|Limited|42|1.2|W=Clear|S=Winter
+Carp|Uncommon|60|1|B=Bagel
+Carrot Eel|Uncommon|55|2.8|W=Windy|S=Spring
+Carrot Goldfish|Common|100|1|W=Clear|S=Spring
+Carrot Minnow|Uncommon|70|2.2|W=Foggy|S=Spring
+Carrot Pufferfish|Common|85|1.6|W=Rain|S=Spring
+Carrot Salmon|Rare|40|3.4|W=Clear|S=Spring
+Carrot Shark|Exotic|1|15|W=Windy|S=Spring
+Carrot Snapper|Mythical|10|5.5|W=Foggy|S=Spring
+Carrot Turtle|Legendary|20|8|W=Clear|S=Spring
+Catfish|Rare|20|5|W=Foggy|T=Night|S=Autumn,Summer|B=Worm
+Cathulid|Exotic|20|3.5|W=Foggy|T=Night|S=Autumn|B=Squid
+Cathulith|Exotic|7|100|W=Foggy|T=Night|S=Spring|B=Squid
+Cave Angel Fish|Exotic|5|4|W=Clear|T=Day|S=Summer|B=Insect
+Cave Loach|Common|80|0.8|W=Foggy|T=Day|S=Autumn|B=Worm
+Celestial Koi|Mythical|0.1|500|W=Rain|T=Night|S=Winter|B=Truffle Worm
+Charybdis|Apex|1|1000000|T=Night|B=Meteor,Stag Beetle
+Chasm Leech|Mythical|15|1.2|W=Foggy|S=Winter|B=Mist Worms
+Chillback Whitefish|Unusual|55|2.5|S=Winter|B=Worm
+Chillfin Chimaera|Mythical|8|900|T=Night|S=Winter|B=Fish Head
+Chillfin Herring|Rare|35|3|T=Day|S=Winter|B=Seaweed
+Chillshadow Chub|Uncommon|45|0.6|W=Clear|T=Day|B=Insect
+Chinfish|Uncommon|70|2|W=Rain|S=Autumn,Winter
+Chinook Salmon|Unusual|30|10|S=Autumn|B=Minnow
+Chronos Deep Swimmer|Unusual|22|5.5|B=Truffle Worm
+Chub|Common|100|1|T=Day|S=Summer|B=Seaweed
+Cinder Carp|Limited|0.0005|5|W=Clear|B=Minnow
+Cladoselache|Common|87|18|T=Day|B=Worm
+Clam|Unusual|60|0.9|W=Foggy|B=Seaweed
+Claw Gill|Limited|40|1.5
+Clown Brickfish|Limited|125|0.3|B=Stud Bait
+Clowned Triggerfish|Common|100|1.4|W=Clear|T=Day|S=Summer|B=Gale Grub
+Clownfish|Uncommon|60|0.1|W=Foggy|S=Summer|B=Flakes
+Cluckfin|Limited|100|9.5|W=Clear|S=Summer|B=Flakes
+Clumsy Smurf|Limited|5|9|W=Rain
+Cobalt Angelfish|Uncommon|45|3|W=Rain|T=Night|S=Winter|B=Worm
+Cobia|Rare|25|40|W=Rain|S=Summer,Autumn|B=Insect
+Cockatoo Squid|Unusual|765|0.4|T=Night|S=Summer,Winter|B=Minnow
+Coconut|Limited|37|0.5|W=Foggy,Clear|S=Summer|B=Beach Ball
+Cod|Uncommon|75|2|W=Foggy|S=Winter,Spring|B=Minnow
+Coelacanth|Rare|14|7|W=Clear|T=Night|S=Spring,Autumn
+Coffin Crab|Limited|45|5|W=Rain|T=Day|S=Autumn|B=Gummy Fish
+Coin Piranha|Rare|31|10|B=Magnet
+Coin Squid|Unusual|37|10|B=Magnet
+Coin Triggerfish|Common|95|2.8|B=Bagel
+Colossal Ancient Dragon|Exotic|1|100000|W=Clear|S=Spring,Summer|B=Shark Head
+Colossal Blue Dragon|Exotic|5|50000|W=Clear|S=Spring,Summer|B=Shark Head
+Colossal Carp|Uncommon|60|2|T=Day|B=Seaweed
+Colossal Ethereal Dragon|Secret|1|100000|B=Truffle Worm
+Colossal Saccopharynx|Uncommon|55|80|W=Windy|B=Flakes
+Colossal Squid|Mythical|0.02|700|W=Foggy|T=Night|S=Winter
+Column Crawler|Common|80|0.5|B=Worm
+Common Crate|Uncommon|17|8|B=Magnet|C=1
+Communication Circuit|Trash|50|1.2|B=Magnet
+Confetti Carp|Limited|5|2|W=Clear|S=Winter|G=0.05
+Confetti Shark|Limited|50|80|B=Deep Coral
+Cookie|Limited|90|0.1|B=Holly Berry
+Cookiecutter Shark|Rare|40|0.5|W=Clear,Foggy|T=Night|S=Summer,Spring|B=Bagel
+Coral Chromis|Common|55|0.5|B=Flakes
+Coral Emperor|Legendary|0.04|15|B=Fish Head
+Coral Geode|Uncommon|306|18|B=Magnet|C=1
+Coral Guard|Uncommon|20|4|B=Shrimp
+Coral Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Corsair Grouper|Common|120|5|T=Day|S=Spring|B=Seaweed
+Cosmic Relic|Relic|0|50
+Countdown Perch|Limited|35|300|B=Weird Algae
+Crab Stud|Limited|65|2.3|B=Stud Bait
+Crawling Angler|Rare|45|4.5|W=Foggy|T=Night|S=Autumn|B=Sapphire Krill
+Crescent Madtom|Rare|80|3|W=Rain|S=Winter|B=Lushrooms
+Crown Bass|Legendary|0.2|2|W=Foggy|T=Night|S=Summer|B=Squid
+Crowned Anglerfish|Exotic|0.1|50000|W=Foggy|T=Night|S=Autumn|B=Truffle Worm|H=4
+Crowned Royal Gramma|Common|90|9|B=Worm
+Cryo Coelacanth|Rare|11|7|W=Clear|S=Autumn|B=Shrimp
+Cryoshock Serpent|Limited|1|5000|W=Clear|S=Winter|H=5
+Cryoskin|Common|10|3
+Crystal Carp|Limited|15|1|B=Maggot
+Crystal Chorus|Uncommon|50|2.5|W=Clear|T=Night|S=Winter|B=Shrimp
+Crystal Corydoras|Legendary|5|150|W=Clear|T=Night|S=Autumn|B=Truffle Worm
+Crystal Frilled Shark|Legendary|3|1400|W=Rain|T=Night|S=Summer|B=Shrimp
+Crystal Geode|Legendary|3|8
+Crystal Wrasse|Unusual|12|4|B=Insect
+Crystallized Seadragon|Exotic|0.1|50000|W=Windy|S=Spring|B=Shark Head|H=12
+Cursed Eel|Rare|25|8|W=Rain|T=Night|S=Winter|B=Coal
+Cutlass Fish|Unusual|50|8|T=Day|S=Spring|B=Worm
+Cyclone Mako|Rare|6|40|W=Windy|S=Spring|B=Fish Head
+Cyclone Scorpionfish|Rare|20|46|W=Rain|B=Seaweed
+Dasyatis|Limited|30|50
+Deep Behemoth|Legendary|0.2|300|T=Night|B=Truffle Worm
+Deep Crownfish|Legendary|0.5|50|W=Clear|T=Day
+Deep Emperor|Legendary|0.4|250|T=Night|B=Fish Head
+Deep Freeze Devilfish|Unusual|20|9|W=Rain|S=Autumn|B=Squid
+Deep One|Rare|15|20|T=Night|B=Truffle Worm
+Deep-sea Dragonfish|Common|100|0.8|T=Night|B=Deep Coral
+Deep-sea Hatchetfish|Common|100|0.5|T=Night|B=Seaweed
+Deeplight Footballfish|Rare|20|17.5|W=Clear|S=Spring|B=Seaweed
+Depth Octopus|Unusual|40|3|T=Day|B=Coral
+Destroyed Fossil|Trash|35|1|T=Day
+Device Display|Trash|35|0.2|B=Magnet
+Diamond Discus|Uncommon|55|80|W=Clear|T=Day|S=Winter|B=Flakes
+Diplomystus|Limited|70|10
+Diplurus|Legendary|0.1|80|T=Day|B=Shrimp
+DJ Spinopus|Mythical|1|3000|W=Clear|T=Night|S=Summer,Spring|B=Snare
+Dolphin|Legendary|0.8|150|W=Clear|T=Day|S=Summer,Spring
+Doubloon|Common|9007199254740991|0.2|W=Clear|S=Summer
+Dreaming Aberration|Exotic|1|18|W=Foggy|T=Night|S=Spring|B=Mist Worms
+Driftwood|Trash|17|0.6|B=Magnet
+Duckfin Tuna|Limited|60|85|W=Clear|S=Spring|B=Flakes
+Dumbo Octopus|Legendary|0.1|1.5|W=Rain|S=Spring|B=Worm
+Dunkleosteus|Legendary|0.09|1200|T=Day|B=Minnow
+Dweller Catfish|Rare|600|10|T=Day|S=Winter|B=Weird Algae
+Echo Fisher|Uncommon|48|3|W=Foggy|T=Night|B=Shrimp
+Ectoplasm Eel|Limited|30|15|W=Windy|S=Autumn|B=Hallow-Pop
+Edestus|Limited|50|100
+Eel|Unusual|30|0.8|T=Night
+Eelpout|Unusual|40|4|T=Night|S=Winter|B=Worm
+Elder Mossjaw|Secret|1|600000|T=Night|B=Glowworm
+Eldritch Horror|Rare|10|40|T=Night|B=Truffle Worm
+Eldritch Spineback|Limited|20|70
+Electric Eel|Legendary|8|8|W=Rain|T=Night|S=Summer,Autumn|B=Stag Beetle
+Elf Eel|Limited|29|1.4|W=Clear|S=Winter
+Ember Catfish|Limited|90|13|W=Clear|B=Bagel
+Ember Perch|Unusual|80|0.4|W=Clear
+Ember Snapper|Unusual|50|6|S=Summer|B=Coal
+Embertail Eel|Uncommon|60|1.8|T=Night|S=Spring|B=Flakes
+Emerald Angelfish|Common|85|4.3|B=Insect
+Emerald Elephantnose|Uncommon|45|60|W=Clear|T=Day|S=Summer|B=Bagel
+Emperor Jellyfish|Mythical|0.03|500|W=Rain|B=Magnet
+Enchant Relic|Relic|0.2|21
+Eonshell|Limited|1|20000|W=Clear|T=Night|S=Winter|B=Truffle Worm|H=14
+Eternal Frostwhale|Limited|0.01|1000|B=Shark Head
+Exalted Relic|Relic|0.02|21
+Fangborn Gar|Unusual|50|17|W=Foggy|B=Fish Head
+Festive Bait Crate|Limited|2.5|8|B=Magnet|C=1
+Festive Relic|Limited|1|21|W=Clear|S=Winter|H=100|G=0.025
+Fish Barrel|Uncommon|12|15|B=Magnet|C=1
+Flamangler|Limited|15|72|W=Windy|S=Spring|B=Lagoon Leech
+Flamekissed Hawkfish|Common|80|1.7|W=Windy|T=Night|S=Spring|B=Bagel
+Floppy|Legendary|0.05|8|S=Autumn|B=Super Flakes
+Flounder|Unusual|40|1.5|W=Windy|T=Night|B=Squid
+Flying Fish|Legendary|0.15|1.5|T=Night|B=Minnow
+Forsaken Algae|Limited|40|2.5
+Fossil Fan|Limited|40|2.5
+Fourhorn Sculpin|Uncommon|50|1|S=Winter|B=Shrimp
+Frankenshrimp|Limited|90|0.1|W=Foggy|T=Day|S=Autumn|B=Candy Corn
+Freezing Shroom|Trash|50|0.2|W=Foggy|T=Night|S=Winter
+Freshwater Pacu|Unusual|20|5|W=Rain|T=Day|S=Autumn|B=Cricket
+Friend Fish|Secret|0|30|W=It would rather stay inside...|S=NONE!|B=Pizza
+Frightful Crate|Limited|40|8|B=Magnet|C=1
+Frigid Antlers|Legendary|1|50|S=Winter
+Frigid Crab|Unusual|40|1.5|S=Winter|B=Fish Head
+Frigid Mammoth Tusk|Mythical|0.05|250|S=Winter
+Frigid Shrimp|Uncommon|60|0.3|T=Night|S=Winter|B=Flakes
+Frigid Taco|Rare|25|10|S=Winter
+Frilled Shark|Unusual|50|4|T=Night|B=Fish Head
+Frost Minnow|Uncommon|65|0.8|T=Day|S=Winter|B=Worm
+Frost Ray|Uncommon|85|80|W=Windy|S=Winter|B=Worm
+Frostbite Flounder|Rare|25|15|S=Winter|B=Squid
+Frostjaw Cod|Legendary|5|50|T=Night|S=Winter|B=Fish Head
+Frostling Goby|Uncommon|65|1.2|T=Day|S=Winter|B=Insect
+Frostscale Fangtooth|Common|60|3|T=Day|S=Winter|B=Bagel
+Frostwyrm|Exotic|1|100000|W=Rain|T=Night|S=Winter|B=Sapphire Krill,Frostnova Bait
+Frosty Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Frozen Fangfish|Limited|1|5|B=Shrimp
+Frozen Leviathan|Exotic|0.1|50000|W=Clear|T=Night|S=Winter|B=Truffle Worm|H=20
+Frozen Pike|Rare|25|10|S=Winter|B=Fish Head
+Frozen Walnut|Mythical|0.01|50|S=Winter
+Fruitcake Flounder|Limited|27|1.7|W=Clear|S=Winter
+Fungal Cluster|Trash|22|0.9|B=Magnet
+Galleon Goliath|Uncommon|70|5|T=Day|S=Winter|B=Squid
+Garra Andruzzii|Rare|30|1|W=Foggy|T=Day|S=Spring|B=Seaweed
+Garra Typhlops|Legendary|12|1.2|W=Foggy|T=Day|S=Autumn|B=Seaweed
+Gazerfish|Common|2900|8|T=Day|S=Autumn,Winter|B=Worm
+Gem Anchovy|Common|87|0.8|B=Worm
+Gem Blobfish|Secret|1|1|B=Golden Shrimp Bait
+Gem Dolphin|Legendary|16|8|B=Crystal Bananas
+Gem Eel|Uncommon|64|1.8|B=Seaweed
+Gem Marlin|Mythical|4|5000|B=Sapphire Krill
+Gem Salmon|Common|100|3|B=Flakes
+Gemscale Mandarinfish|Uncommon|70|4|B=Mist Worms
+Gemstone Whale Shark|Mythical|5|120|B=Sapphire Krill
+Ghost Minnow|Limited|90|0.1
+Ghost Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Ghoulfish|Limited|0.1|4.5|W=Clear|B=Squid
+Giant Lamprey|Limited|60|20
+Giant Manta|Unusual|35|6|T=Day|B=Shrimp
+Giant Seadevil|Mythical|0.01|2000|W=Clear|S=Autumn|B=Fish Head
+Gillicus|Limited|90|50
+Gingerbread Fish|Limited|20|2|W=Clear|S=Winter|B=Peppermint Worm
+Gingerbread Man|Limited|34|0.8|W=Clear|S=Winter
+Ginsu Shark|Legendary|0.13|780|T=Night|S=Summer|B=Fish Head
+Glacial Fragment|Fragment|1|1|S=Winter
+Glacial Squid|Mythical|4|500|T=Night|S=Winter|B=Fish Head
+Glacial Sturgeon|Mythical|0.01|250|T=Night|S=Winter|B=Truffle Worm
+Glacier Glowfish|Limited|0.01|8|B=Shrimp
+Glacier Pike|Unusual|45|1.2|W=Rain|S=Autumn,Spring|B=Insect
+Glacier Swordfish|Rare|20|20|S=Winter|B=Fish Head
+Glacierfish|Mythical|0.02|40|W=Rain,Foggy|T=Night|S=Winter|B=Truffle Worm
+Glass Diamond|Mythical|0.001|2.5
+Glass of Eggnog|Limited|33|0.9|W=Clear|S=Winter
+Glass of Milk|Limited|90|0.1|B=Peppermint Worm
+Glassfish|Common|90|0.1|W=Clear|B=Flakes
+Gloamfin Gar|Common|95|40|W=Rain|S=Winter|B=Gale Grub
+Globe Jellyfish|Unusual|1380|14|W=Foggy
+Gloombiter|Common|115|0.9|W=Foggy|T=Night|S=Winter|B=Shrimp
+Glow Brick|Limited|55|9|B=Stud Bait
+Goblin Shark|Rare|25|20|T=Night|S=Spring,Summer|B=Fish Head
+Gold Piece|Rare|20|0.2|B=Magnet
+Goldband Butterflyfish|Uncommon|65|7|B=Gale Grub
+Goldbrick|Limited|115|1.5|B=Stud Bait
+Golden Dorado|Unusual|39|3|B=Lushrooms
+Golden Seahorse|Mythical|0.001|0.3|T=Day|S=Summer|B=Weird Algae
+Golden Smallmouth Bass|Legendary|4|1.5|W=Foggy|T=Day|S=Autumn|B=Flakes
+Goldfin Octopus|Exotic|1|30|B=Golden Shrimp Bait
+Goldfish|Uncommon|55|0.2|W=Clear|T=Day|S=Summer|B=Flakes
+Goliath Tigerfish|Mythical|4|1000|W=Foggy|T=Night|S=Autumn|B=Stag Beetle
+Gollum Snakehead|Uncommon|45|1.5|W=Foggy|T=Day|S=Autumn|B=Worm
+Gorgon Grouper|Unusual|25|60|W=Clear|B=Minnow
+Grand Reef Guardian|Mythical|0.008|40|B=Truffle Worm
+Gravestone Stingray|Limited|8|200|W=Foggy|S=Autumn|B=Sour Gummy Worm
+Grayling|Common|75|0.5|W=Foggy|T=Day|S=Spring,Summer|B=Insect
+Great Goldcursed Shark|Secret|1|10000|W=Foggy|T=Night|S=Autumn|B=Fish Head
+Great Hammerhead Shark|Mythical|2|230|W=Windy|T=Day|S=Spring|B=Fish Head
+Great White Shark|Mythical|2|700|W=Clear|S=Autumn|B=Fish Head
+Greenland Halibut|Rare|20|20|S=Winter|B=Worm
+Grey Carp|Uncommon|55|2|S=Autumn|B=Seaweed
+Grouchy Smurf|Limited|14|9|W=Rain
+Gudgeon|Common|80|0.1|T=Day|S=Spring,Summer|B=Insect
+Haddock|Common|110|1.5|T=Day|S=Autumn,Winter|B=Worm
+Halibut|Rare|40|100|W=Rain|S=Summer,Spring|B=Squid
+Hallucigenia|Rare|30|3|T=Day|S=Autumn|B=Flakes
+Handfish|Mythical|0.01|2|W=Foggy|S=Spring|B=Insect
+Harbinger Koi|Limited|60|1
+Hawaiian Bobtail Squid|Uncommon|80|0.5|W=Clear|T=Night|S=Summer|B=Shrimp
+Hefty|Limited|12|9|W=Rain
+Helicoprion|Mythical|0.03|250|W=Clear|B=Squid
+Helios Ray|Unusual|45|3|W=Clear|T=Day|S=Summer|B=Fish Head
+Hellfire Haddock|Common|70|2.5|W=Rain|T=Night|S=Summer|B=Worm
+Herring|Common|80|0.5|W=Clear,Windy|T=Day|S=Summer,Spring|B=Shrimp
+Hexeye Snapper|Limited|60|1
+Hidden Filefish|Unusual|38|6|B=Lagoon Leech
+Hidden Pipefish|Legendary|7|1|W=Foggy|T=Night|S=Autumn|B=Seaweed
+Him|Secret|0|0.1
+Hollow Flake Catfish|Limited|7|2|B=Squid
+Hollow Gazer|Limited|25|30
+Hollowfin|Rare|50|4|W=Clear|T=Night|S=Winter|B=Squid
+Holly Haddock|Limited|65|1.8|W=Clear|S=Winter
+Hollyscale Trout|Limited|30|0.5|B=Insect
+Horseshoe Crab|Common|90|4|W=Clear,Rain|S=Spring
+Hot Cocoa|Limited|32|0.7|W=Clear|S=Winter
+Hourglass Bass|Limited|25|800|B=Aurora Bait
+Hydra Haddock|Common|65|21|W=Windy|B=Insect
+Hyneria|Unusual|30|1000|W=Foggy|S=Spring
+Ice|Trash|35|4|B=Magnet
+Ice Anchovy|Uncommon|65|0.2|W=Clear|T=Day|S=Winter|B=Worm
+Ice Eel|Uncommon|65|0.8|T=Night|S=Winter|B=Worm
+Ice Jellyfish|Unusual|45|2|S=Winter
+Ice Octopus|Unusual|40|3|T=Day|S=Winter|B=Fish Head
+Icebeard Shark|Mythical|0.01|300|T=Night|S=Winter|B=Truffle Worm
+Iceberg Isopod|Rare|15|9.5|W=Windy|T=Night|S=Winter|B=Minnow
+Icebreaker Haddock|Rare|15|20|T=Day|S=Winter|B=Fish Head
+Iced Perch|Unusual|50|2|S=Winter|B=Insect
+Icefang Barracuda|Rare|30|20|S=Winter|B=Fish Head
+Icicle|Limited|1|0.4|B=Holly Berry
+Icy Carp|Unusual|45|3|S=Winter|B=Bagel
+Icy Daggerfish|Legendary|60|8|W=Foggy|S=Winter|B=Truffle Worm
+Icy Goldfish|Rare|10|20|W=Clear|T=Day|S=Winter|B=Flakes
+Icy Salmon|Uncommon|60|4|T=Day|S=Winter|B=Worm
+Icy Tuna|Rare|25|10|S=Winter|B=Fish Head
+Icy Walleye|Unusual|45|4|T=Night|S=Winter|B=Minnow
+Infant Giant Seadevil|Legendary|0.005|600|W=Clear|S=Autumn|B=Truffle Worm
+Infernal Iguanafish|Uncommon|55|0.8|W=Windy|T=Night|B=Insect
+Inferno Hide|Common|20|3
+Inferno Wood|Mythical|0.01|0.1
+Iron Chunk|Common|60|1|B=Magnet
+Isonade|Mythical|0.1|600|B=Truffle Worm
+Jack-o-Lantern|Limited|1|21|W=Clear|S=Autumn|B=Gummy Fish|H=30
+Japanese Dragon Eel|Legendary|10|80|W=Foggy|T=Night|S=Winter|B=Squid
+Jellystud|Limited|45|1.5|B=Stud Bait
+Jolly Bait Crate|Limited|5|8|W=Clear|S=Winter|B=Magnet|C=1
+Jurassic Helicoprion|Limited|40|200
+Keepers Guardian|Rare|15|20|W=Rain|S=Winter|B=Worm
+Kelpie|Limited|1|50|W=Rain|S=Autumn|B=Gummy Fish
+Ken|Limited|19|9|W=Rain
+Key of Oaths|Exotic|1|0.5|T=Day
+Key of Whispers|Exotic|1|0.5|T=Day
+King Jellyfish|Mythical|0.2|300|W=Clear|T=Night|S=Winter|B=Truffle Worm
+Kitefin Shark|Legendary|10|100|W=Foggy|T=Night|S=Winter|B=Squid
+Kraken Koi|Uncommon|45|100|W=Clear|B=Worm
+Kraken's Herald|Legendary|0.8|250|T=Night|B=Truffle Worm
+Lake Whitefish|Unusual|50|3|W=Foggy|S=Autumn,Winter|B=Insect
+Lapisjack|Rare|55|20|W=Clear,Rain|T=Day|S=Spring|B=Minnow
+Largemouth Bass|Common|75|1|W=Rain|S=Spring,Summer|B=Worm
+Lava Lamprey|Limited|75|45|W=Rain|B=Insect
+Leedsichthys|Legendary|0.25|900|W=Foggy|T=Day|B=Squid
+Lepidotes|Mythical|0.03|90|T=Night|B=Deep Coral
+Leviathan|Exotic|1|200000|W=Foggy|T=Night|S=Winter|B=Luminous Larva|H=5
+Leviathan Bass|Unusual|30|8|T=Night|B=Fish Head
+Leviathan Humpback Anglerfish|Common|70|35|W=Rain|S=Summer|B=Worm
+Lightning Minnow|Common|75|0.5|W=Rain|T=Day|B=Flakes
+Lightning Pike|Rare|15|20|W=Rain|B=Minnow
+Lingcod|Unusual|40|4|W=Windy|T=Day|S=Autumn,Summer|B=Fish Head
+Log|Trash|10|4.5|B=Magnet
+Long Pike|Secret|0.005|1.2|W=Rain|S=Autumn,Spring|B=Insect
+Longtail Bass|Uncommon|50|2|W=Foggy|S=Spring,Summer|B=Shrimp
+Lost Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Lovestorm Eel|Limited|0.0001|3500|W=Clear|S=Winter|B=Chocolate Fish
+Lovestorm Eel Supercharged|Limited|0.001|6000|W=Clear|S=Winter|B=Chocolate Fish
+Luminescent Minnow|Unusual|60|0.2|T=Night|S=Spring|B=Seaweed
+Lunar Monkfish|Mythical|50|80|W=Windy|S=Winter|B=Shark Head
+Lurkerfish|Limited|0.01|0.5|W=Foggy|S=Winter,Autumn|B=Squid
+Lurking Crescent Pike|Uncommon|90|7|W=Windy|S=Winter|B=Lagoon Leech
+Lusca|Apex|1|1000000|T=Day|B=Meteor,Stag Beetle
+Mackerel|Common|100|1|W=Foggy|T=Day|S=Spring,Autumn|B=Shrimp
+Maelstorm Shark|Legendary|0.5|250|W=Foggy|S=Autumn|B=Truffle Worm
+Mage Marlin|Legendary|1|100|W=Clear|T=Night|B=Fish Head
+Magician Narwhal|Apex|1|100000|W=Clear|S=Summer|B=Golden Worm
+Magma Leviathan|Exotic|0.1|50000|W=Foggy|T=Day|S=Summer|B=Truffle Worm|H=20
+Magma Tang|Uncommon|50|0.6|T=Day|S=Spring,Summer|B=Coal
+Magma Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Mahi Mahi|Rare|20|7|W=Clear,Windy|S=Spring
+Mained Lionfish|Limited|10|150|W=Clear|S=Summer|B=Fish Head
+Mama Poot|Limited|30|3|W=Rain
+Manatee|Secret|1|500|W=Clear|T=Day|S=Spring,Winter|B=Seaweed
+Mandarinfish|Uncommon|55|1.5|W=Foggy|T=Day|S=Spring|B=Insect
+Manta Ray|Mythical|0.01|775|T=Night|S=Spring,Summer|B=Shrimp
+Marble Maiden|Uncommon|60|1.5|S=Spring,Summer|B=Worm
+Marsh Gar|Rare|30|17|W=Foggy|S=Winter|B=Fish Head
+Massive Marlin|Rare|15|20|T=Day|B=Fish Head
+Meg's Fang|Mythical|0.001|1
+Meg's Spine|Mythical|0.001|2.5
+Megalodon|Exotic|5|50000|B=Shark Head,Tryhard Worm
+Merry Manta Ray|Limited|7|2.5|W=Clear|S=Winter
+Message in a Bottle|Limited|16|0.3|W=Rain|S=Summer|B=Umbrella
+Mexican Tetra|Common|100|0.5|W=Foggy|T=Day|S=Spring|B=Insect
+Midnight Axolotl|Legendary|0.15|1|T=Night|S=Spring,Autumn|B=Insect
+Minnow|Common|60|0.1|W=Clear|S=Autumn|B=Bagel
+Mirage Toadfish|Mythical|4|150|W=Foggy|T=Night|S=Autumn|B=Squid
+Mistletoe Minnow|Limited|48|1.1|W=Clear|S=Winter
+Moby|Secret|0|100000|S=Summer|B=Squid
+Molten Banshee|Exotic|0.01|300|W=Clear|S=Summer|B=Truffle Worm|H=3
+Molten Minnow|Limited|70|0.4|W=Clear|B=Flakes
+Molten Moray|Rare|15|8|W=Rain|S=Spring|B=Minnow
+Molten Ripple|Secret|1|1350|W=Windy|T=Day|S=Summer|B=Luminous Larva
+Moon Arctic Char|Common|110|12|W=Clear|S=Winter|B=Insect
+Moon Idol|Secret|1|50
+Moon Wood|Legendary|10000|0.1
+Moonfish|Legendary|0.2|250|W=Clear|T=Night|S=Winter|B=Minnow
+Moonridge Catfish|Unusual|85|2|W=Clear|S=Winter|B=Mist Worms
+Moonveil Killifish|Common|110|4|W=Foggy|S=Winter|B=Ember Berries
+Mosaic Swimmer|Uncommon|55|2|S=Spring|B=Coral
+Mosasaurus|Mythical|0.015|10000|W=Foggy|T=Night|B=Truffle Worm
+Mossjaw|Exotic|1|300000|T=Night|B=Glowworm
+Mosslurker|Apex|1|100000|W=Rain|T=Night|B=Shark Head
+Mossy Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Mourning Manta Ray|Limited|5|775|W=Windy|S=Autumn|B=Sour Gummy Worm
+Moxie|Limited|17|9|W=Rain
+Mullet|Common|80|0.5|W=Clear,Foggy|S=Summer,Spring|B=Bagel
+Murkslither|Uncommon|95|1.7|W=Rain|T=Night|S=Winter|B=Squid
+Murky Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Mushgrove Algae|Limited|40|2.5
+Mustard|Secret|0.004|1|W=Rain|S=Summer|B=Seaweed
+Mutated Shark|Mythical|0.05|200|T=Night|S=Winter|B=Fish Head
+Mythic Fish|Mythical|0.01|0.6|T=Day|B=Flakes
+Napoleonfish|Rare|19|25|W=Windy|T=Day|S=Summer
+Narwhal|Apex|5|540|W=Clear|T=Day|S=Summer|B=Shrimp
+Nautilus|Legendary|0.2|40|T=Night|S=Spring,Summer
+Neon Tetra|Common|100|1|W=Clear|T=Day|S=Spring,Summer|B=Ant
+Neptune's Nibbler|Common|85|0.5|W=Clear|T=Day|S=Spring,Summer|B=Seaweed
+Nessie|Limited|0.01|2000|W=Foggy|T=Night|B=Truffle Worm
+Nessie's Spine|Limited|3|4
+Net Wolffish|Rare|30|40|B=Squid
+No Name|Limited|11|9|W=Rain
+Northstar Serpent|Limited|0.02|14000|W=Foggy|B=Holly Berry|H=12
+Northstar Whale|Limited|1|15000|W=Clear|S=Winter|H=15
+Nurse Shark|Unusual|35|100|T=Night|S=Summer,Autumn|B=Minnow
+Nutcracker Catfish|Limited|31|1.6|W=Clear|S=Winter
+O'Mango Goldgrin|Limited|5|80|W=Rain|S=Spring|B=Lucky
+Oarfish|Mythical|0.01|150|W=Foggy|S=Winter|B=Squid
+Obsidian Salmon|Legendary|3|4|T=Night|S=Winter|B=Coal
+Obsidian Swordfish|Mythical|0.01|100|W=Windy,Clear|S=Summer|B=Minnow
+Octophant|Limited|1|8000|W=Clear|S=Summer|B=Golden Worm
+Olm|Legendary|2|0.1|W=Clear,Foggy|T=Night|B=Flakes
+Olmdeer|Limited|2|0.1|W=Clear,Foggy|T=Night|B=Holly Berry
+Onychodus|Uncommon|55|100|T=Night
+Opalescent Catfish|Rare|30|1.6|W=Clear|S=Winter,Spring|B=Insect
+Oracle Minnow|Common|90|0.2|W=Clear|T=Day|B=Flakes
+Oracle's Eye|Unusual|25|4.5|W=Foggy|T=Night|S=Winter|B=Night Shrimp
+Orca|Exotic|10|1000|B=Shark Head
+Orcanda|Limited|10|3000|W=Foggy|S=Winter|B=Sapphire Krill
+Oreochima|Limited|80|30
+Ornament Fish|Limited|15|0.3|S=Autumn|B=Holly Berry
+Ornament Pufferfish|Limited|36|1|W=Clear|S=Winter
+Ozark Cavefish|Legendary|20|0.8|W=Foggy|T=Night|S=Autumn|B=Worm
+Palaeoniscum|Unusual|40|2.5|W=Clear|T=Night|S=Spring,Autumn|B=Fish Head
+Pale Ghost Lumpfish|Uncommon|90|0.2|W=Foggy|S=Winter|B=Flakes
+Pale Tang|Uncommon|55|0.3|S=Spring,Summer|B=Bagel
+Papa Smurf|Limited|14|9|W=Rain
+Party Popperfish|Limited|5|2|W=Clear|S=Winter|G=0.05
+Party Pufferfish|Limited|5|2|W=Clear|S=Winter|G=0.05
+Payara|Rare|10|200|W=Clear,Windy|T=Night|S=Summer|B=Minnow
+Peppermint Pike|Limited|80|1.1|W=Clear|S=Winter
+Perch|Common|80|0.2|W=Clear|B=Worm
+Phanerorhynchus|Rare|3|60|T=Night|B=Deep Coral
+Phantom Jellyfish|Limited|40|10|W=Windy|T=Night|S=Autumn|B=Hallow-Pop
+Phantom Megalodon|Limited|1|50000|B=Shark Head
+Phantom Ray|Uncommon|1620|4|T=Night|S=Summer,Autumn|B=Weird Algae
+Philosopher's Fish|Unusual|30|3.5|W=Clear|T=Day|B=Coral
+Piglet Pike|Limited|80|11.5|W=Rain|S=Autumn|B=Shrimp
+Pike|Unusual|45|1.2|W=Rain|S=Autumn,Spring|B=Insect
+Pioneer Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Piranha|Common|100|2|S=Spring,Winter|B=Squid
+Piranhamunk|Limited|35|75|W=Foggy|S=Spring|B=Minnow
+Pirarucu|Legendary|5|5000|W=Clear,Rain|T=Day|S=Summer|B=Dragonfly
+Pirate Captain's Goldfish|Secret|1|1.5|T=Day|S=Summer|B=Truffle Worm
+Pirate Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Plumrick O'Luck|Limited|4|120|W=Rain|S=Spring|B=Lucky
+Polar Alligator|Legendary|3|80|T=Night|S=Winter|B=Fish Head
+Polar Cod|Uncommon|60|0.5|S=Winter,Spring|B=Insect
+Polar Prowler|Legendary|10|900|W=Clear|T=Night|S=Winter|B=Truffle Worm
+Pollock|Common|80|1|W=Foggy,Rain|S=Summer
+Pond Emperor|Legendary|0.05|100|W=Clear|S=Winter|B=Squid
+Popsicle|Limited|23|0.1|W=Clear,Foggy,Windy|S=Summer
+Porcufish|Limited|50|50|W=Rain|S=Winter|B=Squid
+Porgy|Common|60|0.5|W=Clear,Foggy|T=Day|S=Summer,Spring|B=Shrimp
+Poseidon Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Poseidon's Perch|Common|80|1|W=Clear|T=Day|S=Spring|B=Insect
+Potion Perch|Limited|40|10|T=Day|S=Autumn|B=Gobstopper
+Present|Limited|10|7|W=Clear|S=Winter|B=Magnet|C=1
+Prismatic Parrotfish|Rare|10|8|W=Clear|S=Spring|B=Minnow
+Profane Leviathan|Secret|1|220000|W=Foggy|T=Night|S=Winter|B=Luminous Larva
+Profane Ray|Limited|15|120
+Pufferfish|Rare|12|0.5|S=Summer|B=Seaweed
+Pufferflute|Rare|30|1.6|W=Clear|T=Day|S=Autumn|B=Flakes
+Pumpkin Pufferfish|Limited|60|0.5|T=Night|S=Autumn|B=Hallow-Pop
+Pumpkinseed|Uncommon|65|0.1|W=Clear|S=Summer|B=Minnow
+Pyrite Pufferfish|Rare|20|7.5|T=Night|S=Autumn|B=Shrimp
+Pyro Pike|Limited|30|2.5|W=Rain|B=Shrimp
+Pyrogrub|Rare|25|30|S=Winter|B=Coal
+Quality Bait Crate|Rare|8|12|B=Magnet|C=1
+Quartzfin Queenfish|Common|65|18|W=Clear|T=Day|S=Summer|B=Insect
+Queen Angelfish|Rare|25|2.4|B=Minnow
+Rabbitfish|Legendary|1|2.5|B=Seaweed
+Radiant Crystal|Gemstone|1|2|H=20
+Radiant Triplewart Seadevil|Unusual|35|10|W=Clear|S=Autumn|B=Shrimp
+Red Drum|Common|40|1|S=Spring,Autumn|B=Insect
+Red Fangtooth|Rare|40|1.5|W=Rain|T=Night|S=Autumn|B=Flakes
+Red Snapper|Common|75|1|S=Summer,Autumn
+Red Tang|Uncommon|55|0.3|S=Spring,Summer|B=Flakes
+Redeye Bass|Unusual|40|0.3|W=Windy|T=Day|S=Spring,Autumn|B=Flakes
+Redeye Piranha|Rare|18|1|W=Clear|T=Night|S=Summer|B=Centipede
+Reef Goby|Uncommon|35|1|B=Worm
+Reef Minnow|Common|65|0.1|B=Seaweed
+Reef Parrotfish|Rare|4|7|B=Coral
+Reefrunner Snapper|Rare|35|8|T=Day|B=Insect
+Reindeer Ray|Limited|28|3.5|W=Clear|S=Winter
+Resin|Secret|0.05|3
+Rhizodus|Limited|20|300
+Ribbon Eel|Unusual|12|0.5|S=Summer|B=Minnow
+Ringle|Mythical|0.01|0.1|W=Clear,Foggy|T=Night|S=Winter|B=Bagel
+Rock|Trash|50|15|B=Magnet
+RocketFuel|Exotic|0.05|1.2
+Rockstar Hermit Crab|Unusual|425|0.4|W=Foggy|S=Summer
+Rotfin Eel|Limited|60|1
+Rotjaw|Uncommon|100|1.5|W=Foggy|T=Day|S=Autumn|B=Minnow
+Rowdy McCharm|Limited|1|60|W=Rain|S=Spring|B=Lucky
+Royal Tigerfish|Limited|25|35|W=Clear|S=Summer|B=Ember Berries
+Rubber Ducky|Legendary|0.01|0.1|W=Rain
+Ruby Lionfish|Legendary|15|5.5|B=Crystal Bananas
+Ruby Rasbora|Rare|20|39.5|W=Clear|T=Night|S=Winter|B=Squid
+Rusty Bolt|Trash|75|0.2|B=Magnet
+Saffron Cod|Uncommon|50|1.5|S=Autumn,Winter|B=Shrimp
+Sailfish|Rare|16|40|W=Windy,Clear|S=Spring|B=Minnow
+Salmon|Uncommon|70|4|W=Rain,Clear|S=Spring,Winter|B=Worm
+Salmoose|Limited|20|95|W=Clear|S=Winter|B=Truffle Worm
+Sandslasher|Limited|1|14000|W=Foggy|T=Day|S=Summer|B=Beached Pearl|H=20
+Santa Pufferfish|Limited|0.1|0.8|W=Foggy|T=Night|S=Winter|B=Peppermint Worm
+Santa Salmon|Limited|50|8|W=Rain,Clear|S=Spring,Winter|B=Holly Berry
+Santa Whale Shark|Limited|3|3|W=Clear|S=Winter
+Santa's Present|Limited|1|10|W=Clear|S=Winter|B=Magnet|H=10|C=1
+Santa's Relic|Limited|0|21|W=Clear|S=Winter|G=0.01
+Sapphire Stargazer|Unusual|25|50|W=Clear|S=Spring|B=Seaweed
+Sardine|Common|90|0.1|W=Clear|T=Day|S=Spring,Summer
+Sawfish|Legendary|0.7|400|W=Foggy|T=Night|S=Autumn|B=Fish Head
+Scalding Swordfish|Legendary|0.005|1000|W=Clear|T=Day|S=Summer|B=Truffle Worm
+Scallop|Uncommon|40|0.2|S=Winter,Autumn
+Scalloped Hammerhead|Exotic|1|5500|W=Clear|T=Day|S=Autumn|B=Fish Head
+Scaly Dragonfish|Mythical|3|10|W=Windy|T=Night|S=Winter|B=Minnow
+Scarecrow|Limited|1|20|W=Foggy|T=Day|S=Autumn|B=Sour Gummy Worm|H=30
+Scooty Salmon|Limited|0.005|7|W=Windy|B=Seaweed
+Scrap Metal|Trash|32|1|T=Day
+Screaming Fluke|Legendary|25|8|W=Windy|T=Night|S=Autumn|B=Mist Worms
+Scurvy Sailfish|Unusual|40|15|T=Night|S=Winter|B=Shrimp
+Scylla|Secret|0.1|200000|B=Shark Head
+Sea Bass|Common|75|2|W=Clear|S=Spring,Summer|B=Squid
+Sea Pickle|Mythical|0.01|0.4|W=Clear,Foggy|T=Night|S=Autumn,Summer|B=Seaweed
+Sea Raven|Uncommon|70|2|W=Rain|T=Day|S=Winter|B=Worm
+Sea Snake|Mythical|0.01|30|T=Night|S=Winter|B=Fish Head
+Sea Turtle|Mythical|0.005|70|T=Day
+Seacow|Limited|5|750|W=Windy|S=Summer|B=Shark Head
+Seaweed|Trash|20|0.1|B=Magnet
+Serpent Surgeonfish|Uncommon|55|85|W=Foggy|B=Bagel
+Shadowfang Snapper|Uncommon|60|2|T=Night|B=Fish Head
+Shark Fang|Limited|7|3
+Shellphone|Limited|30|0.2|W=Windy,Clear|T=Night|S=Summer|B=Umbrella
+Shimmering Silverside|Mythical|3|25|W=Clear|T=Night|S=Spring|B=Truffle Worm
+Shipwreck Barracuda|Legendary|0.1|10|W=Rain|T=Night|B=Coral
+Shiverfin Haddock|Rare|35|5|T=Day|S=Winter|B=Fish Head
+Shortfin Mako Shark|Common|100|25|W=Rain|T=Night|B=Deep Coral
+Shrimpanzee|Limited|30|8000|W=Foggy|S=Spring|B=Phantom Leech
+Silver Scuttler|Common|95|90|W=Windy|S=Winter|B=Bagel
+Sinocyclocheilus|Uncommon|60|1|W=Foggy|T=Day|S=Spring|B=Insect
+Siren Sculpin|Rare|10|90|W=Windy|B=Squid
+Siren Singer|Unusual|28|5|W=Clear|T=Night|S=Summer|B=Deep Coral
+Siren's Guppy|Limited|60|1
+Skelefish|Limited|10|0.5|W=Clear|S=Winter|B=Fish Head
+Skeletal Nessie|Limited|1|500|W=Rain|S=Autumn|B=Gummy Fish|H=35
+Skeletal Serpent|Apex|1|10000
+Skipjack Tuna|Unusual|40|7
+Slain Maw|Limited|60|1
+Slate Tuna|Common|1980|30|W=Clear,Rain|S=Spring|B=Super Flakes
+Slate Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Sloane's Viperfish|Rare|18|3|W=Windy|T=Night|S=Winter|B=Minnow
+Slurpfloth|Limited|20|95|W=Rain|S=Winter|B=Fish Head
+Small Spine Chimera|Legendary|0.2|80|T=Day|S=Spring,Summer|B=Seaweed
+Smallmouth Bass|Common|75|0.5|W=Windy|S=Spring,Summer|B=Worm
+Smoldering Stingray|Unusual|35|8|T=Night|S=Spring|B=Seaweed
+Snook|Unusual|45|3|W=Clear,Foggy|S=Spring|B=Shrimp
+Snowback Char|Unusual|45|3.5|T=Day|S=Winter|B=Insect
+Snowball|Limited|30|0.6|W=Clear|S=Winter
+Snowcap Algae|Limited|40|2.5
+Snowfish|Rare|20|20|S=Winter|B=Fish Head
+Snowflake Flounder|Limited|10|1.5|W=Rain|T=Night|B=Peppermint Worm
+Snowflake Smelt|Uncommon|60|1|W=Rain|T=Day|S=Winter|B=Flakes
+Snowgill Dace|Uncommon|70|1|T=Day|S=Winter|B=Worm
+Snowy Present|Limited|6|8|W=Clear|S=Winter|B=Magnet|C=1
+Sockeye Salmon|Common|90|2|W=Rain|S=Autumn,Winter|B=Bagel
+Song of the Deep|Relic|0.02|21
+Sparkfin Tetra|Common|85|5|W=Rain|T=Day|B=Insect
+Sparkler Sardine|Limited|5|2|W=Clear|S=Winter|G=0.05
+Sparkling Corkfin|Limited|5|2|W=Clear|S=Winter|G=0.05
+Spectral Serpent|Mythical|0.02|11000|W=Clear|T=Night|B=Truffle Worm|H=3.5
+Speed Core|Exotic|1|1.2|H=5
+Spider Crab|Rare|20|8|T=Day|S=Summer|B=Deep Coral
+Spider Salmon|Limited|20|30|S=Autumn|B=Gobstopper
+Spiderfish|Common|90|0.3|S=Winter
+Spine Blade|Limited|12|3
+Spine Bone|Limited|30|3
+Spined Fin|Limited|1|2
+Spiny Hatchetfish|Rare|16|2.5|W=Foggy|T=Day|S=Spring|B=Insect
+Split Eye Snapper|Unusual|85|2.5|W=Windy|T=Day|S=Spring|B=Flakes
+Squid|Unusual|25|0.5|W=Foggy|T=Night|S=Winter|B=Shrimp
+Squirrelray|Limited|70|9|W=Windy|S=Winter|B=Bagel
+Stalactite|Trash|100|6|B=Magnet
+Starbellied Wolf Fish|Rare|70|7|W=Rain|S=Winter|B=Minnow
+Starfish|Uncommon|55|2|S=Summer
+Starlit Weaver|Rare|10|20|W=Clear|T=Night|B=Deep Coral
+Static Ray|Uncommon|55|15|W=Rain|B=Shrimp
+Stingray|Rare|20|15|W=Clear|T=Day|S=Summer,Spring
+Stockingfish|Limited|40|1|W=Clear|S=Winter
+Stoplight Loosejaw|Mythical|5|25|W=Windy|T=Night|S=Winter|B=Minnow
+Storm Eel|Unusual|35|40|W=Rain|T=Night|B=Fish Head
+Stormcloud Angelfish|Rare|25|60|W=Rain|B=Shrimp
+String|Trash|100|0.1
+Stringed Grouper|Legendary|5|14|W=Rain|T=Day|S=Summer|B=Shrimp
+Stud Koi|Limited|35|55|B=Stud Bait
+Stud Shark|Limited|25|4|B=Stud Bait
+Stud Turtle|Limited|95|3|B=Stud Bait
+Studling Crab|Limited|15|1.5|B=Stud Bait
+Studolodon|Limited|1|35|B=Stud Bait
+Studphin|Limited|10|2.5|B=Stud Bait
+Sturgeon|Rare|20|20|B=Seaweed
+Subzero Stargazer|Uncommon|50|2|T=Day|S=Winter|B=Flakes
+Suckermouth Catfish|Rare|35|9.5|T=Day|S=Autumn|B=Seaweed
+Sunfish|Legendary|1|400|W=Clear|T=Day|S=Summer
+Sunken Silverscale|Common|85|0.4|W=Clear|T=Day|S=Summer|B=Shrimp
+Sunny O'Coin|Limited|2|90|W=Rain|S=Spring|B=Lucky
+Sunny Turkey|Limited|1|8|S=Autumn|B=Insect|H=10|K=1
+Sunsquid|Limited|100|1|W=Foggy|S=Summer
+Supreme Present|Limited|0.4|9|B=Magnet|C=1
+Surfboard Ray|Limited|93|2|S=Summer|B=Umbrella
+Swamp Bass|Common|80|2|W=Windy|S=Spring,Summer|B=Worm
+Swampfish|Legendary|14|1.5|W=Rain|T=Night|S=Summer|B=Worm
+Sweetfish|Common|75|0.2|W=Clear|S=Autumn|B=Worm
+Swordfish|Rare|15|100|W=Windy,Clear|S=Summer|B=Squid
+Tarnished Moongill|Mythical|60|1|W=Windy|S=Winter|B=Sapphire Krill
+Tartaruga|Exotic|1|950|W=Foggy|S=Winter|B=Mist Worms
+Tempest Ray|Uncommon|65|0.5|W=Windy|S=Winter|B=Seaweed
+Temple Drifter|Uncommon|50|2.5|W=Clear|T=Day|B=Deep Coral
+Tentabrick|Limited|5|30|B=Stud Bait
+Tentacle Eel|Unusual|30|10|T=Night|B=Fish Head
+Tentacled Horror|Uncommon|45|5|T=Night|B=Shrimp
+The Depths Key|Exotic|0.01|50|T=Day
+The Kraken|Exotic|0.02|50000|T=Night|B=Truffle Worm,Tryhard Worm
+The Whispering One|Limited|1|500
+Three-eyed Fish|Unusual|40|2|T=Night|B=Seaweed
+Thunder Bass|Unusual|45|30|W=Rain|T=Night|B=Fish Head
+Thunder Serpent|Legendary|1|100|W=Rain|T=Night
+Tidal Pike|Limited|45|150|B=Night Shrimp
+Tidepopper|Limited|44|5|S=Summer|B=Umbrella
+Tiki Mask|Limited|9|1.4|S=Summer|B=Beach Ball
+Tinsel Trout|Limited|60|1.4|W=Clear|S=Winter
+Tire|Trash|17|11|B=Magnet
+Titan Tuna|Uncommon|55|3|T=Day|B=Fish Head
+Titanfang Grouper|Rare|10|30|T=Night|B=Fish Head
+Titanic Black Seadevil|Common|80|5.5|W=Rain|B=Bagel
+Titanic Sturgeon|Rare|12|25|T=Night|B=Seaweed
+Translator Core|Trash|20|1.2|B=Magnet
+Treble Bass|Exotic|0.005|1|B=Magnet|H=5
+Trevally|Unusual|25|2|W=Clear|T=Day|S=Winter|B=Minnow
+Triton's Herald|Rare|15|10|T=Night|B=Deep Coral
+Tropical Bait Crate|Rare|15|7|B=Magnet|C=1
+Trout|Common|85|0.9|W=Clear|B=Insect
+Trumpetfish|Unusual|40|0.9|T=Day|S=Autumn,Summer|B=Shrimp
+Tumor Pike|Unusual|80|2.8|W=Foggy|T=Night|S=Autumn|B=Insect
+Turkey|Limited|0|8|S=Autumn|B=Insect
+Twilight Eel|Uncommon|70|10|S=Winter|B=Insect
+Twilight Glowfish|Rare|12|15|W=Clear|T=Night|B=Night Shrimp
+Twilight Tentaclefish|Mythical|3|280|W=Clear|B=Truffle Worm
+Typhleotris|Uncommon|55|1.2|W=Rain|T=Night|S=Summer|B=Insect
+Typhoon Tailfin|Legendary|5|1200|W=Rain|B=Truffle Worm
+Typhoon Tuna|Rare|12|20|W=Rain|S=Winter|B=Fish Head
+Umbral Shark|Legendary|0.01|105|W=Clear|T=Night|S=Winter|B=Fish Head
+Unique Present|Limited|4|9|B=Magnet|C=1
+Vampire Perch|Limited|25|20|W=Clear|T=Day|S=Autumn|B=Candy Corn
+Vampire Squid|Mythical|5|15|W=Foggy|T=Night|S=Autumn|B=Truffle Worm
+Vanity|Limited|15|9|W=Rain
+Veilborn Parasite|Limited|2|8.5
+Veinspawn|Legendary|30|6|W=Rain|T=Night|S=Winter|B=Mist Worms
+Viperfish|Rare|50|1|W=Rain|T=Night|S=Winter|B=Minnow
+Void Angler|Mythical|0.01|700|W=Clear|S=Summer|B=Truffle Worm
+Void Emperor|Mythical|0.2|700|T=Night|B=Truffle Worm
+Void Wood|Legendary|0.5|0.1
+Voidfin Mahi|Rare|10|7.5|W=Clear,Windy|S=Spring|B=Truffle Worm
+Voidglow Ghostfish|Legendary|15|800|W=Foggy|S=Spring|B=Squid
+Voidscale Guppy|Rare|12|15|W=Clear|T=Night|S=Winter|B=Night Shrimp
+Volcanic Geode|Rare|17|20|B=Magnet|C=1
+Voltfin Carp|Common|65|10|W=Rain|B=Worm
+Voltfish|Mythical|0.01|0.8|W=Rain|T=Night|B=Super Flakes
+Vortex Barracuda|Unusual|20|8|W=Clear|S=Summer|B=Minnow
+Walleye|Uncommon|60|1.8|S=Spring,Autumn|B=Minnow
+Warty Frogfish|Rare|15|1.3|W=Foggy|T=Night|S=Spring|B=Flakes
+Werewolf Walleye|Limited|18|40|W=Foggy|T=Night|S=Autumn|B=Sour Gummy Worm
+Whale Shark|Mythical|0.01|10000|W=Clear|T=Day|S=Summer,Autumn|B=Shrimp
+Whiptail Catfish|Legendary|0.05|1|T=Night|S=Spring,Autumn|B=Seaweed
+Whirlpool Marlin|Unusual|35|4|W=Rain|S=Spring|B=Squid
+Whisker Bill|Mythical|0.01|35|B=Truffle Worm
+White Bass|Uncommon|60|0.3|W=Foggy|T=Day|S=Spring,Summer|B=Minnow
+White Perch|Common|80|0.2|S=Spring,Autumn|B=Worm
+White Sturgeon|Exotic|1|200|W=Foggy|T=Night|S=Winter|B=Truffle Worm
+Wiifish|Legendary|1|20|S=Autumn
+Wraithfin|Limited|60|1
+Wreath Wrasse|Limited|75|2.2|W=Clear|S=Winter
+Wretched Guppy|Limited|35|8
+Xiphactinus|Unusual|45|140|T=Night|S=Autumn,Winter|B=Fish Head
+Xtra Sour Gummy Pack|Limited|0|0.8|C=1
+Yellow Boxfish|Unusual|18|0.5|W=Rain|T=Day|B=Seaweed
+Yellow Studfish|Limited|105|1.3|B=Stud Bait
+Yellowfin Tuna|Uncommon|65|45|S=Summer
+Zebrafishlet|Limited|90|8.5|W=Foggy|S=Autumn|B=Insect
+Zeus' Herald|Mythical|0.02|150|W=Rain|T=Night
+Zombiefish|Limited|10|1.5|W=Clear|S=Winter|B=Flakes
