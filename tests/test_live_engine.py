@@ -424,3 +424,16 @@ def test_learned_shake_button_is_clicked_when_its_ring_is_cut(monkeypatch, tmp_p
     clicks = [e for e in eng.input.events if e[0] == "click"]
     assert clicks and abs(clicks[0][1] - 300) <= 10 and abs(clicks[0][2] - 200) <= 10
     assert not [e for e in eng.input.events if e[0] == "key"]
+
+
+def test_perfect_cast_sees_the_fill_through_the_text_over_your_head_without_calibration(monkeypatch):
+    """Gabriel's recordings: the shadow behind the text over your head dims the top of the fill to
+    grey, so a fixed white test saw it stop short of the zone and held on until it gave up."""
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    script = [(0.1, "none"), (0.3, "rbarS0.3"), (0.6, "rbarS0.7"), (0.9, "rbarS0.9"), (1.2, "rbarS1.0"),
+              (1.6, "none"), (2.0, "reel"), (2.4, "reel_done")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
+    assert catches and catches[0].ok
+    t_up = eng.input.times[1] - FakeGrabber.started
+    assert 0.9 <= t_up <= 1.2, t_up
