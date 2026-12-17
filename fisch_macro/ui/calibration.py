@@ -29,13 +29,17 @@ def symbol_pixmap(patch: np.ndarray, size: int = 48) -> QPixmap:
     return QPixmap.fromImage(img).scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
 
-def parts_text(look) -> str:
-    """Which parts of the reel are learned so far, one mark each."""
+def parts_text(look, cast: dict | None = None) -> str:
+    """Which parts are learned so far, one mark each: the cast power bar, the shake button and the
+    parts of the reel."""
+    cast = cast or {}
+    marks = [f"{'✓' if cast.get('power_learned') else '○'} Power bar",
+             f"{'✓' if cast.get('shake_learned') else '○'} Shake button"]
     if look is None:
-        return ""
+        return "    ".join(marks)
     have = [("Track", bool(look.track)), ("Bar size", bool(look.widths)), ("Bar colors", bool(look.bar)),
             ("Fish colors", bool(look.fish) or bool(look.fish_out))]
-    marks = [f"{'✓' if ok else '○'} {name}" for name, ok in have]
+    marks += [f"{'✓' if ok else '○'} {name}" for name, ok in have]
     marks.append(f"{'✓' if look.bar_symbol else '–'} Symbol on the bar{'' if look.bar_symbol else ' (none seen)'}")
     marks.append(f"{'✓' if look.fish_symbol else '–'} Symbol with the fish{'' if look.fish_symbol else ' (none seen)'}")
     return "    ".join(marks)
@@ -121,6 +125,8 @@ class CalibrationDialog(QDialog):
         close.clicked.connect(self.close)
 
         self.info: dict = {}
+        self.cast = self._saved_cast()
+        self.look = None
         self.phase = "idle"
         self.full.toggled.connect(lambda _on: self._set_goal())
         self._set_goal()
@@ -142,8 +148,8 @@ class CalibrationDialog(QDialog):
         else:
             self.title.setText(f"Calibrate {self._rod}")
             self.intro.setText(
-                "The macro learns how this rod's reel looks (the bar's size and every color it turns, the fish "
-                f"line, and any symbols on them), then fishes until it catches {self.goal} in a row. Equip the "
+                "The macro learns how this rod's cast power bar and shake button look, and how its reel looks "
+                "(the bar's size and every color it turns, the fish line, and any symbols on them), then fishes until it catches {self.goal} in a row. Equip the "
                 "rod, stand at the water, press Start and click into Roblox.")
         for entry, text in zip(self.step_labels, STEPS):
             entry[1] = text.format(goal=self.goal)
@@ -177,6 +183,10 @@ class CalibrationDialog(QDialog):
         self.info.update(info)
         if info.get("phase"):
             self.phase = info["phase"]
+        cast = {k: info[k] for k in ("power_learned", "shake_learned") if k in info}
+        if cast:
+            self.cast.update(cast)
+            self.parts.setText(parts_text(self.look, self.cast))
         if info.get("look") is not None:
             self._show_look(info["look"])
         self._render()
@@ -189,14 +199,20 @@ class CalibrationDialog(QDialog):
         from fisch_macro.core.reellook import ReelLook
         return ReelLook.from_json(st.look)
 
+    def _saved_cast(self) -> dict:
+        st = self.ctx.current_tuning()
+        return {"power_learned": bool(st and getattr(st, "power_look", None)),
+                "shake_learned": bool(st and getattr(st, "shake_look", None))}
+
     def _show_look(self, look) -> None:
+        self.look = look
         while self.chips.count():
             w = self.chips.takeAt(0).widget()
             if w is not None:
                 w.deleteLater()
         for pix in (self.bar_symbol, self.fish_symbol):
             pix.clear()
-        self.parts.setText(parts_text(look))
+        self.parts.setText(parts_text(look, self.cast))
         if look is None:
             return
         for color in look.bar.colors[:6] + look.fish.colors[:2]:

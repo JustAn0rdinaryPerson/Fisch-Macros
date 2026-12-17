@@ -1,7 +1,9 @@
 """The real engine's loop, run against a scripted fake screen and a fake mouse."""
 import time
 
+import cv2
 import fakegame as fg
+import hardscenes as hs
 from fisch_macro.core import live_engine, win32
 from fisch_macro.core.state import MacroState
 
@@ -39,6 +41,16 @@ def frame(kind):
         fg.catch_message(img)
     elif kind.startswith("bar"):
         fg.power_bar(img, float(kind[3:]))
+    elif kind.startswith("rbar"):               # the game's own look; "rbarS": text over your head on it
+        from test_cast_look import real_bar
+        real_bar(img, float(kind.lstrip("rbarS")))
+        if kind.startswith("rbarS"):
+            hs.overhead_text_smear(img, y=520, x0=1000, x1=1300)
+    elif kind == "shake_cut":                   # a bright effect cuts the button's ring
+        hs.see_through_shake(img, 300, 200)
+        cv2.circle(img, (345, 245), 25, (250, 250, 255), -1)
+    elif kind == "shake_plain":
+        hs.see_through_shake(img, 300, 200)
     return img
 
 
@@ -344,3 +356,69 @@ def test_castbound_reel_is_played(monkeypatch):
     assert catches and catches[0].ok
     t0 = FakeGrabber.started
     assert any(0.35 <= t - t0 < 1.0 for t in eng.input.down_times)   # held to push the bar to the sword
+
+
+def _tuner_engine(monkeypatch, tmp_path, calibrating=False, prepare=None):
+    from fisch_macro.core.tuning import LearningStore, RodTuner
+    tuner = RodTuner(LearningStore(tmp_path / "learned.json"), "Main", dict(PROFILE, rod={"name": "Flimsy Rod"}),
+                     calibrating=calibrating)
+    if prepare:
+        prepare(tuner)
+    orig = live_engine.LiveEngine.configure
+
+    def configure(self, profile):
+        orig(self, profile)
+        self.tuner = tuner
+
+    monkeypatch.setattr(live_engine.LiveEngine, "configure", configure)
+    return tuner
+
+
+def test_calibration_learns_the_power_bar_and_shake_button(monkeypatch, tmp_path):
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    tuner = _tuner_engine(monkeypatch, tmp_path, calibrating=True)
+    script = [(0.1, "none"), (0.3, "rbar0.2"), (0.5, "rbar0.4"), (0.7, "rbar0.6"), (0.9, "rbar0.8"),
+              (1.1, "rbar1.0"), (1.5, "none"), (2.5, "shake_plain"), (2.9, "reel"), (3.3, "reel_done")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=5)
+    assert catches and catches[0].ok
+    assert eng.cast_learner.power is not None and tuner.state.power_look
+    assert eng.cast_learner.shake is not None and tuner.state.shake_look
+
+
+def _learned(tuner):
+    from test_cast_look import real_bar
+    from fisch_macro.core import castlook, vision
+    samples = []
+    for f in (0.2, 0.4, 0.6, 0.8):
+        img, _ = real_bar(fg.scene(), f)
+        samples.append((img, vision.find_power_bar(img)))
+    shakes = []
+    for x in (400, 700, 1000):
+        img = hs.see_through_shake(fg.scene(), x, 300)
+        shakes.append((img, vision.find_shake_buttons(img, "#3E445A", 25)[0]))
+    tuner.save_cast_looks(power=castlook.learn_power(samples, 1.0).to_json(),
+                          shake=castlook.learn_shake(shakes, 1.0).to_json())
+
+
+def test_learned_power_bar_lets_go_through_the_text_over_your_head(monkeypatch, tmp_path):
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    _tuner_engine(monkeypatch, tmp_path, prepare=_learned)
+    # The general finder never sees this fill touch the zone (the dark smear sits on the bar).
+    script = [(0.1, "none"), (0.3, "rbarS0.3"), (0.6, "rbarS0.7"), (0.9, "rbarS0.9"), (1.2, "rbarS1.0"),
+              (1.6, "none"), (2.0, "reel"), (2.4, "reel_done")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
+    assert catches and catches[0].ok
+    t_up = eng.input.times[1] - FakeGrabber.started
+    assert 0.9 <= t_up <= 1.2, t_up
+
+
+def test_learned_shake_button_is_clicked_when_its_ring_is_cut(monkeypatch, tmp_path):
+    _tuner_engine(monkeypatch, tmp_path, prepare=_learned)
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.3, "shake_cut"), (1.7, "reel"),
+                                               (2.1, "reel_done")], seconds=4)
+    assert catches and catches[0].ok
+    clicks = [e for e in eng.input.events if e[0] == "click"]
+    assert clicks and abs(clicks[0][1] - 300) <= 10 and abs(clicks[0][2] - 200) <= 10
+    assert not [e for e in eng.input.events if e[0] == "key"]

@@ -24,6 +24,7 @@ from datetime import datetime
 from fisch_macro import paths
 from fisch_macro.core import catchinfo, reellook, rods, trackview, vision, win32
 from fisch_macro.core.calibration import ReelLearner
+from fisch_macro.core.castlook import CastLearner
 from fisch_macro.core.capture import Grabber, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
@@ -126,6 +127,7 @@ class LiveEngine(FishingEngine):
         self._ended_at = 0.0
         self.calibration: dict | None = None    # {"watch": bool}: a calibration run (set before start)
         self.learner: ReelLearner | None = None
+        self.cast_learner: CastLearner | None = None
 
     # ------------------------------------------------------------ controls
     def start(self) -> None:
@@ -244,7 +246,11 @@ class LiveEngine(FishingEngine):
             folder = shots.rod_folder(self.tuner.profile_name, self.tuner.state.key)
             if self.learner.learn_from_refs(folder, self.tuner.profile_name, self.tuner.state.key):
                 log.info("Learning this rod's reel look again from its saved reference shots")
-        self.calibration_progress.emit(self.learner.info())
+        self.cast_learner = CastLearner(self.tuner)
+        if self.cast_learner.power is not None or self.cast_learner.shake is not None:
+            log.info("Using this rod's learned %s", " and ".join(
+                n for n, ok in (("power bar", self.cast_learner.power), ("shake button", self.cast_learner.shake)) if ok))
+        self.calibration_progress.emit(dict(self.learner.info(), **self.cast_learner.info()))
 
     def _rod_ids(self) -> tuple[str, str]:
         if self.tuner is None:
@@ -391,6 +397,13 @@ class LiveEngine(FishingEngine):
             img, fish_color, tol, scale, self._known(region), style=self._style()))
         return r
 
+    def _find_shake(self, img, color: str, tol: int, scale: float) -> list[vision.Box]:
+        """Shake buttons: the general finder first, then this rod's learned button look."""
+        buttons = vision.find_shake_buttons(img, color, tol, scale)
+        if not buttons and self.cast_learner is not None:
+            buttons = self.cast_learner.find_shake(img, scale)
+        return buttons
+
     def _colors(self) -> tuple[int, str, str]:
         d = self.profile.get("detection", {})
         return (d.get("color_tolerance", 25), d.get("shake_button_color", "#3E445A"),
@@ -469,7 +482,7 @@ class LiveEngine(FishingEngine):
                 self.activity.emit()
                 self._reel(grabber, 0.0, reel, region, scale)
                 return
-            buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
+            buttons = self._find_shake(img, shake_color, tol, scale)
             if buttons:
                 # Seen twice in a row in the same place: a real button, not a ring-shaped effect
                 # (coins, sparkles) that shows for one frame and sends the macro shaking too early.
@@ -521,9 +534,20 @@ class LiveEngine(FishingEngine):
                 # Once the bar is found, only its own small area is captured, which keeps it quick.
                 spot: list[int] | None = None
                 misses = 0
+                learned = self.cast_learner
+                reader = learned.power_reader(watch_region(self._get)[1]) if learned else None
+                if learned:
+                    learned.start_cast()
                 while time.monotonic() - start < PERFECT_MAX_WAIT_S:
                     self._check()
                     bar, img = self._power_bar_reading(grabber, spot, color, tol)
+                    offset = self._spot_offset(spot)
+                    if reader is not None and not (bar is not None and bar.perfect) and reader.read(img, bar, offset):
+                        # This rod's learned power bar sees the fill touch the zone (through the
+                        # text over your head, or when the zone blends into the scene).
+                        green = True
+                        trigger = "learned"
+                        break
                     if bar is None:
                         misses += 1
                         if spot is not None and misses >= 3:
@@ -543,11 +567,16 @@ class LiveEngine(FishingEngine):
                         break
                     if self.tuner and self.tuner.calibrating and bar.zone_color is not None:
                         self.tuner.sample("casting.perfect_color", bar.zone_color)
+                    if learned:
+                        learned.record_power(img, bar, offset)
             else:
                 self._sleep(hold / 1000)
         finally:
             self.input.mouse_up()
         held = (time.monotonic() - start) * 1000
+        if mode == "perfect" and self.cast_learner is not None:
+            if self.cast_learner.end_cast(watch_region(self._get)[1]):
+                self.calibration_progress.emit(self.cast_learner.info())
         if mode == "perfect" and not green:
             log.warning("%s in %d ms, so the cast was let go anyway. Use Freeze screen (F10) while "
                         "casting to check the power bar is seen.",
@@ -569,6 +598,13 @@ class LiveEngine(FishingEngine):
         x0 = region[0] + max(0, bar.x - pad)
         y0 = region[1] + max(0, bar.top - pad)
         return [x0, y0, 2 * pad, bar.bottom - bar.top + 2 * pad]
+
+    def _spot_offset(self, spot: list[int] | None) -> tuple[int, int]:
+        """Where a power bar capture starts, in the watched region's coordinates."""
+        if spot is None:
+            return 0, 0
+        region, _scale = watch_region(self._get)
+        return spot[0] - region[0], spot[1] - region[1]
 
     def _power_bar_reading(self, grabber: Grabber, spot: list[int] | None, color: str, tol: int):
         """(power bar or None, the image looked at). With a spot, only that area is captured and
@@ -634,7 +670,7 @@ class LiveEngine(FishingEngine):
                     self.activity.emit()
                     return (now - first_seen if first_seen else 0.0), reel, region, scale
                 self._watch(img, scale)
-                if first_seen is None and vision.find_shake_buttons(img, shake_color, tol, scale):
+                if first_seen is None and self._find_shake(img, shake_color, tol, scale):
                     first_seen = now           # only for the stats and the status: Enter goes out anyway
                     self._go(MacroState.SHAKING)
                     log.info("Bite detected, shaking")
@@ -684,10 +720,13 @@ class LiveEngine(FishingEngine):
                     return time.monotonic() - start, reel, region, scale
                 self._watch(img, scale)
                 buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
+                if buttons:
+                    self._sample_shake(img, buttons[0], scale)    # learn only from the general finder
+                else:
+                    buttons = self._find_shake(img, shake_color, tol, scale)
                 now = time.monotonic()
                 if buttons:
                     last_seen = now
-                    self._sample_shake(img, buttons[0])
                 elif not nav and now - last_seen >= (SHAKE_LOST_S if clicks else SHAKE_NEVER_SEEN_S) \
                         and now - last_backup >= 0.25:
                     # The button is there but not seen (odd background, effects on top): fall back
@@ -1032,9 +1071,11 @@ class LiveEngine(FishingEngine):
         return "", None
 
     # ------------------------------------------------------------ calibration samples
-    def _sample_shake(self, img, box: vision.Box) -> None:
+    def _sample_shake(self, img, box: vision.Box, scale: float = 1.0) -> None:
         if not (self.tuner and self.tuner.calibrating):
             return
+        if self.cast_learner is not None and self.cast_learner.record_shake(img, box, scale):
+            self.calibration_progress.emit(self.cast_learner.info())
         color = vision.disk_color(img, box)
         if color is not None:
             self.tuner.sample("detection.shake_button_color", color)
