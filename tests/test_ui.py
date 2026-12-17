@@ -123,3 +123,20 @@ def test_sovereign_enchant_shows_the_affix_pickers(home, qapp):
     ctx.set("rod.enchant", "Hasty")
     assert not rows["rod.secondary_enchant"].isHidden() and rows["rod.affix_limited"].isHidden()
     page.deleteLater()
+
+
+def test_about_page_lists_every_file_location(home, qapp):
+    from fisch_macro import paths
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.pages.info import AboutPage
+
+    ctx = AppContext()
+    page = AboutPage(ctx)
+    page.files.refresh()
+    names = [n for n, _p, _w in paths.locations()]
+    assert {"Settings file", "Catch history", "Logs", "Debug screenshots", "Update downloads"} <= set(names)
+    for _name, path, _what in paths.locations()[1:]:
+        assert path == home or home in path.parents      # all user data sits in the data folder
+    assert "data uses" in page.files.total.text()
+    assert paths.uninstaller() is None                   # running from source
+    page.deleteLater()

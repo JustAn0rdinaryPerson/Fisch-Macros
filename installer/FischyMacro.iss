@@ -35,6 +35,8 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
+; The uninstaller offers to delete %APPDATA%\FischyMacro (see [Code]); that is meant.
+UsedUserAreasWarning=no
 CloseApplications=yes
 RestartApplications=no
 Compression=lzma2/max
@@ -64,8 +66,35 @@ Filename: "{app}\FischyMacro.exe"; Description: "Open Fischy Macro"; Flags: nowa
 ; The in-app updater runs setup silently with /RELAUNCH=1 so the app comes back by itself.
 Filename: "{app}\FischyMacro.exe"; Flags: nowait runasoriginaluser; Check: ShouldRelaunch
 
+[UninstallDelete]
+; Downloaded update installers are never worth keeping.
+Type: filesandordirs; Name: "{userappdata}\FischyMacro\updates"
+
 [Code]
 function ShouldRelaunch(): Boolean;
 begin
   Result := WizardSilent() and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
+
+// After the program files are removed, ask whether to delete the user's own data too.
+// The default (and a silent uninstall) keeps it, so reinstalling later brings everything back.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Data, OldData: String;
+begin
+  if CurUninstallStep <> usPostUninstall then
+    exit;
+  Data := ExpandConstant('{userappdata}\FischyMacro');
+  OldData := ExpandConstant('{userappdata}\FischMacro');
+  if not DirExists(Data) and not DirExists(OldData) then
+    exit;
+  if SuppressibleMsgBox('Fischy Macro has been removed.' + #13#10#13#10 +
+      'Do you also want to delete your settings, profiles, catch history, learned rod data, ' +
+      'logs and screenshots?' + #13#10#13#10 +
+      'Choose No to keep them in ' + Data + ', so they come back if you reinstall later.',
+      mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
+  begin
+    DelTree(Data, True, True, True);
+    DelTree(OldData, True, True, True);
+  end;
 end;

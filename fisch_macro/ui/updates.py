@@ -16,6 +16,9 @@ log = logging.getLogger("fisch_macro")
 
 FIRST_CHECK_MS = 5_000
 RECHECK_MS = 6 * 60 * 60 * 1000
+# Right after an update the installer can still be finishing (and its file locked) when the app
+# reopens, so the downloaded installer is deleted again a little later.
+CLEANUP_RETRY_MS = 90_000
 
 
 class UpdateManager(QObject):
@@ -50,7 +53,17 @@ class UpdateManager(QObject):
         if self.enabled:
             QTimer.singleShot(FIRST_CHECK_MS, lambda: self.check(manual=False))
             self.timer.start()
-        updater.clear_downloads()
+        self.clear_downloads()
+        QTimer.singleShot(CLEANUP_RETRY_MS, self.clear_downloads)
+
+    def clear_downloads(self) -> None:
+        """Deletes downloaded installers, so an update never leaves a copy behind."""
+        if self.state in ("downloading", "installing"):
+            return
+        try:
+            updater.clear_downloads()
+        except OSError:
+            log.debug("Could not clear old update downloads", exc_info=True)
 
     def _setting_changed(self, path: str, value) -> None:
         if path != "general.check_for_updates":
@@ -141,6 +154,8 @@ class UpdateManager(QObject):
             updater.install(path, self.info)
         except (updater.UpdateError, OSError) as exc:
             log.warning("Update: could not start the installer: %s", exc)
+            self.state = "error"
+            self.clear_downloads()
             self._set("error", f"Could not start the installer: {exc}")
             return
         log.info("Installing Fischy Macro %s. The app restarts by itself.", self.info.version)

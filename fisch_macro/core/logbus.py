@@ -6,7 +6,7 @@ from logging.handlers import RotatingFileHandler
 
 from PySide6.QtCore import QObject, Signal
 
-from fisch_macro.paths import data_dir
+from fisch_macro.paths import logs_dir
 
 LEVELS = {"debug": logging.DEBUG, "info": logging.INFO, "warning": logging.WARNING}
 
@@ -35,7 +35,7 @@ def setup(bus: LogBus, level: str = "info") -> logging.Logger:
     ui = _QtHandler(bus)
     ui.setLevel(LEVELS.get(level, logging.INFO))
     log.addHandler(ui)
-    logs = data_dir() / "logs"
+    logs = logs_dir()
     logs.mkdir(exist_ok=True)
     fh = RotatingFileHandler(logs / "fisch_macro.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8")
     fh.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))

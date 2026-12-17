@@ -226,3 +226,24 @@ def test_update_bar_shows_available_update(home, qapp, monkeypatch, signed_by_te
     ctx.set("general.check_for_updates", False)
     assert not mgr.timer.isActive()
     ctx.shutdown()
+
+
+def test_installer_replaces_old_files_and_offers_to_keep_data():
+    """Updates must replace the program, not pile up copies; uninstall keeps user data by default."""
+    from pathlib import Path
+    iss = (Path(__file__).resolve().parent.parent / "installer" / "FischyMacro.iss").read_text(encoding="utf-8")
+    assert 'Type: filesandordirs; Name: "{app}\\_internal"' in iss      # old version's files cleared
+    assert "AppId={{C9C1B8A0-3659-4145-8462-525852F5FF7B}" in iss       # same app, so it updates in place
+    assert "UsePreviousAppDir=no" not in iss                              # updates go to the same folder
+    assert "usPostUninstall" in iss and "MB_DEFBUTTON2, IDNO" in iss      # asks, and keeps data by default
+    assert '{userappdata}\\FischyMacro\\updates' in iss
+
+
+def test_old_downloads_are_cleared(home):
+    old = updater.updates_dir() / "dl-old"
+    old.mkdir(parents=True)
+    (old / "FischyMacro-Setup-0.2.1.exe").write_bytes(b"x" * 100)
+    keep = updater.updates_dir() / "not-ours.txt"
+    keep.write_text("x")
+    updater.clear_downloads()
+    assert not old.exists() and keep.exists()
