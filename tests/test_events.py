@@ -216,6 +216,23 @@ def test_watcher_thread_starts_and_stops():
 
 
 # ----------------------------------------------------------------------- UI
+class FakeNotifier:
+    def __init__(self, url="https://discord.com/api/webhooks/123456/" + "a" * 40):
+        self.url = url
+        self.posted = []
+
+    def loader(self):
+        return self.url
+
+    def post(self, text, on_result=None, wait=False):
+        if not self.url:
+            return False
+        self.posted.append((text, wait))
+        if on_result:
+            on_result(True, "Sent.")
+        return True
+
+
 class FakeWatcher:
     instances = []
 
@@ -237,8 +254,7 @@ def test_alerts_controller_follows_settings_and_session(home, qapp):
     from fisch_macro.ui.context import AppContext
 
     ctx = AppContext()
-    ctx.set("alerts.desktop_notification", False)
-    ctx.set("alerts.sound", False)
+    ctx.notifier = FakeNotifier()
     FakeWatcher.instances.clear()
     ac = AlertsController(ctx, ctx, watcher_factory=FakeWatcher)
     ac.sync()
@@ -259,6 +275,9 @@ def test_alerts_controller_follows_settings_and_session(home, qapp):
     watcher.on_event(events.Detected("kraken", "Kraken Hunt", "A The Kraken has been spotted in Atlantis!"))
     qapp.processEvents()
     assert seen and ac.recent[0][1].event == "kraken"
+    text, wait = ctx.notifier.posted[-1]                    # alerts go to Discord, queued if needed
+    assert wait and text.startswith("**Kraken Hunt** in your server.") and "spotted in Atlantis" in text
+    assert not hasattr(ac, "_tray")                         # no Windows notifications
     ctx.set("alerts.enabled", False)
     assert watcher.stopped
     ac.shutdown()
@@ -271,12 +290,17 @@ def test_alerts_page_and_event_dialog(home, qapp):
     from fisch_macro.ui.pages.alerts import alerts_page
 
     ctx = AppContext()
-    ctx.set("alerts.desktop_notification", False)
-    ctx.set("alerts.sound", False)
+    ctx.notifier = FakeNotifier()
     page = alerts_page(ctx)
     ctx.alerts.test()
     qapp.processEvents()
     assert page.recent_list.count() == 1
+    assert ctx.notifier.posted[0][0].startswith("**Test alert from Fischy Macro:**")
+    assert page.sent_label.text() == "Sent to Discord."
+    ctx.notifier.url = ""                                   # no webhook saved: says so instead of failing quietly
+    assert not ctx.alerts.test()
+    qapp.processEvents()
+    assert "no webhook is saved" in page.sent_label.text()
     assert "events" in page.block.rows["alerts.events"].__dict__
     dlg = EventDialog(["megalodon"])
     assert dlg.picked() == ["megalodon"]
@@ -284,3 +308,9 @@ def test_alerts_page_and_event_dialog(home, qapp):
     dlg.search.setText("whirl")
     dlg._set_all(Qt.Checked)                                # only ticks what the search shows
     assert dlg.picked() == ["megalodon", "kraken", "strange_whirlpool"]
+
+
+def test_banner_text_cannot_format_the_discord_message():
+    from fisch_macro.ui.alerts import _plain
+    assert _plain("**Big** [link](http://x) > quote") == r"\*\*Big\*\* \[link\]\(http://x\) \> quote"
+    assert "\n" not in _plain("two\nlines")

@@ -19,7 +19,8 @@ class DiscordCard(Card):
         self.body.addWidget(label(
             "Paste a webhook from your own Discord channel (channel settings > Integrations > Webhooks > Copy "
             "Webhook URL). It stays on this PC only, encrypted with your Windows account: it is never put in "
-            "settings.toml, a shared profile or the log. Pick when to send under Discord alert above.",
+            "settings.toml, a shared profile or the log. The same webhook is used for event alerts (Alerts page) and "
+            "for the stop and goal alert (Safety page).",
             "Muted", wrap=True))
         self.status = label("", "Faint", wrap=True)
         self.body.addWidget(self.status)
@@ -46,6 +47,10 @@ class DiscordCard(Card):
         self._relay.result.connect(lambda ok, msg: self.status.setText(
             "Test sent: check your Discord channel." if ok else msg))
         self.refresh()
+
+    def showEvent(self, event) -> None:      # the card is on two pages; show what's saved now
+        self.refresh()
+        super().showEvent(event)
 
     def refresh(self) -> None:
         url = notify.load_webhook()

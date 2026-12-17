@@ -1,22 +1,20 @@
-"""Server event alerts: runs the banner watcher and turns what it finds into notifications.
+"""Server event alerts: runs the banner watcher and sends what it finds to Discord.
 
 The watcher (core/events.py) runs on its own low-priority thread. This object
 lives on the UI thread, starts and stops the watcher from the settings and the
-fishing session, and shows each alert as a Windows notification, a sound, a
-log line and an entry in Recent events. It never sends anything online.
+fishing session, and sends each alert to your own Discord channel (the webhook
+from the Discord alert card, see notify.py). Alerts go only to Discord: there
+are no Windows notifications or sounds. Each one is also a log line and an
+entry in Recent events on the Alerts page.
 """
 from __future__ import annotations
 
 import logging
-import sys
 import threading
 import time
 from collections import deque
 
 from PySide6.QtCore import QObject, Signal
-from PySide6.QtWidgets import QApplication, QSystemTrayIcon
-
-from fisch_macro import APP_NAME
 from fisch_macro.core import events
 from fisch_macro.core.state import MacroState
 
@@ -29,6 +27,8 @@ BUSY_STATES = (MacroState.CASTING, MacroState.REELING)
 class AlertsController(QObject):
     alerted = Signal(object)        # (time, Detected), on the UI thread
     status_changed = Signal(str)
+    discord_result = Signal(bool, str)   # how the last Discord send went, on the UI thread
+    _sent = Signal(bool, str)            # from the sending thread
     _found = Signal(object)         # from the watcher thread
 
     def __init__(self, ctx, parent=None, watcher_factory=None):
@@ -38,9 +38,9 @@ class AlertsController(QObject):
         self._busy = threading.Event()
         self._watcher: events.EventWatcher | None = None
         self._watcher_factory = watcher_factory or events.EventWatcher
-        self._tray: QSystemTrayIcon | None = None
         self.status = ""
         self._found.connect(self._on_found)
+        self._sent.connect(self._on_sent)      # bound method of this UI-thread object, so it's queued
         ctx.setting_changed.connect(lambda path, _v: path.startswith("alerts.") and self.sync())
         ctx.values_reloaded.connect(self.sync)
         ctx.controller.running_changed.connect(lambda _r: self.sync())
@@ -81,8 +81,6 @@ class AlertsController(QObject):
 
     def shutdown(self) -> None:
         self._stop_watcher()
-        if self._tray is not None:
-            self._tray.hide()
 
     def _stop_watcher(self) -> None:
         if self._watcher is not None:
@@ -113,39 +111,47 @@ class AlertsController(QObject):
     def _on_found(self, found: events.Detected) -> None:
         self.notify(found)
 
-    def notify(self, found: events.Detected) -> None:
+    def _on_sent(self, ok: bool, msg: str) -> None:
+        self.discord_result.emit(ok, msg)
+
+    def notify(self, found: events.Detected, test: bool = False) -> bool:
+        """Records the alert and sends it to Discord. False if it could not be sent (no webhook set)."""
         when = time.time()
         self.recent.appendleft((when, found))
         log.info("Event alert: %s (%s)", found.name, found.text)
-        if self.ctx.get("alerts.desktop_notification"):
-            self._show_toast(found)
-        if self.ctx.get("alerts.sound"):
-            _beep()
         self.alerted.emit((when, found))
+        sent = self._send_discord(found, test)
+        if not sent:
+            why = ("no webhook is saved (Alerts page > Discord alert)" if not self._notifier().loader()
+                   else "another message was just sent; wait a few seconds")
+            log.warning("Event alert not sent to Discord: %s", why)
+            self.discord_result.emit(False, f"Not sent to Discord: {why}.")
+        return sent
 
-    def test(self) -> None:
-        """Shows what an alert looks like, with the current notification and sound settings."""
-        self.notify(events.Detected("test", "Test alert", "This is what an event alert looks like."))
+    def test(self) -> bool:
+        """Sends a test alert to Discord, so you can see what an event alert looks like there."""
+        return self.notify(events.Detected("test", "Test alert", "This is what an event alert looks like."),
+                           test=True)
 
-    def _show_toast(self, found: events.Detected) -> None:
-        if not QSystemTrayIcon.isSystemTrayAvailable():
-            return
-        if self._tray is None:
-            from fisch_macro.ui import icons
-            self._tray = QSystemTrayIcon(icons.app_icon(), self)
-            self._tray.setToolTip(f"{APP_NAME}: event alerts")
-        self._tray.show()
-        self._tray.showMessage(f"{found.name}", found.text, QSystemTrayIcon.Information, 8000)
+    def _notifier(self):
+        if not hasattr(self.ctx, "notifier"):
+            from fisch_macro.notify import Notifier
+            self.ctx.notifier = Notifier()
+        return self.ctx.notifier
+
+    def _send_discord(self, found: events.Detected, test: bool) -> bool:
+        banner = _plain(found.text)
+        if test:
+            text = f"**Test alert from Fischy Macro:** event alerts will show up here.\n> {banner}"
+        else:
+            text = f"**{_plain(found.name)}** in your server.\n> {banner}"
+        # wait=True: an event alert that comes right after another message is sent a moment later, not dropped.
+        return self._notifier().post(text, self._sent.emit, wait=not test)
 
 
-def _beep() -> None:
-    if sys.platform == "win32":
-        try:
-            import winsound
-            winsound.MessageBeep(winsound.MB_ICONASTERISK)
-            return
-        except Exception:  # noqa: BLE001
-            pass
-    app = QApplication.instance()
-    if app is not None:
-        app.beep()
+def _plain(text: str) -> str:
+    """Banner text is read off the screen, so Discord formatting characters in it are shown as typed."""
+    text = " ".join(str(text).split())[:400]
+    for ch in "\\*_~`|>#[]()<":
+        text = text.replace(ch, "\\" + ch)
+    return text

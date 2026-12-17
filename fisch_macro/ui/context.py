@@ -371,7 +371,7 @@ class AppContext(QObject):
         head = "Goal reached" if self.controller.goal_reached else "Fischy Macro stopped"
         text = (f"**{head}:** {reason}.\nCaught {stats.caught} fish in {mins // 60} h {mins % 60} min"
                 + (f" with {stats.rod}." if stats.rod else "."))
-        return self.notifier.post(text)
+        return self.notifier.post(text, wait=True)      # sent a moment later if an event alert just went out
 
     # ------------------------------------------------------------ screenshots
     def kept_rod_folders(self) -> set[str]:
