@@ -1,0 +1,10585 @@
+{
+ "_source": "Official Fisch Wiki (fischipedia.org), each fish page's infobox (base_weight, base_value). CC BY-SA.",
+ "_retrieved": "2026-12-17",
+ "_notes": "base_value is the sell value in C$ of an unmutated fish at base_kg. Value scales linearly with weight: price per kg = base_value / base_kg. See fisch_macro/core/worth.py.",
+ "fish": [
+  {
+   "name": "Anchovy",
+   "rarity": "Common",
+   "base_kg": 0.3,
+   "base_value": 50
+  },
+  {
+   "name": "Pale Tang",
+   "rarity": "Uncommon",
+   "base_kg": 1.5,
+   "base_value": 116
+  },
+  {
+   "name": "Bluefish",
+   "rarity": "Unusual",
+   "base_kg": 0.9,
+   "base_value": 233
+  },
+  {
+   "name": "Dumbo Octopus",
+   "rarity": "Legendary",
+   "base_kg": 4,
+   "base_value": 1822
+  },
+  {
+   "name": "Golden Smallmouth Bass",
+   "rarity": "Legendary",
+   "base_kg": 4.5,
+   "base_value": 1669
+  },
+  {
+   "name": "Moonfish",
+   "rarity": "Legendary",
+   "base_kg": 500,
+   "base_value": 1958
+  },
+  {
+   "name": "Obsidian Salmon",
+   "rarity": "Legendary",
+   "base_kg": 18,
+   "base_value": 1858
+  },
+  {
+   "name": "Olm",
+   "rarity": "Legendary",
+   "base_kg": 0.4,
+   "base_value": 1595
+  },
+  {
+   "name": "Pond Emperor",
+   "rarity": "Legendary",
+   "base_kg": 250,
+   "base_value": 1939
+  },
+  {
+   "name": "Rubber Ducky",
+   "rarity": "Legendary",
+   "base_kg": 0.7,
+   "base_value": 1776
+  },
+  {
+   "name": "Rabbitfish",
+   "rarity": "Legendary",
+   "base_kg": 6,
+   "base_value": 1823
+  },
+  {
+   "name": "Sawfish",
+   "rarity": "Legendary",
+   "base_kg": 600,
+   "base_value": 1838
+  },
+  {
+   "name": "Sunfish",
+   "rarity": "Legendary",
+   "base_kg": 1000,
+   "base_value": 1849
+  },
+  {
+   "name": "Umbral Shark",
+   "rarity": "Legendary",
+   "base_kg": 155,
+   "base_value": 1877
+  },
+  {
+   "name": "Wiifish",
+   "rarity": "Legendary",
+   "base_kg": 40,
+   "base_value": 1804
+  },
+  {
+   "name": "Colossal Squid",
+   "rarity": "Mythical",
+   "base_kg": 1200,
+   "base_value": 8554
+  },
+  {
+   "name": "Glacierfish",
+   "rarity": "Mythical",
+   "base_kg": 60,
+   "base_value": 3161
+  },
+  {
+   "name": "Great Hammerhead Shark",
+   "rarity": "Mythical",
+   "base_kg": 500,
+   "base_value": 13230
+  },
+  {
+   "name": "Keepers Guardian",
+   "rarity": "Rare",
+   "base_kg": 40,
+   "base_value": 356
+  },
+  {
+   "name": "Lapisjack",
+   "rarity": "Rare",
+   "base_kg": 40,
+   "base_value": 360
+  },
+  {
+   "name": "Bream",
+   "rarity": "Common",
+   "base_kg": 2.7,
+   "base_value": 52
+  },
+  {
+   "name": "Red Snapper",
+   "rarity": "Common",
+   "base_kg": 7,
+   "base_value": 53
+  },
+  {
+   "name": "Largemouth Bass",
+   "rarity": "Common",
+   "base_kg": 4.5,
+   "base_value": 52
+  },
+  {
+   "name": "Great White Shark",
+   "rarity": "Mythical",
+   "base_kg": 1200,
+   "base_value": 13272
+  },
+  {
+   "name": "Sockeye Salmon",
+   "rarity": "Common",
+   "base_kg": 7,
+   "base_value": 51
+  },
+  {
+   "name": "Isonade",
+   "rarity": "Mythical",
+   "base_kg": 1300,
+   "base_value": 3404
+  },
+  {
+   "name": "Manta Ray",
+   "rarity": "Mythical",
+   "base_kg": 1000,
+   "base_value": 3128
+  },
+  {
+   "name": "Mythic Fish",
+   "rarity": "Mythical",
+   "base_kg": 1.4,
+   "base_value": 3270
+  },
+  {
+   "name": "Oarfish",
+   "rarity": "Mythical",
+   "base_kg": 250,
+   "base_value": 3229
+  },
+  {
+   "name": "Obsidian Swordfish",
+   "rarity": "Mythical",
+   "base_kg": 250,
+   "base_value": 3132
+  },
+  {
+   "name": "Ringle",
+   "rarity": "Mythical",
+   "base_kg": 0.4,
+   "base_value": 2954
+  },
+  {
+   "name": "Sea Pickle",
+   "rarity": "Mythical",
+   "base_kg": 1,
+   "base_value": 2812
+  },
+  {
+   "name": "Whisker Bill",
+   "rarity": "Mythical",
+   "base_kg": 100,
+   "base_value": 3100
+  },
+  {
+   "name": "Candy Fish",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 200
+  },
+  {
+   "name": "Ghoulfish",
+   "rarity": "Limited",
+   "base_kg": 12,
+   "base_value": 1000
+  },
+  {
+   "name": "Lurkerfish",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 1500
+  },
+  {
+   "name": "Nessie",
+   "rarity": "Limited",
+   "base_kg": 4000,
+   "base_value": 6500
+  },
+  {
+   "name": "Skelefish",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 200
+  },
+  {
+   "name": "Zombiefish",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 200
+  },
+  {
+   "name": "Carp",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 108
+  },
+  {
+   "name": "Trout",
+   "rarity": "Common",
+   "base_kg": 5,
+   "base_value": 52
+  },
+  {
+   "name": "Goldfish",
+   "rarity": "Uncommon",
+   "base_kg": 0.7,
+   "base_value": 102
+  },
+  {
+   "name": "Yellowfin Tuna",
+   "rarity": "Uncommon",
+   "base_kg": 136,
+   "base_value": 110
+  },
+  {
+   "name": "Eel",
+   "rarity": "Unusual",
+   "base_kg": 4.5,
+   "base_value": 217
+  },
+  {
+   "name": "Flounder",
+   "rarity": "Unusual",
+   "base_kg": 5.5,
+   "base_value": 210
+  },
+  {
+   "name": "Pike",
+   "rarity": "Unusual",
+   "base_kg": 3.5,
+   "base_value": 222
+  },
+  {
+   "name": "Snook",
+   "rarity": "Unusual",
+   "base_kg": 7,
+   "base_value": 208
+  },
+  {
+   "name": "Fungal Cluster",
+   "rarity": "Trash",
+   "base_kg": 0.9,
+   "base_value": 9
+  },
+  {
+   "name": "Swamp Bass",
+   "rarity": "Common",
+   "base_kg": 6,
+   "base_value": 52
+  },
+  {
+   "name": "Cod",
+   "rarity": "Uncommon",
+   "base_kg": 10,
+   "base_value": 108
+  },
+  {
+   "name": "Bluefin Tuna",
+   "rarity": "Rare",
+   "base_kg": 220,
+   "base_value": 352
+  },
+  {
+   "name": "White Perch",
+   "rarity": "Common",
+   "base_kg": 1.2,
+   "base_value": 54
+  },
+  {
+   "name": "Bowfin",
+   "rarity": "Uncommon",
+   "base_kg": 6,
+   "base_value": 110
+  },
+  {
+   "name": "Grey Carp",
+   "rarity": "Uncommon",
+   "base_kg": 7,
+   "base_value": 110
+  },
+  {
+   "name": "Swamp Scallop",
+   "rarity": "Unusual",
+   "base_kg": 1.4,
+   "base_value": 205
+  },
+  {
+   "name": "Dolphin",
+   "rarity": "Legendary",
+   "base_kg": 200,
+   "base_value": 1876
+  },
+  {
+   "name": "Crab",
+   "rarity": "Uncommon",
+   "base_kg": 1.4,
+   "base_value": 102
+  },
+  {
+   "name": "Mushgrove Crab",
+   "rarity": "Rare",
+   "base_kg": 1.4,
+   "base_value": 308
+  },
+  {
+   "name": "Ice",
+   "rarity": "Trash",
+   "base_kg": 6,
+   "base_value": 15
+  },
+  {
+   "name": "Alligator",
+   "rarity": "Legendary",
+   "base_kg": 300,
+   "base_value": 1898
+  },
+  {
+   "name": "Swordfish",
+   "rarity": "Rare",
+   "base_kg": 250,
+   "base_value": 349
+  },
+  {
+   "name": "Basalt",
+   "rarity": "Trash",
+   "base_kg": 21,
+   "base_value": 15
+  },
+  {
+   "name": "Scallop",
+   "rarity": "Uncommon",
+   "base_kg": 0.5,
+   "base_value": 110
+  },
+  {
+   "name": "Bait Crate",
+   "rarity": "Uncommon",
+   "base_kg": 8,
+   "base_value": 75
+  },
+  {
+   "name": "Common Crate",
+   "rarity": "Uncommon",
+   "base_kg": 8,
+   "base_value": 100
+  },
+  {
+   "name": "Fish Barrel",
+   "rarity": "Uncommon",
+   "base_kg": 15,
+   "base_value": 100
+  },
+  {
+   "name": "Carbon Crate",
+   "rarity": "Rare",
+   "base_kg": 16,
+   "base_value": 338
+  },
+  {
+   "name": "Quality Bait Crate",
+   "rarity": "Rare",
+   "base_kg": 12,
+   "base_value": 150
+  },
+  {
+   "name": "Volcanic Geode",
+   "rarity": "Rare",
+   "base_kg": 20,
+   "base_value": 300
+  },
+  {
+   "name": "Marsh Gar",
+   "rarity": "Rare",
+   "base_kg": 38,
+   "base_value": 352
+  },
+  {
+   "name": "Boot",
+   "rarity": "Trash",
+   "base_kg": 1.2,
+   "base_value": 15
+  },
+  {
+   "name": "Driftwood",
+   "rarity": "Trash",
+   "base_kg": 0.6,
+   "base_value": 10
+  },
+  {
+   "name": "Log",
+   "rarity": "Trash",
+   "base_kg": 7.5,
+   "base_value": 124
+  },
+  {
+   "name": "Rock",
+   "rarity": "Trash",
+   "base_kg": 21,
+   "base_value": 15
+  },
+  {
+   "name": "Seaweed",
+   "rarity": "Trash",
+   "base_kg": 0.3,
+   "base_value": 9
+  },
+  {
+   "name": "Tire",
+   "rarity": "Trash",
+   "base_kg": 11,
+   "base_value": 20
+  },
+  {
+   "name": "Haddock",
+   "rarity": "Common",
+   "base_kg": 4,
+   "base_value": 52
+  },
+  {
+   "name": "Mackerel",
+   "rarity": "Common",
+   "base_kg": 4,
+   "base_value": 52
+  },
+  {
+   "name": "Mussel",
+   "rarity": "Common",
+   "base_kg": 0.2,
+   "base_value": 50
+  },
+  {
+   "name": "Porgy",
+   "rarity": "Common",
+   "base_kg": 3,
+   "base_value": 54
+  },
+  {
+   "name": "Sand Dollar",
+   "rarity": "Common",
+   "base_kg": 0.2,
+   "base_value": 50
+  },
+  {
+   "name": "Sardine",
+   "rarity": "Common",
+   "base_kg": 0.3,
+   "base_value": 51
+  },
+  {
+   "name": "Sea Bass",
+   "rarity": "Common",
+   "base_kg": 6,
+   "base_value": 52
+  },
+  {
+   "name": "Amberjack",
+   "rarity": "Uncommon",
+   "base_kg": 40,
+   "base_value": 115
+  },
+  {
+   "name": "Oyster",
+   "rarity": "Uncommon",
+   "base_kg": 0.5,
+   "base_value": 101
+  },
+  {
+   "name": "Lobster",
+   "rarity": "Common",
+   "base_kg": 2.8,
+   "base_value": 50
+  },
+  {
+   "name": "Nurse Shark",
+   "rarity": "Unusual",
+   "base_kg": 150,
+   "base_value": 233
+  },
+  {
+   "name": "Pufferfish",
+   "rarity": "Rare",
+   "base_kg": 2,
+   "base_value": 326
+  },
+  {
+   "name": "Sailfish",
+   "rarity": "Rare",
+   "base_kg": 60,
+   "base_value": 345
+  },
+  {
+   "name": "Sea Urchin",
+   "rarity": "Rare",
+   "base_kg": 0.9,
+   "base_value": 300
+  },
+  {
+   "name": "Stingray",
+   "rarity": "Rare",
+   "base_kg": 30,
+   "base_value": 338
+  },
+  {
+   "name": "Bull Shark",
+   "rarity": "Legendary",
+   "base_kg": 130,
+   "base_value": 1800
+  },
+  {
+   "name": "Crown Bass",
+   "rarity": "Legendary",
+   "base_kg": 6,
+   "base_value": 1879
+  },
+  {
+   "name": "Shrimp",
+   "rarity": "Common",
+   "base_kg": 0.2,
+   "base_value": 50
+  },
+  {
+   "name": "Barracuda",
+   "rarity": "Uncommon",
+   "base_kg": 11,
+   "base_value": 111
+  },
+  {
+   "name": "Prawn",
+   "rarity": "Uncommon",
+   "base_kg": 0.5,
+   "base_value": 100
+  },
+  {
+   "name": "Salmon",
+   "rarity": "Uncommon",
+   "base_kg": 10,
+   "base_value": 108
+  },
+  {
+   "name": "Anglerfish",
+   "rarity": "Rare",
+   "base_kg": 2,
+   "base_value": 349
+  },
+  {
+   "name": "Coelacanth",
+   "rarity": "Rare",
+   "base_kg": 10,
+   "base_value": 345
+  },
+  {
+   "name": "Halibut",
+   "rarity": "Rare",
+   "base_kg": 200,
+   "base_value": 345
+  },
+  {
+   "name": "Blue Tang",
+   "rarity": "Uncommon",
+   "base_kg": 1.5,
+   "base_value": 109
+  },
+  {
+   "name": "Butterflyfish",
+   "rarity": "Uncommon",
+   "base_kg": 1.5,
+   "base_value": 110
+  },
+  {
+   "name": "Clownfish",
+   "rarity": "Uncommon",
+   "base_kg": 0.6,
+   "base_value": 108
+  },
+  {
+   "name": "Angelfish",
+   "rarity": "Unusual",
+   "base_kg": 2,
+   "base_value": 220
+  },
+  {
+   "name": "Ribbon Eel",
+   "rarity": "Unusual",
+   "base_kg": 15,
+   "base_value": 235
+  },
+  {
+   "name": "Chub",
+   "rarity": "Common",
+   "base_kg": 3,
+   "base_value": 52
+  },
+  {
+   "name": "Minnow",
+   "rarity": "Common",
+   "base_kg": 0.6,
+   "base_value": 51
+  },
+  {
+   "name": "Perch",
+   "rarity": "Common",
+   "base_kg": 1.2,
+   "base_value": 54
+  },
+  {
+   "name": "Pumpkinseed",
+   "rarity": "Uncommon",
+   "base_kg": 0.5,
+   "base_value": 105
+  },
+  {
+   "name": "Alligator Gar",
+   "rarity": "Rare",
+   "base_kg": 45,
+   "base_value": 345
+  },
+  {
+   "name": "Arapaima",
+   "rarity": "Rare",
+   "base_kg": 200,
+   "base_value": 352
+  },
+  {
+   "name": "Suckermouth Catfish",
+   "rarity": "Rare",
+   "base_kg": 17,
+   "base_value": 330
+  },
+  {
+   "name": "Squid",
+   "rarity": "Unusual",
+   "base_kg": 2.5,
+   "base_value": 228
+  },
+  {
+   "name": "Magma Tang",
+   "rarity": "Uncommon",
+   "base_kg": 3,
+   "base_value": 115
+  },
+  {
+   "name": "Ember Perch",
+   "rarity": "Unusual",
+   "base_kg": 1.5,
+   "base_value": 230
+  },
+  {
+   "name": "Ember Snapper",
+   "rarity": "Unusual",
+   "base_kg": 12,
+   "base_value": 230
+  },
+  {
+   "name": "Pyrogrub",
+   "rarity": "Rare",
+   "base_kg": 60,
+   "base_value": 372
+  },
+  {
+   "name": "Bluegill",
+   "rarity": "Common",
+   "base_kg": 0.6,
+   "base_value": 51
+  },
+  {
+   "name": "Herring",
+   "rarity": "Common",
+   "base_kg": 1.1,
+   "base_value": 52
+  },
+  {
+   "name": "Pollock",
+   "rarity": "Common",
+   "base_kg": 5,
+   "base_value": 55
+  },
+  {
+   "name": "Red Drum",
+   "rarity": "Common",
+   "base_kg": 2.5,
+   "base_value": 56
+  },
+  {
+   "name": "Arctic Char",
+   "rarity": "Uncommon",
+   "base_kg": 6,
+   "base_value": 112
+  },
+  {
+   "name": "Lingcod",
+   "rarity": "Unusual",
+   "base_kg": 14,
+   "base_value": 228
+  },
+  {
+   "name": "Skipjack Tuna",
+   "rarity": "Unusual",
+   "base_kg": 16,
+   "base_value": 228
+  },
+  {
+   "name": "Grayling",
+   "rarity": "Common",
+   "base_kg": 2,
+   "base_value": 54
+  },
+  {
+   "name": "Blackfish",
+   "rarity": "Uncommon",
+   "base_kg": 2,
+   "base_value": 110
+  },
+  {
+   "name": "Burbot",
+   "rarity": "Uncommon",
+   "base_kg": 3.5,
+   "base_value": 112
+  },
+  {
+   "name": "Glacier Pike",
+   "rarity": "Unusual",
+   "base_kg": 3.5,
+   "base_value": 222
+  },
+  {
+   "name": "Sturgeon",
+   "rarity": "Rare",
+   "base_kg": 80,
+   "base_value": 349
+  },
+  {
+   "name": "Glassfish",
+   "rarity": "Common",
+   "base_kg": 0.4,
+   "base_value": 51
+  },
+  {
+   "name": "Sweetfish",
+   "rarity": "Common",
+   "base_kg": 0.5,
+   "base_value": 52
+  },
+  {
+   "name": "Chinfish",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 105
+  },
+  {
+   "name": "Longtail Bass",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 108
+  },
+  {
+   "name": "Red Tang",
+   "rarity": "Uncommon",
+   "base_kg": 1.5,
+   "base_value": 109
+  },
+  {
+   "name": "Trumpetfish",
+   "rarity": "Unusual",
+   "base_kg": 2,
+   "base_value": 220
+  },
+  {
+   "name": "Mahi Mahi",
+   "rarity": "Rare",
+   "base_kg": 15,
+   "base_value": 352
+  },
+  {
+   "name": "Napoleonfish",
+   "rarity": "Rare",
+   "base_kg": 35,
+   "base_value": 345
+  },
+  {
+   "name": "Gudgeon",
+   "rarity": "Common",
+   "base_kg": 0.3,
+   "base_value": 50
+  },
+  {
+   "name": "Smallmouth Bass",
+   "rarity": "Common",
+   "base_kg": 1.7,
+   "base_value": 52
+  },
+  {
+   "name": "Walleye",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 108
+  },
+  {
+   "name": "White Bass",
+   "rarity": "Uncommon",
+   "base_kg": 2.5,
+   "base_value": 108
+  },
+  {
+   "name": "Chinook Salmon",
+   "rarity": "Unusual",
+   "base_kg": 40,
+   "base_value": 225
+  },
+  {
+   "name": "Redeye Bass",
+   "rarity": "Unusual",
+   "base_kg": 1.5,
+   "base_value": 225
+  },
+  {
+   "name": "King Oyster",
+   "rarity": "Rare",
+   "base_kg": 1,
+   "base_value": 304
+  },
+  {
+   "name": "Night Shrimp",
+   "rarity": "Common",
+   "base_kg": 0.2,
+   "base_value": 50
+  },
+  {
+   "name": "Spiderfish",
+   "rarity": "Common",
+   "base_kg": 1,
+   "base_value": 51
+  },
+  {
+   "name": "Twilight Eel",
+   "rarity": "Uncommon",
+   "base_kg": 20,
+   "base_value": 115
+  },
+  {
+   "name": "Fangborn Gar",
+   "rarity": "Unusual",
+   "base_kg": 38,
+   "base_value": 235
+  },
+  {
+   "name": "Abyssacuda",
+   "rarity": "Rare",
+   "base_kg": 11,
+   "base_value": 368
+  },
+  {
+   "name": "Voidfin Mahi",
+   "rarity": "Rare",
+   "base_kg": 15.5,
+   "base_value": 368
+  },
+  {
+   "name": "Whale Shark",
+   "rarity": "Mythical",
+   "base_kg": 15000,
+   "base_value": 12273
+  },
+  {
+   "name": "Voltfish",
+   "rarity": "Mythical",
+   "base_kg": 1.6,
+   "base_value": 3332
+  },
+  {
+   "name": "Sea Turtle",
+   "rarity": "Mythical",
+   "base_kg": 150,
+   "base_value": 3128
+  },
+  {
+   "name": "Whiptail Catfish",
+   "rarity": "Legendary",
+   "base_kg": 3,
+   "base_value": 1725
+  },
+  {
+   "name": "Axolotl",
+   "rarity": "Legendary",
+   "base_kg": 1.5,
+   "base_value": 1633
+  },
+  {
+   "name": "Emperor Jellyfish",
+   "rarity": "Mythical",
+   "base_kg": 800,
+   "base_value": 3493
+  },
+  {
+   "name": "Bone",
+   "rarity": "Trash",
+   "base_kg": 2.5,
+   "base_value": 30
+  },
+  {
+   "name": "Coral Geode",
+   "rarity": "Unusual",
+   "base_kg": 18,
+   "base_value": 100
+  },
+  {
+   "name": "Stalactite",
+   "rarity": "Trash",
+   "base_kg": 13,
+   "base_value": 35
+  },
+  {
+   "name": "Midnight Axolotl",
+   "rarity": "Legendary",
+   "base_kg": 3,
+   "base_value": 1964
+  },
+  {
+   "name": "Barbed Shark",
+   "rarity": "Legendary",
+   "base_kg": 950,
+   "base_value": 2074
+  },
+  {
+   "name": "Brine Phantom",
+   "rarity": "Legendary",
+   "base_kg": 650,
+   "base_value": 1937
+  },
+  {
+   "name": "Spectral Serpent",
+   "rarity": "Mythical",
+   "base_kg": 13000,
+   "base_value": 3589
+  },
+  {
+   "name": "Dweller Catfish",
+   "rarity": "Rare",
+   "base_kg": 16,
+   "base_value": 376
+  },
+  {
+   "name": "Globe Jellyfish",
+   "rarity": "Unusual",
+   "base_kg": 24,
+   "base_value": 238
+  },
+  {
+   "name": "Brine Shrimp",
+   "rarity": "Uncommon",
+   "base_kg": 0.3,
+   "base_value": 109
+  },
+  {
+   "name": "Gazerfish",
+   "rarity": "Common",
+   "base_kg": 14,
+   "base_value": 52
+  },
+  {
+   "name": "Sea Mine",
+   "rarity": "Mythical",
+   "base_kg": 325,
+   "base_value": 10500
+  },
+  {
+   "name": "Horseshoe Crab",
+   "rarity": "Common",
+   "base_kg": 9,
+   "base_value": 54
+  },
+  {
+   "name": "Slate Tuna",
+   "rarity": "Common",
+   "base_kg": 60,
+   "base_value": 58
+  },
+  {
+   "name": "Cockatoo Squid",
+   "rarity": "Unusual",
+   "base_kg": 2,
+   "base_value": 233
+  },
+  {
+   "name": "Phantom Ray",
+   "rarity": "Uncommon",
+   "base_kg": 6,
+   "base_value": 114
+  },
+  {
+   "name": "Banditfish",
+   "rarity": "Rare",
+   "base_kg": 20,
+   "base_value": 352
+  },
+  {
+   "name": "Rockstar Hermit Crab",
+   "rarity": "Unusual",
+   "base_kg": 1.2,
+   "base_value": 200
+  },
+  {
+   "name": "Handfish",
+   "rarity": "Mythical",
+   "base_kg": 6,
+   "base_value": 3141
+  },
+  {
+   "name": "Catfish",
+   "rarity": "Rare",
+   "base_kg": 15,
+   "base_value": 352
+  },
+  {
+   "name": "Mullet",
+   "rarity": "Common",
+   "base_kg": 2,
+   "base_value": 54
+  },
+  {
+   "name": "Cookiecutter Shark",
+   "rarity": "Rare",
+   "base_kg": 1.5,
+   "base_value": 352
+  },
+  {
+   "name": "Eyefestation",
+   "rarity": "Legendary",
+   "base_kg": 650,
+   "base_value": 1937
+  },
+  {
+   "name": "Yellow Boxfish",
+   "rarity": "Unusual",
+   "base_kg": 2,
+   "base_value": 230
+  },
+  {
+   "name": "Flying Fish",
+   "rarity": "Legendary",
+   "base_kg": 5,
+   "base_value": 1900
+  },
+  {
+   "name": "Corsair Grouper",
+   "rarity": "Common",
+   "base_kg": 20,
+   "base_value": 50
+  },
+  {
+   "name": "Cursed Eel",
+   "rarity": "Rare",
+   "base_kg": 25,
+   "base_value": 403
+  },
+  {
+   "name": "Cutlass Fish",
+   "rarity": "Unusual",
+   "base_kg": 25,
+   "base_value": 230
+  },
+  {
+   "name": "Golden Seahorse",
+   "rarity": "Mythical",
+   "base_kg": 0.8,
+   "base_value": 3062
+  },
+  {
+   "name": "Reefrunner Snapper",
+   "rarity": "Rare",
+   "base_kg": 25,
+   "base_value": 380
+  },
+  {
+   "name": "Scurvy Sailfish",
+   "rarity": "Unusual",
+   "base_kg": 70,
+   "base_value": 235
+  },
+  {
+   "name": "Shipwreck Barracuda",
+   "rarity": "Legendary",
+   "base_kg": 30,
+   "base_value": 1838
+  },
+  {
+   "name": "Shortfin Mako Shark",
+   "rarity": "Common",
+   "base_kg": 100,
+   "base_value": 52
+  },
+  {
+   "name": "Buccaneer Barracuda",
+   "rarity": "Uncommon",
+   "base_kg": 25,
+   "base_value": 112
+  },
+  {
+   "name": "Captain's Goldfish",
+   "rarity": "Mythical",
+   "base_kg": 2.5,
+   "base_value": 5310
+  },
+  {
+   "name": "Galleon Goliath",
+   "rarity": "Uncommon",
+   "base_kg": 20,
+   "base_value": 110
+  },
+  {
+   "name": "Ancient Depth Serpent",
+   "rarity": "Exotic",
+   "base_kg": 1000,
+   "base_value": 31565
+  },
+  {
+   "name": "Ancient Eel",
+   "rarity": "Legendary",
+   "base_kg": 200,
+   "base_value": 1956
+  },
+  {
+   "name": "Barreleye Fish",
+   "rarity": "Mythical",
+   "base_kg": 15,
+   "base_value": 6700
+  },
+  {
+   "name": "Black Dragon Fish",
+   "rarity": "Rare",
+   "base_kg": 40,
+   "base_value": 341
+  },
+  {
+   "name": "Deep-sea Dragonfish",
+   "rarity": "Common",
+   "base_kg": 4,
+   "base_value": 52
+  },
+  {
+   "name": "Deep-sea Hatchetfish",
+   "rarity": "Common",
+   "base_kg": 3.5,
+   "base_value": 51
+  },
+  {
+   "name": "Depth Octopus",
+   "rarity": "Unusual",
+   "base_kg": 8,
+   "base_value": 225
+  },
+  {
+   "name": "Frilled Shark",
+   "rarity": "Unusual",
+   "base_kg": 9,
+   "base_value": 215
+  },
+  {
+   "name": "Goblin Shark",
+   "rarity": "Rare",
+   "base_kg": 45,
+   "base_value": 338
+  },
+  {
+   "name": "Luminescent Minnow",
+   "rarity": "Unusual",
+   "base_kg": 0.8,
+   "base_value": 210
+  },
+  {
+   "name": "Mutated Shark",
+   "rarity": "Mythical",
+   "base_kg": 400,
+   "base_value": 4300
+  },
+  {
+   "name": "Nautilus",
+   "rarity": "Legendary",
+   "base_kg": 80,
+   "base_value": 1802
+  },
+  {
+   "name": "Sea Snake",
+   "rarity": "Mythical",
+   "base_kg": 80,
+   "base_value": 4900
+  },
+  {
+   "name": "Small Spine Chimera",
+   "rarity": "Legendary",
+   "base_kg": 150,
+   "base_value": 1877
+  },
+  {
+   "name": "Spider Crab",
+   "rarity": "Rare",
+   "base_kg": 25,
+   "base_value": 330
+  },
+  {
+   "name": "The Depths Key",
+   "rarity": "Exotic",
+   "base_kg": 100,
+   "base_value": 4888
+  },
+  {
+   "name": "Three-eyed Fish",
+   "rarity": "Unusual",
+   "base_kg": 6,
+   "base_value": 215
+  },
+  {
+   "name": "Scrap Metal",
+   "rarity": "Trash",
+   "base_kg": 5,
+   "base_value": 40
+  },
+  {
+   "name": "Destroyed Fossil",
+   "rarity": "Trash",
+   "base_kg": 4.5,
+   "base_value": 35
+  },
+  {
+   "name": "Enchant Relic",
+   "rarity": "Relic",
+   "base_kg": 21,
+   "base_value": 3500
+  },
+  {
+   "name": "Ancient Serpent Skull",
+   "rarity": "Limited",
+   "base_kg": 10,
+   "base_value": 1200
+  },
+  {
+   "name": "Ancient Serpent Spine",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 800
+  },
+  {
+   "name": "Barracuda's Spine",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 50
+  },
+  {
+   "name": "Claw Gill",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 60
+  },
+  {
+   "name": "Fossil Fan",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 60
+  },
+  {
+   "name": "Nessie's Spine",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 250
+  },
+  {
+   "name": "Spined Fin",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 300
+  },
+  {
+   "name": "Shark Fang",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 135
+  },
+  {
+   "name": "Spine Blade",
+   "rarity": "Limited",
+   "base_kg": 6,
+   "base_value": 100
+  },
+  {
+   "name": "Spine Bone",
+   "rarity": "Limited",
+   "base_kg": 6,
+   "base_value": 80
+  },
+  {
+   "name": "Rose Pearl",
+   "rarity": "Unusual",
+   "base_kg": 0.4,
+   "base_value": 200
+  },
+  {
+   "name": "Deep Pearl",
+   "rarity": "Legendary",
+   "base_kg": 0.4,
+   "base_value": 1500
+  },
+  {
+   "name": "Mauve Pearl",
+   "rarity": "Rare",
+   "base_kg": 0.4,
+   "base_value": 300
+  },
+  {
+   "name": "Golden Sea Pearl",
+   "rarity": "Exotic",
+   "base_kg": 0.4,
+   "base_value": 10000
+  },
+  {
+   "name": "Gilded Pearl",
+   "rarity": "Unusual",
+   "base_kg": 0.4,
+   "base_value": 200
+  },
+  {
+   "name": "Clam",
+   "rarity": "Unusual",
+   "base_kg": 1,
+   "base_value": 215
+  },
+  {
+   "name": "Pearl",
+   "rarity": "Common",
+   "base_kg": 0.4,
+   "base_value": 50
+  },
+  {
+   "name": "Acanthodii",
+   "rarity": "Unusual",
+   "base_kg": 16,
+   "base_value": 215
+  },
+  {
+   "name": "Amblypterus",
+   "rarity": "Mythical",
+   "base_kg": 180,
+   "base_value": 3031
+  },
+  {
+   "name": "Amethyst",
+   "rarity": "Gemstone",
+   "base_kg": 1.6,
+   "base_value": 150
+  },
+  {
+   "name": "Ancient Fragment",
+   "rarity": "Fragment",
+   "base_kg": 0.1,
+   "base_value": 500
+  },
+  {
+   "name": "Ancient Megalodon",
+   "rarity": "Exotic",
+   "base_kg": 70000,
+   "base_value": 37500
+  },
+  {
+   "name": "Ancient Wood",
+   "rarity": "Legendary",
+   "base_kg": 0.2,
+   "base_value": 1500
+  },
+  {
+   "name": "Anomalocaris",
+   "rarity": "Uncommon",
+   "base_kg": 40,
+   "base_value": 109
+  },
+  {
+   "name": "Aurora Pearl",
+   "rarity": "Mythical",
+   "base_kg": 0.4,
+   "base_value": 2500
+  },
+  {
+   "name": "Birgeria",
+   "rarity": "Unusual",
+   "base_kg": 120,
+   "base_value": 222
+  },
+  {
+   "name": "Cladoselache",
+   "rarity": "Common",
+   "base_kg": 24,
+   "base_value": 54
+  },
+  {
+   "name": "Cobia",
+   "rarity": "Rare",
+   "base_kg": 70,
+   "base_value": 334
+  },
+  {
+   "name": "Diplurus",
+   "rarity": "Legendary",
+   "base_kg": 160,
+   "base_value": 1762
+  },
+  {
+   "name": "Dunkleosteus",
+   "rarity": "Legendary",
+   "base_kg": 3000,
+   "base_value": 1901
+  },
+  {
+   "name": "Floppy",
+   "rarity": "Legendary",
+   "base_kg": 10,
+   "base_value": 1821
+  },
+  {
+   "name": "Ginsu Shark",
+   "rarity": "Legendary",
+   "base_kg": 1000,
+   "base_value": 1879
+  },
+  {
+   "name": "Hallucigenia",
+   "rarity": "Rare",
+   "base_kg": 10,
+   "base_value": 319
+  },
+  {
+   "name": "Helicoprion",
+   "rarity": "Mythical",
+   "base_kg": 420,
+   "base_value": 3461
+  },
+  {
+   "name": "Hyneria",
+   "rarity": "Unusual",
+   "base_kg": 1800,
+   "base_value": 212
+  },
+  {
+   "name": "Inferno Wood",
+   "rarity": "Mythical",
+   "base_kg": 0.2,
+   "base_value": 2500
+  },
+  {
+   "name": "Lapis Lazuli",
+   "rarity": "Gemstone",
+   "base_kg": 1.4,
+   "base_value": 700
+  },
+  {
+   "name": "Leedsichthys",
+   "rarity": "Legendary",
+   "base_kg": 1100,
+   "base_value": 1861
+  },
+  {
+   "name": "Lepidotes",
+   "rarity": "Mythical",
+   "base_kg": 200,
+   "base_value": 3000
+  },
+  {
+   "name": "Meg's Fang",
+   "rarity": "Mythical",
+   "base_kg": 2,
+   "base_value": 2500
+  },
+  {
+   "name": "Meg's Spine",
+   "rarity": "Mythical",
+   "base_kg": 5,
+   "base_value": 2500
+  },
+  {
+   "name": "Megalodon",
+   "rarity": "Exotic",
+   "base_kg": 67000,
+   "base_value": 31250
+  },
+  {
+   "name": "Molten Banshee",
+   "rarity": "Exotic",
+   "base_kg": 550,
+   "base_value": 12421
+  },
+  {
+   "name": "Moon Wood",
+   "rarity": "Legendary",
+   "base_kg": 0.2,
+   "base_value": 1500
+  },
+  {
+   "name": "Moonstone",
+   "rarity": "Gemstone",
+   "base_kg": 2.8,
+   "base_value": 1000
+  },
+  {
+   "name": "Mosasaurus",
+   "rarity": "Mythical",
+   "base_kg": 14000,
+   "base_value": 3462
+  },
+  {
+   "name": "Onychodus",
+   "rarity": "Uncommon",
+   "base_kg": 140,
+   "base_value": 110
+  },
+  {
+   "name": "Opal",
+   "rarity": "Gemstone",
+   "base_kg": 3.2,
+   "base_value": 500
+  },
+  {
+   "name": "Palaeoniscum",
+   "rarity": "Unusual",
+   "base_kg": 70,
+   "base_value": 215
+  },
+  {
+   "name": "Phanerorhynchus",
+   "rarity": "Rare",
+   "base_kg": 140,
+   "base_value": 345
+  },
+  {
+   "name": "Phantom Megalodon",
+   "rarity": "Limited",
+   "base_kg": 67000,
+   "base_value": 45000
+  },
+  {
+   "name": "Piranha",
+   "rarity": "Common",
+   "base_kg": 5,
+   "base_value": 54
+  },
+  {
+   "name": "Ruby",
+   "rarity": "Gemstone",
+   "base_kg": 2,
+   "base_value": 200
+  },
+  {
+   "name": "Solar Fragment",
+   "rarity": "Fragment",
+   "base_kg": 0.1,
+   "base_value": 50
+  },
+  {
+   "name": "Starfish",
+   "rarity": "Uncommon",
+   "base_kg": 7,
+   "base_value": 101
+  },
+  {
+   "name": "Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 4000
+  },
+  {
+   "name": "Void Wood",
+   "rarity": "Legendary",
+   "base_kg": 0.2,
+   "base_value": 1500
+  },
+  {
+   "name": "Xiphactinus",
+   "rarity": "Unusual",
+   "base_kg": 200,
+   "base_value": 220
+  },
+  {
+   "name": "Basic Present",
+   "rarity": "Limited",
+   "base_kg": 9,
+   "base_value": 120
+  },
+  {
+   "name": "Candy Cane Carp",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 75
+  },
+  {
+   "name": "Cookie",
+   "rarity": "Limited",
+   "base_kg": 0.6,
+   "base_value": 20
+  },
+  {
+   "name": "Festive Bait Crate",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 500
+  },
+  {
+   "name": "Gingerbread Fish",
+   "rarity": "Limited",
+   "base_kg": 3.5,
+   "base_value": 135
+  },
+  {
+   "name": "Glass of Milk",
+   "rarity": "Limited",
+   "base_kg": 0.6,
+   "base_value": 20
+  },
+  {
+   "name": "Icicle",
+   "rarity": "Limited",
+   "base_kg": 1.2,
+   "base_value": 130
+  },
+  {
+   "name": "Northstar Serpent",
+   "rarity": "Limited",
+   "base_kg": 20000,
+   "base_value": 20000
+  },
+  {
+   "name": "Olmdeer",
+   "rarity": "Limited",
+   "base_kg": 0.4,
+   "base_value": 400
+  },
+  {
+   "name": "Ornament Fish",
+   "rarity": "Limited",
+   "base_kg": 0.7,
+   "base_value": 140
+  },
+  {
+   "name": "Santa Pufferfish",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 2000
+  },
+  {
+   "name": "Santa Salmon",
+   "rarity": "Limited",
+   "base_kg": 20,
+   "base_value": 120
+  },
+  {
+   "name": "Snowflake Flounder",
+   "rarity": "Limited",
+   "base_kg": 5.5,
+   "base_value": 145
+  },
+  {
+   "name": "Supreme Present",
+   "rarity": "Limited",
+   "base_kg": 9,
+   "base_value": 650
+  },
+  {
+   "name": "Unique Present",
+   "rarity": "Limited",
+   "base_kg": 9,
+   "base_value": 180
+  },
+  {
+   "name": "Ghost",
+   "rarity": "Special",
+   "base_kg": 1,
+   "base_value": 11132
+  },
+  {
+   "name": "Aurora Trout",
+   "rarity": "Mythical",
+   "base_kg": 400,
+   "base_value": 3294
+  },
+  {
+   "name": "Blue Energy Crystal",
+   "rarity": "Mythical",
+   "base_kg": 5,
+   "base_value": 2500
+  },
+  {
+   "name": "Borealis Snapper",
+   "rarity": "Legendary",
+   "base_kg": 160,
+   "base_value": 1918
+  },
+  {
+   "name": "Chillback Whitefish",
+   "rarity": "Unusual",
+   "base_kg": 5.5,
+   "base_value": 217
+  },
+  {
+   "name": "Chillfin Herring",
+   "rarity": "Rare",
+   "base_kg": 7,
+   "base_value": 341
+  },
+  {
+   "name": "Frigid Antlers",
+   "rarity": "Legendary",
+   "base_kg": 100,
+   "base_value": 1860
+  },
+  {
+   "name": "Frigid Crab",
+   "rarity": "Unusual",
+   "base_kg": 3.5,
+   "base_value": 220
+  },
+  {
+   "name": "Frigid Shrimp",
+   "rarity": "Uncommon",
+   "base_kg": 0.8,
+   "base_value": 108
+  },
+  {
+   "name": "Frost Minnow",
+   "rarity": "Uncommon",
+   "base_kg": 1.6,
+   "base_value": 108
+  },
+  {
+   "name": "Frostbite Flounder",
+   "rarity": "Rare",
+   "base_kg": 30,
+   "base_value": 341
+  },
+  {
+   "name": "Frostjaw Cod",
+   "rarity": "Legendary",
+   "base_kg": 100,
+   "base_value": 1860
+  },
+  {
+   "name": "Frostling Goby",
+   "rarity": "Uncommon",
+   "base_kg": 2.8,
+   "base_value": 108
+  },
+  {
+   "name": "Frigid Mammoth Tusk",
+   "rarity": "Mythical",
+   "base_kg": 500,
+   "base_value": 3294
+  },
+  {
+   "name": "Frozen Pike",
+   "rarity": "Rare",
+   "base_kg": 25,
+   "base_value": 345
+  },
+  {
+   "name": "Frigid Taco",
+   "rarity": "Rare",
+   "base_kg": 25,
+   "base_value": 341
+  },
+  {
+   "name": "Frozen Walnut",
+   "rarity": "Mythical",
+   "base_kg": 100,
+   "base_value": 3294
+  },
+  {
+   "name": "Glacial Sturgeon",
+   "rarity": "Mythical",
+   "base_kg": 500,
+   "base_value": 3294
+  },
+  {
+   "name": "Glacier Swordfish",
+   "rarity": "Rare",
+   "base_kg": 45,
+   "base_value": 345
+  },
+  {
+   "name": "Glass Diamond",
+   "rarity": "Mythical",
+   "base_kg": 5,
+   "base_value": 2500
+  },
+  {
+   "name": "Green Energy Crystal",
+   "rarity": "Mythical",
+   "base_kg": 5,
+   "base_value": 2500
+  },
+  {
+   "name": "Ice Anchovy",
+   "rarity": "Uncommon",
+   "base_kg": 0.6,
+   "base_value": 106
+  },
+  {
+   "name": "Ice Eel",
+   "rarity": "Uncommon",
+   "base_kg": 2,
+   "base_value": 106
+  },
+  {
+   "name": "Ice Jellyfish",
+   "rarity": "Unusual",
+   "base_kg": 4.5,
+   "base_value": 220
+  },
+  {
+   "name": "Ice Octopus",
+   "rarity": "Unusual",
+   "base_kg": 8,
+   "base_value": 222
+  },
+  {
+   "name": "Icebeard Shark",
+   "rarity": "Mythical",
+   "base_kg": 600,
+   "base_value": 3391
+  },
+  {
+   "name": "Icebreaker Haddock",
+   "rarity": "Rare",
+   "base_kg": 40,
+   "base_value": 349
+  },
+  {
+   "name": "Iced Perch",
+   "rarity": "Unusual",
+   "base_kg": 4.5,
+   "base_value": 220
+  },
+  {
+   "name": "Icefang Barracuda",
+   "rarity": "Rare",
+   "base_kg": 45,
+   "base_value": 345
+  },
+  {
+   "name": "Icy Carp",
+   "rarity": "Unusual",
+   "base_kg": 7,
+   "base_value": 217
+  },
+  {
+   "name": "Icy Goldfish",
+   "rarity": "Rare",
+   "base_kg": 40,
+   "base_value": 345
+  },
+  {
+   "name": "Icy Salmon",
+   "rarity": "Uncommon",
+   "base_kg": 10,
+   "base_value": 108
+  },
+  {
+   "name": "Icy Tuna",
+   "rarity": "Rare",
+   "base_kg": 25,
+   "base_value": 341
+  },
+  {
+   "name": "Icy Walleye",
+   "rarity": "Unusual",
+   "base_kg": 9,
+   "base_value": 220
+  },
+  {
+   "name": "Polar Alligator",
+   "rarity": "Legendary",
+   "base_kg": 150,
+   "base_value": 1899
+  },
+  {
+   "name": "Red Energy Crystal",
+   "rarity": "Mythical",
+   "base_kg": 5,
+   "base_value": 5
+  },
+  {
+   "name": "Shiverfin Haddock",
+   "rarity": "Rare",
+   "base_kg": 12,
+   "base_value": 338
+  },
+  {
+   "name": "Snowback Char",
+   "rarity": "Unusual",
+   "base_kg": 7.5,
+   "base_value": 222
+  },
+  {
+   "name": "Snowfish",
+   "rarity": "Rare",
+   "base_kg": 45,
+   "base_value": 345
+  },
+  {
+   "name": "Snowflake Smelt",
+   "rarity": "Uncommon",
+   "base_kg": 2,
+   "base_value": 109
+  },
+  {
+   "name": "Snowgill Dace",
+   "rarity": "Uncommon",
+   "base_kg": 2.5,
+   "base_value": 106
+  },
+  {
+   "name": "Yellow Energy Crystal",
+   "rarity": "Mythical",
+   "base_kg": 5,
+   "base_value": 2500
+  },
+  {
+   "name": "Crystal Carp",
+   "rarity": "Limited",
+   "base_kg": 1.8,
+   "base_value": 375
+  },
+  {
+   "name": "Frozen Fangfish",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 650
+  },
+  {
+   "name": "Glacier Glowfish",
+   "rarity": "Limited",
+   "base_kg": 15,
+   "base_value": 1800
+  },
+  {
+   "name": "Hollow Flake Catfish",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 450
+  },
+  {
+   "name": "Hollyscale Trout",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 150
+  },
+  {
+   "name": "Coral Chromis",
+   "rarity": "Common",
+   "base_kg": 2,
+   "base_value": 52
+  },
+  {
+   "name": "Coral Emperor",
+   "rarity": "Legendary",
+   "base_kg": 30,
+   "base_value": 2037
+  },
+  {
+   "name": "Coral Guard",
+   "rarity": "Uncommon",
+   "base_kg": 9,
+   "base_value": 108
+  },
+  {
+   "name": "Crystal Wrasse",
+   "rarity": "Unusual",
+   "base_kg": 9,
+   "base_value": 217
+  },
+  {
+   "name": "Reef Goby",
+   "rarity": "Uncommon",
+   "base_kg": 3,
+   "base_value": 105
+  },
+  {
+   "name": "Reef Minnow",
+   "rarity": "Common",
+   "base_kg": 0.6,
+   "base_value": 51
+  },
+  {
+   "name": "Reef Parrotfish",
+   "rarity": "Rare",
+   "base_kg": 20,
+   "base_value": 349
+  },
+  {
+   "name": "Grand Reef Guardian",
+   "rarity": "Mythical",
+   "base_kg": 80,
+   "base_value": 3462
+  },
+  {
+   "name": "Parrotfish",
+   "rarity": "Limited",
+   "base_kg": 12,
+   "base_value": 280
+  },
+  {
+   "name": "Ancient Algae",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 50
+  },
+  {
+   "name": "Banana",
+   "rarity": "Secret",
+   "base_kg": 1,
+   "base_value": 5688
+  },
+  {
+   "name": "Confetti Shark",
+   "rarity": "Limited",
+   "base_kg": 120,
+   "base_value": 1200
+  },
+  {
+   "name": "Countdown Perch",
+   "rarity": "Limited",
+   "base_kg": 500,
+   "base_value": 2000
+  },
+  {
+   "name": "Eternal Frostwhale",
+   "rarity": "Limited",
+   "base_kg": 1500,
+   "base_value": 12000
+  },
+  {
+   "name": "Exalted Relic",
+   "rarity": "Relic",
+   "base_kg": 21,
+   "base_value": 12000
+  },
+  {
+   "name": "Forsaken Algae",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 50
+  },
+  {
+   "name": "Hourglass Bass",
+   "rarity": "Limited",
+   "base_kg": 1200,
+   "base_value": 3000
+  },
+  {
+   "name": "Long Pike",
+   "rarity": "Secret",
+   "base_kg": 3.5,
+   "base_value": 5562
+  },
+  {
+   "name": "Mushgrove Algae",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 50
+  },
+  {
+   "name": "Mustard",
+   "rarity": "Secret",
+   "base_kg": 4,
+   "base_value": 5688
+  },
+  {
+   "name": "Snowcap Algae",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 50
+  },
+  {
+   "name": "Tidal Pike",
+   "rarity": "Limited",
+   "base_kg": 250,
+   "base_value": 1500
+  },
+  {
+   "name": "Treble Bass",
+   "rarity": "Exotic",
+   "base_kg": 4.5,
+   "base_value": 5316
+  },
+  {
+   "name": "Abyss Snapper",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 110
+  },
+  {
+   "name": "Cyclone Mako",
+   "rarity": "Rare",
+   "base_kg": 80,
+   "base_value": 349
+  },
+  {
+   "name": "Maelstorm Shark",
+   "rarity": "Legendary",
+   "base_kg": 500,
+   "base_value": 2018
+  },
+  {
+   "name": "Tempest Ray",
+   "rarity": "Uncommon",
+   "base_kg": 2,
+   "base_value": 109
+  },
+  {
+   "name": "Typhoon Tuna",
+   "rarity": "Rare",
+   "base_kg": 45,
+   "base_value": 341
+  },
+  {
+   "name": "Void Angler",
+   "rarity": "Mythical",
+   "base_kg": 1200,
+   "base_value": 3525
+  },
+  {
+   "name": "Vortex Barracuda",
+   "rarity": "Unusual",
+   "base_kg": 16,
+   "base_value": 225
+  },
+  {
+   "name": "Whirlpool Marlin",
+   "rarity": "Unusual",
+   "base_kg": 9,
+   "base_value": 222
+  },
+  {
+   "name": "Aqua Scribe",
+   "rarity": "Common",
+   "base_kg": 1.1,
+   "base_value": 52
+  },
+  {
+   "name": "Abyssal Devourer",
+   "rarity": "Mythical",
+   "base_kg": 2400,
+   "base_value": 3543
+  },
+  {
+   "name": "Abyssal Goliath",
+   "rarity": "Mythical",
+   "base_kg": 1200,
+   "base_value": 3525
+  },
+  {
+   "name": "Abyssal King",
+   "rarity": "Legendary",
+   "base_kg": 600,
+   "base_value": 2057
+  },
+  {
+   "name": "Ancient Kraken",
+   "rarity": "Secret",
+   "base_kg": 250000,
+   "base_value": 44000
+  },
+  {
+   "name": "Atlantean Alchemist",
+   "rarity": "Rare",
+   "base_kg": 40,
+   "base_value": 356
+  },
+  {
+   "name": "Atlantean Anchovy",
+   "rarity": "Common",
+   "base_kg": 0.8,
+   "base_value": 51
+  },
+  {
+   "name": "Atlantean Guardian",
+   "rarity": "Unusual",
+   "base_kg": 8,
+   "base_value": 225
+  },
+  {
+   "name": "Atlantean Sardine",
+   "rarity": "Common",
+   "base_kg": 1,
+   "base_value": 51
+  },
+  {
+   "name": "Celestial Koi",
+   "rarity": "Mythical",
+   "base_kg": 1000,
+   "base_value": 3062
+  },
+  {
+   "name": "Chronos Deep Swimmer",
+   "rarity": "Unusual",
+   "base_kg": 10,
+   "base_value": 231
+  },
+  {
+   "name": "Colossal Carp",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 106
+  },
+  {
+   "name": "Column Crawler",
+   "rarity": "Common",
+   "base_kg": 1.2,
+   "base_value": 52
+  },
+  {
+   "name": "Crystal Chorus",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 110
+  },
+  {
+   "name": "Deep Behemoth",
+   "rarity": "Legendary",
+   "base_kg": 600,
+   "base_value": 2057
+  },
+  {
+   "name": "Deep Crownfish",
+   "rarity": "Legendary",
+   "base_kg": 100,
+   "base_value": 1800
+  },
+  {
+   "name": "Deep Emperor",
+   "rarity": "Legendary",
+   "base_kg": 500,
+   "base_value": 2018
+  },
+  {
+   "name": "Deep One",
+   "rarity": "Rare",
+   "base_kg": 45,
+   "base_value": 341
+  },
+  {
+   "name": "Echo Fisher",
+   "rarity": "Uncommon",
+   "base_kg": 6.5,
+   "base_value": 110
+  },
+  {
+   "name": "Eldritch Horror",
+   "rarity": "Rare",
+   "base_kg": 80,
+   "base_value": 345
+  },
+  {
+   "name": "Giant Manta",
+   "rarity": "Unusual",
+   "base_kg": 12,
+   "base_value": 217
+  },
+  {
+   "name": "Helios Ray",
+   "rarity": "Unusual",
+   "base_kg": 6,
+   "base_value": 222
+  },
+  {
+   "name": "King Jellyfish",
+   "rarity": "Mythical",
+   "base_kg": 500,
+   "base_value": 3050
+  },
+  {
+   "name": "Kraken's Herald",
+   "rarity": "Legendary",
+   "base_kg": 500,
+   "base_value": 2018
+  },
+  {
+   "name": "Leviathan Bass",
+   "rarity": "Unusual",
+   "base_kg": 16,
+   "base_value": 220
+  },
+  {
+   "name": "Lightning Minnow",
+   "rarity": "Common",
+   "base_kg": 1.5,
+   "base_value": 54
+  },
+  {
+   "name": "Lightning Pike",
+   "rarity": "Rare",
+   "base_kg": 45,
+   "base_value": 349
+  },
+  {
+   "name": "Mage Marlin",
+   "rarity": "Legendary",
+   "base_kg": 200,
+   "base_value": 1800
+  },
+  {
+   "name": "Marble Maiden",
+   "rarity": "Uncommon",
+   "base_kg": 3.5,
+   "base_value": 108
+  },
+  {
+   "name": "Massive Marlin",
+   "rarity": "Rare",
+   "base_kg": 45,
+   "base_value": 341
+  },
+  {
+   "name": "Mosaic Swimmer",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 108
+  },
+  {
+   "name": "Neptune's Nibbler",
+   "rarity": "Common",
+   "base_kg": 1.5,
+   "base_value": 51
+  },
+  {
+   "name": "Oracle Minnow",
+   "rarity": "Common",
+   "base_kg": 0.7,
+   "base_value": 51
+  },
+  {
+   "name": "Oracle's Eye",
+   "rarity": "Unusual",
+   "base_kg": 9,
+   "base_value": 230
+  },
+  {
+   "name": "Philosopher's Fish",
+   "rarity": "Unusual",
+   "base_kg": 7,
+   "base_value": 228
+  },
+  {
+   "name": "Poseidon's Perch",
+   "rarity": "Common",
+   "base_kg": 2.5,
+   "base_value": 53
+  },
+  {
+   "name": "Resin",
+   "rarity": "Secret",
+   "base_kg": 8,
+   "base_value": 5263
+  },
+  {
+   "name": "Shadowfang Snapper",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 106
+  },
+  {
+   "name": "Siren Singer",
+   "rarity": "Unusual",
+   "base_kg": 9.5,
+   "base_value": 233
+  },
+  {
+   "name": "Sparkfin Tetra",
+   "rarity": "Common",
+   "base_kg": 12,
+   "base_value": 53
+  },
+  {
+   "name": "Starlit Weaver",
+   "rarity": "Rare",
+   "base_kg": 40,
+   "base_value": 356
+  },
+  {
+   "name": "Static Ray",
+   "rarity": "Uncommon",
+   "base_kg": 30,
+   "base_value": 110
+  },
+  {
+   "name": "Storm Eel",
+   "rarity": "Unusual",
+   "base_kg": 80,
+   "base_value": 230
+  },
+  {
+   "name": "Stormcloud Angelfish",
+   "rarity": "Rare",
+   "base_kg": 120,
+   "base_value": 352
+  },
+  {
+   "name": "Sunken Silverscale",
+   "rarity": "Common",
+   "base_kg": 1.4,
+   "base_value": 52
+  },
+  {
+   "name": "Temple Drifter",
+   "rarity": "Uncommon",
+   "base_kg": 5.5,
+   "base_value": 109
+  },
+  {
+   "name": "Tentacle Eel",
+   "rarity": "Unusual",
+   "base_kg": 20,
+   "base_value": 217
+  },
+  {
+   "name": "Tentacled Horror",
+   "rarity": "Uncommon",
+   "base_kg": 12,
+   "base_value": 108
+  },
+  {
+   "name": "The Kraken",
+   "rarity": "Exotic",
+   "base_kg": 180000,
+   "base_value": 37500
+  },
+  {
+   "name": "Thunder Bass",
+   "rarity": "Unusual",
+   "base_kg": 60,
+   "base_value": 228
+  },
+  {
+   "name": "Thunder Serpent",
+   "rarity": "Legendary",
+   "base_kg": 200,
+   "base_value": 1800
+  },
+  {
+   "name": "Titan Tuna",
+   "rarity": "Uncommon",
+   "base_kg": 7,
+   "base_value": 108
+  },
+  {
+   "name": "Titanfang Grouper",
+   "rarity": "Rare",
+   "base_kg": 60,
+   "base_value": 349
+  },
+  {
+   "name": "Titanic Sturgeon",
+   "rarity": "Rare",
+   "base_kg": 50,
+   "base_value": 345
+  },
+  {
+   "name": "Triton's Herald",
+   "rarity": "Rare",
+   "base_kg": 20,
+   "base_value": 349
+  },
+  {
+   "name": "Twilight Glowfish",
+   "rarity": "Rare",
+   "base_kg": 30,
+   "base_value": 352
+  },
+  {
+   "name": "Void Emperor",
+   "rarity": "Mythical",
+   "base_kg": 1200,
+   "base_value": 3492
+  },
+  {
+   "name": "Voidscale Guppy",
+   "rarity": "Rare",
+   "base_kg": 30,
+   "base_value": 352
+  },
+  {
+   "name": "Voltfin Carp",
+   "rarity": "Common",
+   "base_kg": 25,
+   "base_value": 54
+  },
+  {
+   "name": "Zeus' Herald",
+   "rarity": "Mythical",
+   "base_kg": 300,
+   "base_value": 3031
+  },
+  {
+   "name": "Orca",
+   "rarity": "Exotic",
+   "base_kg": 1500,
+   "base_value": 12400
+  },
+  {
+   "name": "Ancient Orca",
+   "rarity": "Secret",
+   "base_kg": 2500,
+   "base_value": 14240
+  },
+  {
+   "name": "Lovestorm Eel",
+   "rarity": "Limited",
+   "base_kg": 7000,
+   "base_value": 15000
+  },
+  {
+   "name": "Lovestorm Eel Supercharged",
+   "rarity": "Limited",
+   "base_kg": 10500,
+   "base_value": 25000
+  },
+  {
+   "name": "Ember Catfish",
+   "rarity": "Limited",
+   "base_kg": 20,
+   "base_value": 275
+  },
+  {
+   "name": "Blistered Eel",
+   "rarity": "Limited",
+   "base_kg": 19,
+   "base_value": 300
+  },
+  {
+   "name": "Lava Lamprey",
+   "rarity": "Limited",
+   "base_kg": 75,
+   "base_value": 350
+  },
+  {
+   "name": "Molten Minnow",
+   "rarity": "Limited",
+   "base_kg": 0.7,
+   "base_value": 400
+  },
+  {
+   "name": "Pyro Pike",
+   "rarity": "Limited",
+   "base_kg": 4.5,
+   "base_value": 500
+  },
+  {
+   "name": "Cinder Carp",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 600
+  },
+  {
+   "name": "Scooty Salmon",
+   "rarity": "Limited",
+   "base_kg": 13,
+   "base_value": 750
+  },
+  {
+   "name": "Burnt Betta",
+   "rarity": "Limited",
+   "base_kg": 800,
+   "base_value": 3000
+  },
+  {
+   "name": "Ashcloud Archerfish",
+   "rarity": "Limited",
+   "base_kg": 1600,
+   "base_value": 24000
+  },
+  {
+   "name": "Taco",
+   "rarity": "Special",
+   "base_kg": 0.3,
+   "base_value": 10125
+  },
+  {
+   "name": "Inferno Hide",
+   "rarity": "Common",
+   "base_kg": 8,
+   "base_value": 53
+  },
+  {
+   "name": "Abyssal Bearded Seadevil",
+   "rarity": "Uncommon",
+   "base_kg": 40,
+   "base_value": 104
+  },
+  {
+   "name": "Anglers Lantern",
+   "rarity": "Exotic",
+   "base_kg": 2,
+   "base_value": 4925
+  },
+  {
+   "name": "Blisterback Blenny",
+   "rarity": "Mythical",
+   "base_kg": 2800,
+   "base_value": 3490
+  },
+  {
+   "name": "Chillfin Chimaera",
+   "rarity": "Mythical",
+   "base_kg": 2600,
+   "base_value": 3404
+  },
+  {
+   "name": "Chillshadow Chub",
+   "rarity": "Uncommon",
+   "base_kg": 1.6,
+   "base_value": 108
+  },
+  {
+   "name": "Colossal Saccopharynx",
+   "rarity": "Uncommon",
+   "base_kg": 200,
+   "base_value": 108
+  },
+  {
+   "name": "Crowned Anglerfish",
+   "rarity": "Exotic",
+   "base_kg": 140000,
+   "base_value": 14925
+  },
+  {
+   "name": "Cryo Coelacanth",
+   "rarity": "Rare",
+   "base_kg": 21,
+   "base_value": 352
+  },
+  {
+   "name": "Cryoskin",
+   "rarity": "Common",
+   "base_kg": 8,
+   "base_value": 53
+  },
+  {
+   "name": "Crystal Corydoras",
+   "rarity": "Legendary",
+   "base_kg": 400,
+   "base_value": 1821
+  },
+  {
+   "name": "Crystallized Seadragon",
+   "rarity": "Exotic",
+   "base_kg": 170000,
+   "base_value": 14975
+  },
+  {
+   "name": "Cyclone Scorpionfish",
+   "rarity": "Rare",
+   "base_kg": 120,
+   "base_value": 377
+  },
+  {
+   "name": "Deep Freeze Devilfish",
+   "rarity": "Unusual",
+   "base_kg": 19,
+   "base_value": 217
+  },
+  {
+   "name": "Deeplight Footballfish",
+   "rarity": "Rare",
+   "base_kg": 40,
+   "base_value": 326
+  },
+  {
+   "name": "Diamond Discus",
+   "rarity": "Uncommon",
+   "base_kg": 175,
+   "base_value": 104
+  },
+  {
+   "name": "Embertail Eel",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 102
+  },
+  {
+   "name": "Emerald Elephantnose",
+   "rarity": "Uncommon",
+   "base_kg": 160,
+   "base_value": 102
+  },
+  {
+   "name": "Frostscale Fangtooth",
+   "rarity": "Common",
+   "base_kg": 7,
+   "base_value": 51
+  },
+  {
+   "name": "Frozen Leviathan",
+   "rarity": "Exotic",
+   "base_kg": 140000,
+   "base_value": 14793
+  },
+  {
+   "name": "Giant Seadevil",
+   "rarity": "Mythical",
+   "base_kg": 5000,
+   "base_value": 3601
+  },
+  {
+   "name": "Gorgon Grouper",
+   "rarity": "Unusual",
+   "base_kg": 165,
+   "base_value": 233
+  },
+  {
+   "name": "Hellfire Haddock",
+   "rarity": "Common",
+   "base_kg": 6,
+   "base_value": 51
+  },
+  {
+   "name": "Hydra Haddock",
+   "rarity": "Common",
+   "base_kg": 47,
+   "base_value": 51
+  },
+  {
+   "name": "Iceberg Isopod",
+   "rarity": "Rare",
+   "base_kg": 24,
+   "base_value": 338
+  },
+  {
+   "name": "Infant Giant Seadevil",
+   "rarity": "Legendary",
+   "base_kg": 1700,
+   "base_value": 2047
+  },
+  {
+   "name": "Infernal Iguanafish",
+   "rarity": "Uncommon",
+   "base_kg": 2,
+   "base_value": 105
+  },
+  {
+   "name": "Kraken Koi",
+   "rarity": "Uncommon",
+   "base_kg": 280,
+   "base_value": 111
+  },
+  {
+   "name": "Leviathan Humpback Anglerfish",
+   "rarity": "Common",
+   "base_kg": 80,
+   "base_value": 51
+  },
+  {
+   "name": "Magma Leviathan",
+   "rarity": "Exotic",
+   "base_kg": 140000,
+   "base_value": 14793
+  },
+  {
+   "name": "Molten Moray",
+   "rarity": "Rare",
+   "base_kg": 23,
+   "base_value": 349
+  },
+  {
+   "name": "Polar Prowler",
+   "rarity": "Legendary",
+   "base_kg": 2300,
+   "base_value": 1909
+  },
+  {
+   "name": "Prismatic Parrotfish",
+   "rarity": "Rare",
+   "base_kg": 24,
+   "base_value": 345
+  },
+  {
+   "name": "Pyrite Pufferfish",
+   "rarity": "Rare",
+   "base_kg": 19,
+   "base_value": 330
+  },
+  {
+   "name": "Quartzfin Queenfish",
+   "rarity": "Common",
+   "base_kg": 40,
+   "base_value": 50
+  },
+  {
+   "name": "Radiant Triplewart Seadevil",
+   "rarity": "Unusual",
+   "base_kg": 21,
+   "base_value": 222
+  },
+  {
+   "name": "Ruby Rasbora",
+   "rarity": "Rare",
+   "base_kg": 100,
+   "base_value": 322
+  },
+  {
+   "name": "Sapphire Stargazer",
+   "rarity": "Unusual",
+   "base_kg": 140,
+   "base_value": 208
+  },
+  {
+   "name": "Scalding Swordfish",
+   "rarity": "Legendary",
+   "base_kg": 2500,
+   "base_value": 2056
+  },
+  {
+   "name": "Scylla",
+   "rarity": "Secret",
+   "base_kg": 500000,
+   "base_value": 44238
+  },
+  {
+   "name": "Serpent Surgeonfish",
+   "rarity": "Uncommon",
+   "base_kg": 210,
+   "base_value": 108
+  },
+  {
+   "name": "Shimmering Silverside",
+   "rarity": "Mythical",
+   "base_kg": 70,
+   "base_value": 3132
+  },
+  {
+   "name": "Siren Sculpin",
+   "rarity": "Rare",
+   "base_kg": 250,
+   "base_value": 392
+  },
+  {
+   "name": "Smoldering Stingray",
+   "rarity": "Unusual",
+   "base_kg": 17,
+   "base_value": 212
+  },
+  {
+   "name": "Subzero Stargazer",
+   "rarity": "Uncommon",
+   "base_kg": 4.5,
+   "base_value": 105
+  },
+  {
+   "name": "Titanic Black Seadevil",
+   "rarity": "Common",
+   "base_kg": 10.5,
+   "base_value": 51
+  },
+  {
+   "name": "Twilight Tentaclefish",
+   "rarity": "Mythical",
+   "base_kg": 750,
+   "base_value": 3653
+  },
+  {
+   "name": "Typhoon Tailfin",
+   "rarity": "Legendary",
+   "base_kg": 3400,
+   "base_value": 2153
+  },
+  {
+   "name": "Voidglow Ghostfish",
+   "rarity": "Legendary",
+   "base_kg": 2300,
+   "base_value": 2074
+  },
+  {
+   "name": "Blue Whale",
+   "rarity": "Exotic",
+   "base_kg": 300000,
+   "base_value": 14493
+  },
+  {
+   "name": "Moby",
+   "rarity": "Secret",
+   "base_kg": 200000,
+   "base_value": 7488
+  },
+  {
+   "name": "Song of the Deep",
+   "rarity": "Relic",
+   "base_kg": 21,
+   "base_value": 15000
+  },
+  {
+   "name": "Baby Pond Emperor",
+   "rarity": "Exotic",
+   "base_kg": 2,
+   "base_value": 3355
+  },
+  {
+   "name": "Leviathan",
+   "rarity": "Exotic",
+   "base_kg": 380000,
+   "base_value": 56250
+  },
+  {
+   "name": "Boots",
+   "rarity": "Exotic",
+   "base_kg": 1.3,
+   "base_value": 4526
+  },
+  {
+   "name": "Speed Core",
+   "rarity": "Exotic",
+   "base_kg": 1.3,
+   "base_value": 5526
+  },
+  {
+   "name": "RocketFuel",
+   "rarity": "Exotic",
+   "base_kg": 1.3,
+   "base_value": 4526
+  },
+  {
+   "name": "Sunny O'Coin",
+   "rarity": "Limited",
+   "base_kg": 210,
+   "base_value": 6500
+  },
+  {
+   "name": "Rowdy McCharm",
+   "rarity": "Limited",
+   "base_kg": 150,
+   "base_value": 10000
+  },
+  {
+   "name": "Plumrick O'Luck",
+   "rarity": "Limited",
+   "base_kg": 300,
+   "base_value": 5000
+  },
+  {
+   "name": "O'Mango Goldgrin",
+   "rarity": "Limited",
+   "base_kg": 240,
+   "base_value": 4500
+  },
+  {
+   "name": "Blarney McBreeze",
+   "rarity": "Limited",
+   "base_kg": 160,
+   "base_value": 5500
+  },
+  {
+   "name": "The Whispering One",
+   "rarity": "Limited",
+   "base_kg": 1400,
+   "base_value": 15000
+  },
+  {
+   "name": "Profane Ray",
+   "rarity": "Limited",
+   "base_kg": 280,
+   "base_value": 4500
+  },
+  {
+   "name": "Veilborn Parasite",
+   "rarity": "Limited",
+   "base_kg": 23,
+   "base_value": 7000
+  },
+  {
+   "name": "Wretched Guppy",
+   "rarity": "Limited",
+   "base_kg": 18,
+   "base_value": 1300
+  },
+  {
+   "name": "Hollow Gazer",
+   "rarity": "Limited",
+   "base_kg": 78,
+   "base_value": 2200
+  },
+  {
+   "name": "Eldritch Spineback",
+   "rarity": "Limited",
+   "base_kg": 180,
+   "base_value": 2500
+  },
+  {
+   "name": "Abyssal Maw",
+   "rarity": "Limited",
+   "base_kg": 1700,
+   "base_value": 2900
+  },
+  {
+   "name": "Bloodscript Eel",
+   "rarity": "Limited",
+   "base_kg": 45,
+   "base_value": 6800
+  },
+  {
+   "name": "Slain Maw",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 110
+  },
+  {
+   "name": "Black Veil Ray",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 110
+  },
+  {
+   "name": "Bone Lanternfish",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 110
+  },
+  {
+   "name": "Hexeye Snapper",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 110
+  },
+  {
+   "name": "Rotfin Eel",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 110
+  },
+  {
+   "name": "Siren's Guppy",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 110
+  },
+  {
+   "name": "Wraithfin",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 110
+  },
+  {
+   "name": "Harbinger Koi",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 110
+  },
+  {
+   "name": "Abyss Flicker",
+   "rarity": "Extinct",
+   "base_kg": 114,
+   "base_value": 2772
+  },
+  {
+   "name": "Abyssborn Monstrosity",
+   "rarity": "Secret",
+   "base_kg": 5760,
+   "base_value": 7422
+  },
+  {
+   "name": "Algae Lurker",
+   "rarity": "Extinct",
+   "base_kg": 180,
+   "base_value": 510
+  },
+  {
+   "name": "Ashscale Minnow",
+   "rarity": "Extinct",
+   "base_kg": 21,
+   "base_value": 35
+  },
+  {
+   "name": "Azure Prowler",
+   "rarity": "Extinct",
+   "base_kg": 240,
+   "base_value": 1750
+  },
+  {
+   "name": "Basalt Pike",
+   "rarity": "Extinct",
+   "base_kg": 219,
+   "base_value": 175
+  },
+  {
+   "name": "Bigfin Squid",
+   "rarity": "Rare",
+   "base_kg": 230,
+   "base_value": 2700
+  },
+  {
+   "name": "Black Swallower",
+   "rarity": "Extinct",
+   "base_kg": 32,
+   "base_value": 110
+  },
+  {
+   "name": "Blazebelly",
+   "rarity": "Extinct",
+   "base_kg": 1260,
+   "base_value": 441
+  },
+  {
+   "name": "Blisterfish",
+   "rarity": "Common",
+   "base_kg": 2,
+   "base_value": 64
+  },
+  {
+   "name": "Bloomtail",
+   "rarity": "Extinct",
+   "base_kg": 300,
+   "base_value": 3950
+  },
+  {
+   "name": "Blue Foamtail",
+   "rarity": "Extinct",
+   "base_kg": 6,
+   "base_value": 65
+  },
+  {
+   "name": "Boarfish",
+   "rarity": "Extinct",
+   "base_kg": 54,
+   "base_value": 180
+  },
+  {
+   "name": "Bogscale",
+   "rarity": "Extinct",
+   "base_kg": 7,
+   "base_value": 35
+  },
+  {
+   "name": "Brackscale",
+   "rarity": "Extinct",
+   "base_kg": 60,
+   "base_value": 105
+  },
+  {
+   "name": "Brimstone Angler",
+   "rarity": "Extinct",
+   "base_kg": 483,
+   "base_value": 2500
+  },
+  {
+   "name": "Canopy Tetra",
+   "rarity": "Extinct",
+   "base_kg": 16,
+   "base_value": 100
+  },
+  {
+   "name": "Chasm Leech",
+   "rarity": "Mythical",
+   "base_kg": 2.8,
+   "base_value": 3614
+  },
+  {
+   "name": "Cinder Dart",
+   "rarity": "Extinct",
+   "base_kg": 273,
+   "base_value": 1270
+  },
+  {
+   "name": "Cragscale",
+   "rarity": "Extinct",
+   "base_kg": 576,
+   "base_value": 465
+  },
+  {
+   "name": "Crawling Angler",
+   "rarity": "Rare",
+   "base_kg": 13,
+   "base_value": 416
+  },
+  {
+   "name": "Crestscale",
+   "rarity": "Extinct",
+   "base_kg": 30,
+   "base_value": 105
+  },
+  {
+   "name": "Depth Drifter",
+   "rarity": "Extinct",
+   "base_kg": 1800,
+   "base_value": 7500
+  },
+  {
+   "name": "Dogefin",
+   "rarity": "Special",
+   "base_kg": 50,
+   "base_value": 7030
+  },
+  {
+   "name": "Dreaming Aberration",
+   "rarity": "Exotic",
+   "base_kg": 43,
+   "base_value": 4662
+  },
+  {
+   "name": "Driftfin",
+   "rarity": "Extinct",
+   "base_kg": 66,
+   "base_value": 485
+  },
+  {
+   "name": "Drifting Gildfin",
+   "rarity": "Extinct",
+   "base_kg": 4.5,
+   "base_value": 35
+  },
+  {
+   "name": "Echo Koi",
+   "rarity": "Extinct",
+   "base_kg": 90,
+   "base_value": 1200
+  },
+  {
+   "name": "Emberwing",
+   "rarity": "Extinct",
+   "base_kg": 486,
+   "base_value": 1365
+  },
+  {
+   "name": "Fangtooth",
+   "rarity": "Extinct",
+   "base_kg": 90,
+   "base_value": 480
+  },
+  {
+   "name": "Firecrest",
+   "rarity": "Extinct",
+   "base_kg": 360,
+   "base_value": 47
+  },
+  {
+   "name": "Fogstripe",
+   "rarity": "Extinct",
+   "base_kg": 70,
+   "base_value": 170
+  },
+  {
+   "name": "Four Eyes Fish",
+   "rarity": "Extinct",
+   "base_kg": 26,
+   "base_value": 100
+  },
+  {
+   "name": "Furnace Leaper",
+   "rarity": "Extinct",
+   "base_kg": 594,
+   "base_value": 168
+  },
+  {
+   "name": "Glade Lurker",
+   "rarity": "Extinct",
+   "base_kg": 160,
+   "base_value": 1300
+  },
+  {
+   "name": "Glimmer Guppy",
+   "rarity": "Extinct",
+   "base_kg": 96,
+   "base_value": 195
+  },
+  {
+   "name": "Gloombiter",
+   "rarity": "Common",
+   "base_kg": 2.2,
+   "base_value": 65
+  },
+  {
+   "name": "Glowfin Skipper",
+   "rarity": "Extinct",
+   "base_kg": 390,
+   "base_value": 43
+  },
+  {
+   "name": "Hellmaw Eel",
+   "rarity": "Extinct",
+   "base_kg": 51,
+   "base_value": 105
+  },
+  {
+   "name": "Hogchoker",
+   "rarity": "Common",
+   "base_kg": 10,
+   "base_value": 40
+  },
+  {
+   "name": "Hollow Snapper",
+   "rarity": "Extinct",
+   "base_kg": 200,
+   "base_value": 160
+  },
+  {
+   "name": "Hollowfin",
+   "rarity": "Rare",
+   "base_kg": 9,
+   "base_value": 411
+  },
+  {
+   "name": "Horizon Tetra",
+   "rarity": "Extinct",
+   "base_kg": 39,
+   "base_value": 185
+  },
+  {
+   "name": "Idolfish",
+   "rarity": "Extinct",
+   "base_kg": 1700,
+   "base_value": 4300
+  },
+  {
+   "name": "Inferno Chaser",
+   "rarity": "Extinct",
+   "base_kg": 561,
+   "base_value": 473
+  },
+  {
+   "name": "Jungle Phantom",
+   "rarity": "Extinct",
+   "base_kg": 160,
+   "base_value": 2400
+  },
+  {
+   "name": "Knifefish",
+   "rarity": "Extinct",
+   "base_kg": 170,
+   "base_value": 1380
+  },
+  {
+   "name": "Lagoon Dart",
+   "rarity": "Extinct",
+   "base_kg": 72,
+   "base_value": 110
+  },
+  {
+   "name": "Lantern Snapper",
+   "rarity": "Extinct",
+   "base_kg": 90,
+   "base_value": 1386
+  },
+  {
+   "name": "Lava Bream",
+   "rarity": "Extinct",
+   "base_kg": 102,
+   "base_value": 93
+  },
+  {
+   "name": "Lumpclinger",
+   "rarity": "Extinct",
+   "base_kg": 50,
+   "base_value": 175
+  },
+  {
+   "name": "Magma Pike",
+   "rarity": "Extinct",
+   "base_kg": 105,
+   "base_value": 95
+  },
+  {
+   "name": "Molten Ripple",
+   "rarity": "Secret",
+   "base_kg": 3600,
+   "base_value": 7306
+  },
+  {
+   "name": "Moltenstripe",
+   "rarity": "Extinct",
+   "base_kg": 48,
+   "base_value": 115
+  },
+  {
+   "name": "Murkdrifter",
+   "rarity": "Extinct",
+   "base_kg": 130,
+   "base_value": 45
+  },
+  {
+   "name": "Murkfin",
+   "rarity": "Extinct",
+   "base_kg": 45,
+   "base_value": 45
+  },
+  {
+   "name": "Murkslither",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 132
+  },
+  {
+   "name": "Oak Stripetail",
+   "rarity": "Extinct",
+   "base_kg": 10,
+   "base_value": 230
+  },
+  {
+   "name": "Obsidian Koi",
+   "rarity": "Extinct",
+   "base_kg": 468,
+   "base_value": 2525
+  },
+  {
+   "name": "Parktail Spinesnapper",
+   "rarity": "Extinct",
+   "base_kg": 15,
+   "base_value": 2850
+  },
+  {
+   "name": "Pelican Eel",
+   "rarity": "Extinct",
+   "base_kg": 6000,
+   "base_value": 2650
+  },
+  {
+   "name": "Phantom Brine",
+   "rarity": "Extinct",
+   "base_kg": 216,
+   "base_value": 1855
+  },
+  {
+   "name": "Phantom Koi",
+   "rarity": "Extinct",
+   "base_kg": 960,
+   "base_value": 13860
+  },
+  {
+   "name": "Pine Zephyrfish",
+   "rarity": "Extinct",
+   "base_kg": 12,
+   "base_value": 1340
+  },
+  {
+   "name": "Primordial Levi",
+   "rarity": "Extinct",
+   "base_kg": 1200,
+   "base_value": 12000
+  },
+  {
+   "name": "Psychedelic Frogfish",
+   "rarity": "Extinct",
+   "base_kg": 20000,
+   "base_value": 13200
+  },
+  {
+   "name": "Pupfish",
+   "rarity": "Extinct",
+   "base_kg": 12,
+   "base_value": 45
+  },
+  {
+   "name": "Pyre Fang",
+   "rarity": "Extinct",
+   "base_kg": 24,
+   "base_value": 37
+  },
+  {
+   "name": "Redwood Duskray",
+   "rarity": "Extinct",
+   "base_kg": 8,
+   "base_value": 125
+  },
+  {
+   "name": "Reed Striker",
+   "rarity": "Extinct",
+   "base_kg": 156,
+   "base_value": 515
+  },
+  {
+   "name": "Reefdart",
+   "rarity": "Extinct",
+   "base_kg": 18,
+   "base_value": 52
+  },
+  {
+   "name": "Relic Dart",
+   "rarity": "Extinct",
+   "base_kg": 190,
+   "base_value": 450
+  },
+  {
+   "name": "Rock Gunnel",
+   "rarity": "Extinct",
+   "base_kg": 14,
+   "base_value": 50
+  },
+  {
+   "name": "Rotjaw",
+   "rarity": "Uncommon",
+   "base_kg": 3.6,
+   "base_value": 131
+  },
+  {
+   "name": "Sarcastic Fringehead",
+   "rarity": "Extinct",
+   "base_kg": 140,
+   "base_value": 1350
+  },
+  {
+   "name": "Scorchray",
+   "rarity": "Extinct",
+   "base_kg": 264,
+   "base_value": 1260
+  },
+  {
+   "name": "Screaming Fluke",
+   "rarity": "Legendary",
+   "base_kg": 19.2,
+   "base_value": 2145
+  },
+  {
+   "name": "Sea Leviathan",
+   "rarity": "Extinct",
+   "base_kg": 6000,
+   "base_value": 21000
+  },
+  {
+   "name": "Searfin",
+   "rarity": "Extinct",
+   "base_kg": 630,
+   "base_value": 168
+  },
+  {
+   "name": "Smogfish",
+   "rarity": "Extinct",
+   "base_kg": 216,
+   "base_value": 170
+  },
+  {
+   "name": "Smolderfang",
+   "rarity": "Extinct",
+   "base_kg": 225,
+   "base_value": 179
+  },
+  {
+   "name": "Snakehead",
+   "rarity": "Extinct",
+   "base_kg": 160,
+   "base_value": 1400
+  },
+  {
+   "name": "Snipefish",
+   "rarity": "Unusual",
+   "base_kg": 46,
+   "base_value": 185
+  },
+  {
+   "name": "Split Eye Snapper",
+   "rarity": "Unusual",
+   "base_kg": 6,
+   "base_value": 268
+  },
+  {
+   "name": "Sulfur Snapper",
+   "rarity": "Extinct",
+   "base_kg": 600,
+   "base_value": 165
+  },
+  {
+   "name": "Sunflare Tetra",
+   "rarity": "Extinct",
+   "base_kg": 204,
+   "base_value": 179
+  },
+  {
+   "name": "Sunray Sunscale",
+   "rarity": "Extinct",
+   "base_kg": 20,
+   "base_value": 8450
+  },
+  {
+   "name": "Swampjaw",
+   "rarity": "Extinct",
+   "base_kg": 120,
+   "base_value": 200
+  },
+  {
+   "name": "Telescopefish",
+   "rarity": "Extinct",
+   "base_kg": 100,
+   "base_value": 460
+  },
+  {
+   "name": "Temple Perch",
+   "rarity": "Extinct",
+   "base_kg": 420,
+   "base_value": 420
+  },
+  {
+   "name": "Thornfish",
+   "rarity": "Extinct",
+   "base_kg": 30,
+   "base_value": 12500
+  },
+  {
+   "name": "Tidallow",
+   "rarity": "Extinct",
+   "base_kg": 15,
+   "base_value": 41
+  },
+  {
+   "name": "Toilet Fish",
+   "rarity": "Special",
+   "base_kg": 50,
+   "base_value": 7030
+  },
+  {
+   "name": "Tartaruga",
+   "rarity": "Exotic",
+   "base_kg": 4000,
+   "base_value": 11580
+  },
+  {
+   "name": "Tripod Fish",
+   "rarity": "Rare",
+   "base_kg": 220,
+   "base_value": 2600
+  },
+  {
+   "name": "Tropicspike",
+   "rarity": "Extinct",
+   "base_kg": 5100,
+   "base_value": 4515
+  },
+  {
+   "name": "Tumor Pike",
+   "rarity": "Unusual",
+   "base_kg": 6.6,
+   "base_value": 271
+  },
+  {
+   "name": "Veinspawn",
+   "rarity": "Legendary",
+   "base_kg": 14,
+   "base_value": 2102
+  },
+  {
+   "name": "Velvet Belly Lanternshark",
+   "rarity": "Extinct",
+   "base_kg": 150,
+   "base_value": 1320
+  },
+  {
+   "name": "Verdant Mirage",
+   "rarity": "Extinct",
+   "base_kg": 1200,
+   "base_value": 25000
+  },
+  {
+   "name": "Vinefish",
+   "rarity": "Extinct",
+   "base_kg": 34,
+   "base_value": 90
+  },
+  {
+   "name": "Volcanic Prowler",
+   "rarity": "Extinct",
+   "base_kg": 1230,
+   "base_value": 441
+  },
+  {
+   "name": "Warty Angler",
+   "rarity": "Extinct",
+   "base_kg": 28,
+   "base_value": 105
+  },
+  {
+   "name": "Watching Glowfin",
+   "rarity": "Extinct",
+   "base_kg": 4,
+   "base_value": 30
+  },
+  {
+   "name": "Whisper Eel",
+   "rarity": "Extinct",
+   "base_kg": 1500,
+   "base_value": 4967
+  },
+  {
+   "name": "X-ray Tetra",
+   "rarity": "Legendary",
+   "base_kg": 750,
+   "base_value": 4750
+  },
+  {
+   "name": "Abyss Dart",
+   "rarity": "Extinct",
+   "base_kg": 180,
+   "base_value": 400
+  },
+  {
+   "name": "Breaker Moth",
+   "rarity": "Extinct",
+   "base_kg": 80,
+   "base_value": 1100
+  },
+  {
+   "name": "Depth Lurker",
+   "rarity": "Extinct",
+   "base_kg": 60,
+   "base_value": 150
+  },
+  {
+   "name": "Drift Claw",
+   "rarity": "Extinct",
+   "base_kg": 120,
+   "base_value": 40
+  },
+  {
+   "name": "Foamrunner",
+   "rarity": "Extinct",
+   "base_kg": 135,
+   "base_value": 80
+  },
+  {
+   "name": "Gale Snapper",
+   "rarity": "Extinct",
+   "base_kg": 5.5,
+   "base_value": 30
+  },
+  {
+   "name": "Gust Tail",
+   "rarity": "Extinct",
+   "base_kg": 1200,
+   "base_value": 2200
+  },
+  {
+   "name": "Ripple Spine",
+   "rarity": "Extinct",
+   "base_kg": 190,
+   "base_value": 140
+  },
+  {
+   "name": "Sprayfin",
+   "rarity": "Extinct",
+   "base_kg": 14,
+   "base_value": 90
+  },
+  {
+   "name": "Storm Skipper",
+   "rarity": "Extinct",
+   "base_kg": 150,
+   "base_value": 10000
+  },
+  {
+   "name": "Surge Pike",
+   "rarity": "Extinct",
+   "base_kg": 400,
+   "base_value": 380
+  },
+  {
+   "name": "Tide Fang",
+   "rarity": "Extinct",
+   "base_kg": 150,
+   "base_value": 1200
+  },
+  {
+   "name": "Vortex Ray",
+   "rarity": "Extinct",
+   "base_kg": 1100,
+   "base_value": 7500
+  },
+  {
+   "name": "Wave Piercer",
+   "rarity": "Extinct",
+   "base_kg": 140,
+   "base_value": 2100
+  },
+  {
+   "name": "Tropical Bait Crate",
+   "rarity": "Rare",
+   "base_kg": 7,
+   "base_value": 80
+  },
+  {
+   "name": "Minnowse",
+   "rarity": "Limited",
+   "base_kg": 1.7,
+   "base_value": 250
+  },
+  {
+   "name": "Kittyfish",
+   "rarity": "Limited",
+   "base_kg": 21.3,
+   "base_value": 300
+  },
+  {
+   "name": "Pengwhal",
+   "rarity": "Limited",
+   "base_kg": 44,
+   "base_value": 450
+  },
+  {
+   "name": "Racuda",
+   "rarity": "Limited",
+   "base_kg": 25,
+   "base_value": 650
+  },
+  {
+   "name": "Crocokoi",
+   "rarity": "Limited",
+   "base_kg": 1400,
+   "base_value": 700
+  },
+  {
+   "name": "Krabbit",
+   "rarity": "Limited",
+   "base_kg": 2200,
+   "base_value": 900
+  },
+  {
+   "name": "Siren Sheep",
+   "rarity": "Limited",
+   "base_kg": 800,
+   "base_value": 1200
+  },
+  {
+   "name": "Capybass",
+   "rarity": "Limited",
+   "base_kg": 75,
+   "base_value": 1500
+  },
+  {
+   "name": "Cluckfin",
+   "rarity": "Limited",
+   "base_kg": 39,
+   "base_value": 250
+  },
+  {
+   "name": "Duckfin Tuna",
+   "rarity": "Limited",
+   "base_kg": 390,
+   "base_value": 650
+  },
+  {
+   "name": "Flamangler",
+   "rarity": "Limited",
+   "base_kg": 280,
+   "base_value": 1500
+  },
+  {
+   "name": "Mained Lionfish",
+   "rarity": "Limited",
+   "base_kg": 450,
+   "base_value": 6500
+  },
+  {
+   "name": "Octophant",
+   "rarity": "Limited",
+   "base_kg": 25000,
+   "base_value": 4500
+  },
+  {
+   "name": "Orcanda",
+   "rarity": "Limited",
+   "base_kg": 10000,
+   "base_value": 2000
+  },
+  {
+   "name": "Piglet Pike",
+   "rarity": "Limited",
+   "base_kg": 41,
+   "base_value": 280
+  },
+  {
+   "name": "Piranhamunk",
+   "rarity": "Limited",
+   "base_kg": 250,
+   "base_value": 2600
+  },
+  {
+   "name": "Porcufish",
+   "rarity": "Limited",
+   "base_kg": 140,
+   "base_value": 1800
+  },
+  {
+   "name": "Royal Tigerfish",
+   "rarity": "Limited",
+   "base_kg": 79,
+   "base_value": 900
+  },
+  {
+   "name": "Seacow",
+   "rarity": "Limited",
+   "base_kg": 3500,
+   "base_value": 14000
+  },
+  {
+   "name": "Shrimpanzee",
+   "rarity": "Limited",
+   "base_kg": 25000,
+   "base_value": 250
+  },
+  {
+   "name": "Slurpfloth",
+   "rarity": "Limited",
+   "base_kg": 370,
+   "base_value": 1200
+  },
+  {
+   "name": "Squirrelray",
+   "rarity": "Limited",
+   "base_kg": 29,
+   "base_value": 450
+  },
+  {
+   "name": "Zebrafishlet",
+   "rarity": "Limited",
+   "base_kg": 35,
+   "base_value": 300
+  },
+  {
+   "name": "Salmoose",
+   "rarity": "Limited",
+   "base_kg": 300,
+   "base_value": 3500
+  },
+  {
+   "name": "Blue Langanose",
+   "rarity": "Unusual",
+   "base_kg": 180,
+   "base_value": 219
+  },
+  {
+   "name": "Bog Lantern Goby",
+   "rarity": "Legendary",
+   "base_kg": 4,
+   "base_value": 1706
+  },
+  {
+   "name": "Crescent Madtom",
+   "rarity": "Rare",
+   "base_kg": 9,
+   "base_value": 338
+  },
+  {
+   "name": "Frost Ray",
+   "rarity": "Uncommon",
+   "base_kg": 240,
+   "base_value": 111
+  },
+  {
+   "name": "Gloamfin Gar",
+   "rarity": "Common",
+   "base_kg": 120,
+   "base_value": 52
+  },
+  {
+   "name": "Icy Daggerfish",
+   "rarity": "Legendary",
+   "base_kg": 23.5,
+   "base_value": 1706
+  },
+  {
+   "name": "Lunar Monkfish",
+   "rarity": "Mythical",
+   "base_kg": 250,
+   "base_value": 2974
+  },
+  {
+   "name": "Lurking Crescent Pike",
+   "rarity": "Uncommon",
+   "base_kg": 18,
+   "base_value": 110
+  },
+  {
+   "name": "Moon Arctic Char",
+   "rarity": "Common",
+   "base_kg": 30,
+   "base_value": 53
+  },
+  {
+   "name": "Moon Idol",
+   "rarity": "Secret",
+   "base_kg": 50,
+   "base_value": 6053
+  },
+  {
+   "name": "Moonridge Catfish",
+   "rarity": "Unusual",
+   "base_kg": 6,
+   "base_value": 222
+  },
+  {
+   "name": "Moonveil Killifish",
+   "rarity": "Common",
+   "base_kg": 12,
+   "base_value": 53
+  },
+  {
+   "name": "Pale Ghost Lumpfish",
+   "rarity": "Uncommon",
+   "base_kg": 0.8,
+   "base_value": 110
+  },
+  {
+   "name": "Silver Scuttler",
+   "rarity": "Common",
+   "base_kg": 240,
+   "base_value": 52
+  },
+  {
+   "name": "Starbellied Wolf Fish",
+   "rarity": "Rare",
+   "base_kg": 24,
+   "base_value": 338
+  },
+  {
+   "name": "Tarnished Moongill",
+   "rarity": "Mythical",
+   "base_kg": 3.5,
+   "base_value": 2906
+  },
+  {
+   "name": "Message in a Bottle",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 2500
+  },
+  {
+   "name": "Cursed Thread",
+   "rarity": "Extinct",
+   "base_kg": 10.5,
+   "base_value": 40
+  },
+  {
+   "name": "Azure Studfish",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 60
+  },
+  {
+   "name": "Brickhorse",
+   "rarity": "Limited",
+   "base_kg": 5.5,
+   "base_value": 350
+  },
+  {
+   "name": "Cardinal Studfish",
+   "rarity": "Limited",
+   "base_kg": 5.4,
+   "base_value": 400
+  },
+  {
+   "name": "Clown Brickfish",
+   "rarity": "Limited",
+   "base_kg": 0.8,
+   "base_value": 80
+  },
+  {
+   "name": "Crab Stud",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 450
+  },
+  {
+   "name": "Glow Brick",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 800
+  },
+  {
+   "name": "Goldbrick",
+   "rarity": "Limited",
+   "base_kg": 4,
+   "base_value": 100
+  },
+  {
+   "name": "Jellystud",
+   "rarity": "Limited",
+   "base_kg": 4,
+   "base_value": 400
+  },
+  {
+   "name": "Stud Koi",
+   "rarity": "Limited",
+   "base_kg": 190,
+   "base_value": 550
+  },
+  {
+   "name": "Stud Shark",
+   "rarity": "Limited",
+   "base_kg": 14,
+   "base_value": 650
+  },
+  {
+   "name": "Stud Turtle",
+   "rarity": "Limited",
+   "base_kg": 10,
+   "base_value": 400
+  },
+  {
+   "name": "Studling Crab",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 600
+  },
+  {
+   "name": "Studolodon",
+   "rarity": "Limited",
+   "base_kg": 150,
+   "base_value": 1500
+  },
+  {
+   "name": "Studphin",
+   "rarity": "Limited",
+   "base_kg": 9,
+   "base_value": 700
+  },
+  {
+   "name": "Tentabrick",
+   "rarity": "Limited",
+   "base_kg": 100,
+   "base_value": 900
+  },
+  {
+   "name": "Yellow Studfish",
+   "rarity": "Limited",
+   "base_kg": 3.9,
+   "base_value": 150
+  },
+  {
+   "name": "Ancient Lobster",
+   "rarity": "Extinct",
+   "base_kg": 65,
+   "base_value": 13000
+  },
+  {
+   "name": "Azureback Haddock School",
+   "rarity": "Extinct",
+   "base_kg": 75,
+   "base_value": 430
+  },
+  {
+   "name": "Blobfish School",
+   "rarity": "Extinct",
+   "base_kg": 88,
+   "base_value": 18000
+  },
+  {
+   "name": "Bluefin Tuna School",
+   "rarity": "Extinct",
+   "base_kg": 40,
+   "base_value": 125
+  },
+  {
+   "name": "Carrot Eel",
+   "rarity": "Uncommon",
+   "base_kg": 5.8,
+   "base_value": 108
+  },
+  {
+   "name": "Carrot Goldfish",
+   "rarity": "Common",
+   "base_kg": 3,
+   "base_value": 50
+  },
+  {
+   "name": "Carrot Minnow",
+   "rarity": "Uncommon",
+   "base_kg": 5.2,
+   "base_value": 103
+  },
+  {
+   "name": "Carrot Pufferfish",
+   "rarity": "Common",
+   "base_kg": 3.6,
+   "base_value": 50
+  },
+  {
+   "name": "Carrot Salmon",
+   "rarity": "Rare",
+   "base_kg": 8.4,
+   "base_value": 336
+  },
+  {
+   "name": "Carrot Shark",
+   "rarity": "Exotic",
+   "base_kg": 47,
+   "base_value": 5405
+  },
+  {
+   "name": "Carrot Snapper",
+   "rarity": "Mythical",
+   "base_kg": 12.5,
+   "base_value": 3182
+  },
+  {
+   "name": "Carrot Turtle",
+   "rarity": "Legendary",
+   "base_kg": 24,
+   "base_value": 1882
+  },
+  {
+   "name": "Coralwing Guppy School",
+   "rarity": "Extinct",
+   "base_kg": 58,
+   "base_value": 2500
+  },
+  {
+   "name": "Duskwave Herring School",
+   "rarity": "Extinct",
+   "base_kg": 62,
+   "base_value": 9500
+  },
+  {
+   "name": "Infernal Halibut School",
+   "rarity": "Extinct",
+   "base_kg": 67,
+   "base_value": 14000
+  },
+  {
+   "name": "Lagoon Lobster",
+   "rarity": "Extinct",
+   "base_kg": 5,
+   "base_value": 430
+  },
+  {
+   "name": "Langoustine",
+   "rarity": "Extinct",
+   "base_kg": 1,
+   "base_value": 9000
+  },
+  {
+   "name": "Lobster King",
+   "rarity": "Extinct",
+   "base_kg": 400000,
+   "base_value": 40000
+  },
+  {
+   "name": "Moonveil Salmon School",
+   "rarity": "Extinct",
+   "base_kg": 61.5,
+   "base_value": 680
+  },
+  {
+   "name": "Pufferling School",
+   "rarity": "Extinct",
+   "base_kg": 57,
+   "base_value": 2500
+  },
+  {
+   "name": "Rock Lobster",
+   "rarity": "Extinct",
+   "base_kg": 6.8,
+   "base_value": 630
+  },
+  {
+   "name": "Roslit Ray Lobster",
+   "rarity": "Extinct",
+   "base_kg": 4,
+   "base_value": 630
+  },
+  {
+   "name": "Sardines School",
+   "rarity": "Extinct",
+   "base_kg": 35,
+   "base_value": 125
+  },
+  {
+   "name": "Scalloped Spiny Lobster",
+   "rarity": "Extinct",
+   "base_kg": 12,
+   "base_value": 2300
+  },
+  {
+   "name": "Seaspawn Shrimp School",
+   "rarity": "Extinct",
+   "base_kg": 150,
+   "base_value": 50000
+  },
+  {
+   "name": "Shiver Swarmfish School",
+   "rarity": "Extinct",
+   "base_kg": 60,
+   "base_value": 680
+  },
+  {
+   "name": "Slipper Lobster",
+   "rarity": "Extinct",
+   "base_kg": 28,
+   "base_value": 8000
+  },
+  {
+   "name": "Snowcap Lobster",
+   "rarity": "Extinct",
+   "base_kg": 3,
+   "base_value": 730
+  },
+  {
+   "name": "Spiny Sunstone Lobster",
+   "rarity": "Extinct",
+   "base_kg": 17,
+   "base_value": 430
+  },
+  {
+   "name": "Studster",
+   "rarity": "Extinct",
+   "base_kg": 65,
+   "base_value": 13000
+  },
+  {
+   "name": "Terrapin Lobster",
+   "rarity": "Extinct",
+   "base_kg": 5.8,
+   "base_value": 2300
+  },
+  {
+   "name": "Veinfin Tetra School",
+   "rarity": "Extinct",
+   "base_kg": 66,
+   "base_value": 430
+  },
+  {
+   "name": "Waveborne Lobster",
+   "rarity": "Extinct",
+   "base_kg": 48,
+   "base_value": 3000
+  },
+  {
+   "name": "Western Rock Lobster",
+   "rarity": "Extinct",
+   "base_kg": 5,
+   "base_value": 120
+  },
+  {
+   "name": "Bearded Toadfish",
+   "rarity": "Extinct",
+   "base_kg": 18,
+   "base_value": 3900
+  },
+  {
+   "name": "Bluegem Angelfish",
+   "rarity": "Common",
+   "base_kg": 10,
+   "base_value": 50
+  },
+  {
+   "name": "Coin Piranha",
+   "rarity": "Rare",
+   "base_kg": 30,
+   "base_value": 308
+  },
+  {
+   "name": "Coin Squid",
+   "rarity": "Unusual",
+   "base_kg": 30,
+   "base_value": 205
+  },
+  {
+   "name": "Coin Triggerfish",
+   "rarity": "Common",
+   "base_kg": 9,
+   "base_value": 50
+  },
+  {
+   "name": "Crowned Royal Gramma",
+   "rarity": "Common",
+   "base_kg": 30,
+   "base_value": 50
+  },
+  {
+   "name": "Emerald Angelfish",
+   "rarity": "Common",
+   "base_kg": 12.9,
+   "base_value": 51
+  },
+  {
+   "name": "Gem Anchovy",
+   "rarity": "Common",
+   "base_kg": 2,
+   "base_value": 50
+  },
+  {
+   "name": "Gem Blobfish",
+   "rarity": "Secret",
+   "base_kg": 10,
+   "base_value": 5000
+  },
+  {
+   "name": "Gem Dolphin",
+   "rarity": "Legendary",
+   "base_kg": 28,
+   "base_value": 1965
+  },
+  {
+   "name": "Gem Eel",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 110
+  },
+  {
+   "name": "Gem Marlin",
+   "rarity": "Mythical",
+   "base_kg": 18000,
+   "base_value": 3511
+  },
+  {
+   "name": "Gem Salmon",
+   "rarity": "Common",
+   "base_kg": 11,
+   "base_value": 50
+  },
+  {
+   "name": "Gemscale Mandarinfish",
+   "rarity": "Uncommon",
+   "base_kg": 11,
+   "base_value": 104
+  },
+  {
+   "name": "Gemstone Whale Shark",
+   "rarity": "Mythical",
+   "base_kg": 400,
+   "base_value": 3459
+  },
+  {
+   "name": "Giant Moray",
+   "rarity": "Extinct",
+   "base_kg": 40,
+   "base_value": 5000
+  },
+  {
+   "name": "Goldband Butterflyfish",
+   "rarity": "Uncommon",
+   "base_kg": 22,
+   "base_value": 104
+  },
+  {
+   "name": "Golden Dorado",
+   "rarity": "Unusual",
+   "base_kg": 10,
+   "base_value": 215
+  },
+  {
+   "name": "Goldfin Octopus",
+   "rarity": "Exotic",
+   "base_kg": 100,
+   "base_value": 8487
+  },
+  {
+   "name": "Gulf Toadfish",
+   "rarity": "Extinct",
+   "base_kg": 30,
+   "base_value": 100
+  },
+  {
+   "name": "Hidden Filefish",
+   "rarity": "Unusual",
+   "base_kg": 19,
+   "base_value": 217
+  },
+  {
+   "name": "Net Wolffish",
+   "rarity": "Rare",
+   "base_kg": 150,
+   "base_value": 338
+  },
+  {
+   "name": "Oyster Toadfish",
+   "rarity": "Extinct",
+   "base_kg": 11.5,
+   "base_value": 200
+  },
+  {
+   "name": "Queen Angelfish",
+   "rarity": "Rare",
+   "base_kg": 8,
+   "base_value": 341
+  },
+  {
+   "name": "Ruby Lionfish",
+   "rarity": "Legendary",
+   "base_kg": 17,
+   "base_value": 1959
+  },
+  {
+   "name": "Smooth Toadfish",
+   "rarity": "Extinct",
+   "base_kg": 11,
+   "base_value": 400
+  },
+  {
+   "name": "Splendid Toadfish",
+   "rarity": "Extinct",
+   "base_kg": 12,
+   "base_value": 900
+  },
+  {
+   "name": "Mosslurker",
+   "rarity": "Apex",
+   "base_kg": 400000,
+   "base_value": 35000
+  },
+  {
+   "name": "Apex Leviathan",
+   "rarity": "Extinct",
+   "base_kg": 1000000,
+   "base_value": 20000
+  },
+  {
+   "name": "Beluga",
+   "rarity": "Apex",
+   "base_kg": 3000,
+   "base_value": 17970
+  },
+  {
+   "name": "Magician Narwhal",
+   "rarity": "Apex",
+   "base_kg": 250000,
+   "base_value": 35032
+  },
+  {
+   "name": "Narwhal",
+   "rarity": "Apex",
+   "base_kg": 2000,
+   "base_value": 17692
+  },
+  {
+   "name": "Baby Bloop Fish",
+   "rarity": "Exotic",
+   "base_kg": 200,
+   "base_value": 7184
+  },
+  {
+   "name": "Black Grouper",
+   "rarity": "Extinct",
+   "base_kg": 18000,
+   "base_value": 50000
+  },
+  {
+   "name": "Bloop Cosmetic Crate",
+   "rarity": "Secret",
+   "base_kg": 10.1,
+   "base_value": 5000
+  },
+  {
+   "name": "Bloop Fish",
+   "rarity": "Apex",
+   "base_kg": 500000,
+   "base_value": 63500
+  },
+  {
+   "name": "Bluehead Wrasse",
+   "rarity": "Extinct",
+   "base_kg": 0.8,
+   "base_value": 280
+  },
+  {
+   "name": "Clowned Triggerfish",
+   "rarity": "Common",
+   "base_kg": 5.5,
+   "base_value": 50
+  },
+  {
+   "name": "Cobalt Angelfish",
+   "rarity": "Uncommon",
+   "base_kg": 9,
+   "base_value": 110
+  },
+  {
+   "name": "Coney Grouper",
+   "rarity": "Extinct",
+   "base_kg": 55,
+   "base_value": 180
+  },
+  {
+   "name": "Doctorfish Tang",
+   "rarity": "Extinct",
+   "base_kg": 9,
+   "base_value": 200
+  },
+  {
+   "name": "Doubloon",
+   "rarity": "Common",
+   "base_kg": 0.2,
+   "base_value": 50
+  },
+  {
+   "name": "Flamekissed Hawkfish",
+   "rarity": "Common",
+   "base_kg": 6,
+   "base_value": 51
+  },
+  {
+   "name": "French Grunt",
+   "rarity": "Extinct",
+   "base_kg": 9.5,
+   "base_value": 100
+  },
+  {
+   "name": "Great Barracuda",
+   "rarity": "Extinct",
+   "base_kg": 500,
+   "base_value": 7000
+  },
+  {
+   "name": "Great Goldcursed Shark",
+   "rarity": "Secret",
+   "base_kg": 25000,
+   "base_value": 7488
+  },
+  {
+   "name": "Hidden Pipefish",
+   "rarity": "Legendary",
+   "base_kg": 4,
+   "base_value": 2016
+  },
+  {
+   "name": "Islandhopper Butterflyfish",
+   "rarity": "Extinct",
+   "base_kg": 8.7,
+   "base_value": 300
+  },
+  {
+   "name": "Mandarinfish",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 108
+  },
+  {
+   "name": "Mirage Toadfish",
+   "rarity": "Mythical",
+   "base_kg": 500,
+   "base_value": 3523
+  },
+  {
+   "name": "Ocean Triggerfish",
+   "rarity": "Extinct",
+   "base_kg": 25,
+   "base_value": 1500
+  },
+  {
+   "name": "Rainbow Grouper",
+   "rarity": "Extinct",
+   "base_kg": 40,
+   "base_value": 4000
+  },
+  {
+   "name": "Rock Hind",
+   "rarity": "Extinct",
+   "base_kg": 8000,
+   "base_value": 3900
+  },
+  {
+   "name": "Scalloped Hammerhead",
+   "rarity": "Exotic",
+   "base_kg": 15000,
+   "base_value": 7743
+  },
+  {
+   "name": "Scrawled Filefish",
+   "rarity": "Extinct",
+   "base_kg": 50,
+   "base_value": 900
+  },
+  {
+   "name": "Sergeant Major",
+   "rarity": "Extinct",
+   "base_kg": 12.5,
+   "base_value": 140
+  },
+  {
+   "name": "Spadefish",
+   "rarity": "Extinct",
+   "base_kg": 24.5,
+   "base_value": 1400
+  },
+  {
+   "name": "Spotted Moray Eel",
+   "rarity": "Extinct",
+   "base_kg": 140,
+   "base_value": 6500
+  },
+  {
+   "name": "Squirrelfish",
+   "rarity": "Extinct",
+   "base_kg": 5,
+   "base_value": 80
+  },
+  {
+   "name": "Stoplight Parrotfish",
+   "rarity": "Extinct",
+   "base_kg": 9,
+   "base_value": 800
+  },
+  {
+   "name": "Tilefish",
+   "rarity": "Extinct",
+   "base_kg": 13000,
+   "base_value": 15000
+  },
+  {
+   "name": "Trevally",
+   "rarity": "Unusual",
+   "base_kg": 8,
+   "base_value": 225
+  },
+  {
+   "name": "Warty Frogfish",
+   "rarity": "Rare",
+   "base_kg": 4,
+   "base_value": 352
+  },
+  {
+   "name": "Dasyatis",
+   "rarity": "Limited",
+   "base_kg": 300,
+   "base_value": 8000
+  },
+  {
+   "name": "Diplomystus",
+   "rarity": "Limited",
+   "base_kg": 50,
+   "base_value": 2500
+  },
+  {
+   "name": "Edestus",
+   "rarity": "Limited",
+   "base_kg": 500,
+   "base_value": 4000
+  },
+  {
+   "name": "Giant Lamprey",
+   "rarity": "Limited",
+   "base_kg": 100,
+   "base_value": 3500
+  },
+  {
+   "name": "Gillicus",
+   "rarity": "Limited",
+   "base_kg": 200,
+   "base_value": 1500
+  },
+  {
+   "name": "Jurassic Helicoprion",
+   "rarity": "Limited",
+   "base_kg": 800,
+   "base_value": 5000
+  },
+  {
+   "name": "Jurassic Mosasaurus",
+   "rarity": "Limited",
+   "base_kg": 15000,
+   "base_value": 15000
+  },
+  {
+   "name": "Oreochima",
+   "rarity": "Limited",
+   "base_kg": 150,
+   "base_value": 2000
+  },
+  {
+   "name": "Rhizodus",
+   "rarity": "Limited",
+   "base_kg": 1000,
+   "base_value": 10000
+  },
+  {
+   "name": "Blobfish",
+   "rarity": "Exotic",
+   "base_kg": 8,
+   "base_value": 10000
+  },
+  {
+   "name": "Manatee",
+   "rarity": "Secret",
+   "base_kg": 2000,
+   "base_value": 6250
+  },
+  {
+   "name": "String",
+   "rarity": "Trash",
+   "base_kg": 0.8,
+   "base_value": 2
+  },
+  {
+   "name": "Golden Coin",
+   "rarity": "Special",
+   "base_kg": 1.5,
+   "base_value": 10125
+  },
+  {
+   "name": "Golden Scylla",
+   "rarity": "Special",
+   "base_kg": 5000000,
+   "base_value": 11250
+  },
+  {
+   "name": "Poltergeist",
+   "rarity": "Special",
+   "base_kg": 30,
+   "base_value": 11321
+  },
+  {
+   "name": "Ghoul",
+   "rarity": "Special",
+   "base_kg": 2,
+   "base_value": 11250
+  },
+  {
+   "name": "Golden Nessie",
+   "rarity": "Special",
+   "base_kg": 40000,
+   "base_value": 13032
+  },
+  {
+   "name": "Black Iron Bucket",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 11345
+  },
+  {
+   "name": "Fridge",
+   "rarity": "Special",
+   "base_kg": 1000,
+   "base_value": 11345
+  },
+  {
+   "name": "Snowflake",
+   "rarity": "Special",
+   "base_kg": 0.1,
+   "base_value": 10125
+  },
+  {
+   "name": "Snowman",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 11132
+  },
+  {
+   "name": "Cosmic Relic",
+   "rarity": "Relic",
+   "base_kg": 50,
+   "base_value": 20000
+  },
+  {
+   "name": "Opalescent Catfish",
+   "rarity": "Rare",
+   "base_kg": 6.2,
+   "base_value": 349
+  },
+  {
+   "name": "Pufferflute",
+   "rarity": "Rare",
+   "base_kg": 6.2,
+   "base_value": 349
+  },
+  {
+   "name": "Mutated Crystal Shrimp",
+   "rarity": "Rare",
+   "base_kg": 60,
+   "base_value": 368
+  },
+  {
+   "name": "Crystal Lobster",
+   "rarity": "Legendary",
+   "base_kg": 60,
+   "base_value": 1838
+  },
+  {
+   "name": "Stringed Grouper",
+   "rarity": "Legendary",
+   "base_kg": 60,
+   "base_value": 1500
+  },
+  {
+   "name": "Crystal Frilled Shark",
+   "rarity": "Legendary",
+   "base_kg": 6000,
+   "base_value": 1500
+  },
+  {
+   "name": "Musical Crab",
+   "rarity": "Mythical",
+   "base_kg": 6,
+   "base_value": 3062
+  },
+  {
+   "name": "DJ Spinopus",
+   "rarity": "Mythical",
+   "base_kg": 12000,
+   "base_value": 2500
+  },
+  {
+   "name": "Flashlight",
+   "rarity": "Special",
+   "base_kg": 1.5,
+   "base_value": 9474
+  },
+  {
+   "name": "Sunsquid",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 200
+  },
+  {
+   "name": "Surfboard Ray",
+   "rarity": "Limited",
+   "base_kg": 10,
+   "base_value": 210
+  },
+  {
+   "name": "Beach Ball Pufferfish",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 430
+  },
+  {
+   "name": "Sunglasses",
+   "rarity": "Limited",
+   "base_kg": 0.1,
+   "base_value": 640
+  },
+  {
+   "name": "Sea Sponge",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 850
+  },
+  {
+   "name": "Lifeguard Whistle",
+   "rarity": "Limited",
+   "base_kg": 0.3,
+   "base_value": 1070
+  },
+  {
+   "name": "Sand Castle",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 1280
+  },
+  {
+   "name": "Sunscreen Bottle",
+   "rarity": "Limited",
+   "base_kg": 0.5,
+   "base_value": 1500
+  },
+  {
+   "name": "Tidepopper",
+   "rarity": "Limited",
+   "base_kg": 15,
+   "base_value": 1710
+  },
+  {
+   "name": "Coconut",
+   "rarity": "Limited",
+   "base_kg": 1.5,
+   "base_value": 1980
+  },
+  {
+   "name": "Shellphone",
+   "rarity": "Limited",
+   "base_kg": 0.8,
+   "base_value": 2120
+  },
+  {
+   "name": "Popsicle",
+   "rarity": "Limited",
+   "base_kg": 0.4,
+   "base_value": 2360
+  },
+  {
+   "name": "Tiki Mask",
+   "rarity": "Limited",
+   "base_kg": 1.4,
+   "base_value": 2780
+  },
+  {
+   "name": "Sandslasher",
+   "rarity": "Limited",
+   "base_kg": 20000,
+   "base_value": 30000
+  },
+  {
+   "name": "Beach Crate",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 500
+  },
+  {
+   "name": "White Sturgeon",
+   "rarity": "Exotic",
+   "base_kg": 700,
+   "base_value": 8480
+  },
+  {
+   "name": "Singularity",
+   "rarity": "Special",
+   "base_kg": 9999999.9,
+   "base_value": 11368
+  },
+  {
+   "name": "Experimental Salmon",
+   "rarity": "Limited",
+   "base_kg": 7,
+   "base_value": 5125
+  },
+  {
+   "name": "Glacial Fragment",
+   "rarity": "Fragment",
+   "base_kg": 1,
+   "base_value": 3000
+  },
+  {
+   "name": "Skeletal Serpent",
+   "rarity": "Apex",
+   "base_kg": 40000,
+   "base_value": 50000
+  },
+  {
+   "name": "Charybdis",
+   "rarity": "Apex",
+   "base_kg": 4000000,
+   "base_value": 25500
+  },
+  {
+   "name": "Akkorokamui",
+   "rarity": "Apex",
+   "base_kg": 4000000,
+   "base_value": 24000
+  },
+  {
+   "name": "Lusca",
+   "rarity": "Apex",
+   "base_kg": 4000000,
+   "base_value": 25000
+  },
+  {
+   "name": "Bluesteel Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 12683
+  },
+  {
+   "name": "Blinking Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 9562
+  },
+  {
+   "name": "Puzzle Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 11345
+  },
+  {
+   "name": "Shadow Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 9562
+  },
+  {
+   "name": "Brighteyes Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 10125
+  },
+  {
+   "name": "Stationary Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 9000
+  },
+  {
+   "name": "Bombastic Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 12339
+  },
+  {
+   "name": "Bouncing Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 10688
+  },
+  {
+   "name": "Kind Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 10125
+  },
+  {
+   "name": "Wanwood Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 10125
+  },
+  {
+   "name": "Cracked Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 10575
+  },
+  {
+   "name": "Golden Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 11345
+  },
+  {
+   "name": "Gygax Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 11345
+  },
+  {
+   "name": "Penguin",
+   "rarity": "Mythical",
+   "base_kg": 3.5,
+   "base_value": 3554
+  },
+  {
+   "name": "8-Bit Mr. Tentacles",
+   "rarity": "Special",
+   "base_kg": 1.4,
+   "base_value": 10575
+  },
+  {
+   "name": "Alien Buddy",
+   "rarity": "Special",
+   "base_kg": 0.4,
+   "base_value": 9000
+  },
+  {
+   "name": "Alien Hat",
+   "rarity": "Special",
+   "base_kg": 0.1,
+   "base_value": 9000
+  },
+  {
+   "name": "Atolla Jellyfish",
+   "rarity": "Mythical",
+   "base_kg": 50,
+   "base_value": 3523
+  },
+  {
+   "name": "Bloxy Cola",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 10575
+  },
+  {
+   "name": "Blue Ribbon Eel",
+   "rarity": "Rare",
+   "base_kg": 5,
+   "base_value": 330
+  },
+  {
+   "name": "Blue Sea Slug",
+   "rarity": "Secret",
+   "base_kg": 0.7,
+   "base_value": 7372
+  },
+  {
+   "name": "Bluelip Batfish",
+   "rarity": "Common",
+   "base_kg": 6,
+   "base_value": 50
+  },
+  {
+   "name": "Brainfreeze Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 11345
+  },
+  {
+   "name": "Brainy Smurf",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 5100
+  },
+  {
+   "name": "Broken Scylla",
+   "rarity": "Special",
+   "base_kg": 50000000,
+   "base_value": 9000
+  },
+  {
+   "name": "Cheezburger",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 10575
+  },
+  {
+   "name": "Clumsy Smurf",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 3900
+  },
+  {
+   "name": "Colossal Blue Dragon",
+   "rarity": "Exotic",
+   "base_kg": 300000,
+   "base_value": 25000
+  },
+  {
+   "name": "Colossal Ancient Dragon",
+   "rarity": "Exotic",
+   "base_kg": 400000,
+   "base_value": 35000
+  },
+  {
+   "name": "Colossal Ethereal Dragon",
+   "rarity": "Secret",
+   "base_kg": 400000,
+   "base_value": 40000
+  },
+  {
+   "name": "Cousin Tentacles",
+   "rarity": "Special",
+   "base_kg": 1.4,
+   "base_value": 10575
+  },
+  {
+   "name": "Dinoflagellates",
+   "rarity": "Unusual",
+   "base_kg": 0.2,
+   "base_value": 225
+  },
+  {
+   "name": "Dr. Ishmael",
+   "rarity": "Special",
+   "base_kg": 1.4,
+   "base_value": 10575
+  },
+  {
+   "name": "Electric Blue Seahorse",
+   "rarity": "Mythical",
+   "base_kg": 8,
+   "base_value": 3523
+  },
+  {
+   "name": "Frank",
+   "rarity": "Special",
+   "base_kg": 0.4,
+   "base_value": 9000
+  },
+  {
+   "name": "Freezing Shroom",
+   "rarity": "Trash",
+   "base_kg": 0.7,
+   "base_value": 65
+  },
+  {
+   "name": "Gargantuan Taco",
+   "rarity": "Special",
+   "base_kg": 300,
+   "base_value": 9000
+  },
+  {
+   "name": "Glitch Cap",
+   "rarity": "Special",
+   "base_kg": 0.1,
+   "base_value": 11025
+  },
+  {
+   "name": "Glitched Shades",
+   "rarity": "Special",
+   "base_kg": 0.1,
+   "base_value": 11025
+  },
+  {
+   "name": "Grouchy Smurf",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 6000
+  },
+  {
+   "name": "Hefty",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 5700
+  },
+  {
+   "name": "JellyBop",
+   "rarity": "Special",
+   "base_kg": 0.1,
+   "base_value": 13322
+  },
+  {
+   "name": "Ken",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 7300
+  },
+  {
+   "name": "Kitefin Shark",
+   "rarity": "Legendary",
+   "base_kg": 300,
+   "base_value": 2016
+  },
+  {
+   "name": "Lava Bucket",
+   "rarity": "Special",
+   "base_kg": 21,
+   "base_value": 11025
+  },
+  {
+   "name": "Lithodes Megacantha",
+   "rarity": "Exotic",
+   "base_kg": 15,
+   "base_value": 7475
+  },
+  {
+   "name": "Mama Poot",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 3000
+  },
+  {
+   "name": "Mango Smoothie",
+   "rarity": "Special",
+   "base_kg": 3.8,
+   "base_value": 9000
+  },
+  {
+   "name": "Mango Whale",
+   "rarity": "Special",
+   "base_kg": 40,
+   "base_value": 11025
+  },
+  {
+   "name": "Mango",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 9000
+  },
+  {
+   "name": "Moxie",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 7000
+  },
+  {
+   "name": "Mr. Tentacles",
+   "rarity": "Special",
+   "base_kg": 1.4,
+   "base_value": 10575
+  },
+  {
+   "name": "Mrs. Tentacles",
+   "rarity": "Special",
+   "base_kg": 1.4,
+   "base_value": 10575
+  },
+  {
+   "name": "Mustard Hat",
+   "rarity": "Special",
+   "base_kg": 1.4,
+   "base_value": 10587
+  },
+  {
+   "name": "No Name",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 5400
+  },
+  {
+   "name": "Obsidian",
+   "rarity": "Special",
+   "base_kg": 21,
+   "base_value": 10125
+  },
+  {
+   "name": "Papa Smurf",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 10000
+  },
+  {
+   "name": "Parasite",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 10184
+  },
+  {
+   "name": "Red Crabsquid",
+   "rarity": "Uncommon",
+   "base_kg": 10,
+   "base_value": 105
+  },
+  {
+   "name": "Red Fangtooth",
+   "rarity": "Rare",
+   "base_kg": 5,
+   "base_value": 326
+  },
+  {
+   "name": "Red Spotted Blenny",
+   "rarity": "Common",
+   "base_kg": 2.5,
+   "base_value": 51
+  },
+  {
+   "name": "Rocket Ship",
+   "rarity": "Special",
+   "base_kg": 300000,
+   "base_value": 11250
+  },
+  {
+   "name": "Royal Egg",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 11309
+  },
+  {
+   "name": "Sea Raven",
+   "rarity": "Uncommon",
+   "base_kg": 7,
+   "base_value": 104
+  },
+  {
+   "name": "Star",
+   "rarity": "Special",
+   "base_kg": 30,
+   "base_value": 10575
+  },
+  {
+   "name": "Supersized Bloop Fish",
+   "rarity": "Special",
+   "base_kg": 70000000,
+   "base_value": 11321
+  },
+  {
+   "name": "Supersized Driftwood",
+   "rarity": "Special",
+   "base_kg": 140,
+   "base_value": 10575
+  },
+  {
+   "name": "Supersized Floppy",
+   "rarity": "Special",
+   "base_kg": 70000,
+   "base_value": 10421
+  },
+  {
+   "name": "Supersized Mosslurker",
+   "rarity": "Special",
+   "base_kg": 50000000,
+   "base_value": 11321
+  },
+  {
+   "name": "Supersized Scylla",
+   "rarity": "Special",
+   "base_kg": 50000000,
+   "base_value": 11345
+  },
+  {
+   "name": "Supersized Sea Pickle",
+   "rarity": "Special",
+   "base_kg": 7000,
+   "base_value": 9000
+  },
+  {
+   "name": "Tentacles Junior",
+   "rarity": "Special",
+   "base_kg": 1.4,
+   "base_value": 10575
+  },
+  {
+   "name": "Turkey Leg",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 10575
+  },
+  {
+   "name": "UFO",
+   "rarity": "Special",
+   "base_kg": 4000,
+   "base_value": 11345
+  },
+  {
+   "name": "Vampire Squid",
+   "rarity": "Mythical",
+   "base_kg": 40,
+   "base_value": 3523
+  },
+  {
+   "name": "Vanity",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 6300
+  },
+  {
+   "name": "Viperfish",
+   "rarity": "Rare",
+   "base_kg": 4,
+   "base_value": 322
+  },
+  {
+   "name": "Moon",
+   "rarity": "Special",
+   "base_kg": 3000000,
+   "base_value": 11345
+  },
+  {
+   "name": "Corrupted Floppy",
+   "rarity": "Special",
+   "base_kg": 70,
+   "base_value": 11250
+  },
+  {
+   "name": "Corrupted Kraken",
+   "rarity": "Special",
+   "base_kg": 70000,
+   "base_value": 11297
+  },
+  {
+   "name": "Corrupted Megalodon",
+   "rarity": "Special",
+   "base_kg": 70000,
+   "base_value": 11321
+  },
+  {
+   "name": "Corrupted Mosslurker",
+   "rarity": "Special",
+   "base_kg": 700000,
+   "base_value": 11297
+  },
+  {
+   "name": "Corrupted Scylla",
+   "rarity": "Special",
+   "base_kg": 700000,
+   "base_value": 30000
+  },
+  {
+   "name": "Fern",
+   "rarity": "Special",
+   "base_kg": 500,
+   "base_value": 11132
+  },
+  {
+   "name": "Lightning Bolt",
+   "rarity": "Special",
+   "base_kg": 210,
+   "base_value": 9000
+  },
+  {
+   "name": "Pine Tree",
+   "rarity": "Special",
+   "base_kg": 67500,
+   "base_value": 11132
+  },
+  {
+   "name": "Raindrop",
+   "rarity": "Special",
+   "base_kg": 5.2,
+   "base_value": 10575
+  },
+  {
+   "name": "Venoblossom",
+   "rarity": "Special",
+   "base_kg": 85000,
+   "base_value": 11345
+  },
+  {
+   "name": "Cloud",
+   "rarity": "Special",
+   "base_kg": 21,
+   "base_value": 11025
+  },
+  {
+   "name": "Mossjaw Jaw",
+   "rarity": "Limited",
+   "base_kg": 100,
+   "base_value": 4500
+  },
+  {
+   "name": "Mossjaw Spine",
+   "rarity": "Limited",
+   "base_kg": 500,
+   "base_value": 6000
+  },
+  {
+   "name": "Mossjaw Scapula",
+   "rarity": "Limited",
+   "base_kg": 50,
+   "base_value": 4200
+  },
+  {
+   "name": "Mossjaw Tail",
+   "rarity": "Limited",
+   "base_kg": 240,
+   "base_value": 5500
+  },
+  {
+   "name": "Mossjaw Skull",
+   "rarity": "Limited",
+   "base_kg": 140,
+   "base_value": 5100
+  },
+  {
+   "name": "Japanese Dragon Eel",
+   "rarity": "Legendary",
+   "base_kg": 250,
+   "base_value": 2016
+  },
+  {
+   "name": "Hawaiian Bobtail Squid",
+   "rarity": "Uncommon",
+   "base_kg": 2,
+   "base_value": 102
+  },
+  {
+   "name": "Black Ghost Knifefish",
+   "rarity": "Rare",
+   "base_kg": 15,
+   "base_value": 341
+  },
+  {
+   "name": "Bronze Corydoras",
+   "rarity": "Uncommon",
+   "base_kg": 4.5,
+   "base_value": 104
+  },
+  {
+   "name": "Cardinal Tetra",
+   "rarity": "Common",
+   "base_kg": 3,
+   "base_value": 51
+  },
+  {
+   "name": "Elder Mossjaw",
+   "rarity": "Secret",
+   "base_kg": 1400000,
+   "base_value": 50000
+  },
+  {
+   "name": "Electric Eel",
+   "rarity": "Legendary",
+   "base_kg": 20,
+   "base_value": 1881
+  },
+  {
+   "name": "Freshwater Pacu",
+   "rarity": "Unusual",
+   "base_kg": 20,
+   "base_value": 217
+  },
+  {
+   "name": "Goliath Tigerfish",
+   "rarity": "Mythical",
+   "base_kg": 5000,
+   "base_value": 3360
+  },
+  {
+   "name": "Him",
+   "rarity": "Divine Secret",
+   "base_kg": 10000,
+   "base_value": 5000
+  },
+  {
+   "name": "Mossjaw",
+   "rarity": "Exotic",
+   "base_kg": 700000,
+   "base_value": 48000
+  },
+  {
+   "name": "Motoro Stingray",
+   "rarity": "Mythical",
+   "base_kg": 25,
+   "base_value": 3265
+  },
+  {
+   "name": "Neon Tetra",
+   "rarity": "Common",
+   "base_kg": 2.5,
+   "base_value": 50
+  },
+  {
+   "name": "Northern Snakehead",
+   "rarity": "Rare",
+   "base_kg": 30,
+   "base_value": 330
+  },
+  {
+   "name": "Oscar Cichlid",
+   "rarity": "Unusual",
+   "base_kg": 12,
+   "base_value": 215
+  },
+  {
+   "name": "Payara",
+   "rarity": "Rare",
+   "base_kg": 1200,
+   "base_value": 345
+  },
+  {
+   "name": "Piraiba",
+   "rarity": "Legendary",
+   "base_kg": 15000,
+   "base_value": 1939
+  },
+  {
+   "name": "Pirarucu",
+   "rarity": "Legendary",
+   "base_kg": 20000,
+   "base_value": 1958
+  },
+  {
+   "name": "Redeye Piranha",
+   "rarity": "Rare",
+   "base_kg": 3.5,
+   "base_value": 338
+  },
+  {
+   "name": "Silver Arowana",
+   "rarity": "Rare",
+   "base_kg": 1200,
+   "base_value": 334
+  },
+  {
+   "name": "Birthday Cake",
+   "rarity": "Limited",
+   "base_kg": 2.7,
+   "base_value": 15500
+  },
+  {
+   "name": "Baby's First Balloon",
+   "rarity": "Limited",
+   "base_kg": 0.3,
+   "base_value": 12500
+  },
+  {
+   "name": "Birthday Dumbo Octopus",
+   "rarity": "Limited",
+   "base_kg": 4.2,
+   "base_value": 5500
+  },
+  {
+   "name": "Birthday Gift",
+   "rarity": "Limited",
+   "base_kg": 50,
+   "base_value": 5500
+  },
+  {
+   "name": "Birthday Goldfish",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 5500
+  },
+  {
+   "name": "Birthday Megalodon",
+   "rarity": "Limited",
+   "base_kg": 67010,
+   "base_value": 20000
+  },
+  {
+   "name": "Birthday Squid",
+   "rarity": "Limited",
+   "base_kg": 2.7,
+   "base_value": 5500
+  },
+  {
+   "name": "Ashclaw",
+   "rarity": "Apex",
+   "base_kg": 500000,
+   "base_value": 44000
+  },
+  {
+   "name": "Fischipedia Accurate Pickle",
+   "rarity": "Special",
+   "base_kg": 1,
+   "base_value": 9000
+  },
+  {
+   "name": "Baby Nessie",
+   "rarity": "Limited",
+   "base_kg": 40,
+   "base_value": 11500
+  },
+  {
+   "name": "Candle Carp",
+   "rarity": "Limited",
+   "base_kg": 7,
+   "base_value": 400
+  },
+  {
+   "name": "Candy Corn Cod",
+   "rarity": "Limited",
+   "base_kg": 10,
+   "base_value": 400
+  },
+  {
+   "name": "Caramel Chub",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 250
+  },
+  {
+   "name": "Coffin Crab",
+   "rarity": "Limited",
+   "base_kg": 15,
+   "base_value": 500
+  },
+  {
+   "name": "Ectoplasm Eel",
+   "rarity": "Limited",
+   "base_kg": 45,
+   "base_value": 1000
+  },
+  {
+   "name": "Eerie Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 1000
+  },
+  {
+   "name": "Frightful Crate",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 800
+  },
+  {
+   "name": "Frightful Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 1000
+  },
+  {
+   "name": "Ghost Minnow",
+   "rarity": "Limited",
+   "base_kg": 0.6,
+   "base_value": 150
+  },
+  {
+   "name": "Gravestone Stingray",
+   "rarity": "Limited",
+   "base_kg": 500,
+   "base_value": 8000
+  },
+  {
+   "name": "Gummy Guppy",
+   "rarity": "Limited",
+   "base_kg": 1.5,
+   "base_value": 200
+  },
+  {
+   "name": "Jack-o-Lantern",
+   "rarity": "Limited",
+   "base_kg": 35,
+   "base_value": 1600
+  },
+  {
+   "name": "Kelpie",
+   "rarity": "Limited",
+   "base_kg": 150,
+   "base_value": 12500
+  },
+  {
+   "name": "Licorice Leech",
+   "rarity": "Limited",
+   "base_kg": 0.64,
+   "base_value": 200
+  },
+  {
+   "name": "Lollipop Lamprey",
+   "rarity": "Limited",
+   "base_kg": 4,
+   "base_value": 300
+  },
+  {
+   "name": "Marshmallow Mackerel",
+   "rarity": "Limited",
+   "base_kg": 20,
+   "base_value": 400
+  },
+  {
+   "name": "Mourning Manta Ray",
+   "rarity": "Limited",
+   "base_kg": 1000,
+   "base_value": 12000
+  },
+  {
+   "name": "Phantom Jellyfish",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 800
+  },
+  {
+   "name": "Potion Perch",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 700
+  },
+  {
+   "name": "Pumpkin Pufferfish",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 200
+  },
+  {
+   "name": "Scarecrow",
+   "rarity": "Limited",
+   "base_kg": 60,
+   "base_value": 600
+  },
+  {
+   "name": "Skeletal Nessie",
+   "rarity": "Limited",
+   "base_kg": 1500,
+   "base_value": 15000
+  },
+  {
+   "name": "Spider Salmon",
+   "rarity": "Limited",
+   "base_kg": 80,
+   "base_value": 1800
+  },
+  {
+   "name": "Spooky Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 1000
+  },
+  {
+   "name": "Vampire Perch",
+   "rarity": "Limited",
+   "base_kg": 60,
+   "base_value": 1200
+  },
+  {
+   "name": "Werewolf Walleye",
+   "rarity": "Limited",
+   "base_kg": 120,
+   "base_value": 2200
+  },
+  {
+   "name": "Xtra Sour Gummy Pack",
+   "rarity": "Limited",
+   "base_kg": 0.8,
+   "base_value": 100
+  },
+  {
+   "name": "Frankenshrimp",
+   "rarity": "Limited",
+   "base_kg": 0.2,
+   "base_value": 150
+  },
+  {
+   "name": "Abyssal Grenadier",
+   "rarity": "Mythical",
+   "base_kg": 250,
+   "base_value": 3374
+  },
+  {
+   "name": "Abyssal Slickhead",
+   "rarity": "Common",
+   "base_kg": 7,
+   "base_value": 51
+  },
+  {
+   "name": "Blind Swamp Eel",
+   "rarity": "Unusual",
+   "base_kg": 6,
+   "base_value": 222
+  },
+  {
+   "name": "Cathulid",
+   "rarity": "Exotic",
+   "base_kg": 10,
+   "base_value": 6250
+  },
+  {
+   "name": "Cathulith",
+   "rarity": "Exotic",
+   "base_kg": 400,
+   "base_value": 6729
+  },
+  {
+   "name": "Cave Angel Fish",
+   "rarity": "Exotic",
+   "base_kg": 11,
+   "base_value": 8174
+  },
+  {
+   "name": "Cave Loach",
+   "rarity": "Common",
+   "base_kg": 3,
+   "base_value": 51
+  },
+  {
+   "name": "Garra Andruzzii",
+   "rarity": "Rare",
+   "base_kg": 4,
+   "base_value": 345
+  },
+  {
+   "name": "Garra Typhlops",
+   "rarity": "Legendary",
+   "base_kg": 4.5,
+   "base_value": 1931
+  },
+  {
+   "name": "Gollum Snakehead",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 109
+  },
+  {
+   "name": "Mexican Tetra",
+   "rarity": "Common",
+   "base_kg": 1.5,
+   "base_value": 50
+  },
+  {
+   "name": "Ozark Cavefish",
+   "rarity": "Legendary",
+   "base_kg": 3.5,
+   "base_value": 2041
+  },
+  {
+   "name": "Profane Leviathan",
+   "rarity": "Secret",
+   "base_kg": 420000,
+   "base_value": 62500
+  },
+  {
+   "name": "Scaly Dragonfish",
+   "rarity": "Mythical",
+   "base_kg": 28,
+   "base_value": 3558
+  },
+  {
+   "name": "Sinocyclocheilus",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 108
+  },
+  {
+   "name": "Sloane's Viperfish",
+   "rarity": "Rare",
+   "base_kg": 9,
+   "base_value": 346
+  },
+  {
+   "name": "Spiny Hatchetfish",
+   "rarity": "Rare",
+   "base_kg": 7.5,
+   "base_value": 349
+  },
+  {
+   "name": "Stoplight Loosejaw",
+   "rarity": "Mythical",
+   "base_kg": 85,
+   "base_value": 3337
+  },
+  {
+   "name": "Typhleotris",
+   "rarity": "Uncommon",
+   "base_kg": 4.5,
+   "base_value": 108
+  },
+  {
+   "name": "Swampfish",
+   "rarity": "Legendary",
+   "base_kg": 5,
+   "base_value": 1900
+  },
+  {
+   "name": "Key of Oaths",
+   "rarity": "Exotic",
+   "base_kg": 1,
+   "base_value": 800
+  },
+  {
+   "name": "Key of Whispers",
+   "rarity": "Exotic",
+   "base_kg": 1,
+   "base_value": 800
+  },
+  {
+   "name": "Admin Bait Crate",
+   "rarity": "Special",
+   "base_kg": 8,
+   "base_value": 10000
+  },
+  {
+   "name": "Admin Fish Barrel",
+   "rarity": "Special",
+   "base_kg": 15,
+   "base_value": 10000
+  },
+  {
+   "name": "Admin Crate",
+   "rarity": "Special",
+   "base_kg": 8,
+   "base_value": 10000
+  },
+  {
+   "name": "Twisted Relic",
+   "rarity": "Relic",
+   "base_kg": 21,
+   "base_value": 13000
+  },
+  {
+   "name": "Pirate Captain's Goldfish",
+   "rarity": "Secret",
+   "base_kg": 3,
+   "base_value": 19561
+  },
+  {
+   "name": "Crystal Geode",
+   "rarity": "Legendary",
+   "base_kg": 12,
+   "base_value": 1500
+  },
+  {
+   "name": "Gold Piece",
+   "rarity": "Rare",
+   "base_kg": 1.6,
+   "base_value": 1352
+  },
+  {
+   "name": "Iron Chunk",
+   "rarity": "Common",
+   "base_kg": 4,
+   "base_value": 451
+  },
+  {
+   "name": "Rusty Bolt",
+   "rarity": "Trash",
+   "base_kg": 0.4,
+   "base_value": 52
+  },
+  {
+   "name": "Radiant Crystal",
+   "rarity": "Gemstone",
+   "base_kg": 2,
+   "base_value": 5500
+  },
+  {
+   "name": "Bountiful Bait Crate",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 500
+  },
+  {
+   "name": "Coral Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Frosty Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Ghost Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Lost Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Magma Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Mossy Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Murky Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Pilgrim Hat",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 100
+  },
+  {
+   "name": "Pioneer Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Pirate Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Poseidon Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Slate Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Sunny Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Antarctic Icefish",
+   "rarity": "Rare",
+   "base_kg": 4,
+   "base_value": 330
+  },
+  {
+   "name": "Bauble Bass",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 341
+  },
+  {
+   "name": "Bellfin",
+   "rarity": "Limited",
+   "base_kg": 2.7,
+   "base_value": 339
+  },
+  {
+   "name": "Candy Cane Cod",
+   "rarity": "Limited",
+   "base_kg": 2.1,
+   "base_value": 217
+  },
+  {
+   "name": "Candy Cane",
+   "rarity": "Limited",
+   "base_kg": 1.8,
+   "base_value": 300
+  },
+  {
+   "name": "Carol Carp",
+   "rarity": "Limited",
+   "base_kg": 2.3,
+   "base_value": 221
+  },
+  {
+   "name": "Christmas Bloop Fish",
+   "rarity": "Special",
+   "base_kg": 500000,
+   "base_value": 63500
+  },
+  {
+   "name": "Christmas Leviathan",
+   "rarity": "Special",
+   "base_kg": 380000,
+   "base_value": 56250
+  },
+  {
+   "name": "Christmas Scylla",
+   "rarity": "Special",
+   "base_kg": 500000,
+   "base_value": 44238
+  },
+  {
+   "name": "Communication Circuit",
+   "rarity": "Trash",
+   "base_kg": 1.4,
+   "base_value": 310
+  },
+  {
+   "name": "Cryoshock Serpent",
+   "rarity": "Limited",
+   "base_kg": 8000,
+   "base_value": 63500
+  },
+  {
+   "name": "Device Display",
+   "rarity": "Trash",
+   "base_kg": 0.3,
+   "base_value": 250
+  },
+  {
+   "name": "Eelpout",
+   "rarity": "Unusual",
+   "base_kg": 20,
+   "base_value": 220
+  },
+  {
+   "name": "Elf Eel",
+   "rarity": "Limited",
+   "base_kg": 2.6,
+   "base_value": 349
+  },
+  {
+   "name": "Festive Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 25000
+  },
+  {
+   "name": "Fourhorn Sculpin",
+   "rarity": "Uncommon",
+   "base_kg": 6,
+   "base_value": 111
+  },
+  {
+   "name": "Frostwyrm",
+   "rarity": "Exotic",
+   "base_kg": 200000,
+   "base_value": 55000
+  },
+  {
+   "name": "Fruitcake Flounder",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 351
+  },
+  {
+   "name": "Gingerbread Man",
+   "rarity": "Limited",
+   "base_kg": 1.9,
+   "base_value": 300
+  },
+  {
+   "name": "Glacial Squid",
+   "rarity": "Mythical",
+   "base_kg": 2000,
+   "base_value": 8562
+  },
+  {
+   "name": "Glass of Eggnog",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 341
+  },
+  {
+   "name": "Green Sea Urchin",
+   "rarity": "Common",
+   "base_kg": 3,
+   "base_value": 54
+  },
+  {
+   "name": "Greenland Halibut",
+   "rarity": "Rare",
+   "base_kg": 80,
+   "base_value": 322
+  },
+  {
+   "name": "Holly Haddock",
+   "rarity": "Limited",
+   "base_kg": 3.6,
+   "base_value": 106
+  },
+  {
+   "name": "Hot Cocoa",
+   "rarity": "Limited",
+   "base_kg": 1.7,
+   "base_value": 300
+  },
+  {
+   "name": "Jolly Bait Crate",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 500
+  },
+  {
+   "name": "King Crab",
+   "rarity": "Legendary",
+   "base_kg": 100,
+   "base_value": 3575
+  },
+  {
+   "name": "Lake Whitefish",
+   "rarity": "Unusual",
+   "base_kg": 15,
+   "base_value": 225
+  },
+  {
+   "name": "Merry Manta Ray",
+   "rarity": "Limited",
+   "base_kg": 4,
+   "base_value": 1893
+  },
+  {
+   "name": "Mistletoe Minnow",
+   "rarity": "Limited",
+   "base_kg": 2.1,
+   "base_value": 216
+  },
+  {
+   "name": "Northstar Whale",
+   "rarity": "Limited",
+   "base_kg": 20000,
+   "base_value": 35000
+  },
+  {
+   "name": "Nutcracker Catfish",
+   "rarity": "Limited",
+   "base_kg": 2.9,
+   "base_value": 345
+  },
+  {
+   "name": "Ornament Pufferfish",
+   "rarity": "Limited",
+   "base_kg": 2.2,
+   "base_value": 339
+  },
+  {
+   "name": "Peppermint Pike",
+   "rarity": "Limited",
+   "base_kg": 2.2,
+   "base_value": 52
+  },
+  {
+   "name": "Polar Cod",
+   "rarity": "Uncommon",
+   "base_kg": 2.5,
+   "base_value": 112
+  },
+  {
+   "name": "Present",
+   "rarity": "Limited",
+   "base_kg": 7,
+   "base_value": 222
+  },
+  {
+   "name": "Reindeer Ray",
+   "rarity": "Limited",
+   "base_kg": 6.8,
+   "base_value": 347
+  },
+  {
+   "name": "Saffron Cod",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 112
+  },
+  {
+   "name": "Santa Whale Shark",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 3495
+  },
+  {
+   "name": "Santa's Present",
+   "rarity": "Limited",
+   "base_kg": 10,
+   "base_value": 12414
+  },
+  {
+   "name": "Snow Crab",
+   "rarity": "Uncommon",
+   "base_kg": 20,
+   "base_value": 110
+  },
+  {
+   "name": "Snowball",
+   "rarity": "Limited",
+   "base_kg": 1.6,
+   "base_value": 347
+  },
+  {
+   "name": "Snowy Present",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 353
+  },
+  {
+   "name": "Stockingfish",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 342
+  },
+  {
+   "name": "Tinsel Trout",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 107
+  },
+  {
+   "name": "Translator Core",
+   "rarity": "Trash",
+   "base_kg": 1.4,
+   "base_value": 280
+  },
+  {
+   "name": "Wreath Wrasse",
+   "rarity": "Limited",
+   "base_kg": 4.4,
+   "base_value": 52
+  },
+  {
+   "name": "Santa's Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 25000
+  },
+  {
+   "name": "Santalmon",
+   "rarity": "Limited",
+   "base_kg": 7,
+   "base_value": 250
+  },
+  {
+   "name": "Eonshell",
+   "rarity": "Limited",
+   "base_kg": 30000,
+   "base_value": 20260
+  },
+  {
+   "name": "Christmas Ancient Kraken",
+   "rarity": "Special",
+   "base_kg": 250000,
+   "base_value": 44000
+  },
+  {
+   "name": "Christmas Ancient Megalodon",
+   "rarity": "Special",
+   "base_kg": 70000,
+   "base_value": 37500
+  },
+  {
+   "name": "Christmas Kraken",
+   "rarity": "Special",
+   "base_kg": 180000,
+   "base_value": 37500
+  },
+  {
+   "name": "Christmas Megalodon",
+   "rarity": "Special",
+   "base_kg": 67000,
+   "base_value": 31250
+  },
+  {
+   "name": "Christmas Mossjaw",
+   "rarity": "Special",
+   "base_kg": 700000,
+   "base_value": 48000
+  },
+  {
+   "name": "Christmas Phantom Megalodon",
+   "rarity": "Special",
+   "base_kg": 67000,
+   "base_value": 45000
+  },
+  {
+   "name": "Confetti Carp",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 2026
+  },
+  {
+   "name": "Party Popperfish",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 2026
+  },
+  {
+   "name": "Party Pufferfish",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 2026
+  },
+  {
+   "name": "Sparkler Sardine",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 2026
+  },
+  {
+   "name": "Sparkling Corkfin",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 2026
+  },
+  {
+   "name": "Dripstone",
+   "rarity": "Trash",
+   "base_kg": 150000,
+   "base_value": 550
+  },
+  {
+   "name": "Lanternfish",
+   "rarity": "Common",
+   "base_kg": 3,
+   "base_value": 65
+  },
+  {
+   "name": "Pelagic Cod",
+   "rarity": "Common",
+   "base_kg": 1200,
+   "base_value": 90
+  },
+  {
+   "name": "Bumpy Snailfish",
+   "rarity": "Uncommon",
+   "base_kg": 200,
+   "base_value": 180
+  },
+  {
+   "name": "Gulper Eel",
+   "rarity": "Unusual",
+   "base_kg": 1000,
+   "base_value": 280
+  },
+  {
+   "name": "Moray Eel",
+   "rarity": "Unusual",
+   "base_kg": 2500,
+   "base_value": 240
+  },
+  {
+   "name": "Conger Eel",
+   "rarity": "Rare",
+   "base_kg": 50,
+   "base_value": 380
+  },
+  {
+   "name": "Giant Grouper",
+   "rarity": "Rare",
+   "base_kg": 40000,
+   "base_value": 420
+  },
+  {
+   "name": "Metal Strongbox",
+   "rarity": "Rare",
+   "base_kg": 30,
+   "base_value": 750
+  },
+  {
+   "name": "Sixgill Shark",
+   "rarity": "Legendary",
+   "base_kg": 20000,
+   "base_value": 2100
+  },
+  {
+   "name": "Anchor",
+   "rarity": "Mythical",
+   "base_kg": 15000,
+   "base_value": 6200
+  },
+  {
+   "name": "Plesiosaur",
+   "rarity": "Exotic",
+   "base_kg": 200000,
+   "base_value": 50000
+  },
+  {
+   "name": "Forbidden Plesiosaur",
+   "rarity": "Divine Secret",
+   "base_kg": 300000,
+   "base_value": 68500
+  },
+  {
+   "name": "Cornetfish",
+   "rarity": "Common",
+   "base_kg": 30,
+   "base_value": 85
+  },
+  {
+   "name": "John Dory",
+   "rarity": "Uncommon",
+   "base_kg": 8,
+   "base_value": 155
+  },
+  {
+   "name": "Porcupinefish",
+   "rarity": "Uncommon",
+   "base_kg": 500,
+   "base_value": 145
+  },
+  {
+   "name": "Deepwater Stingray",
+   "rarity": "Unusual",
+   "base_kg": 10,
+   "base_value": 290
+  },
+  {
+   "name": "Escolar",
+   "rarity": "Unusual",
+   "base_kg": 4000,
+   "base_value": 265
+  },
+  {
+   "name": "Oilfish",
+   "rarity": "Unusual",
+   "base_kg": 3500,
+   "base_value": 255
+  },
+  {
+   "name": "Cusk Eel",
+   "rarity": "Rare",
+   "base_kg": 2000,
+   "base_value": 360
+  },
+  {
+   "name": "Flying Gurnard",
+   "rarity": "Legendary",
+   "base_kg": 4,
+   "base_value": 2700
+  },
+  {
+   "name": "Small-Spotted Catshark",
+   "rarity": "Mythical",
+   "base_kg": 800,
+   "base_value": 4110
+  },
+  {
+   "name": "Omnithal",
+   "rarity": "Exotic",
+   "base_kg": 400000,
+   "base_value": 42000
+  },
+  {
+   "name": "Awakened Omnithal",
+   "rarity": "Secret",
+   "base_kg": 450000,
+   "base_value": 67000
+  },
+  {
+   "name": "Copper Rockfish",
+   "rarity": "Common",
+   "base_kg": 5,
+   "base_value": 95
+  },
+  {
+   "name": "Roughhead Grenadier",
+   "rarity": "Common",
+   "base_kg": 800,
+   "base_value": 105
+  },
+  {
+   "name": "Atlantic Halosaur",
+   "rarity": "Uncommon",
+   "base_kg": 1500,
+   "base_value": 165
+  },
+  {
+   "name": "Blackfin Icefish",
+   "rarity": "Uncommon",
+   "base_kg": 300,
+   "base_value": 175
+  },
+  {
+   "name": "Shortnose Chimaera",
+   "rarity": "Uncommon",
+   "base_kg": 1200,
+   "base_value": 185
+  },
+  {
+   "name": "Bigeye Houndshark",
+   "rarity": "Unusual",
+   "base_kg": 2500,
+   "base_value": 250
+  },
+  {
+   "name": "Longnose Chimaera",
+   "rarity": "Unusual",
+   "base_kg": 2000,
+   "base_value": 270
+  },
+  {
+   "name": "Opah",
+   "rarity": "Rare",
+   "base_kg": 10,
+   "base_value": 480
+  },
+  {
+   "name": "Blackfin Barracuda",
+   "rarity": "Legendary",
+   "base_kg": 40,
+   "base_value": 2390
+  },
+  {
+   "name": "Black Scabbardfish",
+   "rarity": "Mythical",
+   "base_kg": 200,
+   "base_value": 4280
+  },
+  {
+   "name": "Pliosaur",
+   "rarity": "Exotic",
+   "base_kg": 250000,
+   "base_value": 45000
+  },
+  {
+   "name": "Ancestral Pliosaur",
+   "rarity": "Secret",
+   "base_kg": 250000,
+   "base_value": 66000
+  },
+  {
+   "name": "Boulder",
+   "rarity": "Divine Secret",
+   "base_kg": 1000,
+   "base_value": 10
+  },
+  {
+   "name": "Batfish",
+   "rarity": "Common",
+   "base_kg": 8,
+   "base_value": 70
+  },
+  {
+   "name": "Lizardfish",
+   "rarity": "Common",
+   "base_kg": 120,
+   "base_value": 75
+  },
+  {
+   "name": "Emperor Angelfish",
+   "rarity": "Uncommon",
+   "base_kg": 1.5,
+   "base_value": 200
+  },
+  {
+   "name": "Regal Angelfish",
+   "rarity": "Uncommon",
+   "base_kg": 1.2,
+   "base_value": 190
+  },
+  {
+   "name": "Scorpionfish",
+   "rarity": "Uncommon",
+   "base_kg": 20,
+   "base_value": 160
+  },
+  {
+   "name": "Bigeye Trevally",
+   "rarity": "Unusual",
+   "base_kg": 2.5,
+   "base_value": 275
+  },
+  {
+   "name": "Atlantic Goliath Grouper",
+   "rarity": "Legendary",
+   "base_kg": 45000,
+   "base_value": 1850
+  },
+  {
+   "name": "Sand Tiger Shark",
+   "rarity": "Mythical",
+   "base_kg": 12000,
+   "base_value": 4500
+  },
+  {
+   "name": "Wobbegong Shark",
+   "rarity": "Mythical",
+   "base_kg": 4000,
+   "base_value": 4600
+  },
+  {
+   "name": "Reef Titan",
+   "rarity": "Exotic",
+   "base_kg": 100000,
+   "base_value": 35000
+  },
+  {
+   "name": "Colossus Reef Titan",
+   "rarity": "Secret",
+   "base_kg": 140000,
+   "base_value": 68000
+  },
+  {
+   "name": "Gnomefish",
+   "rarity": "Common",
+   "base_kg": 8,
+   "base_value": 65
+  },
+  {
+   "name": "Oil Sardine",
+   "rarity": "Common",
+   "base_kg": 20,
+   "base_value": 45
+  },
+  {
+   "name": "Roundnose Grenadier",
+   "rarity": "Common",
+   "base_kg": 1200,
+   "base_value": 110
+  },
+  {
+   "name": "Greater Weever",
+   "rarity": "Uncommon",
+   "base_kg": 120,
+   "base_value": 190
+  },
+  {
+   "name": "Silver Roughy",
+   "rarity": "Uncommon",
+   "base_kg": 400,
+   "base_value": 155
+  },
+  {
+   "name": "Spotted Drum",
+   "rarity": "Uncommon",
+   "base_kg": 2,
+   "base_value": 170
+  },
+  {
+   "name": "Warty Oreo",
+   "rarity": "Uncommon",
+   "base_kg": 8,
+   "base_value": 180
+  },
+  {
+   "name": "Armorhead",
+   "rarity": "Unusual",
+   "base_kg": 2000,
+   "base_value": 260
+  },
+  {
+   "name": "Blackspot Tuskfish",
+   "rarity": "Unusual",
+   "base_kg": 3000,
+   "base_value": 240
+  },
+  {
+   "name": "Tompot Blenny",
+   "rarity": "Rare",
+   "base_kg": 40,
+   "base_value": 360
+  },
+  {
+   "name": "Seraphfin",
+   "rarity": "Divine Secret",
+   "base_kg": 10000,
+   "base_value": 60000
+  },
+  {
+   "name": "Black Snoek",
+   "rarity": "Legendary",
+   "base_kg": 40,
+   "base_value": 2110
+  },
+  {
+   "name": "Blackmouth Catshark",
+   "rarity": "Mythical",
+   "base_kg": 600,
+   "base_value": 5000
+  },
+  {
+   "name": "Goldwraith",
+   "rarity": "Exotic",
+   "base_kg": 500000,
+   "base_value": 40000
+  },
+  {
+   "name": "Ancient Goldwraith",
+   "rarity": "Secret",
+   "base_kg": 600000,
+   "base_value": 69000
+  },
+  {
+   "name": "Cataclysm Carp",
+   "rarity": "Divine Secret",
+   "base_kg": 10000,
+   "base_value": 60000
+  },
+  {
+   "name": "Tuskmaw",
+   "rarity": "Divine Secret",
+   "base_kg": 10000,
+   "base_value": 60000
+  },
+  {
+   "name": "Aetherfin",
+   "rarity": "Divine Secret",
+   "base_kg": 10000,
+   "base_value": 60000
+  },
+  {
+   "name": "Crustal Colossus",
+   "rarity": "Divine Secret",
+   "base_kg": 10000,
+   "base_value": 60000
+  },
+  {
+   "name": "Lumilotl",
+   "rarity": "Divine Secret",
+   "base_kg": 10000,
+   "base_value": 60000
+  },
+  {
+   "name": "Paradox Piranha",
+   "rarity": "Divine Secret",
+   "base_kg": 10000,
+   "base_value": 60000
+  },
+  {
+   "name": "Razorfin",
+   "rarity": "Divine Secret",
+   "base_kg": 10000,
+   "base_value": 60000
+  },
+  {
+   "name": "Lovestorm Turtle",
+   "rarity": "Limited",
+   "base_kg": 8000,
+   "base_value": 15000
+  },
+  {
+   "name": "Fischversation Hearts Box",
+   "rarity": "Limited",
+   "base_kg": 0.5,
+   "base_value": 5
+  },
+  {
+   "name": "Box of Chocolate",
+   "rarity": "Limited",
+   "base_kg": 1.5,
+   "base_value": 500
+  },
+  {
+   "name": "Cupid Crab",
+   "rarity": "Limited",
+   "base_kg": 1.4,
+   "base_value": 180
+  },
+  {
+   "name": "Cupid Relic",
+   "rarity": "Limited",
+   "base_kg": 15,
+   "base_value": 7500
+  },
+  {
+   "name": "Dove",
+   "rarity": "Limited",
+   "base_kg": 1.6,
+   "base_value": 2000
+  },
+  {
+   "name": "Heart Balloon",
+   "rarity": "Limited",
+   "base_kg": 0.3,
+   "base_value": 1500
+  },
+  {
+   "name": "Heart Cookie",
+   "rarity": "Limited",
+   "base_kg": 0.6,
+   "base_value": 240
+  },
+  {
+   "name": "Heart Sand Dollar",
+   "rarity": "Limited",
+   "base_kg": 1.2,
+   "base_value": 276
+  },
+  {
+   "name": "Kissing Gourami",
+   "rarity": "Limited",
+   "base_kg": 1.5,
+   "base_value": 200
+  },
+  {
+   "name": "Basalt Loach",
+   "rarity": "Common",
+   "base_kg": 4.4,
+   "base_value": 150
+  },
+  {
+   "name": "Rose Bouquet",
+   "rarity": "Limited",
+   "base_kg": 0.8,
+   "base_value": 300
+  },
+  {
+   "name": "Infernal Isonade",
+   "rarity": "Legendary",
+   "base_kg": 2200,
+   "base_value": 3500
+  },
+  {
+   "name": "Scoria Swordfish",
+   "rarity": "Unusual",
+   "base_kg": 150,
+   "base_value": 1450
+  },
+  {
+   "name": "Magmatic Hermit Crab",
+   "rarity": "Rare",
+   "base_kg": 4.8,
+   "base_value": 550
+  },
+  {
+   "name": "Cindercoil Eel",
+   "rarity": "Legendary",
+   "base_kg": 24,
+   "base_value": 3100
+  },
+  {
+   "name": "Lava Clam",
+   "rarity": "Rare",
+   "base_kg": 9.5,
+   "base_value": 650
+  },
+  {
+   "name": "Smeltjaw Snapper",
+   "rarity": "Uncommon",
+   "base_kg": 3.5,
+   "base_value": 250
+  },
+  {
+   "name": "Skeletal Leviathan",
+   "rarity": "Exotic",
+   "base_kg": 160000,
+   "base_value": 48500
+  },
+  {
+   "name": "Obsidian Ray",
+   "rarity": "Mythical",
+   "base_kg": 180,
+   "base_value": 4100
+  },
+  {
+   "name": "Molten Serpent",
+   "rarity": "Mythical",
+   "base_kg": 16000,
+   "base_value": 4800
+  },
+  {
+   "name": "Stuffed Bear",
+   "rarity": "Limited",
+   "base_kg": 1.2,
+   "base_value": 280
+  },
+  {
+   "name": "Valentine's Relic",
+   "rarity": "Limited",
+   "base_kg": 35,
+   "base_value": 17500
+  },
+  {
+   "name": "Sweetheart Seahorse",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 8000
+  },
+  {
+   "name": "Crag-Crab",
+   "rarity": "Secret",
+   "base_kg": 80,
+   "base_value": 25000
+  },
+  {
+   "name": "Heartbreak Herring",
+   "rarity": "Limited",
+   "base_kg": 1.2,
+   "base_value": 1000
+  },
+  {
+   "name": "Pink Betta",
+   "rarity": "Limited",
+   "base_kg": 0.9,
+   "base_value": 1095
+  },
+  {
+   "name": "Rose Rockfish",
+   "rarity": "Limited",
+   "base_kg": 1.8,
+   "base_value": 1100
+  },
+  {
+   "name": "Lovestorm Turtle Supercharged",
+   "rarity": "Limited",
+   "base_kg": 12000,
+   "base_value": 25000
+  },
+  {
+   "name": "Sacred Lovestorm Turtle",
+   "rarity": "Limited",
+   "base_kg": 16000,
+   "base_value": 45000
+  },
+  {
+   "name": "Love Letter Long Pike",
+   "rarity": "Limited",
+   "base_kg": 4.5,
+   "base_value": 1900
+  },
+  {
+   "name": "Roseveil Koi",
+   "rarity": "Limited",
+   "base_kg": 2.8,
+   "base_value": 2030
+  },
+  {
+   "name": "Coalfin Darter",
+   "rarity": "Uncommon",
+   "base_kg": 2,
+   "base_value": 240
+  },
+  {
+   "name": "Clout Carp",
+   "rarity": "Limited",
+   "base_kg": 3.5,
+   "base_value": 2200
+  },
+  {
+   "name": "Dissolved Bone",
+   "rarity": "Trash",
+   "base_kg": 0.5,
+   "base_value": 25
+  },
+  {
+   "name": "Stormgazer",
+   "rarity": "Legendary",
+   "base_kg": 34,
+   "base_value": 2452
+  },
+  {
+   "name": "Brine Sovereign",
+   "rarity": "Exotic",
+   "base_kg": 1620,
+   "base_value": 12937
+  },
+  {
+   "name": "Caustic Starwyrm",
+   "rarity": "Secret",
+   "base_kg": 22000,
+   "base_value": 43589
+  },
+  {
+   "name": "Nico",
+   "rarity": "Special",
+   "base_kg": 1,
+   "base_value": 10
+  },
+  {
+   "name": "Colossal Nico",
+   "rarity": "Special",
+   "base_kg": 100,
+   "base_value": 100
+  },
+  {
+   "name": "Extra Colossal Nico",
+   "rarity": "Special",
+   "base_kg": 100,
+   "base_value": 1000
+  },
+  {
+   "name": "Comically Ginormous Nico",
+   "rarity": "Special",
+   "base_kg": 100000,
+   "base_value": 40000
+  },
+  {
+   "name": "Sky Bass",
+   "rarity": "Common",
+   "base_kg": 6,
+   "base_value": 62
+  },
+  {
+   "name": "Winged Carp",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 128
+  },
+  {
+   "name": "Flying Pufferfish",
+   "rarity": "Rare",
+   "base_kg": 2,
+   "base_value": 376
+  },
+  {
+   "name": "Harmonic Dove",
+   "rarity": "Mythical",
+   "base_kg": 1,
+   "base_value": 4500
+  },
+  {
+   "name": "Dave",
+   "rarity": "Special",
+   "base_kg": 81,
+   "base_value": 100
+  },
+  {
+   "name": "Wyvern",
+   "rarity": "Exotic",
+   "base_kg": 1000,
+   "base_value": 30500
+  },
+  {
+   "name": "Slag",
+   "rarity": "Trash",
+   "base_kg": 5.5,
+   "base_value": 20
+  },
+  {
+   "name": "Infernal Fragment",
+   "rarity": "Fragment",
+   "base_kg": 7,
+   "base_value": 6000
+  },
+  {
+   "name": "Obsidian Fragment",
+   "rarity": "Fragment",
+   "base_kg": 4,
+   "base_value": 7000
+  },
+  {
+   "name": "Sulfur Fragment",
+   "rarity": "Fragment",
+   "base_kg": 3,
+   "base_value": 4500
+  },
+  {
+   "name": "Ashen Gem",
+   "rarity": "Gemstone",
+   "base_kg": 1.5,
+   "base_value": 21200
+  },
+  {
+   "name": "Cinder Crystal",
+   "rarity": "Gemstone",
+   "base_kg": 1,
+   "base_value": 24500
+  },
+  {
+   "name": "Bloom Sprout",
+   "rarity": "Common",
+   "base_kg": 2.2,
+   "base_value": 110
+  },
+  {
+   "name": "Dewdrop Dab",
+   "rarity": "Common",
+   "base_kg": 1,
+   "base_value": 75
+  },
+  {
+   "name": "Garden Snail",
+   "rarity": "Common",
+   "base_kg": 0.8,
+   "base_value": 90
+  },
+  {
+   "name": "Flower Flounder",
+   "rarity": "Uncommon",
+   "base_kg": 2.8,
+   "base_value": 260
+  },
+  {
+   "name": "Thorn Ribbon Eel",
+   "rarity": "Uncommon",
+   "base_kg": 15,
+   "base_value": 480
+  },
+  {
+   "name": "Colossal Flower",
+   "rarity": "Unusual",
+   "base_kg": 120,
+   "base_value": 1100
+  },
+  {
+   "name": "Nectar Koi",
+   "rarity": "Unusual",
+   "base_kg": 3,
+   "base_value": 520
+  },
+  {
+   "name": "Bloomback Turtle",
+   "rarity": "Rare",
+   "base_kg": 38,
+   "base_value": 810
+  },
+  {
+   "name": "Toxic Jellymass",
+   "rarity": "Trash",
+   "base_kg": 5,
+   "base_value": 15
+  },
+  {
+   "name": "Bog Skulker",
+   "rarity": "Common",
+   "base_kg": 2.5,
+   "base_value": 140
+  },
+  {
+   "name": "Butterfly",
+   "rarity": "Rare",
+   "base_kg": 0.3,
+   "base_value": 650
+  },
+  {
+   "name": "Spore Lurker",
+   "rarity": "Common",
+   "base_kg": 1.8,
+   "base_value": 120
+  },
+  {
+   "name": "Blight Pufferfish",
+   "rarity": "Uncommon",
+   "base_kg": 1.2,
+   "base_value": 220
+  },
+  {
+   "name": "Lantern Parasite",
+   "rarity": "Uncommon",
+   "base_kg": 1,
+   "base_value": 190
+  },
+  {
+   "name": "Mire Krakenling",
+   "rarity": "Unusual",
+   "base_kg": 8,
+   "base_value": 620
+  },
+  {
+   "name": "Orchid Anglerfish",
+   "rarity": "Rare",
+   "base_kg": 6,
+   "base_value": 910
+  },
+  {
+   "name": "Planterech",
+   "rarity": "Unusual",
+   "base_kg": 3.5,
+   "base_value": 580
+  },
+  {
+   "name": "Garden Crab",
+   "rarity": "Legendary",
+   "base_kg": 2,
+   "base_value": 3200
+  },
+  {
+   "name": "Leafscale Lemon Shark",
+   "rarity": "Legendary",
+   "base_kg": 2000,
+   "base_value": 4000
+  },
+  {
+   "name": "Diamond Daisy",
+   "rarity": "Mythical",
+   "base_kg": 0.4,
+   "base_value": 6250
+  },
+  {
+   "name": "Petal Ray",
+   "rarity": "Mythical",
+   "base_kg": 170,
+   "base_value": 6100
+  },
+  {
+   "name": "Rotcoil Eel",
+   "rarity": "Rare",
+   "base_kg": 16,
+   "base_value": 950
+  },
+  {
+   "name": "Widow Bloom",
+   "rarity": "Rare",
+   "base_kg": 4.5,
+   "base_value": 850
+  },
+  {
+   "name": "Mycotide Serpent",
+   "rarity": "Legendary",
+   "base_kg": 150,
+   "base_value": 4000
+  },
+  {
+   "name": "Venom Maw",
+   "rarity": "Legendary",
+   "base_kg": 1000,
+   "base_value": 3800
+  },
+  {
+   "name": "Chlorophage",
+   "rarity": "Mythical",
+   "base_kg": 25,
+   "base_value": 4200
+  },
+  {
+   "name": "Toxified Crab",
+   "rarity": "Mythical",
+   "base_kg": 2.6,
+   "base_value": 6800
+  },
+  {
+   "name": "Rotbloom",
+   "rarity": "Exotic",
+   "base_kg": 70000,
+   "base_value": 50000
+  },
+  {
+   "name": "Blight Idol",
+   "rarity": "Secret",
+   "base_kg": 0.5,
+   "base_value": 28000
+  },
+  {
+   "name": "Witherbloom",
+   "rarity": "Secret",
+   "base_kg": 75000,
+   "base_value": 53000
+  },
+  {
+   "name": "Rotted Seed",
+   "rarity": "Seed",
+   "base_kg": 0.2,
+   "base_value": 10
+  },
+  {
+   "name": "Bee",
+   "rarity": "Legendary",
+   "base_kg": 0.2,
+   "base_value": 150
+  },
+  {
+   "name": "Queen Bee Serpent",
+   "rarity": "Exotic",
+   "base_kg": 1100,
+   "base_value": 14900
+  },
+  {
+   "name": "Ashy Pearl",
+   "rarity": "Common",
+   "base_kg": 0.4,
+   "base_value": 100
+  },
+  {
+   "name": "Sulfur Pearl",
+   "rarity": "Unusual",
+   "base_kg": 0.5,
+   "base_value": 800
+  },
+  {
+   "name": "Obsidian Pearl",
+   "rarity": "Mythical",
+   "base_kg": 5,
+   "base_value": 11000
+  },
+  {
+   "name": "Igneous Pearl",
+   "rarity": "Exotic",
+   "base_kg": 4,
+   "base_value": 9000
+  },
+  {
+   "name": "Honey Clump",
+   "rarity": "Trash",
+   "base_kg": 3.5,
+   "base_value": 18
+  },
+  {
+   "name": "Honey Drifter",
+   "rarity": "Common",
+   "base_kg": 1.6,
+   "base_value": 130
+  },
+  {
+   "name": "Combscale Bass",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 350
+  },
+  {
+   "name": "Stinger Skipper",
+   "rarity": "Unusual",
+   "base_kg": 2,
+   "base_value": 290
+  },
+  {
+   "name": "Comb Cluster",
+   "rarity": "Rare",
+   "base_kg": 7,
+   "base_value": 780
+  },
+  {
+   "name": "Flower Guardian",
+   "rarity": "Exotic",
+   "base_kg": 30000,
+   "base_value": 48000
+  },
+  {
+   "name": "Toxic Guardian",
+   "rarity": "Secret",
+   "base_kg": 35000,
+   "base_value": 55000
+  },
+  {
+   "name": "Oversized Leaf",
+   "rarity": "Trash",
+   "base_kg": 4,
+   "base_value": 25
+  },
+  {
+   "name": "Canary Seed",
+   "rarity": "Seed",
+   "base_kg": 0.3,
+   "base_value": 500
+  },
+  {
+   "name": "Cyan Seed",
+   "rarity": "Seed",
+   "base_kg": 0.3,
+   "base_value": 500
+  },
+  {
+   "name": "Living Seed",
+   "rarity": "Seed",
+   "base_kg": 0.5,
+   "base_value": 4500
+  },
+  {
+   "name": "Violet Seed",
+   "rarity": "Seed",
+   "base_kg": 0.3,
+   "base_value": 500
+  },
+  {
+   "name": "Baby Lovestorm Eel",
+   "rarity": "Special",
+   "base_kg": 1.9,
+   "base_value": 15000
+  },
+  {
+   "name": "Baby Lovestorm Turtle",
+   "rarity": "Special",
+   "base_kg": 2.5,
+   "base_value": 15000
+  },
+  {
+   "name": "Clover Carp",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 4600
+  },
+  {
+   "name": "Fortune Flounder",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 6500
+  },
+  {
+   "name": "Golden Rainbow Leviathan",
+   "rarity": "Limited",
+   "base_kg": 9500,
+   "base_value": 45000
+  },
+  {
+   "name": "Rainbow Leviathan",
+   "rarity": "Limited",
+   "base_kg": 5000,
+   "base_value": 35000
+  },
+  {
+   "name": "Rainbow Ribbonfish",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 4500
+  },
+  {
+   "name": "Shamrock Bloop Fish",
+   "rarity": "Limited",
+   "base_kg": 500100,
+   "base_value": 65000
+  },
+  {
+   "name": "Shamrock Kraken",
+   "rarity": "Limited",
+   "base_kg": 180100,
+   "base_value": 39000
+  },
+  {
+   "name": "Shamrock Leviathan",
+   "rarity": "Limited",
+   "base_kg": 380100,
+   "base_value": 57525
+  },
+  {
+   "name": "Shamrock Megalodon",
+   "rarity": "Limited",
+   "base_kg": 67100,
+   "base_value": 32000
+  },
+  {
+   "name": "Shamrock Salmon",
+   "rarity": "Limited",
+   "base_kg": 3,
+   "base_value": 4550
+  },
+  {
+   "name": "Shamrock Scylla",
+   "rarity": "Limited",
+   "base_kg": 500100,
+   "base_value": 45000
+  },
+  {
+   "name": "Dreadfin",
+   "rarity": "Apex",
+   "base_kg": 100000,
+   "base_value": 33000
+  },
+  {
+   "name": "Admin Relic",
+   "rarity": "Special",
+   "base_kg": 21,
+   "base_value": 3500
+  },
+  {
+   "name": "Imprinted Relic",
+   "rarity": "Relic",
+   "base_kg": 21,
+   "base_value": 3500
+  },
+  {
+   "name": "Canopy Dartfish",
+   "rarity": "Common",
+   "base_kg": 1.4,
+   "base_value": 120
+  },
+  {
+   "name": "Frostpetal Minnow",
+   "rarity": "Common",
+   "base_kg": 0.7,
+   "base_value": 85
+  },
+  {
+   "name": "Pollen Guppy",
+   "rarity": "Common",
+   "base_kg": 0.9,
+   "base_value": 95
+  },
+  {
+   "name": "Rotwood Perch",
+   "rarity": "Common",
+   "base_kg": 2,
+   "base_value": 105
+  },
+  {
+   "name": "Amberleaf Carp",
+   "rarity": "Uncommon",
+   "base_kg": 5.5,
+   "base_value": 390
+  },
+  {
+   "name": "Bloomfin Trout",
+   "rarity": "Uncommon",
+   "base_kg": 2.6,
+   "base_value": 310
+  },
+  {
+   "name": "Harvest Sunfish",
+   "rarity": "Uncommon",
+   "base_kg": 13.8,
+   "base_value": 680
+  },
+  {
+   "name": "Oakling",
+   "rarity": "Secret",
+   "base_kg": 1.2,
+   "base_value": 100
+  },
+  {
+   "name": "Umbraleaf Sturgeon",
+   "rarity": "Mythical",
+   "base_kg": 185,
+   "base_value": 4900
+  },
+  {
+   "name": "Hoarfrost Pike",
+   "rarity": "Uncommon",
+   "base_kg": 18,
+   "base_value": 520
+  },
+  {
+   "name": "Sapflow Eel",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 450
+  },
+  {
+   "name": "Sunleaf Sunfish",
+   "rarity": "Uncommon",
+   "base_kg": 5,
+   "base_value": 420
+  },
+  {
+   "name": "Icebloom Koi",
+   "rarity": "Unusual",
+   "base_kg": 3.5,
+   "base_value": 580
+  },
+  {
+   "name": "Petaldrift Koi",
+   "rarity": "Unusual",
+   "base_kg": 2.8,
+   "base_value": 490
+  },
+  {
+   "name": "Duskbriar Gar",
+   "rarity": "Rare",
+   "base_kg": 95,
+   "base_value": 980
+  },
+  {
+   "name": "Glacial Bark Gar",
+   "rarity": "Rare",
+   "base_kg": 11,
+   "base_value": 1250
+  },
+  {
+   "name": "Thicket Leviabass",
+   "rarity": "Rare",
+   "base_kg": 2.8,
+   "base_value": 1850
+  },
+  {
+   "name": "Verdant Spiritfish",
+   "rarity": "Rare",
+   "base_kg": 6.5,
+   "base_value": 920
+  },
+  {
+   "name": "Floraseer Sturgeon",
+   "rarity": "Mythical",
+   "base_kg": 175,
+   "base_value": 5200
+  },
+  {
+   "name": "Glaciaseer Sturgeon",
+   "rarity": "Mythical",
+   "base_kg": 190,
+   "base_value": 4800
+  },
+  {
+   "name": "Solarseer Sturgeon",
+   "rarity": "Mythical",
+   "base_kg": 210,
+   "base_value": 5100
+  },
+  {
+   "name": "Baby Chick",
+   "rarity": "Limited",
+   "base_kg": 0.2,
+   "base_value": 150
+  },
+  {
+   "name": "Basketback Tortoise",
+   "rarity": "Limited",
+   "base_kg": 13500,
+   "base_value": 47000
+  },
+  {
+   "name": "Easter Bunny",
+   "rarity": "Limited",
+   "base_kg": 2.6,
+   "base_value": 1500
+  },
+  {
+   "name": "Battlescarred Serpent",
+   "rarity": "Limited",
+   "base_kg": 7,
+   "base_value": 155
+  },
+  {
+   "name": "Sunscale Tortoise",
+   "rarity": "Limited",
+   "base_kg": 15,
+   "base_value": 230
+  },
+  {
+   "name": "Tidecaller Squid",
+   "rarity": "Limited",
+   "base_kg": 25,
+   "base_value": 290
+  },
+  {
+   "name": "Thundering Seahorse",
+   "rarity": "Limited",
+   "base_kg": 35,
+   "base_value": 360
+  },
+  {
+   "name": "Dusky Blobfish",
+   "rarity": "Limited",
+   "base_kg": 50,
+   "base_value": 420
+  },
+  {
+   "name": "Seraphic Whale",
+   "rarity": "Limited",
+   "base_kg": 800,
+   "base_value": 1850
+  },
+  {
+   "name": "Stormbound Leviathan",
+   "rarity": "Limited",
+   "base_kg": 67100,
+   "base_value": 32000
+  },
+  {
+   "name": "Rusty Hook",
+   "rarity": "Trash",
+   "base_kg": 0.5,
+   "base_value": 5
+  },
+  {
+   "name": "Rustscale Minnow",
+   "rarity": "Common",
+   "base_kg": 0.6,
+   "base_value": 70
+  },
+  {
+   "name": "Splinterfin Carp",
+   "rarity": "Common",
+   "base_kg": 3,
+   "base_value": 80
+  },
+  {
+   "name": "Bladeback Perch",
+   "rarity": "Uncommon",
+   "base_kg": 6,
+   "base_value": 150
+  },
+  {
+   "name": "Ironjaw Guppy",
+   "rarity": "Uncommon",
+   "base_kg": 1,
+   "base_value": 140
+  },
+  {
+   "name": "Speartail Pike",
+   "rarity": "Unusual",
+   "base_kg": 20,
+   "base_value": 260
+  },
+  {
+   "name": "Warstripe Bass",
+   "rarity": "Unusual",
+   "base_kg": 25,
+   "base_value": 275
+  },
+  {
+   "name": "Shieldbearer Koi",
+   "rarity": "Rare",
+   "base_kg": 15,
+   "base_value": 500
+  },
+  {
+   "name": "Bloodfang Barracuda",
+   "rarity": "Legendary",
+   "base_kg": 90,
+   "base_value": 2000
+  },
+  {
+   "name": "Gladiator Eel",
+   "rarity": "Legendary",
+   "base_kg": 60,
+   "base_value": 1800
+  },
+  {
+   "name": "Warlord Sturgeon",
+   "rarity": "Mythical",
+   "base_kg": 500,
+   "base_value": 7500
+  },
+  {
+   "name": "Legionnaire Lamprey",
+   "rarity": "Exotic",
+   "base_kg": 55000,
+   "base_value": 30000
+  },
+  {
+   "name": "Typhoon Devourer",
+   "rarity": "Limited",
+   "base_kg": 67100,
+   "base_value": 32000
+  },
+  {
+   "name": "Tempest Colossus",
+   "rarity": "Limited",
+   "base_kg": 67100,
+   "base_value": 32000
+  },
+  {
+   "name": "Broken Arrow",
+   "rarity": "Trash",
+   "base_kg": 0.4,
+   "base_value": 5
+  },
+  {
+   "name": "Gleamfin Minnow",
+   "rarity": "Common",
+   "base_kg": 0.6,
+   "base_value": 70
+  },
+  {
+   "name": "Sunscale Tetra",
+   "rarity": "Common",
+   "base_kg": 0.9,
+   "base_value": 80
+  },
+  {
+   "name": "Beamtail Koi",
+   "rarity": "Uncommon",
+   "base_kg": 12,
+   "base_value": 155
+  },
+  {
+   "name": "Spectral Whale",
+   "rarity": "Mythical",
+   "base_kg": 700,
+   "base_value": 4700
+  },
+  {
+   "name": "Skull",
+   "rarity": "Trash",
+   "base_kg": 0.4,
+   "base_value": 5
+  },
+  {
+   "name": "Radiant Guppy",
+   "rarity": "Uncommon",
+   "base_kg": 0.7,
+   "base_value": 145
+  },
+  {
+   "name": "Duskscale Carp",
+   "rarity": "Common",
+   "base_kg": 2.8,
+   "base_value": 80
+  },
+  {
+   "name": "Lumen Bass",
+   "rarity": "Unusual",
+   "base_kg": 18,
+   "base_value": 265
+  },
+  {
+   "name": "Fading Guppy",
+   "rarity": "Uncommon",
+   "base_kg": 0.7,
+   "base_value": 145
+  },
+  {
+   "name": "Grave Serpent",
+   "rarity": "Legendary",
+   "base_kg": 90,
+   "base_value": 2000
+  },
+  {
+   "name": "Hollow Pike",
+   "rarity": "Unusual",
+   "base_kg": 22,
+   "base_value": 265
+  },
+  {
+   "name": "Murkback Bass",
+   "rarity": "Uncommon",
+   "base_kg": 19,
+   "base_value": 150
+  },
+  {
+   "name": "Revenant Eel",
+   "rarity": "Rare",
+   "base_kg": 60,
+   "base_value": 520
+  },
+  {
+   "name": "Shadow Ray",
+   "rarity": "Rare",
+   "base_kg": 90,
+   "base_value": 540
+  },
+  {
+   "name": "Prismfin Trout",
+   "rarity": "Unusual",
+   "base_kg": 17,
+   "base_value": 280
+  },
+  {
+   "name": "Veilfin Koi",
+   "rarity": "Unusual",
+   "base_kg": 15,
+   "base_value": 280
+  },
+  {
+   "name": "Auric Angelfish",
+   "rarity": "Rare",
+   "base_kg": 7,
+   "base_value": 520
+  },
+  {
+   "name": "Wispfin Minnow",
+   "rarity": "Common",
+   "base_kg": 0.6,
+   "base_value": 70
+  },
+  {
+   "name": "Styx Angler",
+   "rarity": "Exotic",
+   "base_kg": 24000,
+   "base_value": 52000
+  },
+  {
+   "name": "Dawnflare Eel",
+   "rarity": "Legendary",
+   "base_kg": 50,
+   "base_value": 2850
+  },
+  {
+   "name": "Solstice Ray",
+   "rarity": "Legendary",
+   "base_kg": 120,
+   "base_value": 3050
+  },
+  {
+   "name": "Empyrean Sunwhale",
+   "rarity": "Mythical",
+   "base_kg": 700,
+   "base_value": 11500
+  },
+  {
+   "name": "Helios Sunray",
+   "rarity": "Exotic",
+   "base_kg": 700,
+   "base_value": 32000
+  },
+  {
+   "name": "Chipped Crown",
+   "rarity": "Trash",
+   "base_kg": 0.4,
+   "base_value": 5
+  },
+  {
+   "name": "Ripplefin Carp",
+   "rarity": "Common",
+   "base_kg": 2.8,
+   "base_value": 80
+  },
+  {
+   "name": "Tidepool Minnow",
+   "rarity": "Common",
+   "base_kg": 0.6,
+   "base_value": 70
+  },
+  {
+   "name": "Currenttail Bass",
+   "rarity": "Uncommon",
+   "base_kg": 18,
+   "base_value": 145
+  },
+  {
+   "name": "Surftail Guppy",
+   "rarity": "Uncommon",
+   "base_kg": 0.9,
+   "base_value": 150
+  },
+  {
+   "name": "Foamcrest Koi",
+   "rarity": "Unusual",
+   "base_kg": 14,
+   "base_value": 280
+  },
+  {
+   "name": "Surge Pickerel",
+   "rarity": "Unusual",
+   "base_kg": 22,
+   "base_value": 265
+  },
+  {
+   "name": "Tridentfish",
+   "rarity": "Rare",
+   "base_kg": 32,
+   "base_value": 520
+  },
+  {
+   "name": "King's Crest Eel",
+   "rarity": "Legendary",
+   "base_kg": 90,
+   "base_value": 3050
+  },
+  {
+   "name": "Whirlpool Snapper",
+   "rarity": "Legendary",
+   "base_kg": 65,
+   "base_value": 3850
+  },
+  {
+   "name": "Tsunami Whale",
+   "rarity": "Mythical",
+   "base_kg": 700,
+   "base_value": 11700
+  },
+  {
+   "name": "Tidecrasher Archon",
+   "rarity": "Exotic",
+   "base_kg": 82000,
+   "base_value": 49000
+  },
+  {
+   "name": "Broken Gear",
+   "rarity": "Trash",
+   "base_kg": 0.4,
+   "base_value": 5
+  },
+  {
+   "name": "Sparkfin Minnow",
+   "rarity": "Common",
+   "base_kg": 0.6,
+   "base_value": 70
+  },
+  {
+   "name": "Static Guppy",
+   "rarity": "Common",
+   "base_kg": 0.7,
+   "base_value": 80
+  },
+  {
+   "name": "Chargeback Bass",
+   "rarity": "Uncommon",
+   "base_kg": 19,
+   "base_value": 150
+  },
+  {
+   "name": "Voltstripe Carp",
+   "rarity": "Uncommon",
+   "base_kg": 3,
+   "base_value": 145
+  },
+  {
+   "name": "Arcflash Koi",
+   "rarity": "Unusual",
+   "base_kg": 15,
+   "base_value": 280
+  },
+  {
+   "name": "Ion Pike",
+   "rarity": "Unusual",
+   "base_kg": 22,
+   "base_value": 265
+  },
+  {
+   "name": "Stormscale Eel",
+   "rarity": "Rare",
+   "base_kg": 60,
+   "base_value": 520
+  },
+  {
+   "name": "Thunderclap Crab",
+   "rarity": "Rare",
+   "base_kg": 26,
+   "base_value": 540
+  },
+  {
+   "name": "Fulmina Serpent",
+   "rarity": "Legendary",
+   "base_kg": 90,
+   "base_value": 4000
+  },
+  {
+   "name": "Skybreaker Leviathan",
+   "rarity": "Mythical",
+   "base_kg": 700,
+   "base_value": 8700
+  },
+  {
+   "name": "Kerauno Wyrm",
+   "rarity": "Exotic",
+   "base_kg": 80000,
+   "base_value": 29000
+  },
+  {
+   "name": "Fractured Minnow",
+   "rarity": "Common",
+   "base_kg": 0.6,
+   "base_value": 70
+  },
+  {
+   "name": "Splitfin Koi",
+   "rarity": "Uncommon",
+   "base_kg": 12,
+   "base_value": 150
+  },
+  {
+   "name": "Divine Aberrant",
+   "rarity": "Unusual",
+   "base_kg": 35,
+   "base_value": 270
+  },
+  {
+   "name": "Aegisbreaker Ray",
+   "rarity": "Rare",
+   "base_kg": 90,
+   "base_value": 550
+  },
+  {
+   "name": "Titanspawn Serpent",
+   "rarity": "Legendary",
+   "base_kg": 220,
+   "base_value": 2100
+  },
+  {
+   "name": "Primordial Devourer",
+   "rarity": "Mythical",
+   "base_kg": 800,
+   "base_value": 5000
+  },
+  {
+   "name": "Olympian Devil",
+   "rarity": "Secret",
+   "base_kg": 1600000,
+   "base_value": 80000
+  },
+  {
+   "name": "Pale Crevice Tang",
+   "rarity": "Uncommon",
+   "base_kg": 1.8,
+   "base_value": 128
+  },
+  {
+   "name": "Sovereign Oarfish",
+   "rarity": "Mythical",
+   "base_kg": 95,
+   "base_value": 5250
+  },
+  {
+   "name": "Sovereign Relic",
+   "rarity": "Relic",
+   "base_kg": 75,
+   "base_value": 30000
+  },
+  {
+   "name": "Glassblue Herring",
+   "rarity": "Unusual",
+   "base_kg": 1.6,
+   "base_value": 226
+  },
+  {
+   "name": "Crackfin Minnow",
+   "rarity": "Common",
+   "base_kg": 0.4,
+   "base_value": 68
+  },
+  {
+   "name": "Lapisjaw Jack",
+   "rarity": "Unusual",
+   "base_kg": 36,
+   "base_value": 284
+  },
+  {
+   "name": "Altarfin Grouper",
+   "rarity": "Rare",
+   "base_kg": 70,
+   "base_value": 472
+  },
+  {
+   "name": "Crevice Sturgeon",
+   "rarity": "Rare",
+   "base_kg": 52,
+   "base_value": 438
+  },
+  {
+   "name": "Dustscale Dace",
+   "rarity": "Common",
+   "base_kg": 0.7,
+   "base_value": 74
+  },
+  {
+   "name": "Invincible Relic",
+   "rarity": "Relic",
+   "base_kg": 21,
+   "base_value": 5000
+  },
+  {
+   "name": "Adumbral Shark",
+   "rarity": "Legendary",
+   "base_kg": 180,
+   "base_value": 2140
+  },
+  {
+   "name": "Humpback Whale",
+   "rarity": "Exotic",
+   "base_kg": 45000,
+   "base_value": 62000
+  },
+  {
+   "name": "Megamouth Shark",
+   "rarity": "Mythical",
+   "base_kg": 1200,
+   "base_value": 12000
+  },
+  {
+   "name": "Sand Worm",
+   "rarity": "Special",
+   "base_kg": 2000000,
+   "base_value": 50000
+  },
+  {
+   "name": "Sandiest Dollar",
+   "rarity": "Special",
+   "base_kg": 20,
+   "base_value": 15000
+  },
+  {
+   "name": "Shady Crate",
+   "rarity": "Special",
+   "base_kg": 5,
+   "base_value": 500
+  },
+  {
+   "name": "Livyatan",
+   "rarity": "Exotic",
+   "base_kg": 56000,
+   "base_value": 61000
+  },
+  {
+   "name": "Redlip Batfish",
+   "rarity": "Limited",
+   "base_kg": 6,
+   "base_value": 7401
+  },
+  {
+   "name": "Compact Disc",
+   "rarity": "Limited",
+   "base_kg": 1.4,
+   "base_value": 280
+  },
+  {
+   "name": "Baby Oakling",
+   "rarity": "Exotic",
+   "base_kg": 0.2,
+   "base_value": 50
+  },
+  {
+   "name": "BBQ Bass",
+   "rarity": "Limited",
+   "base_kg": 8.5,
+   "base_value": 580
+  },
+  {
+   "name": "Beach Bucket",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 90
+  },
+  {
+   "name": "Beach Radio",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 510
+  },
+  {
+   "name": "Beach Towel",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 100
+  },
+  {
+   "name": "Beached Relic",
+   "rarity": "Limited",
+   "base_kg": 20,
+   "base_value": 15000
+  },
+  {
+   "name": "Chillin' Crab",
+   "rarity": "Limited",
+   "base_kg": 3.5,
+   "base_value": 450
+  },
+  {
+   "name": "Coastal Crate",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 500
+  },
+  {
+   "name": "Cooler Catfish",
+   "rarity": "Limited",
+   "base_kg": 7.5,
+   "base_value": 490
+  },
+  {
+   "name": "Crabby Coconut",
+   "rarity": "Limited",
+   "base_kg": 4,
+   "base_value": 480
+  },
+  {
+   "name": "Designer Shades",
+   "rarity": "Limited",
+   "base_kg": 0.3,
+   "base_value": 300
+  },
+  {
+   "name": "Disposable Camera",
+   "rarity": "Limited",
+   "base_kg": 0.4,
+   "base_value": 200
+  },
+  {
+   "name": "Flameslasher",
+   "rarity": "Limited",
+   "base_kg": 31000,
+   "base_value": 70000
+  },
+  {
+   "name": "Flipflopper",
+   "rarity": "Limited",
+   "base_kg": 0.8,
+   "base_value": 140
+  },
+  {
+   "name": "Floatie Fugu",
+   "rarity": "Limited",
+   "base_kg": 2.8,
+   "base_value": 370
+  },
+  {
+   "name": "Ice Cream Carp",
+   "rarity": "Limited",
+   "base_kg": 4.5,
+   "base_value": 380
+  },
+  {
+   "name": "Lemonade",
+   "rarity": "Limited",
+   "base_kg": 1.2,
+   "base_value": 160
+  },
+  {
+   "name": "Lifeguard Lobster",
+   "rarity": "Limited",
+   "base_kg": 5.5,
+   "base_value": 520
+  },
+  {
+   "name": "Paradise Relic",
+   "rarity": "Limited",
+   "base_kg": 20,
+   "base_value": 15000
+  },
+  {
+   "name": "Picnic Pufferfish",
+   "rarity": "Limited",
+   "base_kg": 3.2,
+   "base_value": 430
+  },
+  {
+   "name": "Plastic Shovel",
+   "rarity": "Limited",
+   "base_kg": 0.5,
+   "base_value": 60
+  },
+  {
+   "name": "Pool Noodle Eel",
+   "rarity": "Limited",
+   "base_kg": 7,
+   "base_value": 330
+  },
+  {
+   "name": "Popsicle Pike",
+   "rarity": "Limited",
+   "base_kg": 1.3,
+   "base_value": 220
+  },
+  {
+   "name": "Portable Fan",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 150
+  },
+  {
+   "name": "Sand Fort",
+   "rarity": "Limited",
+   "base_kg": 15,
+   "base_value": 180
+  },
+  {
+   "name": "Sand-Sculpted Shark",
+   "rarity": "Limited",
+   "base_kg": 1200,
+   "base_value": 650
+  },
+  {
+   "name": "Slushy",
+   "rarity": "Limited",
+   "base_kg": 1.8,
+   "base_value": 180
+  },
+  {
+   "name": "Sunscreen Spray",
+   "rarity": "Limited",
+   "base_kg": 0.8,
+   "base_value": 120
+  },
+  {
+   "name": "Sunslasher",
+   "rarity": "Limited",
+   "base_kg": 21000,
+   "base_value": 25000
+  },
+  {
+   "name": "Tanning Oil",
+   "rarity": "Limited",
+   "base_kg": 1.2,
+   "base_value": 110
+  },
+  {
+   "name": "Tanning Trout",
+   "rarity": "Limited",
+   "base_kg": 4.8,
+   "base_value": 220
+  },
+  {
+   "name": "Tiki Trout",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 250
+  },
+  {
+   "name": "Tropical Relic",
+   "rarity": "Limited",
+   "base_kg": 20,
+   "base_value": 15000
+  },
+  {
+   "name": "Umbrella Urchin",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 280
+  },
+  {
+   "name": "Water Balloon",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 350
+  },
+  {
+   "name": "Broken Floppy",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 15000
+  },
+  {
+   "name": "Disguised Floppy",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 15000
+  },
+  {
+   "name": "Holy Floppy",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 15000
+  },
+  {
+   "name": "Overjoyed Floppy",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 15000
+  },
+  {
+   "name": "Sad Floppy",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 15000
+  },
+  {
+   "name": "Silly Floppy",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 15000
+  },
+  {
+   "name": "Sleepy Floppy",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 15000
+  },
+  {
+   "name": "Squished Floppy",
+   "rarity": "Special",
+   "base_kg": 10,
+   "base_value": 15000
+  },
+  {
+   "name": "Summer Bloop Fish",
+   "rarity": "Special",
+   "base_kg": 500000,
+   "base_value": 63250
+  },
+  {
+   "name": "Summer Leviathan",
+   "rarity": "Special",
+   "base_kg": 380000,
+   "base_value": 53250
+  },
+  {
+   "name": "Summer Megalodon",
+   "rarity": "Special",
+   "base_kg": 67000,
+   "base_value": 33250
+  },
+  {
+   "name": "Summer Reef Titan",
+   "rarity": "Special",
+   "base_kg": 100000,
+   "base_value": 38250
+  },
+  {
+   "name": "Summer Scylla",
+   "rarity": "Special",
+   "base_kg": 500000,
+   "base_value": 63250
+  },
+  {
+   "name": "Sun",
+   "rarity": "Special",
+   "base_kg": 7000000,
+   "base_value": 10345
+  },
+  {
+   "name": "Glass Sand Castle",
+   "rarity": "Special",
+   "base_kg": 7,
+   "base_value": 4345
+  },
+  {
+   "name": "Scorching Umbrella",
+   "rarity": "Special",
+   "base_kg": 7,
+   "base_value": 5345
+  },
+  {
+   "name": "King Crabstle",
+   "rarity": "Limited",
+   "base_kg": 55000,
+   "base_value": 21000
+  },
+  {
+   "name": "Microphone",
+   "rarity": "Special",
+   "base_kg": 50,
+   "base_value": 5000
+  },
+  {
+   "name": "Disco Ball",
+   "rarity": "Special",
+   "base_kg": 50,
+   "base_value": 5000
+  },
+  {
+   "name": "Incredibly Large Disco Ball",
+   "rarity": "Special",
+   "base_kg": 5000,
+   "base_value": 15000
+  },
+  {
+   "name": "Dance Floor",
+   "rarity": "Special",
+   "base_kg": 50,
+   "base_value": 5000
+  },
+  {
+   "name": "Claypan Guppy",
+   "rarity": "Legendary",
+   "base_kg": 8,
+   "base_value": 3700
+  },
+  {
+   "name": "Party Cooler",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 2000
+  },
+  {
+   "name": "Dryskin Minnow",
+   "rarity": "Common",
+   "base_kg": 1.5,
+   "base_value": 45
+  },
+  {
+   "name": "Sandbar Loach",
+   "rarity": "Common",
+   "base_kg": 2.5,
+   "base_value": 48
+  },
+  {
+   "name": "Cactus-Feeder Barb",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 110
+  },
+  {
+   "name": "Mirage Fin",
+   "rarity": "Uncommon",
+   "base_kg": 5.5,
+   "base_value": 118
+  },
+  {
+   "name": "Dustveil Ray",
+   "rarity": "Rare",
+   "base_kg": 60,
+   "base_value": 345
+  },
+  {
+   "name": "Marrow Pike",
+   "rarity": "Unusual",
+   "base_kg": 16,
+   "base_value": 245
+  },
+  {
+   "name": "Duneseat Crustacean",
+   "rarity": "Rare",
+   "base_kg": 25,
+   "base_value": 340
+  },
+  {
+   "name": "Calcified Trilobite",
+   "rarity": "Common",
+   "base_kg": 2,
+   "base_value": 50
+  },
+  {
+   "name": "Petrified Ammonite",
+   "rarity": "Common",
+   "base_kg": 3.5,
+   "base_value": 55
+  },
+  {
+   "name": "Bone-Plate Dace",
+   "rarity": "Uncommon",
+   "base_kg": 4.5,
+   "base_value": 115
+  },
+  {
+   "name": "Shard-Tooth Salmon",
+   "rarity": "Unusual",
+   "base_kg": 12,
+   "base_value": 230
+  },
+  {
+   "name": "Torrential Catfish",
+   "rarity": "Rare",
+   "base_kg": 35,
+   "base_value": 335
+  },
+  {
+   "name": "Dune-Stalker Eel",
+   "rarity": "Legendary",
+   "base_kg": 95,
+   "base_value": 3850
+  },
+  {
+   "name": "Prickly Gurnard",
+   "rarity": "Legendary",
+   "base_kg": 110,
+   "base_value": 3650
+  },
+  {
+   "name": "Reservoir Squalus",
+   "rarity": "Mythical",
+   "base_kg": 12,
+   "base_value": 8800
+  },
+  {
+   "name": "Sun-Blistered Perch",
+   "rarity": "Mythical",
+   "base_kg": 50,
+   "base_value": 8400
+  },
+  {
+   "name": "Soaked Sparkler",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 1500
+  },
+  {
+   "name": "Strata-Bound Bass",
+   "rarity": "Rare",
+   "base_kg": 45,
+   "base_value": 365
+  },
+  {
+   "name": "Silt-Crusted Carp",
+   "rarity": "Uncommon",
+   "base_kg": 6,
+   "base_value": 120
+  },
+  {
+   "name": "Dune Relic",
+   "rarity": "Relic",
+   "base_kg": 21,
+   "base_value": 5000
+  },
+  {
+   "name": "Firecracker Crab",
+   "rarity": "Limited",
+   "base_kg": 15,
+   "base_value": 3000
+  },
+  {
+   "name": "Liberty Lobster",
+   "rarity": "Limited",
+   "base_kg": 20,
+   "base_value": 3500
+  },
+  {
+   "name": "Patriot Great White Shark",
+   "rarity": "Limited",
+   "base_kg": 800,
+   "base_value": 6000
+  },
+  {
+   "name": "Patriot Hammerhead Shark",
+   "rarity": "Limited",
+   "base_kg": 350,
+   "base_value": 6000
+  },
+  {
+   "name": "Patriot Whale Shark",
+   "rarity": "Limited",
+   "base_kg": 1500,
+   "base_value": 6000
+  },
+  {
+   "name": "Patriotic Flag",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 2500
+  },
+  {
+   "name": "Sparkfin Salmon",
+   "rarity": "Limited",
+   "base_kg": 7,
+   "base_value": 2200
+  },
+  {
+   "name": "Starry Snapper",
+   "rarity": "Limited",
+   "base_kg": 6,
+   "base_value": 2000
+  },
+  {
+   "name": "Photic Terrosunder",
+   "rarity": "Secret",
+   "base_kg": 78000,
+   "base_value": 65000
+  },
+  {
+   "name": "Terrosunder Skull",
+   "rarity": "Mythical",
+   "base_kg": 1500,
+   "base_value": 9200
+  },
+  {
+   "name": "Terrosunder",
+   "rarity": "Exotic",
+   "base_kg": 55000,
+   "base_value": 45000
+  },
+  {
+   "name": "Sunder-Whelp Jaw",
+   "rarity": "Mythical",
+   "base_kg": 800,
+   "base_value": 7800
+  },
+  {
+   "name": "Ancient Coelacanth",
+   "rarity": "Legendary",
+   "base_kg": 120,
+   "base_value": 3600
+  },
+  {
+   "name": "Fin Whale",
+   "rarity": "Exotic",
+   "base_kg": 200000,
+   "base_value": 25000
+  },
+  {
+   "name": "Buoy Bass",
+   "rarity": "Limited",
+   "base_kg": 7,
+   "base_value": 390
+  },
+  {
+   "name": "Crab Floatie",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 1900
+  },
+  {
+   "name": "Dumbo Octopus Floatie",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 1900
+  },
+  {
+   "name": "Goggled Goby",
+   "rarity": "Limited",
+   "base_kg": 2.3,
+   "base_value": 390
+  },
+  {
+   "name": "Lifeguppy",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 390
+  },
+  {
+   "name": "Noodle Newt",
+   "rarity": "Limited",
+   "base_kg": 1.5,
+   "base_value": 390
+  },
+  {
+   "name": "Pufferfish Floatie",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 1900
+  },
+  {
+   "name": "Snorkel Snook",
+   "rarity": "Limited",
+   "base_kg": 4.5,
+   "base_value": 390
+  },
+  {
+   "name": "Grandpa Horseshoe Crab",
+   "rarity": "Secret",
+   "base_kg": 9.5,
+   "base_value": 30
+  },
+  {
+   "name": "Little Gurt",
+   "rarity": "Special",
+   "base_kg": 0.4,
+   "base_value": 10000
+  },
+  {
+   "name": "Broken Flashlight",
+   "rarity": "Trash",
+   "base_kg": 0.5,
+   "base_value": 5
+  },
+  {
+   "name": "Mantis Shrimp",
+   "rarity": "Common",
+   "base_kg": 0.5,
+   "base_value": 45
+  },
+  {
+   "name": "Lepidion",
+   "rarity": "Unusual",
+   "base_kg": 4,
+   "base_value": 320
+  },
+  {
+   "name": "Bent Harpoon",
+   "rarity": "Trash",
+   "base_kg": 3,
+   "base_value": 10
+  },
+  {
+   "name": "Andaman Shortnose Chimaera",
+   "rarity": "Common",
+   "base_kg": 3,
+   "base_value": 80
+  },
+  {
+   "name": "Dark Snailfish",
+   "rarity": "Common",
+   "base_kg": 0.4,
+   "base_value": 65
+  },
+  {
+   "name": "Sleek Snailfish",
+   "rarity": "Common",
+   "base_kg": 0.3,
+   "base_value": 70
+  },
+  {
+   "name": "West Australian Lanternshark",
+   "rarity": "Common",
+   "base_kg": 1.5,
+   "base_value": 60
+  },
+  {
+   "name": "Black-mouth Beardfish",
+   "rarity": "Uncommon",
+   "base_kg": 0.9,
+   "base_value": 195
+  },
+  {
+   "name": "Common Fangtooth",
+   "rarity": "Uncommon",
+   "base_kg": 0.3,
+   "base_value": 150
+  },
+  {
+   "name": "Devil Scorpionfish",
+   "rarity": "Uncommon",
+   "base_kg": 2.5,
+   "base_value": 130
+  },
+  {
+   "name": "Pacific Footballfish",
+   "rarity": "Uncommon",
+   "base_kg": 4,
+   "base_value": 170
+  },
+  {
+   "name": "Paresca Whipnose Anglerfish",
+   "rarity": "Uncommon",
+   "base_kg": 0.8,
+   "base_value": 185
+  },
+  {
+   "name": "Atlantic Dragonfish",
+   "rarity": "Unusual",
+   "base_kg": 0.3,
+   "base_value": 280
+  },
+  {
+   "name": "Stout Blacksmelt",
+   "rarity": "Unusual",
+   "base_kg": 0.2,
+   "base_value": 260
+  },
+  {
+   "name": "Bigspine Spookfish",
+   "rarity": "Rare",
+   "base_kg": 2,
+   "base_value": 700
+  },
+  {
+   "name": "Jaco Eelpout",
+   "rarity": "Rare",
+   "base_kg": 0.6,
+   "base_value": 620
+  },
+  {
+   "name": "Pacific Longnose Chimaera",
+   "rarity": "Rare",
+   "base_kg": 8,
+   "base_value": 550
+  },
+  {
+   "name": "Arbiter Snailfish",
+   "rarity": "Legendary",
+   "base_kg": 0.8,
+   "base_value": 2300
+  },
+  {
+   "name": "Evil Gurt",
+   "rarity": "Special",
+   "base_kg": 40,
+   "base_value": 20000
+  },
+  {
+   "name": "Nkosi Pygmy Pipehorse",
+   "rarity": "Unusual",
+   "base_kg": 0.2,
+   "base_value": 240
+  },
+  {
+   "name": "Pistol Shrimp",
+   "rarity": "Common",
+   "base_kg": 0.2,
+   "base_value": 50
+  },
+  {
+   "name": "Sacabambaspis",
+   "rarity": "Common",
+   "base_kg": 0.5,
+   "base_value": 55
+  },
+  {
+   "name": "Abadhah Chromis",
+   "rarity": "Uncommon",
+   "base_kg": 0.2,
+   "base_value": 125
+  },
+  {
+   "name": "Abyssal Skate",
+   "rarity": "Mythical",
+   "base_kg": 15,
+   "base_value": 3900
+  },
+  {
+   "name": "Argosgeorgiae Snailfish",
+   "rarity": "Rare",
+   "base_kg": 0.5,
+   "base_value": 720
+  },
+  {
+   "name": "Bluntnose Sixgill Shark",
+   "rarity": "Common",
+   "base_kg": 500,
+   "base_value": 85
+  },
+  {
+   "name": "Crushed Diving Helmet",
+   "rarity": "Trash",
+   "base_kg": 10,
+   "base_value": 15
+  },
+  {
+   "name": "Deep-sea Anglerfish",
+   "rarity": "Common",
+   "base_kg": 3,
+   "base_value": 80
+  },
+  {
+   "name": "Delangle's Eelpout",
+   "rarity": "Rare",
+   "base_kg": 0.6,
+   "base_value": 580
+  },
+  {
+   "name": "Faceless Cusk",
+   "rarity": "Mythical",
+   "base_kg": 3,
+   "base_value": 4500
+  },
+  {
+   "name": "Greenland Shark",
+   "rarity": "Common",
+   "base_kg": 1000,
+   "base_value": 95
+  },
+  {
+   "name": "Humpback Anglerfish",
+   "rarity": "Common",
+   "base_kg": 1.5,
+   "base_value": 75
+  },
+  {
+   "name": "Long-Barbel Snailfish",
+   "rarity": "Unusual",
+   "base_kg": 0.4,
+   "base_value": 290
+  },
+  {
+   "name": "Longnose Spiny Eel",
+   "rarity": "Unusual",
+   "base_kg": 0.8,
+   "base_value": 275
+  },
+  {
+   "name": "Monstrous Cusk",
+   "rarity": "Exotic",
+   "base_kg": 13000,
+   "base_value": 45000
+  },
+  {
+   "name": "One-jaw Eel",
+   "rarity": "Common",
+   "base_kg": 2,
+   "base_value": 85
+  },
+  {
+   "name": "Pacific Flatnose",
+   "rarity": "Uncommon",
+   "base_kg": 3,
+   "base_value": 160
+  },
+  {
+   "name": "Pacific Sleeper Shark",
+   "rarity": "Uncommon",
+   "base_kg": 700,
+   "base_value": 190
+  },
+  {
+   "name": "Pelagic Stingray",
+   "rarity": "Uncommon",
+   "base_kg": 25,
+   "base_value": 210
+  },
+  {
+   "name": "Renate's Eelpout",
+   "rarity": "Rare",
+   "base_kg": 0.6,
+   "base_value": 640
+  },
+  {
+   "name": "Shortspine Thornyhead",
+   "rarity": "Uncommon",
+   "base_kg": 2,
+   "base_value": 145
+  },
+  {
+   "name": "Slender Snipe Eel",
+   "rarity": "Legendary",
+   "base_kg": 0.3,
+   "base_value": 2200
+  },
+  {
+   "name": "Spiny Snailfish",
+   "rarity": "Unusual",
+   "base_kg": 0.3,
+   "base_value": 310
+  },
+  {
+   "name": "Yeti Crab",
+   "rarity": "Legendary",
+   "base_kg": 0.5,
+   "base_value": 2500
+  },
+  {
+   "name": "Banded Snailfish",
+   "rarity": "Mythical",
+   "base_kg": 0.5,
+   "base_value": 3800
+  },
+  {
+   "name": "Icelus Hypselopterus",
+   "rarity": "Legendary",
+   "base_kg": 0.4,
+   "base_value": 2600
+  },
+  {
+   "name": "Luminous Hake",
+   "rarity": "Mythical",
+   "base_kg": 3.5,
+   "base_value": 4400
+  },
+  {
+   "name": "Banded Dragonfish",
+   "rarity": "Unusual",
+   "base_kg": 0.3,
+   "base_value": 270
+  },
+  {
+   "name": "Deep-sea Lizardfish",
+   "rarity": "Legendary",
+   "base_kg": 4.5,
+   "base_value": 2100
+  },
+  {
+   "name": "Formosa Seabass",
+   "rarity": "Unusual",
+   "base_kg": 3,
+   "base_value": 300
+  },
+  {
+   "name": "Greater Silver Hatchetfish",
+   "rarity": "Rare",
+   "base_kg": 0.2,
+   "base_value": 580
+  },
+  {
+   "name": "Japanese Linebelly Swallower",
+   "rarity": "Mythical",
+   "base_kg": 0.8,
+   "base_value": 4100
+  },
+  {
+   "name": "Longnose Lancetfish",
+   "rarity": "Rare",
+   "base_kg": 9,
+   "base_value": 450
+  },
+  {
+   "name": "Mero Goby",
+   "rarity": "Uncommon",
+   "base_kg": 0.4,
+   "base_value": 140
+  },
+  {
+   "name": "Pacific Blackdragon",
+   "rarity": "Rare",
+   "base_kg": 0.4,
+   "base_value": 520
+  },
+  {
+   "name": "Papillated Redbait",
+   "rarity": "Uncommon",
+   "base_kg": 0.3,
+   "base_value": 110
+  },
+  {
+   "name": "Whalefish",
+   "rarity": "Legendary",
+   "base_kg": 3,
+   "base_value": 2450
+  },
+  {
+   "name": "Aquatic Tackle Box",
+   "rarity": "Unusual",
+   "base_kg": 17,
+   "base_value": 500
+  },
+  {
+   "name": "Deep Tackle Box",
+   "rarity": "Rare",
+   "base_kg": 18,
+   "base_value": 450
+  },
+  {
+   "name": "Pacific Hatchetfish",
+   "rarity": "Mythical",
+   "base_kg": 0.2,
+   "base_value": 3600
+  },
+  {
+   "name": "Ketchup",
+   "rarity": "Special",
+   "base_kg": 4,
+   "base_value": 50250
+  },
+  {
+   "name": "Sea Bunny",
+   "rarity": "Uncommon",
+   "base_kg": 0.2,
+   "base_value": 110
+  },
+  {
+   "name": "Seasonal Glass",
+   "rarity": "Exotic",
+   "base_kg": 8,
+   "base_value": 8800
+  },
+  {
+   "name": "Sea Angel",
+   "rarity": "Rare",
+   "base_kg": 0.2,
+   "base_value": 450
+  },
+  {
+   "name": "Umbral Matrix",
+   "rarity": "Secret",
+   "base_kg": 10,
+   "base_value": 6500
+  },
+  {
+   "name": "Leopard Shark",
+   "rarity": "Legendary",
+   "base_kg": 35,
+   "base_value": 2550
+  },
+  {
+   "name": "Cuttlefish",
+   "rarity": "Mythical",
+   "base_kg": 4,
+   "base_value": 4300
+  },
+  {
+   "name": "Crescent Fish",
+   "rarity": "Uncommon",
+   "base_kg": 1.2,
+   "base_value": 125
+  },
+  {
+   "name": "Unstable Crystal",
+   "rarity": "Secret",
+   "base_kg": 2,
+   "base_value": 6000
+  },
+  {
+   "name": "Northern Krill",
+   "rarity": "Common",
+   "base_kg": 0.1,
+   "base_value": 45
+  },
+  {
+   "name": "Brinicle",
+   "rarity": "Trash",
+   "base_kg": 8,
+   "base_value": 12
+  },
+  {
+   "name": "Moon Jellyfish",
+   "rarity": "Legendary",
+   "base_kg": 0.8,
+   "base_value": 2350
+  },
+  {
+   "name": "Fairy Penguin",
+   "rarity": "Mythical",
+   "base_kg": 2,
+   "base_value": 4100
+  },
+  {
+   "name": "Frozen Glass",
+   "rarity": "Exotic",
+   "base_kg": 9,
+   "base_value": 8700
+  },
+  {
+   "name": "Stellar Wiring",
+   "rarity": "Secret",
+   "base_kg": 5,
+   "base_value": 5500
+  },
+  {
+   "name": "Stabilizer Core",
+   "rarity": "Secret",
+   "base_kg": 30,
+   "base_value": 5000
+  },
+  {
+   "name": "Singularity Control Unit",
+   "rarity": "Secret",
+   "base_kg": 25,
+   "base_value": 7000
+  },
+  {
+   "name": "Starlit Seahorse",
+   "rarity": "Legendary",
+   "base_kg": 0.2,
+   "base_value": 2650
+  },
+  {
+   "name": "Boreal Man o' War",
+   "rarity": "Mythical",
+   "base_kg": 4,
+   "base_value": 4600
+  },
+  {
+   "name": "Comb Jelly",
+   "rarity": "Mythical",
+   "base_kg": 0.3,
+   "base_value": 4200
+  },
+  {
+   "name": "Riftia",
+   "rarity": "Legendary",
+   "base_kg": 2,
+   "base_value": 2400
+  },
+  {
+   "name": "Antarctic Whitefish",
+   "rarity": "Uncommon",
+   "base_kg": 2,
+   "base_value": 120
+  },
+  {
+   "name": "Aurora Gar",
+   "rarity": "Mythical",
+   "base_kg": 6,
+   "base_value": 4000
+  },
+  {
+   "name": "Celestial Crab",
+   "rarity": "Common",
+   "base_kg": 0.6,
+   "base_value": 55
+  },
+  {
+   "name": "Frozen Char",
+   "rarity": "Common",
+   "base_kg": 4,
+   "base_value": 50
+  },
+  {
+   "name": "Glacial Crab",
+   "rarity": "Uncommon",
+   "base_kg": 0.8,
+   "base_value": 135
+  },
+  {
+   "name": "Golden Trout",
+   "rarity": "Mythical",
+   "base_kg": 2.5,
+   "base_value": 4500
+  },
+  {
+   "name": "Starfall Glass",
+   "rarity": "Exotic",
+   "base_kg": 7,
+   "base_value": 9000
+  },
+  {
+   "name": "Quartz Glass",
+   "rarity": "Exotic",
+   "base_kg": 6,
+   "base_value": 9200
+  },
+  {
+   "name": "Goliath Siphonophore",
+   "rarity": "Exotic",
+   "base_kg": 200,
+   "base_value": 31000
+  },
+  {
+   "name": "Hagfish",
+   "rarity": "Rare",
+   "base_kg": 0.8,
+   "base_value": 480
+  },
+  {
+   "name": "Hardened Glass",
+   "rarity": "Exotic",
+   "base_kg": 12,
+   "base_value": 8500
+  },
+  {
+   "name": "Heleobia",
+   "rarity": "Rare",
+   "base_kg": 0.2,
+   "base_value": 380
+  },
+  {
+   "name": "Phytoplankton",
+   "rarity": "Common",
+   "base_kg": 0.1,
+   "base_value": 40
+  },
+  {
+   "name": "Peacock Squid",
+   "rarity": "Common",
+   "base_kg": 0.8,
+   "base_value": 70
+  },
+  {
+   "name": "Northern Pike",
+   "rarity": "Rare",
+   "base_kg": 9,
+   "base_value": 420
+  },
+  {
+   "name": "Nebulous Comb Jelly",
+   "rarity": "Rare",
+   "base_kg": 0.4,
+   "base_value": 500
+  },
+  {
+   "name": "Sei Whale",
+   "rarity": "Exotic",
+   "base_kg": 60000,
+   "base_value": 35000
+  },
+  {
+   "name": "Beach Umbrella",
+   "rarity": "Special",
+   "base_kg": 7,
+   "base_value": 2500
+  },
+  {
+   "name": "Palm Tree",
+   "rarity": "Special",
+   "base_kg": 500,
+   "base_value": 1000
+  },
+  {
+   "name": "Sunhat",
+   "rarity": "Special",
+   "base_kg": 2,
+   "base_value": 500
+  },
+  {
+   "name": "African Butterflyfish",
+   "rarity": "Rare",
+   "base_kg": 0.8,
+   "base_value": 520
+  },
+  {
+   "name": "Aphrodite Anthias",
+   "rarity": "Mythical",
+   "base_kg": 1.5,
+   "base_value": 4200
+  },
+  {
+   "name": "Banana Eel",
+   "rarity": "Limited",
+   "base_kg": 1.5,
+   "base_value": 280
+  },
+  {
+   "name": "Blackcap Basslet",
+   "rarity": "Rare",
+   "base_kg": 1.5,
+   "base_value": 610
+  },
+  {
+   "name": "Cabana Carp",
+   "rarity": "Limited",
+   "base_kg": 3.5,
+   "base_value": 4500
+  },
+  {
+   "name": "Celestial Pearl Danio",
+   "rarity": "Common",
+   "base_kg": 0.3,
+   "base_value": 45
+  },
+  {
+   "name": "Coconut Crabstle",
+   "rarity": "Limited",
+   "base_kg": 6,
+   "base_value": 650
+  },
+  {
+   "name": "Crested Relic",
+   "rarity": "Relic",
+   "base_kg": 50,
+   "base_value": 12000
+  },
+  {
+   "name": "Danionella Cerebrum",
+   "rarity": "Uncommon",
+   "base_kg": 0.1,
+   "base_value": 130
+  },
+  {
+   "name": "Dwarf Pea Puffer",
+   "rarity": "Unusual",
+   "base_kg": 0.3,
+   "base_value": 240
+  },
+  {
+   "name": "Empyrean Relic",
+   "rarity": "Relic",
+   "base_kg": 90,
+   "base_value": 25000
+  },
+  {
+   "name": "Endler's Livebearer",
+   "rarity": "Common",
+   "base_kg": 0.2,
+   "base_value": 50
+  },
+  {
+   "name": "Hammock Halibut",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 880
+  },
+  {
+   "name": "Hawaiian Shirt Shark",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 1400
+  },
+  {
+   "name": "Hawaiian Ventralis Anthias",
+   "rarity": "Legendary",
+   "base_kg": 1.2,
+   "base_value": 2200
+  },
+  {
+   "name": "Moenkhausia Pitanga",
+   "rarity": "Uncommon",
+   "base_kg": 0.5,
+   "base_value": 160
+  },
+  {
+   "name": "Myloplus Sauron",
+   "rarity": "Unusual",
+   "base_kg": 4,
+   "base_value": 310
+  },
+  {
+   "name": "Parotocinclus Halys",
+   "rarity": "Uncommon",
+   "base_kg": 0.6,
+   "base_value": 145
+  },
+  {
+   "name": "Pineapple Pufferfish",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 200
+  },
+  {
+   "name": "Pink-Spotted Shrimpgoby",
+   "rarity": "Unusual",
+   "base_kg": 1,
+   "base_value": 270
+  },
+  {
+   "name": "Populi Blind Catfish",
+   "rarity": "Rare",
+   "base_kg": 1.2,
+   "base_value": 480
+  },
+  {
+   "name": "Rose-Veiled Fairy Wrasse",
+   "rarity": "Mythical",
+   "base_kg": 2.2,
+   "base_value": 4600
+  },
+  {
+   "name": "Ruby Neon Eviota",
+   "rarity": "Uncommon",
+   "base_kg": 0.2,
+   "base_value": 110
+  },
+  {
+   "name": "Smoothie Stingray",
+   "rarity": "Limited",
+   "base_kg": 4.5,
+   "base_value": 450
+  },
+  {
+   "name": "Sunbed Stingray",
+   "rarity": "Limited",
+   "base_kg": 7,
+   "base_value": 1800
+  },
+  {
+   "name": "Vibranium Fairy Wrasse",
+   "rarity": "Legendary",
+   "base_kg": 1.8,
+   "base_value": 2500
+  },
+  {
+   "name": "Watermelon Walrus",
+   "rarity": "Limited",
+   "base_kg": 60,
+   "base_value": 3200
+  },
+  {
+   "name": "Abaia",
+   "rarity": "Exotic",
+   "base_kg": 150000,
+   "base_value": 40000
+  },
+  {
+   "name": "Ancestral Abaia",
+   "rarity": "Secret",
+   "base_kg": 260000,
+   "base_value": 75000
+  },
+  {
+   "name": "Fruity Abaia",
+   "rarity": "Limited",
+   "base_kg": 150000,
+   "base_value": 40000
+  },
+  {
+   "name": "Reef Triggerfish",
+   "rarity": "Mythical",
+   "base_kg": 29,
+   "base_value": 2355
+  },
+  {
+   "name": "Walrus",
+   "rarity": "Exotic",
+   "base_kg": 2500,
+   "base_value": 5355
+  },
+  {
+   "name": "Blue Galapagos Octopus",
+   "rarity": "Exotic",
+   "base_kg": 0.2,
+   "base_value": 4355
+  },
+  {
+   "name": "Obsidian-Plated Piranha",
+   "rarity": "Uncommon",
+   "base_kg": 4.5,
+   "base_value": 220
+  },
+  {
+   "name": "Charred Coelacanth",
+   "rarity": "Rare",
+   "base_kg": 85,
+   "base_value": 650
+  },
+  {
+   "name": "Glacial Gulper",
+   "rarity": "Rare",
+   "base_kg": 3.5,
+   "base_value": 580
+  },
+  {
+   "name": "Hoarfrost Halibut",
+   "rarity": "Legendary",
+   "base_kg": 180,
+   "base_value": 2100
+  },
+  {
+   "name": "Lumin-Lure Lanternfish",
+   "rarity": "Rare",
+   "base_kg": 0.2,
+   "base_value": 590
+  },
+  {
+   "name": "Obsidian Gaveltooth",
+   "rarity": "Unusual",
+   "base_kg": 48,
+   "base_value": 520
+  },
+  {
+   "name": "Cinder-Crust Gar",
+   "rarity": "Rare",
+   "base_kg": 85,
+   "base_value": 1071
+  },
+  {
+   "name": "Scoria Scorpionfish",
+   "rarity": "Common",
+   "base_kg": 5.2,
+   "base_value": 115
+  },
+  {
+   "name": "Shatter-Tooth Shark",
+   "rarity": "Legendary",
+   "base_kg": 280,
+   "base_value": 2145
+  },
+  {
+   "name": "Magma-Glass Marlin",
+   "rarity": "Legendary",
+   "base_kg": 420,
+   "base_value": 3304
+  },
+  {
+   "name": "Tectonic Toadfish",
+   "rarity": "Rare",
+   "base_kg": 4.5,
+   "base_value": 710
+  },
+  {
+   "name": "Ash-Cloud Angelfish",
+   "rarity": "Uncommon",
+   "base_kg": 0.9,
+   "base_value": 240
+  },
+  {
+   "name": "Shatterjaw Shark",
+   "rarity": "Mythical",
+   "base_kg": 6500,
+   "base_value": 6500
+  },
+  {
+   "name": "Pumice Puffer",
+   "rarity": "Common",
+   "base_kg": 3.5,
+   "base_value": 100
+  },
+  {
+   "name": "Basalt Behemoth",
+   "rarity": "Legendary",
+   "base_kg": 3200,
+   "base_value": 2950
+  },
+  {
+   "name": "Wraith-Whisper Ray",
+   "rarity": "Legendary",
+   "base_kg": 55,
+   "base_value": 2300
+  },
+  {
+   "name": "Void-Drifter Jelly",
+   "rarity": "Legendary",
+   "base_kg": 1.8,
+   "base_value": 3280
+  },
+  {
+   "name": "Gargoyle Goby",
+   "rarity": "Common",
+   "base_kg": 0.1,
+   "base_value": 95
+  },
+  {
+   "name": "Pearl-Plated Pleco",
+   "rarity": "Common",
+   "base_kg": 3.2,
+   "base_value": 105
+  },
+  {
+   "name": "Geode Grouper",
+   "rarity": "Rare",
+   "base_kg": 110,
+   "base_value": 720
+  },
+  {
+   "name": "Skolopendra",
+   "rarity": "Exotic",
+   "base_kg": 150000,
+   "base_value": 70000
+  },
+  {
+   "name": "Veiled Charybdis",
+   "rarity": "Apex",
+   "base_kg": 4000000,
+   "base_value": 37500
+  },
+  {
+   "name": "Default Subspace Tripmine",
+   "rarity": "Special",
+   "base_kg": 140,
+   "base_value": 7340
+  },
+  {
+   "name": "Nicely Sized Tripmine",
+   "rarity": "Special",
+   "base_kg": 1000,
+   "base_value": 11930
+  },
+  {
+   "name": "Pocket Sized Tripmine",
+   "rarity": "Special",
+   "base_kg": 50,
+   "base_value": 3450
+  },
+  {
+   "name": "Vast Tripmine",
+   "rarity": "Special",
+   "base_kg": 350000,
+   "base_value": 18293
+  },
+  {
+   "name": "Birthday Colossal Squid",
+   "rarity": "Limited",
+   "base_kg": 1200,
+   "base_value": 9000
+  },
+  {
+   "name": "Birthday Floppy",
+   "rarity": "Limited",
+   "base_kg": 10,
+   "base_value": 5500
+  },
+  {
+   "name": "Birthday Rubber Ducky",
+   "rarity": "Limited",
+   "base_kg": 0.7,
+   "base_value": 5500
+  },
+  {
+   "name": "Birthday Isonade",
+   "rarity": "Limited",
+   "base_kg": 1300,
+   "base_value": 9000
+  },
+  {
+   "name": "Birthday Leviathan",
+   "rarity": "Limited",
+   "base_kg": 380000,
+   "base_value": 56250
+  },
+  {
+   "name": "Birthday Candle",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 8000
+  },
+  {
+   "name": "Birthday Card",
+   "rarity": "Limited",
+   "base_kg": 0.5,
+   "base_value": 9500
+  },
+  {
+   "name": "Birthday Cupcake",
+   "rarity": "Limited",
+   "base_kg": 1.5,
+   "base_value": 4500
+  },
+  {
+   "name": "Birthday Pinata",
+   "rarity": "Limited",
+   "base_kg": 12,
+   "base_value": 8500
+  },
+  {
+   "name": "Birthday Present",
+   "rarity": "Limited",
+   "base_kg": 50,
+   "base_value": 5500
+  },
+  {
+   "name": "2nd Birthday Balloon",
+   "rarity": "Limited",
+   "base_kg": 0.3,
+   "base_value": 15500
+  },
+  {
+   "name": "Birthday Profane Leviathan",
+   "rarity": "Limited",
+   "base_kg": 420000,
+   "base_value": 75000
+  },
+  {
+   "name": "Alchemist Alligator",
+   "rarity": "Limited",
+   "base_kg": 300,
+   "base_value": 3500
+  },
+  {
+   "name": "Broomstick Bass",
+   "rarity": "Limited",
+   "base_kg": 15,
+   "base_value": 350
+  },
+  {
+   "name": "Cauldron Catfish",
+   "rarity": "Limited",
+   "base_kg": 80,
+   "base_value": 800
+  },
+  {
+   "name": "Cobweb Cod",
+   "rarity": "Limited",
+   "base_kg": 18,
+   "base_value": 380
+  },
+  {
+   "name": "Crypt Crab",
+   "rarity": "Limited",
+   "base_kg": 20,
+   "base_value": 450
+  },
+  {
+   "name": "Decayed Dace",
+   "rarity": "Limited",
+   "base_kg": 4,
+   "base_value": 200
+  },
+  {
+   "name": "Franken-Flounder",
+   "rarity": "Limited",
+   "base_kg": 45,
+   "base_value": 600
+  },
+  {
+   "name": "Gargoyle Grouper",
+   "rarity": "Limited",
+   "base_kg": 110,
+   "base_value": 750
+  },
+  {
+   "name": "Graveyard Gudgeon",
+   "rarity": "Limited",
+   "base_kg": 6,
+   "base_value": 250
+  },
+  {
+   "name": "Haunted Haddock",
+   "rarity": "Limited",
+   "base_kg": 40,
+   "base_value": 550
+  },
+  {
+   "name": "Headless Halibut",
+   "rarity": "Limited",
+   "base_kg": 200,
+   "base_value": 2200
+  },
+  {
+   "name": "Jack-o-Angler",
+   "rarity": "Limited",
+   "base_kg": 60,
+   "base_value": 1100
+  },
+  {
+   "name": "Scarecrow Snapper",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 400
+  },
+  {
+   "name": "Tombstone Tuna",
+   "rarity": "Limited",
+   "base_kg": 90,
+   "base_value": 500
+  },
+  {
+   "name": "Voodoo Vendace",
+   "rarity": "Limited",
+   "base_kg": 25,
+   "base_value": 650
+  },
+  {
+   "name": "Dobhar",
+   "rarity": "Limited",
+   "base_kg": 900,
+   "base_value": 14000
+  },
+  {
+   "name": "Jagged Bone",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 150
+  },
+  {
+   "name": "Mummy Mackerel",
+   "rarity": "Limited",
+   "base_kg": 22,
+   "base_value": 450
+  },
+  {
+   "name": "Poltergeist Perch",
+   "rarity": "Limited",
+   "base_kg": 35,
+   "base_value": 900
+  },
+  {
+   "name": "Skeleton Sturgeon",
+   "rarity": "Limited",
+   "base_kg": 400,
+   "base_value": 3000
+  },
+  {
+   "name": "Corpse Cod",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 500
+  },
+  {
+   "name": "Licorice Lamprey",
+   "rarity": "Limited",
+   "base_kg": 4.5,
+   "base_value": 320
+  },
+  {
+   "name": "Sour Patch Salmon",
+   "rarity": "Limited",
+   "base_kg": 70,
+   "base_value": 600
+  },
+  {
+   "name": "Taffy Trout",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 450
+  },
+  {
+   "name": "Jawbreaker Jellyfish",
+   "rarity": "Limited",
+   "base_kg": 24,
+   "base_value": 750
+  },
+  {
+   "name": "Pop-Rock Pufferfish",
+   "rarity": "Limited",
+   "base_kg": 9,
+   "base_value": 500
+  },
+  {
+   "name": "Bubblegum Blobfish",
+   "rarity": "Limited",
+   "base_kg": 35,
+   "base_value": 400
+  },
+  {
+   "name": "Candy Corn Pack",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 300
+  },
+  {
+   "name": "Plush Nessie",
+   "rarity": "Limited+",
+   "base_kg": 10,
+   "base_value": 2000
+  },
+  {
+   "name": "Doomed Skull",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 1000
+  },
+  {
+   "name": "Eldritch Skull",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 3000
+  },
+  {
+   "name": "Grim Skull",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 1000
+  },
+  {
+   "name": "Vile Skull",
+   "rarity": "Limited",
+   "base_kg": 5,
+   "base_value": 1000
+  },
+  {
+   "name": "Doomed Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 2500
+  },
+  {
+   "name": "Eldritch Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 7500
+  },
+  {
+   "name": "Grim Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 2500
+  },
+  {
+   "name": "Vile Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 2500
+  },
+  {
+   "name": "Coffin",
+   "rarity": "Limited",
+   "base_kg": 10,
+   "base_value": 400
+  },
+  {
+   "name": "Zombie Nessie",
+   "rarity": "Limited+",
+   "base_kg": 1600,
+   "base_value": 18000
+  },
+  {
+   "name": "Ghoul Nessie",
+   "rarity": "Limited+",
+   "base_kg": 2000,
+   "base_value": 25000
+  },
+  {
+   "name": "Frightful Casket",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 800
+  },
+  {
+   "name": "Frightful Ghost",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 1
+  },
+  {
+   "name": "Haunted Eyeball",
+   "rarity": "Limited",
+   "base_kg": 1,
+   "base_value": 200
+  },
+  {
+   "name": "Wooden Stake",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 120
+  },
+  {
+   "name": "Colossal Whale Shark",
+   "rarity": "Apex",
+   "base_kg": 1500000,
+   "base_value": 49092
+  },
+  {
+   "name": "Ancient Hammerhead Shark",
+   "rarity": "Apex",
+   "base_kg": 50000,
+   "base_value": 52920
+  },
+  {
+   "name": "Greater White Shark",
+   "rarity": "Apex",
+   "base_kg": 120000,
+   "base_value": 53088
+  },
+  {
+   "name": "The Great Turkey",
+   "rarity": "Limited",
+   "base_kg": 60000,
+   "base_value": 30000
+  },
+  {
+   "name": "Bone Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Brined Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Carrot Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Crag Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Crested Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Crystal Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Dino Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Ducky Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Flying Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Gravy Boat",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 100
+  },
+  {
+   "name": "Hiker Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Lumberjack Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Mine Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Oakling Turkey",
+   "rarity": "Limited",
+   "base_kg": 30,
+   "base_value": 20250
+  },
+  {
+   "name": "Thankful Bait Crate",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 1000
+  },
+  {
+   "name": "The Content Turkey",
+   "rarity": "Limited",
+   "base_kg": 60000,
+   "base_value": 50000
+  },
+  {
+   "name": "Peppermint Mocha",
+   "rarity": "Limited",
+   "base_kg": 1.9,
+   "base_value": 325
+  },
+  {
+   "name": "Northstar Shark",
+   "rarity": "Limited+",
+   "base_kg": 15500,
+   "base_value": 36000
+  },
+  {
+   "name": "Candy Cane Cocoa",
+   "rarity": "Limited",
+   "base_kg": 1.8,
+   "base_value": 315
+  },
+  {
+   "name": "Carrot Nose",
+   "rarity": "Limited",
+   "base_kg": 1.4,
+   "base_value": 240
+  },
+  {
+   "name": "Chestnut Chub",
+   "rarity": "Limited",
+   "base_kg": 1.9,
+   "base_value": 60
+  },
+  {
+   "name": "Hollyfrost Serpent",
+   "rarity": "Limited+",
+   "base_kg": 9000,
+   "base_value": 65000
+  },
+  {
+   "name": "Krampus Kraken",
+   "rarity": "Limited+",
+   "base_kg": 32000,
+   "base_value": 52000
+  },
+  {
+   "name": "Christmas Lights",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 340
+  },
+  {
+   "name": "Oarfishnament",
+   "rarity": "Limited",
+   "base_kg": 6,
+   "base_value": 420
+  },
+  {
+   "name": "Snowball Pufferfish",
+   "rarity": "Limited",
+   "base_kg": 2.2,
+   "base_value": 345
+  },
+  {
+   "name": "Pinecone",
+   "rarity": "Limited",
+   "base_kg": 1.5,
+   "base_value": 1
+  },
+  {
+   "name": "St. Nautilus",
+   "rarity": "Limited",
+   "base_kg": 2.8,
+   "base_value": 355
+  }
+ ]
+}

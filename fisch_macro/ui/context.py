@@ -57,6 +57,9 @@ class AppContext(QObject):
         self._watch()
         self.watcher.fileChanged.connect(self._file_changed)
         self._initial_problem = result.error or "; ".join(result.warnings)
+        from fisch_macro.ui.discord_bot import DiscordBridge
+        self.discord = DiscordBridge(self, self)
+        self.notifier = self.discord.hub       # the bot's channels when set up, else the webhook
         from fisch_macro.ui.alerts import AlertsController
         self.alerts = AlertsController(self, self)
         self.alerts.sync()
@@ -364,9 +367,9 @@ class AppContext(QObject):
             return False
         if self.controller.engine.demo or self.controller.calibrating:
             return False
-        if not hasattr(self, "notifier"):
-            from fisch_macro.notify import Notifier
-            self.notifier = Notifier()
+        from fisch_macro.discord.hub import DiscordHub
+        if isinstance(self.notifier, DiscordHub) and self.notifier.config.ready:
+            return False        # the bot posts the stop and the goal in #macro-status and #goals-and-streaks
         mins = int(stats.elapsed() // 60)
         head = "Goal reached" if self.controller.goal_reached else "Fischy Macro stopped"
         text = (f"**{head}:** {reason}.\nCaught {stats.caught} fish in {mins // 60} h {mins % 60} min"
@@ -404,6 +407,7 @@ class AppContext(QObject):
         if self.controller.running:
             self.controller.stop("app closed")
         self.alerts.shutdown()
+        self.discord.shutdown()
         self.hotkeys.unregister_all()
         self.learning.flush()
         self.history.close()

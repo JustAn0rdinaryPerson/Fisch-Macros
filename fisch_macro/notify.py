@@ -93,6 +93,11 @@ def _unprotect(text: str, dpapi: bool) -> bytes:
         ctypes.windll.kernel32.LocalFree(out.pbData)
 
 
+# Shared with the Discord bot (fisch_macro/discord/api.py), which keeps its token the same way.
+protect = _protect
+unprotect = _unprotect
+
+
 def save_webhook(url: str) -> None:
     url = url.strip()
     if not valid(url):

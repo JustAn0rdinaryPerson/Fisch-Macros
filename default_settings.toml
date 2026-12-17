@@ -274,6 +274,92 @@ cooldown_min = 5
 # Default 1500 ms. Range 500 ms to 5000 ms.
 check_every_ms = 1500
 
+[discord]
+# WHAT THE BOT POSTS: Pick which channels the bot posts in. Each one only
+# works after Set up my server above has made the channels.
+
+# Every catch: Posts each fish the macro lands in #catches, with its weight
+# and what it sells for. The fish's name and weight are read from the catch
+# message (Read fish names, on the Fishing page). The value uses the official
+# Fisch Wiki's fish prices and its rule: price per kg times the weight, times
+# any mutation in the name, rounded up. Turn it off if the channel moves too
+# fast for you; #rare-catches and the totals still work.
+# Default true. true or false.
+catches = true
+
+# Rare catch value: Also posts a catch in #rare-catches when it sells for at
+# least this much. Legendary and rarer fish (Mythical, Exotic, Secret,
+# Limited, Apex and so on) and mutated fish always go to #rare-catches
+# whatever this is. 0 turns the value check off, so only rarity and mutations
+# count.
+# Default 10000 C$. Range 0 C$ to 10000000 C$.
+rare_value = 10000
+
+# Lost fish: Posts in #lost-fish when a fish gets away or a shake times out,
+# with the reason. Handy for spotting a problem from your phone: lots of shake
+# timeouts usually means the shake circles aren't being found, lots of escapes
+# means the reel needs calibrating.
+# Default true. true or false.
+lost = true
+
+# Fish worth total: Keeps one message in #fish-worth showing what everything
+# caught this run is worth. The message is edited as you catch fish (at most
+# every 15 seconds), so the channel doesn't fill up. Each new run starts a new
+# message. Catches whose name or weight couldn't be read aren't counted, and
+# the message says how many.
+# Default true. true or false.
+worth = true
+
+# Hourly report: Every hour while fishing, posts the catches, value and catch
+# rate of the last hour in #hourly-report. Only while the macro runs. Paused
+# time doesn't count toward the hour.
+# Default true. true or false.
+hourly = true
+
+# Session summary: Posts a full report in #session-summary when a fishing
+# session ends. Shows how long it ran, why it stopped, catches and losses,
+# catch rate, best streak, total value and the most valuable fish.
+# Default true. true or false.
+summary = true
+
+# Macro status: Posts in #macro-status when the macro starts, pauses, resumes
+# and stops. Also posts the stop alert from Discord alert (Safety page) here
+# when the bot is set up, instead of to the webhook.
+# Default true. true or false.
+status = true
+
+# Goals and streaks: Posts in #goals-and-streaks when a session goal is
+# reached or you beat your best streak. A new best streak is posted every 5
+# catches in a row past your previous best for the session, so it doesn't post
+# on every catch.
+# Default true. true or false.
+goals = true
+
+# Warnings and errors: Sends the log's warnings and errors to #logs, a few at
+# a time. Lines are collected and sent together at most every 30 seconds. Only
+# warnings and errors are sent, never the normal catch-by-catch lines, and
+# never anything about the bot's token.
+# Default true. true or false.
+logs = true
+
+# App updates: Posts in #app-updates when a new version of Fischy Macro is
+# ready or was installed. Only one message per new version.
+# Default true. true or false.
+updates = true
+
+# Only the server owner can ask: The bot only answers commands from the
+# server's owner. Your stats are yours: with this on, anyone else in the
+# server who types a command gets a polite no. Turn it off to let everyone in
+# your server ask the bot.
+# Default true. true or false.
+owner_only = true
+
+# Include demo sessions: Also posts catches and reports from Demo (test mode)
+# sessions. Off by default so made-up demo catches never mix with your real
+# ones. Turn it on to try the bot without Roblox.
+# Default false. true or false.
+include_demo = false
+
 [hotkeys]
 # HOTKEYS: Keys that work even while Roblox is focused. Click a key, then
 # press the new one.

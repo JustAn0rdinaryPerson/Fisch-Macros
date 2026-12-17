@@ -1,0 +1,1766 @@
+# name | rarity | base weight (kg) | value at base weight (C$)
+# From the official Fisch Wiki's fish data (https://fischipedia.org, the FishInfobox base_weight and
+# base_value fields). Price per kg = value / base weight. Run tools/import_wiki_data.py after editing.
+Anchovy|Common|0.3|50
+Pale Tang|Uncommon|1.5|116
+Bluefish|Unusual|0.9|233
+Dumbo Octopus|Legendary|4|1822
+Golden Smallmouth Bass|Legendary|4.5|1669
+Moonfish|Legendary|500|1958
+Obsidian Salmon|Legendary|18|1858
+Olm|Legendary|0.4|1595
+Pond Emperor|Legendary|250|1939
+Rubber Ducky|Legendary|0.7|1776
+Rabbitfish|Legendary|6|1823
+Sawfish|Legendary|600|1838
+Sunfish|Legendary|1000|1849
+Umbral Shark|Legendary|155|1877
+Wiifish|Legendary|40|1804
+Colossal Squid|Mythical|1200|8554
+Glacierfish|Mythical|60|3161
+Great Hammerhead Shark|Mythical|500|13230
+Keepers Guardian|Rare|40|356
+Lapisjack|Rare|40|360
+Bream|Common|2.7|52
+Red Snapper|Common|7|53
+Largemouth Bass|Common|4.5|52
+Great White Shark|Mythical|1200|13272
+Sockeye Salmon|Common|7|51
+Isonade|Mythical|1300|3404
+Manta Ray|Mythical|1000|3128
+Mythic Fish|Mythical|1.4|3270
+Oarfish|Mythical|250|3229
+Obsidian Swordfish|Mythical|250|3132
+Ringle|Mythical|0.4|2954
+Sea Pickle|Mythical|1|2812
+Whisker Bill|Mythical|100|3100
+Candy Fish|Limited|1|200
+Ghoulfish|Limited|12|1000
+Lurkerfish|Limited|2|1500
+Nessie|Limited|4000|6500
+Skelefish|Limited|1|200
+Zombiefish|Limited|3|200
+Carp|Uncommon|5|108
+Trout|Common|5|52
+Goldfish|Uncommon|0.7|102
+Yellowfin Tuna|Uncommon|136|110
+Eel|Unusual|4.5|217
+Flounder|Unusual|5.5|210
+Pike|Unusual|3.5|222
+Snook|Unusual|7|208
+Fungal Cluster|Trash|0.9|9
+Swamp Bass|Common|6|52
+Cod|Uncommon|10|108
+Bluefin Tuna|Rare|220|352
+White Perch|Common|1.2|54
+Bowfin|Uncommon|6|110
+Grey Carp|Uncommon|7|110
+Swamp Scallop|Unusual|1.4|205
+Dolphin|Legendary|200|1876
+Crab|Uncommon|1.4|102
+Mushgrove Crab|Rare|1.4|308
+Ice|Trash|6|15
+Alligator|Legendary|300|1898
+Swordfish|Rare|250|349
+Basalt|Trash|21|15
+Scallop|Uncommon|0.5|110
+Bait Crate|Uncommon|8|75
+Common Crate|Uncommon|8|100
+Fish Barrel|Uncommon|15|100
+Carbon Crate|Rare|16|338
+Quality Bait Crate|Rare|12|150
+Volcanic Geode|Rare|20|300
+Marsh Gar|Rare|38|352
+Boot|Trash|1.2|15
+Driftwood|Trash|0.6|10
+Log|Trash|7.5|124
+Rock|Trash|21|15
+Seaweed|Trash|0.3|9
+Tire|Trash|11|20
+Haddock|Common|4|52
+Mackerel|Common|4|52
+Mussel|Common|0.2|50
+Porgy|Common|3|54
+Sand Dollar|Common|0.2|50
+Sardine|Common|0.3|51
+Sea Bass|Common|6|52
+Amberjack|Uncommon|40|115
+Oyster|Uncommon|0.5|101
+Lobster|Common|2.8|50
+Nurse Shark|Unusual|150|233
+Pufferfish|Rare|2|326
+Sailfish|Rare|60|345
+Sea Urchin|Rare|0.9|300
+Stingray|Rare|30|338
+Bull Shark|Legendary|130|1800
+Crown Bass|Legendary|6|1879
+Shrimp|Common|0.2|50
+Barracuda|Uncommon|11|111
+Prawn|Uncommon|0.5|100
+Salmon|Uncommon|10|108
+Anglerfish|Rare|2|349
+Coelacanth|Rare|10|345
+Halibut|Rare|200|345
+Blue Tang|Uncommon|1.5|109
+Butterflyfish|Uncommon|1.5|110
+Clownfish|Uncommon|0.6|108
+Angelfish|Unusual|2|220
+Ribbon Eel|Unusual|15|235
+Chub|Common|3|52
+Minnow|Common|0.6|51
+Perch|Common|1.2|54
+Pumpkinseed|Uncommon|0.5|105
+Alligator Gar|Rare|45|345
+Arapaima|Rare|200|352
+Suckermouth Catfish|Rare|17|330
+Squid|Unusual|2.5|228
+Magma Tang|Uncommon|3|115
+Ember Perch|Unusual|1.5|230
+Ember Snapper|Unusual|12|230
+Pyrogrub|Rare|60|372
+Bluegill|Common|0.6|51
+Herring|Common|1.1|52
+Pollock|Common|5|55
+Red Drum|Common|2.5|56
+Arctic Char|Uncommon|6|112
+Lingcod|Unusual|14|228
+Skipjack Tuna|Unusual|16|228
+Grayling|Common|2|54
+Blackfish|Uncommon|2|110
+Burbot|Uncommon|3.5|112
+Glacier Pike|Unusual|3.5|222
+Sturgeon|Rare|80|349
+Glassfish|Common|0.4|51
+Sweetfish|Common|0.5|52
+Chinfish|Uncommon|4|105
+Longtail Bass|Uncommon|4|108
+Red Tang|Uncommon|1.5|109
+Trumpetfish|Unusual|2|220
+Mahi Mahi|Rare|15|352
+Napoleonfish|Rare|35|345
+Gudgeon|Common|0.3|50
+Smallmouth Bass|Common|1.7|52
+Walleye|Uncommon|4|108
+White Bass|Uncommon|2.5|108
+Chinook Salmon|Unusual|40|225
+Redeye Bass|Unusual|1.5|225
+King Oyster|Rare|1|304
+Night Shrimp|Common|0.2|50
+Spiderfish|Common|1|51
+Twilight Eel|Uncommon|20|115
+Fangborn Gar|Unusual|38|235
+Abyssacuda|Rare|11|368
+Voidfin Mahi|Rare|15.5|368
+Whale Shark|Mythical|15000|12273
+Voltfish|Mythical|1.6|3332
+Sea Turtle|Mythical|150|3128
+Whiptail Catfish|Legendary|3|1725
+Axolotl|Legendary|1.5|1633
+Emperor Jellyfish|Mythical|800|3493
+Bone|Trash|2.5|30
+Coral Geode|Unusual|18|100
+Stalactite|Trash|13|35
+Midnight Axolotl|Legendary|3|1964
+Barbed Shark|Legendary|950|2074
+Brine Phantom|Legendary|650|1937
+Spectral Serpent|Mythical|13000|3589
+Dweller Catfish|Rare|16|376
+Globe Jellyfish|Unusual|24|238
+Brine Shrimp|Uncommon|0.3|109
+Gazerfish|Common|14|52
+Sea Mine|Mythical|325|10500
+Horseshoe Crab|Common|9|54
+Slate Tuna|Common|60|58
+Cockatoo Squid|Unusual|2|233
+Phantom Ray|Uncommon|6|114
+Banditfish|Rare|20|352
+Rockstar Hermit Crab|Unusual|1.2|200
+Handfish|Mythical|6|3141
+Catfish|Rare|15|352
+Mullet|Common|2|54
+Cookiecutter Shark|Rare|1.5|352
+Eyefestation|Legendary|650|1937
+Yellow Boxfish|Unusual|2|230
+Flying Fish|Legendary|5|1900
+Corsair Grouper|Common|20|50
+Cursed Eel|Rare|25|403
+Cutlass Fish|Unusual|25|230
+Golden Seahorse|Mythical|0.8|3062
+Reefrunner Snapper|Rare|25|380
+Scurvy Sailfish|Unusual|70|235
+Shipwreck Barracuda|Legendary|30|1838
+Shortfin Mako Shark|Common|100|52
+Buccaneer Barracuda|Uncommon|25|112
+Captain's Goldfish|Mythical|2.5|5310
+Galleon Goliath|Uncommon|20|110
+Ancient Depth Serpent|Exotic|1000|31565
+Ancient Eel|Legendary|200|1956
+Barreleye Fish|Mythical|15|6700
+Black Dragon Fish|Rare|40|341
+Deep-sea Dragonfish|Common|4|52
+Deep-sea Hatchetfish|Common|3.5|51
+Depth Octopus|Unusual|8|225
+Frilled Shark|Unusual|9|215
+Goblin Shark|Rare|45|338
+Luminescent Minnow|Unusual|0.8|210
+Mutated Shark|Mythical|400|4300
+Nautilus|Legendary|80|1802
+Sea Snake|Mythical|80|4900
+Small Spine Chimera|Legendary|150|1877
+Spider Crab|Rare|25|330
+The Depths Key|Exotic|100|4888
+Three-eyed Fish|Unusual|6|215
+Scrap Metal|Trash|5|40
+Destroyed Fossil|Trash|4.5|35
+Enchant Relic|Relic|21|3500
+Ancient Serpent Skull|Limited|10|1200
+Ancient Serpent Spine|Limited|8|800
+Barracuda's Spine|Limited|5|50
+Claw Gill|Limited|3|60
+Fossil Fan|Limited|5|60
+Nessie's Spine|Limited|8|250
+Spined Fin|Limited|5|300
+Shark Fang|Limited|5|135
+Spine Blade|Limited|6|100
+Spine Bone|Limited|6|80
+Rose Pearl|Unusual|0.4|200
+Deep Pearl|Legendary|0.4|1500
+Mauve Pearl|Rare|0.4|300
+Golden Sea Pearl|Exotic|0.4|10000
+Gilded Pearl|Unusual|0.4|200
+Clam|Unusual|1|215
+Pearl|Common|0.4|50
+Acanthodii|Unusual|16|215
+Amblypterus|Mythical|180|3031
+Amethyst|Gemstone|1.6|150
+Ancient Fragment|Fragment|0.1|500
+Ancient Megalodon|Exotic|70000|37500
+Ancient Wood|Legendary|0.2|1500
+Anomalocaris|Uncommon|40|109
+Aurora Pearl|Mythical|0.4|2500
+Birgeria|Unusual|120|222
+Cladoselache|Common|24|54
+Cobia|Rare|70|334
+Diplurus|Legendary|160|1762
+Dunkleosteus|Legendary|3000|1901
+Floppy|Legendary|10|1821
+Ginsu Shark|Legendary|1000|1879
+Hallucigenia|Rare|10|319
+Helicoprion|Mythical|420|3461
+Hyneria|Unusual|1800|212
+Inferno Wood|Mythical|0.2|2500
+Lapis Lazuli|Gemstone|1.4|700
+Leedsichthys|Legendary|1100|1861
+Lepidotes|Mythical|200|3000
+Meg's Fang|Mythical|2|2500
+Meg's Spine|Mythical|5|2500
+Megalodon|Exotic|67000|31250
+Molten Banshee|Exotic|550|12421
+Moon Wood|Legendary|0.2|1500
+Moonstone|Gemstone|2.8|1000
+Mosasaurus|Mythical|14000|3462
+Onychodus|Uncommon|140|110
+Opal|Gemstone|3.2|500
+Palaeoniscum|Unusual|70|215
+Phanerorhynchus|Rare|140|345
+Phantom Megalodon|Limited|67000|45000
+Piranha|Common|5|54
+Ruby|Gemstone|2|200
+Solar Fragment|Fragment|0.1|50
+Starfish|Uncommon|7|101
+Turkey|Limited|30|4000
+Void Wood|Legendary|0.2|1500
+Xiphactinus|Unusual|200|220
+Basic Present|Limited|9|120
+Candy Cane Carp|Limited|5|75
+Cookie|Limited|0.6|20
+Festive Bait Crate|Limited|8|500
+Gingerbread Fish|Limited|3.5|135
+Glass of Milk|Limited|0.6|20
+Icicle|Limited|1.2|130
+Northstar Serpent|Limited|20000|20000
+Olmdeer|Limited|0.4|400
+Ornament Fish|Limited|0.7|140
+Santa Pufferfish|Limited|2.5|2000
+Santa Salmon|Limited|20|120
+Snowflake Flounder|Limited|5.5|145
+Supreme Present|Limited|9|650
+Unique Present|Limited|9|180
+Ghost|Special|1|11132
+Aurora Trout|Mythical|400|3294
+Blue Energy Crystal|Mythical|5|2500
+Borealis Snapper|Legendary|160|1918
+Chillback Whitefish|Unusual|5.5|217
+Chillfin Herring|Rare|7|341
+Frigid Antlers|Legendary|100|1860
+Frigid Crab|Unusual|3.5|220
+Frigid Shrimp|Uncommon|0.8|108
+Frost Minnow|Uncommon|1.6|108
+Frostbite Flounder|Rare|30|341
+Frostjaw Cod|Legendary|100|1860
+Frostling Goby|Uncommon|2.8|108
+Frigid Mammoth Tusk|Mythical|500|3294
+Frozen Pike|Rare|25|345
+Frigid Taco|Rare|25|341
+Frozen Walnut|Mythical|100|3294
+Glacial Sturgeon|Mythical|500|3294
+Glacier Swordfish|Rare|45|345
+Glass Diamond|Mythical|5|2500
+Green Energy Crystal|Mythical|5|2500
+Ice Anchovy|Uncommon|0.6|106
+Ice Eel|Uncommon|2|106
+Ice Jellyfish|Unusual|4.5|220
+Ice Octopus|Unusual|8|222
+Icebeard Shark|Mythical|600|3391
+Icebreaker Haddock|Rare|40|349
+Iced Perch|Unusual|4.5|220
+Icefang Barracuda|Rare|45|345
+Icy Carp|Unusual|7|217
+Icy Goldfish|Rare|40|345
+Icy Salmon|Uncommon|10|108
+Icy Tuna|Rare|25|341
+Icy Walleye|Unusual|9|220
+Polar Alligator|Legendary|150|1899
+Red Energy Crystal|Mythical|5|5
+Shiverfin Haddock|Rare|12|338
+Snowback Char|Unusual|7.5|222
+Snowfish|Rare|45|345
+Snowflake Smelt|Uncommon|2|109
+Snowgill Dace|Uncommon|2.5|106
+Yellow Energy Crystal|Mythical|5|2500
+Crystal Carp|Limited|1.8|375
+Frozen Fangfish|Limited|8|650
+Glacier Glowfish|Limited|15|1800
+Hollow Flake Catfish|Limited|5|450
+Hollyscale Trout|Limited|1|150
+Coral Chromis|Common|2|52
+Coral Emperor|Legendary|30|2037
+Coral Guard|Uncommon|9|108
+Crystal Wrasse|Unusual|9|217
+Reef Goby|Uncommon|3|105
+Reef Minnow|Common|0.6|51
+Reef Parrotfish|Rare|20|349
+Grand Reef Guardian|Mythical|80|3462
+Parrotfish|Limited|12|280
+Ancient Algae|Limited|5|50
+Banana|Secret|1|5688
+Confetti Shark|Limited|120|1200
+Countdown Perch|Limited|500|2000
+Eternal Frostwhale|Limited|1500|12000
+Exalted Relic|Relic|21|12000
+Forsaken Algae|Limited|5|50
+Hourglass Bass|Limited|1200|3000
+Long Pike|Secret|3.5|5562
+Mushgrove Algae|Limited|5|50
+Mustard|Secret|4|5688
+Snowcap Algae|Limited|5|50
+Tidal Pike|Limited|250|1500
+Treble Bass|Exotic|4.5|5316
+Abyss Snapper|Uncommon|4|110
+Cyclone Mako|Rare|80|349
+Maelstorm Shark|Legendary|500|2018
+Tempest Ray|Uncommon|2|109
+Typhoon Tuna|Rare|45|341
+Void Angler|Mythical|1200|3525
+Vortex Barracuda|Unusual|16|225
+Whirlpool Marlin|Unusual|9|222
+Aqua Scribe|Common|1.1|52
+Abyssal Devourer|Mythical|2400|3543
+Abyssal Goliath|Mythical|1200|3525
+Abyssal King|Legendary|600|2057
+Ancient Kraken|Secret|250000|44000
+Atlantean Alchemist|Rare|40|356
+Atlantean Anchovy|Common|0.8|51
+Atlantean Guardian|Unusual|8|225
+Atlantean Sardine|Common|1|51
+Celestial Koi|Mythical|1000|3062
+Chronos Deep Swimmer|Unusual|10|231
+Colossal Carp|Uncommon|5|106
+Column Crawler|Common|1.2|52
+Crystal Chorus|Uncommon|5|110
+Deep Behemoth|Legendary|600|2057
+Deep Crownfish|Legendary|100|1800
+Deep Emperor|Legendary|500|2018
+Deep One|Rare|45|341
+Echo Fisher|Uncommon|6.5|110
+Eldritch Horror|Rare|80|345
+Giant Manta|Unusual|12|217
+Helios Ray|Unusual|6|222
+King Jellyfish|Mythical|500|3050
+Kraken's Herald|Legendary|500|2018
+Leviathan Bass|Unusual|16|220
+Lightning Minnow|Common|1.5|54
+Lightning Pike|Rare|45|349
+Mage Marlin|Legendary|200|1800
+Marble Maiden|Uncommon|3.5|108
+Massive Marlin|Rare|45|341
+Mosaic Swimmer|Uncommon|4|108
+Neptune's Nibbler|Common|1.5|51
+Oracle Minnow|Common|0.7|51
+Oracle's Eye|Unusual|9|230
+Philosopher's Fish|Unusual|7|228
+Poseidon's Perch|Common|2.5|53
+Resin|Secret|8|5263
+Shadowfang Snapper|Uncommon|5|106
+Siren Singer|Unusual|9.5|233
+Sparkfin Tetra|Common|12|53
+Starlit Weaver|Rare|40|356
+Static Ray|Uncommon|30|110
+Storm Eel|Unusual|80|230
+Stormcloud Angelfish|Rare|120|352
+Sunken Silverscale|Common|1.4|52
+Temple Drifter|Uncommon|5.5|109
+Tentacle Eel|Unusual|20|217
+Tentacled Horror|Uncommon|12|108
+The Kraken|Exotic|180000|37500
+Thunder Bass|Unusual|60|228
+Thunder Serpent|Legendary|200|1800
+Titan Tuna|Uncommon|7|108
+Titanfang Grouper|Rare|60|349
+Titanic Sturgeon|Rare|50|345
+Triton's Herald|Rare|20|349
+Twilight Glowfish|Rare|30|352
+Void Emperor|Mythical|1200|3492
+Voidscale Guppy|Rare|30|352
+Voltfin Carp|Common|25|54
+Zeus' Herald|Mythical|300|3031
+Orca|Exotic|1500|12400
+Ancient Orca|Secret|2500|14240
+Lovestorm Eel|Limited|7000|15000
+Lovestorm Eel Supercharged|Limited|10500|25000
+Ember Catfish|Limited|20|275
+Blistered Eel|Limited|19|300
+Lava Lamprey|Limited|75|350
+Molten Minnow|Limited|0.7|400
+Pyro Pike|Limited|4.5|500
+Cinder Carp|Limited|8|600
+Scooty Salmon|Limited|13|750
+Burnt Betta|Limited|800|3000
+Ashcloud Archerfish|Limited|1600|24000
+Taco|Special|0.3|10125
+Inferno Hide|Common|8|53
+Abyssal Bearded Seadevil|Uncommon|40|104
+Anglers Lantern|Exotic|2|4925
+Blisterback Blenny|Mythical|2800|3490
+Chillfin Chimaera|Mythical|2600|3404
+Chillshadow Chub|Uncommon|1.6|108
+Colossal Saccopharynx|Uncommon|200|108
+Crowned Anglerfish|Exotic|140000|14925
+Cryo Coelacanth|Rare|21|352
+Cryoskin|Common|8|53
+Crystal Corydoras|Legendary|400|1821
+Crystallized Seadragon|Exotic|170000|14975
+Cyclone Scorpionfish|Rare|120|377
+Deep Freeze Devilfish|Unusual|19|217
+Deeplight Footballfish|Rare|40|326
+Diamond Discus|Uncommon|175|104
+Embertail Eel|Uncommon|4|102
+Emerald Elephantnose|Uncommon|160|102
+Frostscale Fangtooth|Common|7|51
+Frozen Leviathan|Exotic|140000|14793
+Giant Seadevil|Mythical|5000|3601
+Gorgon Grouper|Unusual|165|233
+Hellfire Haddock|Common|6|51
+Hydra Haddock|Common|47|51
+Iceberg Isopod|Rare|24|338
+Infant Giant Seadevil|Legendary|1700|2047
+Infernal Iguanafish|Uncommon|2|105
+Kraken Koi|Uncommon|280|111
+Leviathan Humpback Anglerfish|Common|80|51
+Magma Leviathan|Exotic|140000|14793
+Molten Moray|Rare|23|349
+Polar Prowler|Legendary|2300|1909
+Prismatic Parrotfish|Rare|24|345
+Pyrite Pufferfish|Rare|19|330
+Quartzfin Queenfish|Common|40|50
+Radiant Triplewart Seadevil|Unusual|21|222
+Ruby Rasbora|Rare|100|322
+Sapphire Stargazer|Unusual|140|208
+Scalding Swordfish|Legendary|2500|2056
+Scylla|Secret|500000|44238
+Serpent Surgeonfish|Uncommon|210|108
+Shimmering Silverside|Mythical|70|3132
+Siren Sculpin|Rare|250|392
+Smoldering Stingray|Unusual|17|212
+Subzero Stargazer|Uncommon|4.5|105
+Titanic Black Seadevil|Common|10.5|51
+Twilight Tentaclefish|Mythical|750|3653
+Typhoon Tailfin|Legendary|3400|2153
+Voidglow Ghostfish|Legendary|2300|2074
+Blue Whale|Exotic|300000|14493
+Moby|Secret|200000|7488
+Song of the Deep|Relic|21|15000
+Baby Pond Emperor|Exotic|2|3355
+Leviathan|Exotic|380000|56250
+Boots|Exotic|1.3|4526
+Speed Core|Exotic|1.3|5526
+RocketFuel|Exotic|1.3|4526
+Sunny O'Coin|Limited|210|6500
+Rowdy McCharm|Limited|150|10000
+Plumrick O'Luck|Limited|300|5000
+O'Mango Goldgrin|Limited|240|4500
+Blarney McBreeze|Limited|160|5500
+The Whispering One|Limited|1400|15000
+Profane Ray|Limited|280|4500
+Veilborn Parasite|Limited|23|7000
+Wretched Guppy|Limited|18|1300
+Hollow Gazer|Limited|78|2200
+Eldritch Spineback|Limited|180|2500
+Abyssal Maw|Limited|1700|2900
+Bloodscript Eel|Limited|45|6800
+Slain Maw|Limited|5|110
+Black Veil Ray|Limited|5|110
+Bone Lanternfish|Limited|5|110
+Hexeye Snapper|Limited|5|110
+Rotfin Eel|Limited|5|110
+Siren's Guppy|Limited|5|110
+Wraithfin|Limited|5|110
+Harbinger Koi|Limited|5|110
+Abyss Flicker|Extinct|114|2772
+Abyssborn Monstrosity|Secret|5760|7422
+Algae Lurker|Extinct|180|510
+Ashscale Minnow|Extinct|21|35
+Azure Prowler|Extinct|240|1750
+Basalt Pike|Extinct|219|175
+Bigfin Squid|Rare|230|2700
+Black Swallower|Extinct|32|110
+Blazebelly|Extinct|1260|441
+Blisterfish|Common|2|64
+Bloomtail|Extinct|300|3950
+Blue Foamtail|Extinct|6|65
+Boarfish|Extinct|54|180
+Bogscale|Extinct|7|35
+Brackscale|Extinct|60|105
+Brimstone Angler|Extinct|483|2500
+Canopy Tetra|Extinct|16|100
+Chasm Leech|Mythical|2.8|3614
+Cinder Dart|Extinct|273|1270
+Cragscale|Extinct|576|465
+Crawling Angler|Rare|13|416
+Crestscale|Extinct|30|105
+Depth Drifter|Extinct|1800|7500
+Dogefin|Special|50|7030
+Dreaming Aberration|Exotic|43|4662
+Driftfin|Extinct|66|485
+Drifting Gildfin|Extinct|4.5|35
+Echo Koi|Extinct|90|1200
+Emberwing|Extinct|486|1365
+Fangtooth|Extinct|90|480
+Firecrest|Extinct|360|47
+Fogstripe|Extinct|70|170
+Four Eyes Fish|Extinct|26|100
+Furnace Leaper|Extinct|594|168
+Glade Lurker|Extinct|160|1300
+Glimmer Guppy|Extinct|96|195
+Gloombiter|Common|2.2|65
+Glowfin Skipper|Extinct|390|43
+Hellmaw Eel|Extinct|51|105
+Hogchoker|Common|10|40
+Hollow Snapper|Extinct|200|160
+Hollowfin|Rare|9|411
+Horizon Tetra|Extinct|39|185
+Idolfish|Extinct|1700|4300
+Inferno Chaser|Extinct|561|473
+Jungle Phantom|Extinct|160|2400
+Knifefish|Extinct|170|1380
+Lagoon Dart|Extinct|72|110
+Lantern Snapper|Extinct|90|1386
+Lava Bream|Extinct|102|93
+Lumpclinger|Extinct|50|175
+Magma Pike|Extinct|105|95
+Molten Ripple|Secret|3600|7306
+Moltenstripe|Extinct|48|115
+Murkdrifter|Extinct|130|45
+Murkfin|Extinct|45|45
+Murkslither|Uncommon|4|132
+Oak Stripetail|Extinct|10|230
+Obsidian Koi|Extinct|468|2525
+Parktail Spinesnapper|Extinct|15|2850
+Pelican Eel|Extinct|6000|2650
+Phantom Brine|Extinct|216|1855
+Phantom Koi|Extinct|960|13860
+Pine Zephyrfish|Extinct|12|1340
+Primordial Levi|Extinct|1200|12000
+Psychedelic Frogfish|Extinct|20000|13200
+Pupfish|Extinct|12|45
+Pyre Fang|Extinct|24|37
+Redwood Duskray|Extinct|8|125
+Reed Striker|Extinct|156|515
+Reefdart|Extinct|18|52
+Relic Dart|Extinct|190|450
+Rock Gunnel|Extinct|14|50
+Rotjaw|Uncommon|3.6|131
+Sarcastic Fringehead|Extinct|140|1350
+Scorchray|Extinct|264|1260
+Screaming Fluke|Legendary|19.2|2145
+Sea Leviathan|Extinct|6000|21000
+Searfin|Extinct|630|168
+Smogfish|Extinct|216|170
+Smolderfang|Extinct|225|179
+Snakehead|Extinct|160|1400
+Snipefish|Unusual|46|185
+Split Eye Snapper|Unusual|6|268
+Sulfur Snapper|Extinct|600|165
+Sunflare Tetra|Extinct|204|179
+Sunray Sunscale|Extinct|20|8450
+Swampjaw|Extinct|120|200
+Telescopefish|Extinct|100|460
+Temple Perch|Extinct|420|420
+Thornfish|Extinct|30|12500
+Tidallow|Extinct|15|41
+Toilet Fish|Special|50|7030
+Tartaruga|Exotic|4000|11580
+Tripod Fish|Rare|220|2600
+Tropicspike|Extinct|5100|4515
+Tumor Pike|Unusual|6.6|271
+Veinspawn|Legendary|14|2102
+Velvet Belly Lanternshark|Extinct|150|1320
+Verdant Mirage|Extinct|1200|25000
+Vinefish|Extinct|34|90
+Volcanic Prowler|Extinct|1230|441
+Warty Angler|Extinct|28|105
+Watching Glowfin|Extinct|4|30
+Whisper Eel|Extinct|1500|4967
+X-ray Tetra|Legendary|750|4750
+Abyss Dart|Extinct|180|400
+Breaker Moth|Extinct|80|1100
+Depth Lurker|Extinct|60|150
+Drift Claw|Extinct|120|40
+Foamrunner|Extinct|135|80
+Gale Snapper|Extinct|5.5|30
+Gust Tail|Extinct|1200|2200
+Ripple Spine|Extinct|190|140
+Sprayfin|Extinct|14|90
+Storm Skipper|Extinct|150|10000
+Surge Pike|Extinct|400|380
+Tide Fang|Extinct|150|1200
+Vortex Ray|Extinct|1100|7500
+Wave Piercer|Extinct|140|2100
+Tropical Bait Crate|Rare|7|80
+Minnowse|Limited|1.7|250
+Kittyfish|Limited|21.3|300
+Pengwhal|Limited|44|450
+Racuda|Limited|25|650
+Crocokoi|Limited|1400|700
+Krabbit|Limited|2200|900
+Siren Sheep|Limited|800|1200
+Capybass|Limited|75|1500
+Cluckfin|Limited|39|250
+Duckfin Tuna|Limited|390|650
+Flamangler|Limited|280|1500
+Mained Lionfish|Limited|450|6500
+Octophant|Limited|25000|4500
+Orcanda|Limited|10000|2000
+Piglet Pike|Limited|41|280
+Piranhamunk|Limited|250|2600
+Porcufish|Limited|140|1800
+Royal Tigerfish|Limited|79|900
+Seacow|Limited|3500|14000
+Shrimpanzee|Limited|25000|250
+Slurpfloth|Limited|370|1200
+Squirrelray|Limited|29|450
+Zebrafishlet|Limited|35|300
+Salmoose|Limited|300|3500
+Blue Langanose|Unusual|180|219
+Bog Lantern Goby|Legendary|4|1706
+Crescent Madtom|Rare|9|338
+Frost Ray|Uncommon|240|111
+Gloamfin Gar|Common|120|52
+Icy Daggerfish|Legendary|23.5|1706
+Lunar Monkfish|Mythical|250|2974
+Lurking Crescent Pike|Uncommon|18|110
+Moon Arctic Char|Common|30|53
+Moon Idol|Secret|50|6053
+Moonridge Catfish|Unusual|6|222
+Moonveil Killifish|Common|12|53
+Pale Ghost Lumpfish|Uncommon|0.8|110
+Silver Scuttler|Common|240|52
+Starbellied Wolf Fish|Rare|24|338
+Tarnished Moongill|Mythical|3.5|2906
+Message in a Bottle|Limited|1|2500
+Cursed Thread|Extinct|10.5|40
+Azure Studfish|Limited|2.5|60
+Brickhorse|Limited|5.5|350
+Cardinal Studfish|Limited|5.4|400
+Clown Brickfish|Limited|0.8|80
+Crab Stud|Limited|8|450
+Glow Brick|Limited|30|800
+Goldbrick|Limited|4|100
+Jellystud|Limited|4|400
+Stud Koi|Limited|190|550
+Stud Shark|Limited|14|650
+Stud Turtle|Limited|10|400
+Studling Crab|Limited|5|600
+Studolodon|Limited|150|1500
+Studphin|Limited|9|700
+Tentabrick|Limited|100|900
+Yellow Studfish|Limited|3.9|150
+Ancient Lobster|Extinct|65|13000
+Azureback Haddock School|Extinct|75|430
+Blobfish School|Extinct|88|18000
+Bluefin Tuna School|Extinct|40|125
+Carrot Eel|Uncommon|5.8|108
+Carrot Goldfish|Common|3|50
+Carrot Minnow|Uncommon|5.2|103
+Carrot Pufferfish|Common|3.6|50
+Carrot Salmon|Rare|8.4|336
+Carrot Shark|Exotic|47|5405
+Carrot Snapper|Mythical|12.5|3182
+Carrot Turtle|Legendary|24|1882
+Coralwing Guppy School|Extinct|58|2500
+Duskwave Herring School|Extinct|62|9500
+Infernal Halibut School|Extinct|67|14000
+Lagoon Lobster|Extinct|5|430
+Langoustine|Extinct|1|9000
+Lobster King|Extinct|400000|40000
+Moonveil Salmon School|Extinct|61.5|680
+Pufferling School|Extinct|57|2500
+Rock Lobster|Extinct|6.8|630
+Roslit Ray Lobster|Extinct|4|630
+Sardines School|Extinct|35|125
+Scalloped Spiny Lobster|Extinct|12|2300
+Seaspawn Shrimp School|Extinct|150|50000
+Shiver Swarmfish School|Extinct|60|680
+Slipper Lobster|Extinct|28|8000
+Snowcap Lobster|Extinct|3|730
+Spiny Sunstone Lobster|Extinct|17|430
+Studster|Extinct|65|13000
+Terrapin Lobster|Extinct|5.8|2300
+Veinfin Tetra School|Extinct|66|430
+Waveborne Lobster|Extinct|48|3000
+Western Rock Lobster|Extinct|5|120
+Bearded Toadfish|Extinct|18|3900
+Bluegem Angelfish|Common|10|50
+Coin Piranha|Rare|30|308
+Coin Squid|Unusual|30|205
+Coin Triggerfish|Common|9|50
+Crowned Royal Gramma|Common|30|50
+Emerald Angelfish|Common|12.9|51
+Gem Anchovy|Common|2|50
+Gem Blobfish|Secret|10|5000
+Gem Dolphin|Legendary|28|1965
+Gem Eel|Uncommon|5|110
+Gem Marlin|Mythical|18000|3511
+Gem Salmon|Common|11|50
+Gemscale Mandarinfish|Uncommon|11|104
+Gemstone Whale Shark|Mythical|400|3459
+Giant Moray|Extinct|40|5000
+Goldband Butterflyfish|Uncommon|22|104
+Golden Dorado|Unusual|10|215
+Goldfin Octopus|Exotic|100|8487
+Gulf Toadfish|Extinct|30|100
+Hidden Filefish|Unusual|19|217
+Net Wolffish|Rare|150|338
+Oyster Toadfish|Extinct|11.5|200
+Queen Angelfish|Rare|8|341
+Ruby Lionfish|Legendary|17|1959
+Smooth Toadfish|Extinct|11|400
+Splendid Toadfish|Extinct|12|900
+Mosslurker|Apex|400000|35000
+Apex Leviathan|Extinct|1000000|20000
+Beluga|Apex|3000|17970
+Magician Narwhal|Apex|250000|35032
+Narwhal|Apex|2000|17692
+Baby Bloop Fish|Exotic|200|7184
+Black Grouper|Extinct|18000|50000
+Bloop Cosmetic Crate|Secret|10.1|5000
+Bloop Fish|Apex|500000|63500
+Bluehead Wrasse|Extinct|0.8|280
+Clowned Triggerfish|Common|5.5|50
+Cobalt Angelfish|Uncommon|9|110
+Coney Grouper|Extinct|55|180
+Doctorfish Tang|Extinct|9|200
+Doubloon|Common|0.2|50
+Flamekissed Hawkfish|Common|6|51
+French Grunt|Extinct|9.5|100
+Great Barracuda|Extinct|500|7000
+Great Goldcursed Shark|Secret|25000|7488
+Hidden Pipefish|Legendary|4|2016
+Islandhopper Butterflyfish|Extinct|8.7|300
+Mandarinfish|Uncommon|5|108
+Mirage Toadfish|Mythical|500|3523
+Ocean Triggerfish|Extinct|25|1500
+Rainbow Grouper|Extinct|40|4000
+Rock Hind|Extinct|8000|3900
+Scalloped Hammerhead|Exotic|15000|7743
+Scrawled Filefish|Extinct|50|900
+Sergeant Major|Extinct|12.5|140
+Spadefish|Extinct|24.5|1400
+Spotted Moray Eel|Extinct|140|6500
+Squirrelfish|Extinct|5|80
+Stoplight Parrotfish|Extinct|9|800
+Tilefish|Extinct|13000|15000
+Trevally|Unusual|8|225
+Warty Frogfish|Rare|4|352
+Dasyatis|Limited|300|8000
+Diplomystus|Limited|50|2500
+Edestus|Limited|500|4000
+Giant Lamprey|Limited|100|3500
+Gillicus|Limited|200|1500
+Jurassic Helicoprion|Limited|800|5000
+Jurassic Mosasaurus|Limited|15000|15000
+Oreochima|Limited|150|2000
+Rhizodus|Limited|1000|10000
+Blobfish|Exotic|8|10000
+Manatee|Secret|2000|6250
+String|Trash|0.8|2
+Golden Coin|Special|1.5|10125
+Golden Scylla|Special|5000000|11250
+Poltergeist|Special|30|11321
+Ghoul|Special|2|11250
+Golden Nessie|Special|40000|13032
+Black Iron Bucket|Special|4|11345
+Fridge|Special|1000|11345
+Snowflake|Special|0.1|10125
+Snowman|Special|10|11132
+Cosmic Relic|Relic|50|20000
+Opalescent Catfish|Rare|6.2|349
+Pufferflute|Rare|6.2|349
+Mutated Crystal Shrimp|Rare|60|368
+Crystal Lobster|Legendary|60|1838
+Stringed Grouper|Legendary|60|1500
+Crystal Frilled Shark|Legendary|6000|1500
+Musical Crab|Mythical|6|3062
+DJ Spinopus|Mythical|12000|2500
+Flashlight|Special|1.5|9474
+Sunsquid|Limited|5|200
+Surfboard Ray|Limited|10|210
+Beach Ball Pufferfish|Limited|3|430
+Sunglasses|Limited|0.1|640
+Sea Sponge|Limited|1|850
+Lifeguard Whistle|Limited|0.3|1070
+Sand Castle|Limited|2|1280
+Sunscreen Bottle|Limited|0.5|1500
+Tidepopper|Limited|15|1710
+Coconut|Limited|1.5|1980
+Shellphone|Limited|0.8|2120
+Popsicle|Limited|0.4|2360
+Tiki Mask|Limited|1.4|2780
+Sandslasher|Limited|20000|30000
+Beach Crate|Limited|8|500
+White Sturgeon|Exotic|700|8480
+Singularity|Special|9999999.9|11368
+Experimental Salmon|Limited|7|5125
+Glacial Fragment|Fragment|1|3000
+Skeletal Serpent|Apex|40000|50000
+Charybdis|Apex|4000000|25500
+Akkorokamui|Apex|4000000|24000
+Lusca|Apex|4000000|25000
+Bluesteel Egg|Special|4|12683
+Blinking Egg|Special|4|9562
+Puzzle Egg|Special|4|11345
+Shadow Egg|Special|4|9562
+Brighteyes Egg|Special|4|10125
+Stationary Egg|Special|4|9000
+Bombastic Egg|Special|4|12339
+Bouncing Egg|Special|4|10688
+Kind Egg|Special|4|10125
+Wanwood Egg|Special|4|10125
+Cracked Egg|Special|4|10575
+Golden Egg|Special|4|11345
+Gygax Egg|Special|4|11345
+Penguin|Mythical|3.5|3554
+8-Bit Mr. Tentacles|Special|1.4|10575
+Alien Buddy|Special|0.4|9000
+Alien Hat|Special|0.1|9000
+Atolla Jellyfish|Mythical|50|3523
+Bloxy Cola|Special|10|10575
+Blue Ribbon Eel|Rare|5|330
+Blue Sea Slug|Secret|0.7|7372
+Bluelip Batfish|Common|6|50
+Brainfreeze Egg|Special|4|11345
+Brainy Smurf|Limited|21|5100
+Broken Scylla|Special|50000000|9000
+Cheezburger|Special|10|10575
+Clumsy Smurf|Limited|21|3900
+Colossal Blue Dragon|Exotic|300000|25000
+Colossal Ancient Dragon|Exotic|400000|35000
+Colossal Ethereal Dragon|Secret|400000|40000
+Cousin Tentacles|Special|1.4|10575
+Dinoflagellates|Unusual|0.2|225
+Dr. Ishmael|Special|1.4|10575
+Electric Blue Seahorse|Mythical|8|3523
+Frank|Special|0.4|9000
+Freezing Shroom|Trash|0.7|65
+Gargantuan Taco|Special|300|9000
+Glitch Cap|Special|0.1|11025
+Glitched Shades|Special|0.1|11025
+Grouchy Smurf|Limited|21|6000
+Hefty|Limited|21|5700
+JellyBop|Special|0.1|13322
+Ken|Limited|21|7300
+Kitefin Shark|Legendary|300|2016
+Lava Bucket|Special|21|11025
+Lithodes Megacantha|Exotic|15|7475
+Mama Poot|Limited|8|3000
+Mango Smoothie|Special|3.8|9000
+Mango Whale|Special|40|11025
+Mango|Special|4|9000
+Moxie|Limited|21|7000
+Mr. Tentacles|Special|1.4|10575
+Mrs. Tentacles|Special|1.4|10575
+Mustard Hat|Special|1.4|10587
+No Name|Limited|21|5400
+Obsidian|Special|21|10125
+Papa Smurf|Limited|21|10000
+Parasite|Special|4|10184
+Red Crabsquid|Uncommon|10|105
+Red Fangtooth|Rare|5|326
+Red Spotted Blenny|Common|2.5|51
+Rocket Ship|Special|300000|11250
+Royal Egg|Special|4|11309
+Sea Raven|Uncommon|7|104
+Star|Special|30|10575
+Supersized Bloop Fish|Special|70000000|11321
+Supersized Driftwood|Special|140|10575
+Supersized Floppy|Special|70000|10421
+Supersized Mosslurker|Special|50000000|11321
+Supersized Scylla|Special|50000000|11345
+Supersized Sea Pickle|Special|7000|9000
+Tentacles Junior|Special|1.4|10575
+Turkey Leg|Special|10|10575
+UFO|Special|4000|11345
+Vampire Squid|Mythical|40|3523
+Vanity|Limited|21|6300
+Viperfish|Rare|4|322
+Moon|Special|3000000|11345
+Corrupted Floppy|Special|70|11250
+Corrupted Kraken|Special|70000|11297
+Corrupted Megalodon|Special|70000|11321
+Corrupted Mosslurker|Special|700000|11297
+Corrupted Scylla|Special|700000|30000
+Fern|Special|500|11132
+Lightning Bolt|Special|210|9000
+Pine Tree|Special|67500|11132
+Raindrop|Special|5.2|10575
+Venoblossom|Special|85000|11345
+Cloud|Special|21|11025
+Mossjaw Jaw|Limited|100|4500
+Mossjaw Spine|Limited|500|6000
+Mossjaw Scapula|Limited|50|4200
+Mossjaw Tail|Limited|240|5500
+Mossjaw Skull|Limited|140|5100
+Japanese Dragon Eel|Legendary|250|2016
+Hawaiian Bobtail Squid|Uncommon|2|102
+Black Ghost Knifefish|Rare|15|341
+Bronze Corydoras|Uncommon|4.5|104
+Cardinal Tetra|Common|3|51
+Elder Mossjaw|Secret|1400000|50000
+Electric Eel|Legendary|20|1881
+Freshwater Pacu|Unusual|20|217
+Goliath Tigerfish|Mythical|5000|3360
+Him|Divine Secret|10000|5000
+Mossjaw|Exotic|700000|48000
+Motoro Stingray|Mythical|25|3265
+Neon Tetra|Common|2.5|50
+Northern Snakehead|Rare|30|330
+Oscar Cichlid|Unusual|12|215
+Payara|Rare|1200|345
+Piraiba|Legendary|15000|1939
+Pirarucu|Legendary|20000|1958
+Redeye Piranha|Rare|3.5|338
+Silver Arowana|Rare|1200|334
+Birthday Cake|Limited|2.7|15500
+Baby's First Balloon|Limited|0.3|12500
+Birthday Dumbo Octopus|Limited|4.2|5500
+Birthday Gift|Limited|50|5500
+Birthday Goldfish|Limited|5|5500
+Birthday Megalodon|Limited|67010|20000
+Birthday Squid|Limited|2.7|5500
+Ashclaw|Apex|500000|44000
+Fischipedia Accurate Pickle|Special|1|9000
+Baby Nessie|Limited|40|11500
+Candle Carp|Limited|7|400
+Candy Corn Cod|Limited|10|400
+Caramel Chub|Limited|3|250
+Coffin Crab|Limited|15|500
+Ectoplasm Eel|Limited|45|1000
+Eerie Relic|Limited|21|1000
+Frightful Crate|Limited|8|800
+Frightful Relic|Limited|21|1000
+Ghost Minnow|Limited|0.6|150
+Gravestone Stingray|Limited|500|8000
+Gummy Guppy|Limited|1.5|200
+Jack-o-Lantern|Limited|35|1600
+Kelpie|Limited|150|12500
+Licorice Leech|Limited|0.64|200
+Lollipop Lamprey|Limited|4|300
+Marshmallow Mackerel|Limited|20|400
+Mourning Manta Ray|Limited|1000|12000
+Phantom Jellyfish|Limited|30|800
+Potion Perch|Limited|30|700
+Pumpkin Pufferfish|Limited|2|200
+Scarecrow|Limited|60|600
+Skeletal Nessie|Limited|1500|15000
+Spider Salmon|Limited|80|1800
+Spooky Relic|Limited|21|1000
+Vampire Perch|Limited|60|1200
+Werewolf Walleye|Limited|120|2200
+Xtra Sour Gummy Pack|Limited|0.8|100
+Frankenshrimp|Limited|0.2|150
+Abyssal Grenadier|Mythical|250|3374
+Abyssal Slickhead|Common|7|51
+Blind Swamp Eel|Unusual|6|222
+Cathulid|Exotic|10|6250
+Cathulith|Exotic|400|6729
+Cave Angel Fish|Exotic|11|8174
+Cave Loach|Common|3|51
+Garra Andruzzii|Rare|4|345
+Garra Typhlops|Legendary|4.5|1931
+Gollum Snakehead|Uncommon|5|109
+Mexican Tetra|Common|1.5|50
+Ozark Cavefish|Legendary|3.5|2041
+Profane Leviathan|Secret|420000|62500
+Scaly Dragonfish|Mythical|28|3558
+Sinocyclocheilus|Uncommon|4|108
+Sloane's Viperfish|Rare|9|346
+Spiny Hatchetfish|Rare|7.5|349
+Stoplight Loosejaw|Mythical|85|3337
+Typhleotris|Uncommon|4.5|108
+Swampfish|Legendary|5|1900
+Key of Oaths|Exotic|1|800
+Key of Whispers|Exotic|1|800
+Admin Bait Crate|Special|8|10000
+Admin Fish Barrel|Special|15|10000
+Admin Crate|Special|8|10000
+Twisted Relic|Relic|21|13000
+Pirate Captain's Goldfish|Secret|3|19561
+Crystal Geode|Legendary|12|1500
+Gold Piece|Rare|1.6|1352
+Iron Chunk|Common|4|451
+Rusty Bolt|Trash|0.4|52
+Radiant Crystal|Gemstone|2|5500
+Bountiful Bait Crate|Limited|8|500
+Coral Turkey|Limited|30|20250
+Frosty Turkey|Limited|30|20250
+Ghost Turkey|Limited|30|20250
+Lost Turkey|Limited|30|20250
+Magma Turkey|Limited|30|20250
+Mossy Turkey|Limited|30|20250
+Murky Turkey|Limited|30|20250
+Pilgrim Hat|Limited|1|100
+Pioneer Turkey|Limited|30|20250
+Pirate Turkey|Limited|30|20250
+Poseidon Turkey|Limited|30|20250
+Slate Turkey|Limited|30|20250
+Sunny Turkey|Limited|30|20250
+Antarctic Icefish|Rare|4|330
+Bauble Bass|Limited|2.5|341
+Bellfin|Limited|2.7|339
+Candy Cane Cod|Limited|2.1|217
+Candy Cane|Limited|1.8|300
+Carol Carp|Limited|2.3|221
+Christmas Bloop Fish|Special|500000|63500
+Christmas Leviathan|Special|380000|56250
+Christmas Scylla|Special|500000|44238
+Communication Circuit|Trash|1.4|310
+Cryoshock Serpent|Limited|8000|63500
+Device Display|Trash|0.3|250
+Eelpout|Unusual|20|220
+Elf Eel|Limited|2.6|349
+Festive Relic|Limited|21|25000
+Fourhorn Sculpin|Uncommon|6|111
+Frostwyrm|Exotic|200000|55000
+Fruitcake Flounder|Limited|3|351
+Gingerbread Man|Limited|1.9|300
+Glacial Squid|Mythical|2000|8562
+Glass of Eggnog|Limited|2|341
+Green Sea Urchin|Common|3|54
+Greenland Halibut|Rare|80|322
+Holly Haddock|Limited|3.6|106
+Hot Cocoa|Limited|1.7|300
+Jolly Bait Crate|Limited|8|500
+King Crab|Legendary|100|3575
+Lake Whitefish|Unusual|15|225
+Merry Manta Ray|Limited|4|1893
+Mistletoe Minnow|Limited|2.1|216
+Northstar Whale|Limited|20000|35000
+Nutcracker Catfish|Limited|2.9|345
+Ornament Pufferfish|Limited|2.2|339
+Peppermint Pike|Limited|2.2|52
+Polar Cod|Uncommon|2.5|112
+Present|Limited|7|222
+Reindeer Ray|Limited|6.8|347
+Saffron Cod|Uncommon|5|112
+Santa Whale Shark|Limited|5|3495
+Santa's Present|Limited|10|12414
+Snow Crab|Uncommon|20|110
+Snowball|Limited|1.6|347
+Snowy Present|Limited|8|353
+Stockingfish|Limited|2|342
+Tinsel Trout|Limited|2.5|107
+Translator Core|Trash|1.4|280
+Wreath Wrasse|Limited|4.4|52
+Santa's Relic|Limited|21|25000
+Santalmon|Limited|7|250
+Eonshell|Limited|30000|20260
+Christmas Ancient Kraken|Special|250000|44000
+Christmas Ancient Megalodon|Special|70000|37500
+Christmas Kraken|Special|180000|37500
+Christmas Megalodon|Special|67000|31250
+Christmas Mossjaw|Special|700000|48000
+Christmas Phantom Megalodon|Special|67000|45000
+Confetti Carp|Limited|3|2026
+Party Popperfish|Limited|3|2026
+Party Pufferfish|Limited|3|2026
+Sparkler Sardine|Limited|3|2026
+Sparkling Corkfin|Limited|3|2026
+Dripstone|Trash|150000|550
+Lanternfish|Common|3|65
+Pelagic Cod|Common|1200|90
+Bumpy Snailfish|Uncommon|200|180
+Gulper Eel|Unusual|1000|280
+Moray Eel|Unusual|2500|240
+Conger Eel|Rare|50|380
+Giant Grouper|Rare|40000|420
+Metal Strongbox|Rare|30|750
+Sixgill Shark|Legendary|20000|2100
+Anchor|Mythical|15000|6200
+Plesiosaur|Exotic|200000|50000
+Forbidden Plesiosaur|Divine Secret|300000|68500
+Cornetfish|Common|30|85
+John Dory|Uncommon|8|155
+Porcupinefish|Uncommon|500|145
+Deepwater Stingray|Unusual|10|290
+Escolar|Unusual|4000|265
+Oilfish|Unusual|3500|255
+Cusk Eel|Rare|2000|360
+Flying Gurnard|Legendary|4|2700
+Small-Spotted Catshark|Mythical|800|4110
+Omnithal|Exotic|400000|42000
+Awakened Omnithal|Secret|450000|67000
+Copper Rockfish|Common|5|95
+Roughhead Grenadier|Common|800|105
+Atlantic Halosaur|Uncommon|1500|165
+Blackfin Icefish|Uncommon|300|175
+Shortnose Chimaera|Uncommon|1200|185
+Bigeye Houndshark|Unusual|2500|250
+Longnose Chimaera|Unusual|2000|270
+Opah|Rare|10|480
+Blackfin Barracuda|Legendary|40|2390
+Black Scabbardfish|Mythical|200|4280
+Pliosaur|Exotic|250000|45000
+Ancestral Pliosaur|Secret|250000|66000
+Boulder|Divine Secret|1000|10
+Batfish|Common|8|70
+Lizardfish|Common|120|75
+Emperor Angelfish|Uncommon|1.5|200
+Regal Angelfish|Uncommon|1.2|190
+Scorpionfish|Uncommon|20|160
+Bigeye Trevally|Unusual|2.5|275
+Atlantic Goliath Grouper|Legendary|45000|1850
+Sand Tiger Shark|Mythical|12000|4500
+Wobbegong Shark|Mythical|4000|4600
+Reef Titan|Exotic|100000|35000
+Colossus Reef Titan|Secret|140000|68000
+Gnomefish|Common|8|65
+Oil Sardine|Common|20|45
+Roundnose Grenadier|Common|1200|110
+Greater Weever|Uncommon|120|190
+Silver Roughy|Uncommon|400|155
+Spotted Drum|Uncommon|2|170
+Warty Oreo|Uncommon|8|180
+Armorhead|Unusual|2000|260
+Blackspot Tuskfish|Unusual|3000|240
+Tompot Blenny|Rare|40|360
+Seraphfin|Divine Secret|10000|60000
+Black Snoek|Legendary|40|2110
+Blackmouth Catshark|Mythical|600|5000
+Goldwraith|Exotic|500000|40000
+Ancient Goldwraith|Secret|600000|69000
+Cataclysm Carp|Divine Secret|10000|60000
+Tuskmaw|Divine Secret|10000|60000
+Aetherfin|Divine Secret|10000|60000
+Crustal Colossus|Divine Secret|10000|60000
+Lumilotl|Divine Secret|10000|60000
+Paradox Piranha|Divine Secret|10000|60000
+Razorfin|Divine Secret|10000|60000
+Lovestorm Turtle|Limited|8000|15000
+Fischversation Hearts Box|Limited|0.5|5
+Box of Chocolate|Limited|1.5|500
+Cupid Crab|Limited|1.4|180
+Cupid Relic|Limited|15|7500
+Dove|Limited|1.6|2000
+Heart Balloon|Limited|0.3|1500
+Heart Cookie|Limited|0.6|240
+Heart Sand Dollar|Limited|1.2|276
+Kissing Gourami|Limited|1.5|200
+Basalt Loach|Common|4.4|150
+Rose Bouquet|Limited|0.8|300
+Infernal Isonade|Legendary|2200|3500
+Scoria Swordfish|Unusual|150|1450
+Magmatic Hermit Crab|Rare|4.8|550
+Cindercoil Eel|Legendary|24|3100
+Lava Clam|Rare|9.5|650
+Smeltjaw Snapper|Uncommon|3.5|250
+Skeletal Leviathan|Exotic|160000|48500
+Obsidian Ray|Mythical|180|4100
+Molten Serpent|Mythical|16000|4800
+Stuffed Bear|Limited|1.2|280
+Valentine's Relic|Limited|35|17500
+Sweetheart Seahorse|Limited|2|8000
+Crag-Crab|Secret|80|25000
+Heartbreak Herring|Limited|1.2|1000
+Pink Betta|Limited|0.9|1095
+Rose Rockfish|Limited|1.8|1100
+Lovestorm Turtle Supercharged|Limited|12000|25000
+Sacred Lovestorm Turtle|Limited|16000|45000
+Love Letter Long Pike|Limited|4.5|1900
+Roseveil Koi|Limited|2.8|2030
+Coalfin Darter|Uncommon|2|240
+Clout Carp|Limited|3.5|2200
+Dissolved Bone|Trash|0.5|25
+Stormgazer|Legendary|34|2452
+Brine Sovereign|Exotic|1620|12937
+Caustic Starwyrm|Secret|22000|43589
+Nico|Special|1|10
+Colossal Nico|Special|100|100
+Extra Colossal Nico|Special|100|1000
+Comically Ginormous Nico|Special|100000|40000
+Sky Bass|Common|6|62
+Winged Carp|Uncommon|5|128
+Flying Pufferfish|Rare|2|376
+Harmonic Dove|Mythical|1|4500
+Dave|Special|81|100
+Wyvern|Exotic|1000|30500
+Slag|Trash|5.5|20
+Infernal Fragment|Fragment|7|6000
+Obsidian Fragment|Fragment|4|7000
+Sulfur Fragment|Fragment|3|4500
+Ashen Gem|Gemstone|1.5|21200
+Cinder Crystal|Gemstone|1|24500
+Bloom Sprout|Common|2.2|110
+Dewdrop Dab|Common|1|75
+Garden Snail|Common|0.8|90
+Flower Flounder|Uncommon|2.8|260
+Thorn Ribbon Eel|Uncommon|15|480
+Colossal Flower|Unusual|120|1100
+Nectar Koi|Unusual|3|520
+Bloomback Turtle|Rare|38|810
+Toxic Jellymass|Trash|5|15
+Bog Skulker|Common|2.5|140
+Butterfly|Rare|0.3|650
+Spore Lurker|Common|1.8|120
+Blight Pufferfish|Uncommon|1.2|220
+Lantern Parasite|Uncommon|1|190
+Mire Krakenling|Unusual|8|620
+Orchid Anglerfish|Rare|6|910
+Planterech|Unusual|3.5|580
+Garden Crab|Legendary|2|3200
+Leafscale Lemon Shark|Legendary|2000|4000
+Diamond Daisy|Mythical|0.4|6250
+Petal Ray|Mythical|170|6100
+Rotcoil Eel|Rare|16|950
+Widow Bloom|Rare|4.5|850
+Mycotide Serpent|Legendary|150|4000
+Venom Maw|Legendary|1000|3800
+Chlorophage|Mythical|25|4200
+Toxified Crab|Mythical|2.6|6800
+Rotbloom|Exotic|70000|50000
+Blight Idol|Secret|0.5|28000
+Witherbloom|Secret|75000|53000
+Rotted Seed|Seed|0.2|10
+Bee|Legendary|0.2|150
+Queen Bee Serpent|Exotic|1100|14900
+Ashy Pearl|Common|0.4|100
+Sulfur Pearl|Unusual|0.5|800
+Obsidian Pearl|Mythical|5|11000
+Igneous Pearl|Exotic|4|9000
+Honey Clump|Trash|3.5|18
+Honey Drifter|Common|1.6|130
+Combscale Bass|Uncommon|5|350
+Stinger Skipper|Unusual|2|290
+Comb Cluster|Rare|7|780
+Flower Guardian|Exotic|30000|48000
+Toxic Guardian|Secret|35000|55000
+Oversized Leaf|Trash|4|25
+Canary Seed|Seed|0.3|500
+Cyan Seed|Seed|0.3|500
+Living Seed|Seed|0.5|4500
+Violet Seed|Seed|0.3|500
+Baby Lovestorm Eel|Special|1.9|15000
+Baby Lovestorm Turtle|Special|2.5|15000
+Clover Carp|Limited|3|4600
+Fortune Flounder|Limited|3|6500
+Golden Rainbow Leviathan|Limited|9500|45000
+Rainbow Leviathan|Limited|5000|35000
+Rainbow Ribbonfish|Limited|3|4500
+Shamrock Bloop Fish|Limited|500100|65000
+Shamrock Kraken|Limited|180100|39000
+Shamrock Leviathan|Limited|380100|57525
+Shamrock Megalodon|Limited|67100|32000
+Shamrock Salmon|Limited|3|4550
+Shamrock Scylla|Limited|500100|45000
+Dreadfin|Apex|100000|33000
+Admin Relic|Special|21|3500
+Imprinted Relic|Relic|21|3500
+Canopy Dartfish|Common|1.4|120
+Frostpetal Minnow|Common|0.7|85
+Pollen Guppy|Common|0.9|95
+Rotwood Perch|Common|2|105
+Amberleaf Carp|Uncommon|5.5|390
+Bloomfin Trout|Uncommon|2.6|310
+Harvest Sunfish|Uncommon|13.8|680
+Oakling|Secret|1.2|100
+Umbraleaf Sturgeon|Mythical|185|4900
+Hoarfrost Pike|Uncommon|18|520
+Sapflow Eel|Uncommon|4|450
+Sunleaf Sunfish|Uncommon|5|420
+Icebloom Koi|Unusual|3.5|580
+Petaldrift Koi|Unusual|2.8|490
+Duskbriar Gar|Rare|95|980
+Glacial Bark Gar|Rare|11|1250
+Thicket Leviabass|Rare|2.8|1850
+Verdant Spiritfish|Rare|6.5|920
+Floraseer Sturgeon|Mythical|175|5200
+Glaciaseer Sturgeon|Mythical|190|4800
+Solarseer Sturgeon|Mythical|210|5100
+Baby Chick|Limited|0.2|150
+Basketback Tortoise|Limited|13500|47000
+Easter Bunny|Limited|2.6|1500
+Battlescarred Serpent|Limited|7|155
+Sunscale Tortoise|Limited|15|230
+Tidecaller Squid|Limited|25|290
+Thundering Seahorse|Limited|35|360
+Dusky Blobfish|Limited|50|420
+Seraphic Whale|Limited|800|1850
+Stormbound Leviathan|Limited|67100|32000
+Rusty Hook|Trash|0.5|5
+Rustscale Minnow|Common|0.6|70
+Splinterfin Carp|Common|3|80
+Bladeback Perch|Uncommon|6|150
+Ironjaw Guppy|Uncommon|1|140
+Speartail Pike|Unusual|20|260
+Warstripe Bass|Unusual|25|275
+Shieldbearer Koi|Rare|15|500
+Bloodfang Barracuda|Legendary|90|2000
+Gladiator Eel|Legendary|60|1800
+Warlord Sturgeon|Mythical|500|7500
+Legionnaire Lamprey|Exotic|55000|30000
+Typhoon Devourer|Limited|67100|32000
+Tempest Colossus|Limited|67100|32000
+Broken Arrow|Trash|0.4|5
+Gleamfin Minnow|Common|0.6|70
+Sunscale Tetra|Common|0.9|80
+Beamtail Koi|Uncommon|12|155
+Spectral Whale|Mythical|700|4700
+Skull|Trash|0.4|5
+Radiant Guppy|Uncommon|0.7|145
+Duskscale Carp|Common|2.8|80
+Lumen Bass|Unusual|18|265
+Fading Guppy|Uncommon|0.7|145
+Grave Serpent|Legendary|90|2000
+Hollow Pike|Unusual|22|265
+Murkback Bass|Uncommon|19|150
+Revenant Eel|Rare|60|520
+Shadow Ray|Rare|90|540
+Prismfin Trout|Unusual|17|280
+Veilfin Koi|Unusual|15|280
+Auric Angelfish|Rare|7|520
+Wispfin Minnow|Common|0.6|70
+Styx Angler|Exotic|24000|52000
+Dawnflare Eel|Legendary|50|2850
+Solstice Ray|Legendary|120|3050
+Empyrean Sunwhale|Mythical|700|11500
+Helios Sunray|Exotic|700|32000
+Chipped Crown|Trash|0.4|5
+Ripplefin Carp|Common|2.8|80
+Tidepool Minnow|Common|0.6|70
+Currenttail Bass|Uncommon|18|145
+Surftail Guppy|Uncommon|0.9|150
+Foamcrest Koi|Unusual|14|280
+Surge Pickerel|Unusual|22|265
+Tridentfish|Rare|32|520
+King's Crest Eel|Legendary|90|3050
+Whirlpool Snapper|Legendary|65|3850
+Tsunami Whale|Mythical|700|11700
+Tidecrasher Archon|Exotic|82000|49000
+Broken Gear|Trash|0.4|5
+Sparkfin Minnow|Common|0.6|70
+Static Guppy|Common|0.7|80
+Chargeback Bass|Uncommon|19|150
+Voltstripe Carp|Uncommon|3|145
+Arcflash Koi|Unusual|15|280
+Ion Pike|Unusual|22|265
+Stormscale Eel|Rare|60|520
+Thunderclap Crab|Rare|26|540
+Fulmina Serpent|Legendary|90|4000
+Skybreaker Leviathan|Mythical|700|8700
+Kerauno Wyrm|Exotic|80000|29000
+Fractured Minnow|Common|0.6|70
+Splitfin Koi|Uncommon|12|150
+Divine Aberrant|Unusual|35|270
+Aegisbreaker Ray|Rare|90|550
+Titanspawn Serpent|Legendary|220|2100
+Primordial Devourer|Mythical|800|5000
+Olympian Devil|Secret|1600000|80000
+Pale Crevice Tang|Uncommon|1.8|128
+Sovereign Oarfish|Mythical|95|5250
+Sovereign Relic|Relic|75|30000
+Glassblue Herring|Unusual|1.6|226
+Crackfin Minnow|Common|0.4|68
+Lapisjaw Jack|Unusual|36|284
+Altarfin Grouper|Rare|70|472
+Crevice Sturgeon|Rare|52|438
+Dustscale Dace|Common|0.7|74
+Invincible Relic|Relic|21|5000
+Adumbral Shark|Legendary|180|2140
+Humpback Whale|Exotic|45000|62000
+Megamouth Shark|Mythical|1200|12000
+Sand Worm|Special|2000000|50000
+Sandiest Dollar|Special|20|15000
+Shady Crate|Special|5|500
+Livyatan|Exotic|56000|61000
+Redlip Batfish|Limited|6|7401
+Compact Disc|Limited|1.4|280
+Baby Oakling|Exotic|0.2|50
+BBQ Bass|Limited|8.5|580
+Beach Bucket|Limited|2.5|90
+Beach Radio|Limited|5|510
+Beach Towel|Limited|2.5|100
+Beached Relic|Limited|20|15000
+Chillin' Crab|Limited|3.5|450
+Coastal Crate|Limited|8|500
+Cooler Catfish|Limited|7.5|490
+Crabby Coconut|Limited|4|480
+Designer Shades|Limited|0.3|300
+Disposable Camera|Limited|0.4|200
+Flameslasher|Limited|31000|70000
+Flipflopper|Limited|0.8|140
+Floatie Fugu|Limited|2.8|370
+Ice Cream Carp|Limited|4.5|380
+Lemonade|Limited|1.2|160
+Lifeguard Lobster|Limited|5.5|520
+Paradise Relic|Limited|20|15000
+Picnic Pufferfish|Limited|3.2|430
+Plastic Shovel|Limited|0.5|60
+Pool Noodle Eel|Limited|7|330
+Popsicle Pike|Limited|1.3|220
+Portable Fan|Limited|1|150
+Sand Fort|Limited|15|180
+Sand-Sculpted Shark|Limited|1200|650
+Slushy|Limited|1.8|180
+Sunscreen Spray|Limited|0.8|120
+Sunslasher|Limited|21000|25000
+Tanning Oil|Limited|1.2|110
+Tanning Trout|Limited|4.8|220
+Tiki Trout|Limited|2|250
+Tropical Relic|Limited|20|15000
+Umbrella Urchin|Limited|2|280
+Water Balloon|Limited|5|350
+Broken Floppy|Special|10|15000
+Disguised Floppy|Special|10|15000
+Holy Floppy|Special|10|15000
+Overjoyed Floppy|Special|10|15000
+Sad Floppy|Special|10|15000
+Silly Floppy|Special|10|15000
+Sleepy Floppy|Special|10|15000
+Squished Floppy|Special|10|15000
+Summer Bloop Fish|Special|500000|63250
+Summer Leviathan|Special|380000|53250
+Summer Megalodon|Special|67000|33250
+Summer Reef Titan|Special|100000|38250
+Summer Scylla|Special|500000|63250
+Sun|Special|7000000|10345
+Glass Sand Castle|Special|7|4345
+Scorching Umbrella|Special|7|5345
+King Crabstle|Limited|55000|21000
+Microphone|Special|50|5000
+Disco Ball|Special|50|5000
+Incredibly Large Disco Ball|Special|5000|15000
+Dance Floor|Special|50|5000
+Claypan Guppy|Legendary|8|3700
+Party Cooler|Limited|30|2000
+Dryskin Minnow|Common|1.5|45
+Sandbar Loach|Common|2.5|48
+Cactus-Feeder Barb|Uncommon|4|110
+Mirage Fin|Uncommon|5.5|118
+Dustveil Ray|Rare|60|345
+Marrow Pike|Unusual|16|245
+Duneseat Crustacean|Rare|25|340
+Calcified Trilobite|Common|2|50
+Petrified Ammonite|Common|3.5|55
+Bone-Plate Dace|Uncommon|4.5|115
+Shard-Tooth Salmon|Unusual|12|230
+Torrential Catfish|Rare|35|335
+Dune-Stalker Eel|Legendary|95|3850
+Prickly Gurnard|Legendary|110|3650
+Reservoir Squalus|Mythical|12|8800
+Sun-Blistered Perch|Mythical|50|8400
+Soaked Sparkler|Limited|2|1500
+Strata-Bound Bass|Rare|45|365
+Silt-Crusted Carp|Uncommon|6|120
+Dune Relic|Relic|21|5000
+Firecracker Crab|Limited|15|3000
+Liberty Lobster|Limited|20|3500
+Patriot Great White Shark|Limited|800|6000
+Patriot Hammerhead Shark|Limited|350|6000
+Patriot Whale Shark|Limited|1500|6000
+Patriotic Flag|Limited|8|2500
+Sparkfin Salmon|Limited|7|2200
+Starry Snapper|Limited|6|2000
+Photic Terrosunder|Secret|78000|65000
+Terrosunder Skull|Mythical|1500|9200
+Terrosunder|Exotic|55000|45000
+Sunder-Whelp Jaw|Mythical|800|7800
+Ancient Coelacanth|Legendary|120|3600
+Fin Whale|Exotic|200000|25000
+Buoy Bass|Limited|7|390
+Crab Floatie|Limited|2.5|1900
+Dumbo Octopus Floatie|Limited|2.5|1900
+Goggled Goby|Limited|2.3|390
+Lifeguppy|Limited|2|390
+Noodle Newt|Limited|1.5|390
+Pufferfish Floatie|Limited|2.5|1900
+Snorkel Snook|Limited|4.5|390
+Grandpa Horseshoe Crab|Secret|9.5|30
+Little Gurt|Special|0.4|10000
+Broken Flashlight|Trash|0.5|5
+Mantis Shrimp|Common|0.5|45
+Lepidion|Unusual|4|320
+Bent Harpoon|Trash|3|10
+Andaman Shortnose Chimaera|Common|3|80
+Dark Snailfish|Common|0.4|65
+Sleek Snailfish|Common|0.3|70
+West Australian Lanternshark|Common|1.5|60
+Black-mouth Beardfish|Uncommon|0.9|195
+Common Fangtooth|Uncommon|0.3|150
+Devil Scorpionfish|Uncommon|2.5|130
+Pacific Footballfish|Uncommon|4|170
+Paresca Whipnose Anglerfish|Uncommon|0.8|185
+Atlantic Dragonfish|Unusual|0.3|280
+Stout Blacksmelt|Unusual|0.2|260
+Bigspine Spookfish|Rare|2|700
+Jaco Eelpout|Rare|0.6|620
+Pacific Longnose Chimaera|Rare|8|550
+Arbiter Snailfish|Legendary|0.8|2300
+Evil Gurt|Special|40|20000
+Nkosi Pygmy Pipehorse|Unusual|0.2|240
+Pistol Shrimp|Common|0.2|50
+Sacabambaspis|Common|0.5|55
+Abadhah Chromis|Uncommon|0.2|125
+Abyssal Skate|Mythical|15|3900
+Argosgeorgiae Snailfish|Rare|0.5|720
+Bluntnose Sixgill Shark|Common|500|85
+Crushed Diving Helmet|Trash|10|15
+Deep-sea Anglerfish|Common|3|80
+Delangle's Eelpout|Rare|0.6|580
+Faceless Cusk|Mythical|3|4500
+Greenland Shark|Common|1000|95
+Humpback Anglerfish|Common|1.5|75
+Long-Barbel Snailfish|Unusual|0.4|290
+Longnose Spiny Eel|Unusual|0.8|275
+Monstrous Cusk|Exotic|13000|45000
+One-jaw Eel|Common|2|85
+Pacific Flatnose|Uncommon|3|160
+Pacific Sleeper Shark|Uncommon|700|190
+Pelagic Stingray|Uncommon|25|210
+Renate's Eelpout|Rare|0.6|640
+Shortspine Thornyhead|Uncommon|2|145
+Slender Snipe Eel|Legendary|0.3|2200
+Spiny Snailfish|Unusual|0.3|310
+Yeti Crab|Legendary|0.5|2500
+Banded Snailfish|Mythical|0.5|3800
+Icelus Hypselopterus|Legendary|0.4|2600
+Luminous Hake|Mythical|3.5|4400
+Banded Dragonfish|Unusual|0.3|270
+Deep-sea Lizardfish|Legendary|4.5|2100
+Formosa Seabass|Unusual|3|300
+Greater Silver Hatchetfish|Rare|0.2|580
+Japanese Linebelly Swallower|Mythical|0.8|4100
+Longnose Lancetfish|Rare|9|450
+Mero Goby|Uncommon|0.4|140
+Pacific Blackdragon|Rare|0.4|520
+Papillated Redbait|Uncommon|0.3|110
+Whalefish|Legendary|3|2450
+Aquatic Tackle Box|Unusual|17|500
+Deep Tackle Box|Rare|18|450
+Pacific Hatchetfish|Mythical|0.2|3600
+Ketchup|Special|4|50250
+Sea Bunny|Uncommon|0.2|110
+Seasonal Glass|Exotic|8|8800
+Sea Angel|Rare|0.2|450
+Umbral Matrix|Secret|10|6500
+Leopard Shark|Legendary|35|2550
+Cuttlefish|Mythical|4|4300
+Crescent Fish|Uncommon|1.2|125
+Unstable Crystal|Secret|2|6000
+Northern Krill|Common|0.1|45
+Brinicle|Trash|8|12
+Moon Jellyfish|Legendary|0.8|2350
+Fairy Penguin|Mythical|2|4100
+Frozen Glass|Exotic|9|8700
+Stellar Wiring|Secret|5|5500
+Stabilizer Core|Secret|30|5000
+Singularity Control Unit|Secret|25|7000
+Starlit Seahorse|Legendary|0.2|2650
+Boreal Man o' War|Mythical|4|4600
+Comb Jelly|Mythical|0.3|4200
+Riftia|Legendary|2|2400
+Antarctic Whitefish|Uncommon|2|120
+Aurora Gar|Mythical|6|4000
+Celestial Crab|Common|0.6|55
+Frozen Char|Common|4|50
+Glacial Crab|Uncommon|0.8|135
+Golden Trout|Mythical|2.5|4500
+Starfall Glass|Exotic|7|9000
+Quartz Glass|Exotic|6|9200
+Goliath Siphonophore|Exotic|200|31000
+Hagfish|Rare|0.8|480
+Hardened Glass|Exotic|12|8500
+Heleobia|Rare|0.2|380
+Phytoplankton|Common|0.1|40
+Peacock Squid|Common|0.8|70
+Northern Pike|Rare|9|420
+Nebulous Comb Jelly|Rare|0.4|500
+Sei Whale|Exotic|60000|35000
+Beach Umbrella|Special|7|2500
+Palm Tree|Special|500|1000
+Sunhat|Special|2|500
+African Butterflyfish|Rare|0.8|520
+Aphrodite Anthias|Mythical|1.5|4200
+Banana Eel|Limited|1.5|280
+Blackcap Basslet|Rare|1.5|610
+Cabana Carp|Limited|3.5|4500
+Celestial Pearl Danio|Common|0.3|45
+Coconut Crabstle|Limited|6|650
+Crested Relic|Relic|50|12000
+Danionella Cerebrum|Uncommon|0.1|130
+Dwarf Pea Puffer|Unusual|0.3|240
+Empyrean Relic|Relic|90|25000
+Endler's Livebearer|Common|0.2|50
+Hammock Halibut|Limited|8|880
+Hawaiian Shirt Shark|Limited|30|1400
+Hawaiian Ventralis Anthias|Legendary|1.2|2200
+Moenkhausia Pitanga|Uncommon|0.5|160
+Myloplus Sauron|Unusual|4|310
+Parotocinclus Halys|Uncommon|0.6|145
+Pineapple Pufferfish|Limited|1|200
+Pink-Spotted Shrimpgoby|Unusual|1|270
+Populi Blind Catfish|Rare|1.2|480
+Rose-Veiled Fairy Wrasse|Mythical|2.2|4600
+Ruby Neon Eviota|Uncommon|0.2|110
+Smoothie Stingray|Limited|4.5|450
+Sunbed Stingray|Limited|7|1800
+Vibranium Fairy Wrasse|Legendary|1.8|2500
+Watermelon Walrus|Limited|60|3200
+Abaia|Exotic|150000|40000
+Ancestral Abaia|Secret|260000|75000
+Fruity Abaia|Limited|150000|40000
+Reef Triggerfish|Mythical|29|2355
+Walrus|Exotic|2500|5355
+Blue Galapagos Octopus|Exotic|0.2|4355
+Obsidian-Plated Piranha|Uncommon|4.5|220
+Charred Coelacanth|Rare|85|650
+Glacial Gulper|Rare|3.5|580
+Hoarfrost Halibut|Legendary|180|2100
+Lumin-Lure Lanternfish|Rare|0.2|590
+Obsidian Gaveltooth|Unusual|48|520
+Cinder-Crust Gar|Rare|85|1071
+Scoria Scorpionfish|Common|5.2|115
+Shatter-Tooth Shark|Legendary|280|2145
+Magma-Glass Marlin|Legendary|420|3304
+Tectonic Toadfish|Rare|4.5|710
+Ash-Cloud Angelfish|Uncommon|0.9|240
+Shatterjaw Shark|Mythical|6500|6500
+Pumice Puffer|Common|3.5|100
+Basalt Behemoth|Legendary|3200|2950
+Wraith-Whisper Ray|Legendary|55|2300
+Void-Drifter Jelly|Legendary|1.8|3280
+Gargoyle Goby|Common|0.1|95
+Pearl-Plated Pleco|Common|3.2|105
+Geode Grouper|Rare|110|720
+Skolopendra|Exotic|150000|70000
+Veiled Charybdis|Apex|4000000|37500
+Default Subspace Tripmine|Special|140|7340
+Nicely Sized Tripmine|Special|1000|11930
+Pocket Sized Tripmine|Special|50|3450
+Vast Tripmine|Special|350000|18293
+Birthday Colossal Squid|Limited|1200|9000
+Birthday Floppy|Limited|10|5500
+Birthday Rubber Ducky|Limited|0.7|5500
+Birthday Isonade|Limited|1300|9000
+Birthday Leviathan|Limited|380000|56250
+Birthday Candle|Limited|1|8000
+Birthday Card|Limited|0.5|9500
+Birthday Cupcake|Limited|1.5|4500
+Birthday Pinata|Limited|12|8500
+Birthday Present|Limited|50|5500
+2nd Birthday Balloon|Limited|0.3|15500
+Birthday Profane Leviathan|Limited|420000|75000
+Alchemist Alligator|Limited|300|3500
+Broomstick Bass|Limited|15|350
+Cauldron Catfish|Limited|80|800
+Cobweb Cod|Limited|18|380
+Crypt Crab|Limited|20|450
+Decayed Dace|Limited|4|200
+Franken-Flounder|Limited|45|600
+Gargoyle Grouper|Limited|110|750
+Graveyard Gudgeon|Limited|6|250
+Haunted Haddock|Limited|40|550
+Headless Halibut|Limited|200|2200
+Jack-o-Angler|Limited|60|1100
+Scarecrow Snapper|Limited|30|400
+Tombstone Tuna|Limited|90|500
+Voodoo Vendace|Limited|25|650
+Dobhar|Limited|900|14000
+Jagged Bone|Limited|1|150
+Mummy Mackerel|Limited|22|450
+Poltergeist Perch|Limited|35|900
+Skeleton Sturgeon|Limited|400|3000
+Corpse Cod|Limited|30|500
+Licorice Lamprey|Limited|4.5|320
+Sour Patch Salmon|Limited|70|600
+Taffy Trout|Limited|30|450
+Jawbreaker Jellyfish|Limited|24|750
+Pop-Rock Pufferfish|Limited|9|500
+Bubblegum Blobfish|Limited|35|400
+Candy Corn Pack|Limited|5|300
+Plush Nessie|Limited+|10|2000
+Doomed Skull|Limited|5|1000
+Eldritch Skull|Limited|5|3000
+Grim Skull|Limited|5|1000
+Vile Skull|Limited|5|1000
+Doomed Relic|Limited|21|2500
+Eldritch Relic|Limited|21|7500
+Grim Relic|Limited|21|2500
+Vile Relic|Limited|21|2500
+Coffin|Limited|10|400
+Zombie Nessie|Limited+|1600|18000
+Ghoul Nessie|Limited+|2000|25000
+Frightful Casket|Limited|8|800
+Frightful Ghost|Limited|1|1
+Haunted Eyeball|Limited|1|200
+Wooden Stake|Limited|2|120
+Colossal Whale Shark|Apex|1500000|49092
+Ancient Hammerhead Shark|Apex|50000|52920
+Greater White Shark|Apex|120000|53088
+The Great Turkey|Limited|60000|30000
+Bone Turkey|Limited|30|20250
+Brined Turkey|Limited|30|20250
+Carrot Turkey|Limited|30|20250
+Crag Turkey|Limited|30|20250
+Crested Turkey|Limited|30|20250
+Crystal Turkey|Limited|30|20250
+Dino Turkey|Limited|30|20250
+Ducky Turkey|Limited|30|20250
+Flying Turkey|Limited|30|20250
+Gravy Boat|Limited|2|100
+Hiker Turkey|Limited|30|20250
+Lumberjack Turkey|Limited|30|20250
+Mine Turkey|Limited|30|20250
+Oakling Turkey|Limited|30|20250
+Thankful Bait Crate|Limited|8|1000
+The Content Turkey|Limited|60000|50000
+Peppermint Mocha|Limited|1.9|325
+Northstar Shark|Limited+|15500|36000
+Candy Cane Cocoa|Limited|1.8|315
+Carrot Nose|Limited|1.4|240
+Chestnut Chub|Limited|1.9|60
+Hollyfrost Serpent|Limited+|9000|65000
+Krampus Kraken|Limited+|32000|52000
+Christmas Lights|Limited|2|340
+Oarfishnament|Limited|6|420
+Snowball Pufferfish|Limited|2.2|345
+Pinecone|Limited|1.5|1
+St. Nautilus|Limited|2.8|355
