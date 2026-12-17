@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: python -m pip install --require-hashes -r requirements-dev.lock
+      - run: python -m pip install --require-hashes -r requirements/dev.lock
       - run: python -m pytest -q
         env:
           QT_QPA_PLATFORM: offscreen
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: python -m pip install --require-hashes -r requirements-dev.lock
+      - run: python -m pip install --require-hashes -r requirements/dev.lock
       - name: Set version
         id: version
         shell: python
@@ -64,7 +64,8 @@ jobs:
           --add-data "fisch_macro/settings/descriptions.json;fisch_macro/settings"
           --add-data "fisch_macro/data;fisch_macro/data"
           --add-data "fisch_macro/assets;fisch_macro/assets"
-          FischyMacro.pyw
+          --paths .
+          installer/FischyMacro.pyw
       - name: Build installer
         shell: pwsh
         env:
@@ -102,7 +103,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: python -m pip install --require-hashes -r tools/release-requirements.lock
+      - run: python -m pip install --require-hashes -r requirements/release.lock
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: FischyMacro-installer

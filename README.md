@@ -25,9 +25,9 @@ You need Windows and [Python 3.10 or newer](https://www.python.org/downloads/) (
 1. Download the repo (green **Code** button, **Download ZIP**) and unzip it, or `git clone` it.
 2. Double-click **`run.bat`**. The first run sets up a private Python environment in `.venv` (about a minute); after that it opens straight away.
 
-To make a standalone `.exe`, double-click **`build.bat`**. It creates `dist\FischyMacro\FischyMacro.exe`, and the setup file in `dist\installer\` if [Inno Setup 6](https://jrsoftware.org/isdl.php) is installed. Every pull request builds both in GitHub Actions, and every merge to `main` publishes them as a signed release (see [Releases and updates](#releases-and-updates)).
+To make a standalone `.exe`, double-click **`installer\build.bat`**. It creates `dist\FischyMacro\FischyMacro.exe`, and the setup file in `dist\installer\` if [Inno Setup 6](https://jrsoftware.org/isdl.php) is installed. Every pull request builds both in GitHub Actions, and every merge to `main` publishes them as a signed release (see [Releases and updates](#releases-and-updates)).
 
-Developers: `pip install --require-hashes -r requirements-dev.lock`, then `python -m fisch_macro` to run and `python -m pytest` to test.
+Developers: `pip install --require-hashes -r requirements/dev.lock`, then `python -m fisch_macro` to run and `python -m pytest` to test.
 
 ## What it does
 
@@ -79,7 +79,7 @@ The window has three modes: full screen, freely resizable windowed (the sidebar 
 
 ## Settings
 
-Every setting has a plain-language description: a line under it in the app, an **i** button with tips, a **Reset** link when it differs from the default, and the same text as a comment in the settings file. All descriptions live in one file, [`fisch_macro/settings/descriptions.json`](fisch_macro/settings/descriptions.json); [`default_settings.toml`](default_settings.toml) shows the full commented file.
+Every setting has a plain-language description: a line under it in the app, an **i** button with tips, a **Reset** link when it differs from the default, and the same text as a comment in the settings file. All descriptions live in one file, [`fisch_macro/settings/descriptions.json`](fisch_macro/settings/descriptions.json); [`docs/default_settings.toml`](docs/default_settings.toml) shows the full commented file.
 
 Your settings and stats are stored only on your PC in `%APPDATA%\FischyMacro\` (`settings.toml`, `history.db`, `window_state.json` and `logs\`), never in this repo. Edit `settings.toml` in Notepad while the macro is stopped and the app picks it up; if a line has a mistake, the app shows the line number and keeps the last good settings.
 
@@ -98,9 +98,12 @@ fisch_macro/
   data/               rods.json, enchants.json, fish.json and mutations.json (fish prices), events.json
   modules/            plug-in point for auto appraise, auto sell, Discord alerts
   ui/                 themes, painted backgrounds, liquid glass, widgets, pages, compact view, region picker, wizard
-installer/            Inno Setup script for FischyMacro-Setup.exe
-tools/                wiki data import, release signing (sign_release.py)
+installer/            build.bat (makes the .exe and setup file), FischyMacro.pyw (exe entry point), Inno Setup script
+requirements/         pinned Python packages: app, dev (tests + build), release (signing in CI)
+docs/                 design notes, guides, screenshots, default_settings.toml (every setting, commented)
+tools/                wiki data import (tables in wiki-data/), release signing (sign_release.py)
 tests/                pytest suite (runs headless)
+run.bat               runs the app from source
 ```
 
 Both engines subclass `FishingEngine` in `core/engine.py`. The real one (`core/live_engine.py`) runs on its own thread and uses `core/vision.py` (OpenCV), `core/capture.py` (mss), `core/reel.py` (bar controller) and `core/win32.py` (focus check and `SendInput`, through ctypes).
@@ -115,7 +118,7 @@ No telemetry and no accounts. The app only goes online for the update check, whi
 - The only program it starts is Windows Notepad (by its full path) when you click "Open settings file". Links in the app only open the official Fisch Wiki or this repo.
 - Mouse and keyboard input uses Windows `SendInput` and is sent only while Roblox (checked by its program name, not just the window title) is the focused window. Screen capture reads only the area the macro watches and keeps pictures in memory; debug screenshots are saved only if you turn them on.
 - Global hotkeys use Windows `RegisterHotKey`, which only reports the keys you set. The app does not record any other keys.
-- Every Python package is pinned to an exact version and file hash (`requirements.lock`, `requirements-dev.lock`), so `run.bat`, `build.bat` and CI refuse a tampered download.
+- Every Python package is pinned to an exact version and file hash (`requirements/app.lock`, `requirements/dev.lock`), so `run.bat`, `installer\build.bat` and CI refuse a tampered download.
 - CI only has read access to the repo, and its GitHub Actions are pinned to exact commits.
 - Only download the app from this repo's Releases page. The `.exe` and setup are not code-signed, so Windows SmartScreen may warn the first time.
 

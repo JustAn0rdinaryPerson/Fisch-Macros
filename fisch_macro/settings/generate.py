@@ -1,7 +1,7 @@
 """Builds the commented settings.toml text from descriptions.json.
 
 Run `python -m fisch_macro.settings.generate` after editing descriptions.json
-to refresh the default_settings.toml that ships in the repo.
+to refresh docs/default_settings.toml that ships in the repo.
 """
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def default_text() -> str:
 
 
 def main() -> None:
-    target = Path(__file__).resolve().parent.parent.parent / "default_settings.toml"
+    target = Path(__file__).resolve().parent.parent.parent / "docs" / "default_settings.toml"
     target.write_text(default_text(), encoding="utf-8")
     print(f"Wrote {target}")
 

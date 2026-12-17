@@ -38,7 +38,7 @@ PySide6 (Qt) is the recommended UI toolkit: it gives a real dashboard look, buil
 **Safety of Python and packages**
 
 - Python itself is safe; the risk is in third-party packages, so the app uses only the widely used ones above.
-- Versions and file hashes are pinned in `requirements.lock` and `requirements-dev.lock`, so a compromised or tampered release is never installed silently.
+- Versions and file hashes are pinned in `requirements/app.lock` and `requirements/dev.lock`, so a compromised or tampered release is never installed silently.
 - PyInstaller .exe files sometimes trigger antivirus false positives. Publishing the source and building releases from GitHub Actions lets anyone verify the .exe.
 - The app never needs admin rights, network access, or your Roblox login.
 
@@ -206,7 +206,7 @@ Added during the build: pick the equipped rod, its enchant and secondary enchant
 
 Settings live in `%APPDATA%\FischyMacro\settings.toml`, outside the install folder, so updates never overwrite them and nothing personal ends up in the repo.
 
-- The repo ships `default_settings.toml` with every setting and a comment explaining it. On first run the app copies it to AppData.
+- The repo ships `docs/default_settings.toml` with every setting and a comment explaining it. On first run the app copies it to AppData.
 - Each profile is a `[profiles.<name>]` table in the same file; the active profile is `active_profile = "Default"` at the top.
 - The app watches the file: hand edits are picked up when the macro is stopped. If the file has an error, the app shows the line number and falls back to the last good settings instead of crashing.
 - Saving from the app keeps the user's comments and ordering (tomlkit preserves them).

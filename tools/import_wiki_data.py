@@ -1,17 +1,17 @@
 """Rebuilds fisch_macro/data/rods.json, enchants.json, fish.json and mutations.json from the
-pipe-separated tables in tools/.
+pipe-separated tables in tools/wiki-data/.
 
 Usage:
     python tools/import_wiki_data.py          (everything)
     python tools/import_wiki_data.py fish     (only fish.json and mutations.json, for fish prices)
 
-tools/rods.psv columns:
+tools/wiki-data/rods.psv columns:
     name | lure | luck | control | resilience | max_kg | progress_speed | slashes | big_shake_button | removed
-tools/enchants.psv columns:
+tools/wiki-data/enchants.psv columns:
     name | category | lure | luck | control | resilience | progress_speed | affects_reel | effect
-tools/fish.psv columns (the wiki's fish data: FishInfobox base_weight and base_value):
+tools/wiki-data/fish.psv columns (the wiki's fish data: FishInfobox base_weight and base_value):
     name | rarity | base weight kg | value in C$ at the base weight
-tools/mutations.psv columns (Mutations page):
+tools/wiki-data/mutations.psv columns (Mutations page):
     name | kind (m = mutation, a = attribute) | value multiplier
 
 Both tables were collected from the official Fisch Wiki (https://fischipedia.org): rod stats from each
@@ -24,8 +24,9 @@ import json
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-DATA = ROOT.parent / "fisch_macro" / "data"
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS / "wiki-data"
+DATA = TOOLS.parent / "fisch_macro" / "data"
 WIKI = "https://fischipedia.org/wiki/"
 SECONDARY = {"cosmic"}
 # Sovereign enchants take both the primary and the secondary slot (the rod becomes Keeperbound). Next to

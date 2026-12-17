@@ -17,7 +17,7 @@ def test_every_setting_has_text_and_valid_default():
 
 
 def test_shipped_default_file_is_up_to_date():
-    shipped = (ROOT / "default_settings.toml").read_text(encoding="utf-8")
+    shipped = (ROOT / "docs" / "default_settings.toml").read_text(encoding="utf-8")
     assert shipped == generate.default_text(), "run: python -m fisch_macro.settings.generate"
     tomlkit.parse(shipped)
 

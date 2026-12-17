@@ -12,7 +12,7 @@ Both come from the official Fisch Wiki, [fischipedia.org](https://fischipedia.or
 - Rods: the infobox on each rod's page, listed under [Fishing Rods](https://fischipedia.org/wiki/Fishing_Rods). Removed and test rods are left out.
 - Enchants: the tables on the [Enchanting](https://fischipedia.org/wiki/Enchanting) page (regular, exalted, cosmic, twisted, quest, sovereign, affixes, limited). Spear and harpoon enchants are left out.
 
-The raw tables are in `tools/rods.psv` and `tools/enchants.psv`; `python tools/import_wiki_data.py` rebuilds the JSON from them. The retrieval date is stored in each JSON file under `_retrieved`. If something looks off in game, the wiki and the game win, so please fix the file.
+The raw tables are in `tools/wiki-data/rods.psv` and `tools/wiki-data/enchants.psv`; `python tools/import_wiki_data.py` rebuilds the JSON from them. The retrieval date is stored in each JSON file under `_retrieved`. If something looks off in game, the wiki and the game win, so please fix the file.
 
 ## Fields
 
@@ -52,7 +52,7 @@ The Fishing page shows the secondary picker for a normal rod and the three affix
 
 ## Adding a new rod
 
-1. Add a line to `tools/rods.psv` with the stats from the rod's wiki page, then run `python tools/import_wiki_data.py`. Or edit `rods.json` directly: copy an entry and change the values.
+1. Add a line to `tools/wiki-data/rods.psv` with the stats from the rod's wiki page, then run `python tools/import_wiki_data.py`. Or edit `rods.json` directly: copy an entry and change the values.
 2. Restart the app. The new rod appears in the picker.
 
 The test suite checks that names are unique, so run `python -m pytest` before opening a pull request.

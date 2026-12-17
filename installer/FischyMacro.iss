@@ -1,5 +1,5 @@
 ; Inno Setup script for the Fischy Macro installer (FischyMacro-Setup-<version>.exe).
-; Built by .github/workflows/ci.yml, or by hand after build.bat:
+; Built by .github/workflows/ci.yml, or by hand after installer\build.bat:
 ;   "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=0.1.0 installer\FischyMacro.iss
 ; Settings, history and logs live in %APPDATA%\FischyMacro, not in the install folder, so
 ; updating or uninstalling never touches them.
