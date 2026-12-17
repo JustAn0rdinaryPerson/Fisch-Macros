@@ -32,7 +32,6 @@ POWER_SAMPLES_MAX = 24
 SHAKE_SAMPLES = 3          # shake buttons needed to learn the button
 SHAKE_SAMPLES_MAX = 12
 SHAKE_MATCH = 0.8          # a match must be this close to how well the learned buttons matched
-ZONE_BAND = 10             # rows just under the zone the fill must reach (px at 1080p)
 
 
 # ------------------------------------------------------------------ power bar
@@ -105,43 +104,136 @@ def learn_power(samples: list[tuple[np.ndarray, vision.PowerBar]], scale: float)
 
 
 class PowerReader:
-    """Reads one cast with a learned power bar look. Call read() every frame with the general
-    finder's reading (or None); it returns True once the white fill touches the green zone."""
+    """Watches one cast's power bar. Call read() every frame with the general finder's reading (or
+    None); it returns True once the top of the white fill touches the green zone.
 
-    def __init__(self, look: PowerLook, scale: float):
+    It does not look for a fixed white: the fill is found as the rows of the bar that turned light
+    and grey since the cast began (each row against the darkest it has been this cast). The dark
+    shadow behind the text over your head dims the top of the fill to grey (Gabriel's recordings:
+    ~150 where the rest is ~240), which a fixed white test reads as the fill stopping short of the
+    zone, so the macro held on until it gave up. A row counts as filled if it is clearly white, or
+    clearly lighter than it was and grey. The fill must run up from the bottom of the bar (short
+    gaps allowed where something is drawn over it) to within a few pixels of the zone.
+
+    A learned look (calibration) gives the zone's height; without one it is measured from the bar."""
+
+    def __init__(self, look: PowerLook | None = None, scale: float = 1.0):
         self.look = look
         self.scale = scale
-        self.anchor: tuple[int, int] | None = None    # (x, top of the zone) in region coordinates
+        self.anchor: list[int] | None = None          # [x, top of the zone, bottom] in region coordinates
         self.base: np.ndarray | None = None           # darkest each row has been this cast
+        self.base_q: np.ndarray | None = None         # ... and darkest against the scene beside it
+        self.zone_h: int | None = int(round(look.zone_h * scale)) if look is not None else None
+        self.fill_top: int | None = None              # last fill top, rows below the zone's top
+
+    def _anchor(self, bar: vision.PowerBar | None) -> None:
+        s = self.scale
+        if bar is None or bar.bottom - bar.top < 100 * s:
+            return
+        if self.look is not None and abs((bar.bottom - bar.top) - self.look.length * s) > 0.1 * self.look.length * s:
+            return
+        if self.anchor is None:
+            self.anchor = [bar.x, bar.top, bar.bottom]
+            return
+        ax, at, ab = self.anchor
+        if abs(bar.top - at) > 3 * s or abs(bar.bottom - ab) > 6 * s:
+            self.anchor = [bar.x, bar.top, bar.bottom]    # the bar moved: start the rows over
+            self.base = None
+        else:
+            self.anchor[0] = bar.x
+
+    def _zone(self, col: np.ndarray) -> int:
+        s = self.scale
+        b, g, r = col[..., 0], col[..., 1], col[..., 2]
+        green = ((g >= 100) & (g >= r + 40) & (g >= b + 35)).mean(axis=1) >= 0.4
+        reach = int(20 * s)
+        if not green[:reach].any():
+            return int(round(6 * s))
+        z = int(np.argmax(green[:reach]))
+        while z < len(green) and z < reach and green[z]:
+            z += 1
+        return max(int(round(3 * s)), z)
+
+    def _side(self, img: np.ndarray, x: int, top: int, bottom: int) -> np.ndarray:
+        s = self.scale
+        near, far = int(round(8 * s)), int(round(12 * s)) + 1
+        w = img.shape[1]
+        parts = [img[top:bottom, a:b, :3].max(axis=2) for a, b in
+                 ((max(0, x - far), max(0, x - near)), (min(w, x + near), min(w, x + far)))]
+        parts = [p for p in parts if p.shape[1]]
+        if not parts:
+            return np.full(bottom - top, 255.0, np.float32)
+        return np.median(np.hstack(parts), axis=1).astype(np.float32)
 
     def read(self, img: np.ndarray, bar: vision.PowerBar | None, offset: tuple[int, int] = (0, 0)) -> bool:
         """img: the captured picture; offset: where it starts in region coordinates (bar is in
         region coordinates)."""
-        look, s = self.look, self.scale
-        length = look.length * s
-        if bar is not None and abs((bar.bottom - bar.top) - length) <= 0.06 * length:
-            if self.anchor is None or abs(bar.x - self.anchor[0]) > 3 * s or abs(bar.top - self.anchor[1]) > 3 * s:
-                self.anchor = (bar.x, bar.top)
-                self.base = None
+        s = self.scale
+        self._anchor(bar)
         if self.anchor is None:
             return False
-        x, top = self.anchor[0] - offset[0], self.anchor[1] - offset[1]
-        zb, bottom = top + int(round(look.zone_h * s)), top + int(round(length))
-        col = _bar_column(img, x, zb, bottom, max(1, int(3 * s)))
-        if col.shape[0] != bottom - zb or col.shape[1] < 3:
+        x, top, bottom = self.anchor[0] - offset[0], self.anchor[1] - offset[1], self.anchor[2] - offset[1]
+        if top < 0 or bottom > img.shape[0]:
             return False
-        bright = col.max(axis=2)
-        v = np.median(bright, axis=1)
-        sat = np.median(bright - col.min(axis=2), axis=1)
+        col = _bar_column(img, x, top, bottom, max(1, int(3 * s)))
+        if col.shape[0] != bottom - top or col.shape[1] < 3:
+            return False
+        if self.zone_h is None:
+            self.zone_h = self._zone(col)
+        bright, dark = col.max(axis=2), col.min(axis=2)
+        v = np.median(bright, axis=1).astype(np.float32)
+        sat = np.median(bright - dark, axis=1)
+        # The scene just outside the bar's outline, row by row. Shadows and text drawn over the
+        # bar darken the scene beside it too, so brightness against it only changes with the fill.
+        side = self._side(img, x, top, bottom)
+        q = v / np.maximum(side, 40.0)
+        # Rows with white writing beside the bar: the text over your head crosses the bar there
+        # too, and white letters on the bar look like fill. Those rows say nothing either way,
+        # and are not used for how dark each row has been.
+        hidden = self._writing(img, x, top, bottom)
         if self.base is None or self.base.shape != v.shape:
-            self.base = v.copy()
-        self.base = np.minimum(self.base, v)
-        thr = look.empty + 0.4 * (look.fill - look.empty)
-        white = (v >= thr) & (sat <= 45)
-        # Rows that turned white this cast: the fill, not something that was always bright there.
-        newly = white & (v >= 1.25 * self.base) & (v - self.base >= 25)
-        band = max(4, int(round(ZONE_BAND * s)))
-        return bool(newly[:band].mean() >= 0.7 and white[band:].mean() >= 0.6)
+            self.base = np.full(v.shape, np.inf, np.float32)
+            self.base_q = np.full(v.shape, np.inf, np.float32)
+        self.base = np.where(hidden, self.base, np.minimum(self.base, v))
+        self.base_q = np.where(hidden, self.base_q, np.minimum(self.base_q, q))
+        white = (np.median(dark, axis=1) >= 185) & (sat <= 40)
+        risen = np.isfinite(self.base) & (v - self.base >= 30) & (q >= 1.2 * self.base_q) & (sat <= 45)
+        lit = (white | risen) & ~hidden
+        n, zb = len(lit), self.zone_h
+        gap_max, gap, ftop = max(3, int(6 * s)), 0, n
+        for i in range(n - 1, zb - 1, -1):       # up from the bottom of the bar
+            if hidden[i]:
+                continue
+            if lit[i]:
+                ftop, gap = i, 0
+            else:
+                gap += 1
+                if gap > gap_max:
+                    break
+        self.fill_top = ftop
+        if ftop >= n:
+            return False
+        seen = ~hidden[ftop:n - max(1, int(2 * s))]
+        below = lit[ftop:n - max(1, int(2 * s))][seen]
+        near_rows = slice(zb, zb + max(3, int(6 * s)))
+        near = lit[near_rows][~hidden[near_rows]]
+        return bool(ftop <= zb + 2 * s and below.size and below.mean() >= 0.75
+                    and near.size >= 2 and near.mean() >= 0.5)
+
+    def _writing(self, img: np.ndarray, x: int, top: int, bottom: int) -> np.ndarray:
+        s = self.scale
+        near, far = int(round(8 * s)), int(round(40 * s))
+        w = img.shape[1]
+        hits = np.zeros(bottom - top, bool)
+        for a, b in ((max(0, x - far), max(0, x - near)), (min(w, x + near), min(w, x + far))):
+            if b > a:
+                band = img[top:bottom, a:b, :3]
+                lo, hi = band.min(axis=2), band.max(axis=2)
+                hits |= ((lo >= 200) & (hi.astype(np.int16) - lo <= 30)).sum(axis=1) >= 2
+        if hits.any():                            # and the letters' outline just above and below
+            k = max(1, int(round(2 * s)))
+            hits = np.convolve(hits.astype(np.float32), np.ones(2 * k + 1), "same") > 0
+        return hits
 
 
 # ------------------------------------------------------------------ shake button
@@ -313,8 +405,8 @@ class CastLearner:
             log.info("Calibration: learned the shake button (%d px)", look.side)
         return first
 
-    def power_reader(self, scale: float) -> PowerReader | None:
-        return PowerReader(self.power, scale) if self.power is not None else None
+    def power_reader(self, scale: float) -> PowerReader:
+        return PowerReader(self.power, scale)
 
     def find_shake(self, img: np.ndarray, scale: float) -> list[vision.Box]:
         return self.shake.find(img, scale) if self.shake is not None else []

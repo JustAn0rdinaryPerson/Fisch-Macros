@@ -24,6 +24,7 @@ from datetime import datetime
 from fisch_macro import paths
 from fisch_macro.core import catchinfo, reellook, rods, trackview, vision, win32
 from fisch_macro.core.calibration import ReelLearner
+from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
 from fisch_macro.core.capture import Grabber, watch_region
 from fisch_macro.core.engine import FishingEngine
@@ -528,14 +529,19 @@ class LiveEngine(FishingEngine):
         tol = self._colors()[0]
         try:
             if mode == "perfect":
-                # Let go only once the white fill touches the green Perfect zone. The fill's speed
-                # changes from cast to cast, and it often rests for a moment just under the zone
-                # (then drops, or climbs on into it), so no timing rule can stand in for seeing it.
+                # Let go only once the top of the white fill touches the green Perfect zone. The
+                # fill climbs to the top and falls back again, at a speed that changes from cast to
+                # cast, so no timing rule can stand in for seeing it. The top of the fill is often
+                # dimmed by the shadow behind the text over your head, which made it look as if it
+                # rested just under the zone: it is watched row by row (castlook.PowerReader).
                 # Once the bar is found, only its own small area is captured, which keeps it quick.
                 spot: list[int] | None = None
                 misses = 0
                 learned = self.cast_learner
-                reader = learned.power_reader(watch_region(self._get)[1]) if learned else None
+                scale_now = watch_region(self._get)[1]
+                # Watches the fill row by row, so the top of it still counts when the shadow
+                # behind the text over your head dims it (see castlook.PowerReader).
+                reader = learned.power_reader(scale_now) if learned else castlook.PowerReader(None, scale_now)
                 if learned:
                     learned.start_cast()
                 while time.monotonic() - start < PERFECT_MAX_WAIT_S:
@@ -543,10 +549,10 @@ class LiveEngine(FishingEngine):
                     bar, img = self._power_bar_reading(grabber, spot, color, tol)
                     offset = self._spot_offset(spot)
                     if reader is not None and not (bar is not None and bar.perfect) and reader.read(img, bar, offset):
-                        # This rod's learned power bar sees the fill touch the zone (through the
-                        # text over your head, or when the zone blends into the scene).
+                        # The fill touches the zone, seen row by row (through the text over
+                        # your head, or when the zone blends into the scene).
                         green = True
-                        trigger = "learned"
+                        trigger = "fill"
                         break
                     if bar is None:
                         misses += 1
