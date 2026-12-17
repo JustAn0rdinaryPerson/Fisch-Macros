@@ -548,6 +548,8 @@ class LiveEngine(FishingEngine):
         saved = False
         trigger = ""
         color = self._p("casting", "perfect_color", "#81FF75")
+        if self.cast_learner is not None and self.cast_learner.zone:
+            color = self.cast_learner.zone      # this rod's Perfect zone, measured while calibrating
         tol = self._colors()[0]
         try:
             if mode == "perfect":
@@ -593,10 +595,9 @@ class LiveEngine(FishingEngine):
                         green = True
                         trigger = "green"
                         break
-                    if self.tuner and self.tuner.calibrating and bar.zone_color is not None:
-                        self.tuner.sample("casting.perfect_color", bar.zone_color)
                     if learned:
                         learned.record_power(img, bar, offset)
+                        learned.record_zone(img, bar, offset, scale_now)
             else:
                 self._sleep(hold / 1000)
         finally:
