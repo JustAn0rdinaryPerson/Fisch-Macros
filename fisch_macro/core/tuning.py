@@ -234,6 +234,8 @@ class RodState:
     physics_samples: int = 0
     bar_colors: list = field(default_factory=list)   # the reel bar's own colors, from a scan
     look: dict = field(default_factory=dict)         # the rod's reel look (core/reellook.py), as saved
+    power_look: dict = field(default_factory=dict)   # the cast power bar's look (core/castlook.py)
+    shake_look: dict = field(default_factory=dict)   # the shake button's look (core/castlook.py)
     preset: dict = field(default_factory=dict)       # {"from", "source", "checked"} if started from a preset
     calibrated_at: float = 0.0
     updated_at: float = 0.0
@@ -246,6 +248,7 @@ class RodState:
             "colors": self.colors, "bar_frac": self.bar_frac,
             "push": self.push, "fall": self.fall, "physics_samples": self.physics_samples,
             "bar_colors": self.bar_colors, "look": self.look, "preset": self.preset,
+            "power_look": self.power_look, "shake_look": self.shake_look,
             "calibrated_at": self.calibrated_at, "updated_at": self.updated_at,
         }
 
@@ -273,6 +276,11 @@ class RodState:
             from fisch_macro.core.reellook import ReelLook
             look = ReelLook.from_json(d["look"])          # checked value by value
             st.look = look.to_json() if look else {}
+        from fisch_macro.core.castlook import PowerLook, ShakeLook
+        power = PowerLook.from_json(d.get("power_look"))      # checked value by value
+        st.power_look = power.to_json() if power else {}
+        shake = ShakeLook.from_json(d.get("shake_look"))
+        st.shake_look = shake.to_json() if shake else {}
         pre = d.get("preset")
         if isinstance(pre, dict) and isinstance(pre.get("from"), str):
             st.preset = {"from": pre["from"][:120], "source": "bundled" if pre.get("source") == "bundled" else "file",
@@ -519,6 +527,16 @@ class RodTuner:
     def save_look(self, look) -> None:
         with self.lock:
             self.state.look = look.to_json()
+            self.state.updated_at = time.time()
+        self.store.save_soon()
+
+    def save_cast_looks(self, power: dict | None = None, shake: dict | None = None) -> None:
+        """The learned power bar and shake button looks (core/castlook.py)."""
+        with self.lock:
+            if power:
+                self.state.power_look = dict(power)
+            if shake:
+                self.state.shake_look = dict(shake)
             self.state.updated_at = time.time()
         self.store.save_soon()
 

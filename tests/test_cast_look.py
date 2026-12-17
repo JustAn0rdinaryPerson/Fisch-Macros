@@ -1,0 +1,239 @@
+"""Learning the cast power bar and the shake button while calibrating (core/castlook.py).
+
+Everything is drawn by hand (no game pictures). Each check compares the general finders alone with
+the general finders plus the learned look, on the same pictures: the learned look must see more and
+must never let go of a cast early or see a button that is not there."""
+import cv2
+import numpy as np
+import pytest
+
+import fakegame as fg
+import hardscenes as hs
+from fisch_macro.core import castlook, vision as v
+from fisch_macro.core.tuning import RodState
+
+SCENES = dict(hs.SCENES, stripes=hs.glow_stripes, green=hs.green_floor, water=lambda s: fg.scene())
+
+
+def real_bar(img, fill, x=1130, top=448, length=272, zone=11, grey=167, green=(90, 200, 80)):
+    """The power bar as measured from the game: 1 px black outline, light grey empty part, a filled
+    green zone with darker edges, a white fill rising from the bottom."""
+    bottom = top + length
+    cv2.rectangle(img, (x - 1, top - 1), (x + 10, bottom), (0, 0, 0), 1)
+    cv2.rectangle(img, (x, top), (x + 9, bottom - 1), (grey, grey, grey), -1)
+    cv2.rectangle(img, (x, top), (x + 9, top + zone), green, -1)
+    cv2.rectangle(img, (x, top), (x + 9, top + zone), tuple(int(c * 0.6) for c in green), 1)
+    h = int((length - zone) * fill)
+    for i in range(h):
+        g = int(235 + 20 * i / max(1, h))
+        cv2.line(img, (x, bottom - 1 - i), (x + 9, bottom - 1 - i), (g, g, g), 1)
+    return img, bottom - h <= top + zone + 3
+
+
+def fake_bar(img, fill):
+    fill = min(fill, 0.97)          # its zone is a hollow outline: the fill stops under it
+    fg.power_bar(img, fill)
+    return img, 720 - int(272 * fill) <= 459 + 3
+
+
+def _learn_power(draw):
+    samples = []
+    for f in (0.2, 0.4, 0.6, 0.8):
+        img, _ = draw(fg.scene(), f)
+        samples.append((img, v.find_power_bar(img)))
+    return castlook.learn_power(samples, 1.0)
+
+
+@pytest.fixture(scope="module")
+def looks():
+    return {"real": _learn_power(real_bar), "fake": _learn_power(fake_bar)}
+
+
+def _casts(seeds=(0,)):
+    for name, scene in SCENES.items():
+        for s in seeds:
+            base = scene(s)
+            rng = np.random.default_rng(11 + s)
+            for kind, draw in (("fake", fake_bar), ("real", real_bar)):
+                for smear in (None, "static", "drift"):
+                    y0 = int(rng.integers(470, 700))
+                    frames = []
+                    for i, fill in enumerate(np.linspace(0, 1, 26)):
+                        img, touching = draw(base.copy(), fill)
+                        if smear:
+                            hs.overhead_text_smear(img, y=y0 - (2 * i if smear == "drift" else 0), x0=1000, x1=1300)
+                        frames.append((touching, img))
+                    yield kind, frames
+
+
+def _play(frames, reader):
+    """(caught the Perfect moment, let go early)."""
+    for touching, img in frames:
+        bar = v.find_power_bar(img)
+        if (bar is not None and bar.perfect) or (reader is not None and reader.read(img, bar)):
+            return touching, not touching
+    return False, False
+
+
+def test_power_look_is_learned(looks):
+    real = looks["real"]
+    assert real is not None and abs(real.length - 272) <= 3 and 8 <= real.zone_h <= 14
+    assert 150 <= real.empty <= 185 and real.fill >= 235
+    assert castlook.PowerLook.from_json(real.to_json()) == real
+
+
+def test_learned_power_bar_catches_more_perfect_moments(looks):
+    plain, learned, total = {"fake": 0, "real": 0}, {"fake": 0, "real": 0}, {"fake": 0, "real": 0}
+    for kind, frames in _casts():
+        total[kind] += 1
+        plain[kind] += _play(frames, None)[0]
+        hit, too_soon = _play(frames, castlook.PowerReader(looks[kind], 1.0))
+        assert not too_soon
+        learned[kind] += hit
+    # The bar drawn the way the game draws it: every Perfect moment seen, also through the text
+    # over your head and over snow, glowing stripes and green ground.
+    assert learned["real"] == total["real"] and learned["real"] - plain["real"] >= 0.25 * total["real"], (plain, learned)
+    # The older drawing (hollow zone outline, which the fill never enters): never worse.
+    assert learned["fake"] >= plain["fake"], (plain, learned)
+
+
+def test_learned_power_bar_never_lets_go_early(looks):
+    """The fill rests under the zone (or drops) while the text over your head drifts across the bar."""
+    for name in ("water", "snow", "night", "green", "stripes"):
+        base = SCENES[name](0)
+        for rest in (0.7, 0.85, 0.93):
+            for y0, dy in ((560, -4), (470, -1), (700, -8), (460, 0)):
+                reader = castlook.PowerReader(looks["real"], 1.0)
+                fills = list(np.linspace(0, rest, 15)) + [rest] * 10 + list(np.linspace(rest, 0.3, 6))
+                for i, f in enumerate(fills):
+                    img, _ = real_bar(base.copy(), f)
+                    hs.overhead_text_smear(img, y=y0 + dy * i, x0=1000, x1=1300)
+                    assert not reader.read(img, v.find_power_bar(img)), (name, rest, y0, i)
+
+
+def test_power_reader_reads_a_small_capture(looks):
+    """While casting only a small spot around the bar is captured; the reading must match."""
+    reader = castlook.PowerReader(looks["real"], 1.0)
+    for fill in np.linspace(0, 1, 20):
+        img, touching = real_bar(fg.scene(), fill)
+        hs.overhead_text_smear(img, y=600, x0=1000, x1=1300)
+        bar = v.find_power_bar(img)
+        spot = img[400:760, 1090:1170]
+        got = reader.read(spot, bar, (1090, 400))
+        assert not got or touching
+        if got:
+            break
+    assert got
+
+
+# ------------------------------------------------------------------ shake button
+def _cursor(img, x, y):
+    pts = np.array([[x, y], [x, y + 22], [x + 6, y + 17], [x + 10, y + 26], [x + 13, y + 24], [x + 9, y + 16],
+                    [x + 16, y + 16]])
+    cv2.fillPoly(img, [pts], (255, 255, 255))
+    cv2.polylines(img, [pts], True, (0, 0, 0), 1)
+
+
+@pytest.fixture(scope="module")
+def shake():
+    samples = []
+    for s in range(3):
+        img = hs.see_through_shake(fg.scene(), 400 + 300 * s, 300 + 100 * s)
+        samples.append((img, v.find_shake_buttons(img, "#3E445A", 25)[0]))
+    look = castlook.learn_shake(samples, 1.0)
+    assert look is not None
+    return look
+
+
+def test_shake_look_round_trips(shake):
+    back = castlook.ShakeLook.from_json(shake.to_json())
+    assert back is not None and back.side == shake.side and np.array_equal(back.mask, shake.mask)
+    assert castlook.ShakeLook.from_json({"side": 120, "bits": "zz", "score": 0.7}) is None
+
+
+def test_learned_shake_button_finds_cut_rings(shake):
+    plain = learned = total = 0
+    for name, scene in SCENES.items():
+        for s in (0, 1, 2):
+            base = scene(s)
+            rng = np.random.default_rng(500 + s)
+            for var in ("plain", "cursor", "edgecut"):
+                cx, cy = int(rng.integers(200, 1700)), int(rng.integers(150, 800))
+                img = hs.see_through_shake(base.copy(), cx, cy)
+                if var == "cursor":
+                    _cursor(img, cx + 40, cy - 70)
+                    _cursor(img, cx - 5, cy + 50)
+                if var == "edgecut":
+                    cv2.circle(img, (cx + 55, cy - 30), 22, (250, 250, 255), -1)
+                total += 1
+                b = v.find_shake_buttons(img, "#3E445A", 25)
+                ok = bool(b and abs(b[0].center[0] - cx) <= 8 and abs(b[0].center[1] - cy) <= 8)
+                plain += ok
+                if not b:
+                    b = shake.find(img)
+                learned += bool(b and abs(b[0].center[0] - cx) <= 8 and abs(b[0].center[1] - cy) <= 8)
+    assert learned > plain and learned / total >= 0.97, f"{plain} -> {learned} of {total}"
+
+
+def test_learned_shake_button_sees_nothing_without_a_button(shake):
+    for name, scene in SCENES.items():
+        for s in range(3):
+            base = scene(s)
+            assert not shake.find(base), name
+            busy = base.copy()
+            fg.catch_message(busy)
+            hs.event_banner(busy)
+            hs.hotbar(busy)
+            assert not shake.find(busy), name + " with text"
+            reel = fg.power_bar(fg.styled_reel(base.copy(), "glass"), 0.5)
+            assert not shake.find(reel), name + " with a reel"
+
+
+# ------------------------------------------------------------------ learning while calibrating
+class _Tuner:
+    calibrating = True
+
+    def __init__(self):
+        self.state = RodState("k")
+
+    def save_cast_looks(self, power=None, shake=None):
+        if power:
+            self.state.power_look = power
+        if shake:
+            self.state.shake_look = shake
+
+
+def test_calibration_learns_both_and_keeps_them():
+    tuner = _Tuner()
+    learner = castlook.CastLearner(tuner)
+    assert learner.info() == {"power_learned": False, "shake_learned": False}
+    learner.start_cast()
+    for f in (0.15, 0.3, 0.45, 0.6, 0.75):
+        img, _ = real_bar(fg.scene(), f)
+        learner.record_power(img, v.find_power_bar(img))
+    assert learner.end_cast(1.0) and learner.power is not None
+    for s in range(3):
+        img = hs.see_through_shake(fg.scene(), 500 + 200 * s, 400)
+        learned = learner.record_shake(img, v.find_shake_buttons(img, "#3E445A", 25)[0], 1.0)
+    assert learned and learner.shake is not None
+    assert learner.info() == {"power_learned": True, "shake_learned": True}
+    # Saved with the rod, and back after a restart.
+    back = RodState.from_json("k", tuner.state.to_json())
+    again = castlook.CastLearner(type("T", (), {"state": back, "calibrating": False})())
+    assert again.power == learner.power and again.shake is not None
+
+
+def test_nothing_is_learned_outside_calibration():
+    tuner = _Tuner()
+    tuner.calibrating = False
+    learner = castlook.CastLearner(tuner)
+    for f in (0.15, 0.3, 0.45, 0.6, 0.75):
+        img, _ = real_bar(fg.scene(), f)
+        learner.record_power(img, v.find_power_bar(img))
+    assert not learner.end_cast(1.0) and learner.power is None
+
+
+def test_calibration_window_ticks_power_bar_and_shake_button():
+    from fisch_macro.ui.calibration import parts_text
+    text = parts_text(None, {"power_learned": True, "shake_learned": False})
+    assert "✓ Power bar" in text and "○ Shake button" in text

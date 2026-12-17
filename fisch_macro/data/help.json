@@ -4,7 +4,7 @@
     {"title": "Pick your screen size", "text": "On the Detection page, set Resolution preset to your monitor's size (Windows Settings > System > Display). Leave Follow the Roblox window on so the macro finds the game wherever it is."},
     {"title": "Check what the macro sees", "text": "Still on the Detection page, press Test on screen while a shake button or the reel is showing. It says what it found. If it misses something, press Freeze screen (F10) and pick its color with the eyedropper."},
     {"title": "Pick your rod", "text": "On the Fishing page, pick your rod and enchants. The macro tunes cast, shake and reel settings for that rod. Make one profile per rod on the Profiles page if you switch rods often."},
-    {"title": "Calibrate the rod", "text": "Press Calibrate on the Fishing page. Reel the first few fish yourself while it watches (or let it reel), and it keeps fishing until it catches 10 in a row. Do this once per rod."},
+    {"title": "Calibrate the rod", "text": "Press Calibrate on the Fishing page. Reel the first few fish yourself while it watches (or let it reel), and it keeps fishing until it catches 10 in a row. It also learns the rod's cast power bar and shake button, so Perfect casts and shaking keep working when text or effects cover them. Do this once per rod."},
     {"title": "Start fishing", "text": "Make sure Real fishing is picked under General > Fishing mode, click into Roblox and press F6. F7 pauses, F8 stops everything right away. The app shrinks to a small corner panel while it fishes."},
     {"title": "Set your limits", "text": "On the Safety page, choose when to stop on its own: after some minutes or catches, after failed catches in a row, or when nothing happens. Random breaks are there too."}
   ],
