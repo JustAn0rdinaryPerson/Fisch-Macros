@@ -64,7 +64,47 @@ def admin_events() -> list[str]:
 
 
 def limited_events() -> list[str]:
-    return sorted(data()["lim"]) + ["Lucky Event", "Fischgiving", "Anniversary"]
+    """Every limited-time event the wiki's data knows, running or not."""
+    return sorted(set(data()["lim"]) | set(data().get("lim_dates", {})) | {"Lucky Event", "Fischgiving", "Anniversary"})
+
+
+def running_events(now: float | None = None) -> list[str]:
+    """Limited-time events running right now, by the start and end dates on the wiki. Holiday and past events
+    are left out of the calculator while they aren't on."""
+    from datetime import datetime, timezone
+    now = time.time() if now is None else now
+    out = []
+    for name, (start, end) in data().get("lim_dates", {}).items():
+        t0 = datetime.fromisoformat(start.replace("Z", "+00:00")).timestamp()
+        t1 = datetime.fromisoformat(end.replace("Z", "+00:00")).timestamp()
+        if t0 <= now <= t1:
+            out.append(name)
+    return sorted(out)
+
+
+# Spots and admin events tied to a holiday or a past event (birthday, Halloween, Christmas, New Year,
+# Valentine's, St Patrick's, Easter). The calculator hides them; the data keeps them.
+HOLIDAY_WORDS = ("fischfright", "fischmas", "new years", "birthday", "lovestorm", "lucky event", "anniversary",
+                 "christmas", "ghastly", "egg horde", "winter village")
+
+
+def is_holiday(name: str) -> bool:
+    n = name.casefold()
+    return any(w in n for w in HOLIDAY_WORDS)
+
+
+def everyday_pools() -> list[dict]:
+    """Spots you can fish in any time: no limited-time or holiday spots."""
+    return [p for p in pools() if not p.get("limited") and not is_holiday(p["name"])]
+
+
+def everyday_admin_events() -> list[str]:
+    return [n for n in admin_events() if not is_holiday(n)]
+
+
+def location_path(pool_name: str) -> list[str]:
+    """'Cultist Lair/The Sanctum/Leviathan Hunt' -> ['Cultist Lair', 'The Sanctum', 'Leviathan Hunt']."""
+    return [part for part in pool_name.split("/") if part]
 
 
 def passive_states(rod: str) -> list[str]:
@@ -104,6 +144,7 @@ class Conditions:
     fireflies: bool = False         # Night of the Fireflies
     hunt_depleted: bool = False     # the hunt's target was already caught
     mastery: bool = False           # rod mastery completed
+    holiday_fish: bool = True       # False leaves out the holiday fish that can bite anywhere (Limited rarity)
 
     def as_dict(self) -> dict:
         return {"pool": self.pool, "rod": self.rod, "enchant": self.enchant,
@@ -335,7 +376,7 @@ class Calculator:
 
         for name, f in self.fish.items():          # fish with a fixed chance anywhere
             g = f.get("global_chance")
-            if g and f.get("min_kg", 0) <= strength:
+            if g and f.get("min_kg", 0) <= strength and (self.cond.holiday_fish or f["rarity"] != "Limited"):
                 totals[name] = totals.get(name, 0) + g / 100 * left
                 left *= 1 - g / 100
         for name, boost in (self.rod.get("fb") or {}).items():

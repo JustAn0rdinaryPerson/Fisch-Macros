@@ -113,8 +113,34 @@ def test_calculators_page(qapp, home):
     v.attrs["Glitched"][0].setChecked(True)
     assert v.value.text() == "C$0"
     c = page.chance_panel
-    c.pool.setCurrentIndex(c.pool.findData("Ocean"))
-    c._picked(c.pool)
+    assert c.current_pool() == "Ocean"
     assert c.table.rowCount() > 10
+    assert c.table.horizontalHeaderItem(4).text() == "Weather"
     c.table.selectRow(0)
     assert "per catch" in c.target_name.text()
+    # Holiday and past-event spots are left out of the location list.
+    assert not any(chance.is_holiday(n) for n in c.pool_items)
+    assert "Lucky Event/Rowdy McCharm" not in c.pool_items
+    c.select_pool("Cultist Lair/The Sanctum/Leviathan Hunt")
+    assert c.current_pool() == "Cultist Lair/The Sanctum/Leviathan Hunt"
+    # Searching a fish shows only the spots it bites in, and its row.
+    c.search.setText("Goldfish")
+    shown = [n for n, it in c.pool_items.items() if not it.isHidden()]
+    assert shown and all(any("goldfish" in f.casefold() for f in chance.pool(n)["fish"]) for n in shown)
+    assert "found in" in c.found.text()
+    assert all("goldfish" in c.table.item(i, 0).text().casefold() for i in range(c.table.rowCount()))
+    assert c.conditions().holiday_fish is False
+    c.search.setText("Confetti Carp")
+    assert c.table.rowCount() == 0
+    c.search.setText("")
+    assert all(not it.isHidden() for it in c.pool_items.values())
+
+
+def test_no_past_events_offered():
+    assert chance.running_events(time_of("2026-12-17")) == []
+    assert chance.running_events(time_of("2025-10-20")) == ["FischFright 2025"]
+
+
+def time_of(day: str) -> float:
+    from datetime import datetime, timezone
+    return datetime.fromisoformat(day).replace(tzinfo=timezone.utc).timestamp()
