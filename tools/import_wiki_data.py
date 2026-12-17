@@ -99,12 +99,16 @@ def _rows(name: str) -> list[list[str]]:
 
 
 def fish() -> list[dict]:
+    xp = {name.lower(): num(v) for name, v in _rows("fish_xp.psv")}
     out, seen = [], set()
     for name, rarity, kg, value in _rows("fish.psv"):
         if name.lower() in seen:
             continue
         seen.add(name.lower())
-        out.append({"name": name, "rarity": rarity, "base_kg": num(kg), "base_value": num(value)})
+        f = {"name": name, "rarity": rarity, "base_kg": num(kg), "base_value": num(value)}
+        if name.lower() in xp:
+            f["xp"] = xp[name.lower()]
+        out.append(f)
     return out
 
 
@@ -120,7 +124,8 @@ def write_fish(today: str) -> None:
                    "CC BY-SA.",
         "_retrieved": today,
         "_notes": "base_value is the sell value in C$ of an unmutated fish at base_kg. Value scales linearly "
-                  "with weight: price per kg = base_value / base_kg. See fisch_macro/core/worth.py.",
+                  "with weight: price per kg = base_value / base_kg. See fisch_macro/core/worth.py. xp is "
+                  "the XP for catching it (wiki Fish data).",
         "fish": f,
     }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (DATA / "mutations.json").write_text(json.dumps({

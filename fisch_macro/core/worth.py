@@ -30,6 +30,7 @@ class Fish:
     rarity: str
     base_kg: float
     base_value: float
+    xp: float = 0.0              # XP for catching it
 
     @property
     def per_kg(self) -> float:
@@ -64,7 +65,8 @@ def _key(text: str) -> str:
 @lru_cache(maxsize=1)
 def _fish() -> dict[str, Fish]:
     d = json.loads((resource_dir() / "data" / "fish.json").read_text(encoding="utf-8"))
-    return {_key(f["name"]): Fish(f["name"], f["rarity"], float(f["base_kg"]), float(f["base_value"]))
+    return {_key(f["name"]): Fish(f["name"], f["rarity"], float(f["base_kg"]), float(f["base_value"]),
+                                  float(f.get("xp") or 0))
             for f in d["fish"] if f.get("base_kg") and f.get("base_value") is not None}
 
 

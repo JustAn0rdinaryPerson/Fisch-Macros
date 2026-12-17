@@ -144,3 +144,48 @@ def test_no_past_events_offered():
 def time_of(day: str) -> float:
     from datetime import datetime, timezone
     return datetime.fromisoformat(day).replace(tzinfo=timezone.utc).timestamp()
+
+
+def test_aquarium_matches_wiki():
+    """Numbers from the wiki's own Personal Aquarium Calculator code (calculateEarnings), 2026-12-17."""
+    from fisch_macro.core import aquarium
+    gws, cod, meg = (worth.find_fish(n) for n in ("Great White Shark", "Cod", "Megalodon"))
+    assert aquarium.earnings(gws, 1850.5, "Albino", 1, ["Fish Chow"], shiny=True, alpha=True) == 11327
+    assert aquarium.earnings(cod, 5) == 14
+    assert aquarium.earnings(meg, 60000, "Celestial", 2, ["Guppies' Best", "Splash Snacks"], sparkling=True) == 18420
+    assert aquarium.earnings(meg, meg.base_kg * 0.5, "Celestial", shiny=True, sparkling=True) == 21850
+    assert aquarium.earnings(meg, meg.base_kg * 3, "Celestial") == 30230
+    assert aquarium.earnings(meg, meg.base_kg, glitched=True) == 0
+    assert aquarium.earnings(meg, meg.base_kg, "Putrid") == 0
+    assert aquarium.xp_per_hour(meg) == 3000
+    rewards = aquarium.rewards("Exotic")
+    assert sum(r.chance for r in rewards) == pytest.approx(1)
+    assert sum(r.per_hour for r in rewards) == pytest.approx(12 * 7)
+    best = aquarium.best_fish(limit=5)
+    assert len(best) == 5 and best[0][2] >= best[-1][2]
+
+
+def test_xp_to_level_matches_wiki():
+    from fisch_macro.core import levels
+    assert levels.xp_between(1, 2) == 190
+    assert levels.xp_between(1, 100) == 940500
+    assert levels.xp_between(999, 1001) == 569810
+    assert levels.xp_between(1, 2000) == 997120000
+    assert levels.xp_between(5, 5) == 0
+    assert levels.xp_between(1, 5000) == levels.xp_between(1, 2000)
+
+
+def test_aquarium_and_level_tabs(qapp, home):
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.pages.calculators import CalculatorsPage
+
+    page = CalculatorsPage(AppContext())
+    a = page.aquarium_panel
+    a.fish.setCurrentIndex(a.fish.findData("Megalodon"))
+    a.fish_changed()
+    assert "C$" in a.online.text() and a.items.rowCount() > 10 and a.best.rowCount() == 10
+    a.skip["Exotic"].setChecked(True)
+    assert all(a.best.item(i, 2).text() != "Exotic" for i in range(a.best.rowCount()))
+    lv = page.level_panel
+    lv.end.setValue(100)
+    assert lv.result.text() == "940,500 XP"

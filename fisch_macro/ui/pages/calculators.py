@@ -1,4 +1,4 @@
-"""Calculators page: what a fish sells for, and how likely each fish is to bite where you fish.
+"""Calculators page: fish value, catch chance, Personal Aquarium earnings and XP to level.
 
 Both use the official Fisch Wiki's numbers. The value tab follows the wiki's Fish Value Calculator
 (core/worth.py); the chance tab follows the wiki's old Fish Chance Calculator (core/chance.py).
@@ -10,11 +10,11 @@ import math
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView, QButtonGroup, QCheckBox, QComboBox, QCompleter, QDoubleSpinBox, QGridLayout, QHBoxLayout,
-    QHeaderView, QLineEdit, QPushButton, QSpinBox, QStackedWidget, QTableWidget, QTableWidgetItem, QTreeWidget,
-    QTreeWidgetItem, QVBoxLayout, QWidget,
+    QHeaderView, QLineEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QStackedWidget, QTableWidget,
+    QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from fisch_macro.core import chance, rods, worth
+from fisch_macro.core import aquarium, chance, levels, rods, worth
 from fisch_macro.ui.pages.base import Page
 from fisch_macro.ui.widgets import Card, label, safe_wiki_link
 
@@ -661,16 +661,326 @@ class ChancePanel(QWidget):
             f"On average one every {fmt_one_in(row.chance)} catches.")
 
 
+class AquariumPanel(QWidget):
+    """Personal Aquarium: what one fish earns per hour, the items it gives, and the best fish to put in."""
+
+    def __init__(self, ctx, parent=None):
+        super().__init__(parent)
+        self.setObjectName("Transparent")
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(12)
+
+        pick = Card("Your aquarium fish")
+        pick.body.addWidget(label(
+            "Pick the fish in your Personal Aquarium. Earnings follow the official wiki's Personal Aquarium "
+            "Calculator: heavier fish earn more (less and less above the base weight), mutations, Shiny and "
+            "Sparkling raise it, each duplicate of the same fish earns 25% less, and fish food adds a bonus. "
+            "Offline, the aquarium earns a quarter.", "Muted", wrap=True))
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(8)
+        self.fish = searchable_combo(280)
+        self.fish.setAccessibleName("Aquarium fish")
+        for f in worth.all_fish():
+            self.fish.addItem(f.name, f.name)
+        self.kg = QDoubleSpinBox()
+        self.kg.setRange(0.01, 1e9)
+        self.kg.setDecimals(2)
+        self.kg.setSuffix(" kg")
+        self.kg.setMinimumWidth(160)
+        self.kg.setAccessibleName("Aquarium fish weight")
+        reset = QPushButton("Base weight")
+        reset.setToolTip("Sets the weight back to this fish's base weight from the wiki.")
+        self.mutation = searchable_combo(240)
+        self.mutation.setAccessibleName("Aquarium fish mutation")
+        self.mutation.addItem("None", "")
+        for name, mult in worth.mutations("mutation"):
+            if name not in aquarium.SKIPPED_MUTATIONS:
+                self.mutation.addItem(f"{name}  ·  ×{mult:g}", name)
+        self.dupes = QSpinBox()
+        self.dupes.setRange(0, 50)
+        self.dupes.setAccessibleName("Duplicates")
+        self.dupes.setToolTip("How many more of the same fish are in your aquarium. Each one cuts this fish's "
+                              "earnings by 25%.")
+        self.hours = QSpinBox()
+        self.hours.setRange(1, 12)
+        self.hours.setSuffix(" h")
+        self.hours.setAccessibleName("Hours")
+        self.hours.setToolTip("How long it sits in the aquarium (the wiki calculator goes up to 12 hours).")
+        grid.addWidget(label("Fish", "Muted"), 0, 0)
+        grid.addWidget(self.fish, 0, 1)
+        grid.addWidget(label("Weight", "Muted"), 1, 0)
+        row = QHBoxLayout()
+        row.addWidget(self.kg)
+        row.addWidget(reset)
+        row.addStretch(1)
+        grid.addLayout(row, 1, 1)
+        grid.addWidget(label("Mutation", "Muted"), 2, 0)
+        grid.addWidget(self.mutation, 2, 1)
+        grid.addWidget(label("Duplicates", "Muted"), 3, 0)
+        row2 = QHBoxLayout()
+        row2.addWidget(self.dupes)
+        row2.addSpacing(16)
+        row2.addWidget(label("Hours", "Muted"))
+        row2.addWidget(self.hours)
+        row2.addStretch(1)
+        grid.addLayout(row2, 3, 1)
+        grid.addWidget(label("Attributes", "Muted"), 4, 0)
+        attrs = QHBoxLayout()
+        self.attrs: dict[str, QCheckBox] = {}
+        for name, tip in (("Shiny", "×1.5 (softened when combined with a mutation or Sparkling)"),
+                          ("Sparkling", "×1.5 (softened when combined with a mutation or Shiny)"),
+                          ("Alpha", "×2"), ("Glitched", "earns nothing")):
+            box = QCheckBox(name)
+            box.setToolTip(f"{name}: {tip}.")
+            self.attrs[name] = box
+            attrs.addWidget(box)
+        attrs.addStretch(1)
+        grid.addLayout(attrs, 4, 1)
+        grid.addWidget(label("Fish food", "Muted"), 5, 0)
+        foods = QHBoxLayout()
+        self.foods: dict[str, QCheckBox] = {}
+        for name, (money, xp) in aquarium.FOODS.items():
+            box = QCheckBox(f"{name} (C$ ×{money:g})")
+            box.setToolTip(f"{name}: C$ ×{money:g}, XP ×{xp:g}. The wiki calculator only counts the C$ part.")
+            self.foods[name] = box
+            foods.addWidget(box)
+        foods.addStretch(1)
+        grid.addLayout(foods, 5, 1)
+        grid.setColumnStretch(1, 1)
+        pick.body.addLayout(grid)
+        lay.addWidget(pick)
+
+        earn = Card("Earnings")
+        self.online = plain("", "StatValue")
+        self.detail = plain("", "Muted", wrap=True)
+        earn.body.addWidget(self.online)
+        earn.body.addWidget(self.detail)
+        lay.addWidget(earn)
+
+        items = Card("Items it gives")
+        items.body.addWidget(label("The aquarium drops 12 items an hour. Rarer fish give more of each item.",
+                                   "Muted", wrap=True))
+        self.items = self._table(["Item", "Chance", "Average amount"])
+        self.items.setMinimumHeight(300)
+        items.body.addWidget(self.items)
+        lay.addWidget(items)
+
+        best = Card("Best fish for the aquarium")
+        best.body.addWidget(label("Every fish ranked at the same mutation and weight (as a multiple of each "
+                                  "fish's base weight), with no duplicates or food.", "Muted", wrap=True))
+        controls = QHBoxLayout()
+        self.best_mut = searchable_combo(200)
+        self.best_mut.setAccessibleName("Mutation for ranking")
+        for i in range(self.mutation.count()):
+            self.best_mut.addItem(self.mutation.itemText(i), self.mutation.itemData(i))
+        self.best_weight = QDoubleSpinBox()
+        self.best_weight.setRange(0.1, 1000)
+        self.best_weight.setDecimals(1)
+        self.best_weight.setSingleStep(0.1)
+        self.best_weight.setValue(1.0)
+        self.best_weight.setPrefix("×")
+        self.best_weight.setAccessibleName("Weight multiplier")
+        self.best_count = QComboBox()
+        for n in (10, 25, 50, 100):
+            self.best_count.addItem(f"{n} fish", n)
+        self.best_sort = QComboBox()
+        self.best_sort.addItem("C$ per hour", "money")
+        self.best_sort.addItem("XP per hour", "xp")
+        for text, w in (("Mutation", self.best_mut), ("Weight", self.best_weight), ("Show", self.best_count),
+                        ("Sort by", self.best_sort)):
+            controls.addWidget(label(text, "Muted"))
+            controls.addWidget(w)
+            controls.addSpacing(8)
+        controls.addStretch(1)
+        best.body.addLayout(controls)
+        skip = QHBoxLayout()
+        skip.addWidget(label("Leave out", "Muted"))
+        self.skip: dict[str, QCheckBox] = {}
+        for rarity in sorted({f.rarity for f in worth.all_fish()}, key=str.casefold):
+            box = QCheckBox(rarity)
+            box.setToolTip(f"Leave {rarity} fish out of the ranking.")
+            self.skip[rarity] = box
+            box.toggled.connect(lambda _on: self.update_best())
+            skip.addWidget(box)
+        skip.addStretch(1)
+        skip_holder = QWidget()
+        skip_holder.setObjectName("Transparent")
+        skip_holder.setLayout(skip)
+        scroll = QScrollArea()
+        scroll.setObjectName("PageScroll")
+        scroll.setWidget(skip_holder)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.NoFrame)
+        scroll.setFixedHeight(48)
+        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.viewport().setAutoFillBackground(False)
+        best.body.addWidget(scroll)
+        self.best = self._table(["#", "Fish", "Rarity", "Weight", "C$ per hour", "XP per hour"])
+        self.best.setMinimumHeight(340)
+        best.body.addWidget(self.best)
+        lay.addWidget(best)
+        credit = label(f'Rules and items: <a href="{WIKI}Tools:Personal_Aquarium_Calculator">official Fisch Wiki '
+                       f'Personal Aquarium Calculator</a>.', "Faint")
+        credit.setOpenExternalLinks(True)
+        lay.addWidget(credit)
+        lay.addStretch(1)
+
+        self.fish.activated.connect(lambda _i: self.fish_changed())
+        self.fish.lineEdit().editingFinished.connect(self._typed)
+        self.mutation.activated.connect(lambda _i: self.update_value())
+        reset.clicked.connect(self.fish_changed)
+        self.kg.valueChanged.connect(lambda _v: self.update_value())
+        self.dupes.valueChanged.connect(lambda _v: self.update_value())
+        self.hours.valueChanged.connect(lambda _v: self.update_value())
+        for box in [*self.attrs.values(), *self.foods.values()]:
+            box.toggled.connect(lambda _on: self.update_value())
+        self.best_mut.activated.connect(lambda _i: self.update_best())
+        self.best_weight.valueChanged.connect(lambda _v: self.update_best())
+        self.best_count.currentIndexChanged.connect(lambda _i: self.update_best())
+        self.best_sort.currentIndexChanged.connect(lambda _i: self.update_best())
+        self.fish_changed()
+        self.update_best()
+
+    @staticmethod
+    def _table(columns: list[str]) -> QTableWidget:
+        t = QTableWidget(0, len(columns))
+        t.setHorizontalHeaderLabels(columns)
+        t.verticalHeader().hide()
+        t.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        t.setSelectionBehavior(QAbstractItemView.SelectRows)
+        t.setShowGrid(False)
+        t.setAlternatingRowColors(True)
+        head = t.horizontalHeader()
+        head.setSectionResizeMode(QHeaderView.ResizeToContents)
+        head.setSectionResizeMode(1 if len(columns) > 3 else 0, QHeaderView.Stretch)
+        return t
+
+    @staticmethod
+    def _fill(table: QTableWidget, rows: list[list[str]], right_from: int) -> None:
+        table.setRowCount(len(rows))
+        for i, cells in enumerate(rows):
+            for j, text in enumerate(cells):
+                item = QTableWidgetItem(text)
+                if j >= right_from:
+                    item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                table.setItem(i, j, item)
+
+    def _typed(self) -> None:
+        hit = worth.search(self.fish.currentText(), 1)
+        if hit:
+            select_data(self.fish, hit[0].name)
+        self.fish_changed()
+
+    def current_fish(self) -> worth.Fish | None:
+        return worth.find_fish(self.fish.currentData() or "")
+
+    def fish_changed(self) -> None:
+        f = self.current_fish()
+        if f:
+            self.kg.blockSignals(True)
+            self.kg.setValue(f.base_kg)
+            self.kg.blockSignals(False)
+        self.update_value()
+
+    def update_value(self) -> None:
+        f = self.current_fish()
+        if not f:
+            self.online.setText("Pick a fish")
+            self.detail.setText("")
+            return
+        a = {n: b.isChecked() for n, b in self.attrs.items()}
+        foods = [n for n, b in self.foods.items() if b.isChecked()]
+        per_hour = aquarium.earnings(f, self.kg.value(), self.mutation.currentData() or "", self.dupes.value(),
+                                     foods, a["Shiny"], a["Sparkling"], a["Glitched"], a["Alpha"])
+        xp = aquarium.xp_per_hour(f)
+        h = self.hours.value()
+        off = aquarium.OFFLINE_SHARE
+        self.online.setText(f"{worth.money(per_hour * h)} and {xp * h:,.0f} XP in {h} h")
+        self.detail.setText(
+            f"Online: {worth.money(per_hour)} and {xp:,.1f} XP per hour.\n"
+            f"Offline: {worth.money(per_hour * off)} and {xp * off:,.1f} XP per hour "
+            f"({worth.money(per_hour * off * h)} and {xp * off * h:,.0f} XP in {h} h).\n"
+            f"{f.name} is {f.rarity}: {aquarium.AMOUNT_BY_RARITY.get(f.rarity.casefold(), 0)} of each item it drops.")
+        rows = sorted(aquarium.rewards(f.rarity), key=lambda r: -r.chance)
+        self._fill(self.items, [[r.item, fmt_percent(r.chance), f"{r.per_hour * h:,.2f}"] for r in rows], 1)
+
+    def update_best(self) -> None:
+        skip = {r.casefold() for r, b in self.skip.items() if b.isChecked()}
+        rows = aquarium.best_fish(self.best_mut.currentData() or "", self.best_weight.value(),
+                                  self.best_sort.currentData(), skip, self.best_count.currentData())
+        self._fill(self.best, [[str(i + 1), f.name, f.rarity, f"{kg:,.2f} kg", worth.money(money), f"{xp:,.1f}"]
+                               for i, (f, kg, money, xp) in enumerate(rows)], 3)
+
+
+class LevelPanel(QWidget):
+    """XP needed to go from one level to another (the wiki's Required XP calculator)."""
+
+    def __init__(self, ctx, parent=None):
+        super().__init__(parent)
+        self.setObjectName("Transparent")
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(12)
+        card = Card("XP to level up")
+        card.body.addWidget(label(
+            "How much XP it takes to get from one level to another, by the official wiki's Required XP "
+            "calculator: each level takes 190 × your level, doubled from level 1000 and doubled again from "
+            "level 1500 (up to level 2000).", "Muted", wrap=True))
+        row = QHBoxLayout()
+        self.start = QSpinBox()
+        self.start.setRange(1, levels.MAX_LEVEL)
+        self.start.setValue(1)
+        self.start.setAccessibleName("From level")
+        self.end = QSpinBox()
+        self.end.setRange(1, levels.MAX_LEVEL)
+        self.end.setValue(2)
+        self.end.setAccessibleName("To level")
+        row.addWidget(label("From level", "Muted"))
+        row.addWidget(self.start)
+        row.addSpacing(12)
+        row.addWidget(label("to level", "Muted"))
+        row.addWidget(self.end)
+        row.addStretch(1)
+        card.body.addLayout(row)
+        self.result = plain("", "StatValue")
+        card.body.addWidget(self.result)
+        self.detail = plain("", "Muted", wrap=True)
+        card.body.addWidget(self.detail)
+        lay.addWidget(card)
+        credit = label(f'Formula: <a href="{WIKI}Tools:Required_XP">official Fisch Wiki Required XP</a>.', "Faint")
+        credit.setOpenExternalLinks(True)
+        lay.addWidget(credit)
+        lay.addStretch(1)
+        self.start.valueChanged.connect(lambda _v: self.update_value())
+        self.end.valueChanged.connect(lambda _v: self.update_value())
+        self.update_value()
+
+    def update_value(self) -> None:
+        a, b = self.start.value(), self.end.value()
+        if b <= a:
+            self.result.setText("0 XP")
+            self.detail.setText("Pick a higher level to reach.")
+            return
+        total = levels.xp_between(a, b)
+        self.result.setText(f"{total:,} XP")
+        self.detail.setText(f"Level {a} to {a + 1} alone takes {levels.xp_for_level(a):,} XP; "
+                            f"the last step, {b - 1} to {b}, takes {levels.xp_for_level(b - 1):,} XP.")
+
+
 class CalculatorsPage(Page):
     def __init__(self, ctx, parent=None):
-        super().__init__(ctx, "Calculators", "Work out what a fish is worth and how likely a fish is to bite, "
-                         "using the official Fisch Wiki's numbers.", parent=parent)
+        super().__init__(ctx, "Calculators", "What a fish is worth, how likely a fish is to bite, what it earns in "
+                         "your aquarium, and the XP to your next level, using the official Fisch Wiki's numbers.",
+                         parent=parent)
         switch = QHBoxLayout()
         switch.setSpacing(8)
         self.tabs = QButtonGroup(self)
         self.stack = QStackedWidget()
         self.stack.setObjectName("Transparent")
-        for i, (text, panel) in enumerate([("Fish value", ValuePanel(ctx)), ("Catch chance", ChancePanel(ctx))]):
+        for i, (text, panel) in enumerate([("Fish value", ValuePanel(ctx)), ("Catch chance", ChancePanel(ctx)),
+                                              ("Aquarium", AquariumPanel(ctx)), ("XP to level", LevelPanel(ctx))]):
             b = QPushButton(text)
             b.setObjectName("Segment")
             b.setCheckable(True)
@@ -685,3 +995,14 @@ class CalculatorsPage(Page):
         self.content.addWidget(self.stack)
         self.value_panel = self.stack.widget(0)
         self.chance_panel = self.stack.widget(1)
+        self.aquarium_panel = self.stack.widget(2)
+        self.level_panel = self.stack.widget(3)
+        # Each tab only takes the height it needs.
+        self.stack.currentChanged.connect(self._fit)
+        self._fit(0)
+
+    def _fit(self, index: int) -> None:
+        for i in range(self.stack.count()):
+            w = self.stack.widget(i)
+            w.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred if i == index else QSizePolicy.Ignored)
+        self.stack.adjustSize()
