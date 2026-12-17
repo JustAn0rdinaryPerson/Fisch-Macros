@@ -275,8 +275,9 @@ cooldown_min = 5
 check_every_ms = 1500
 
 [discord]
-# WHAT THE BOT POSTS: Pick which channels the bot posts in. Each one only
-# works after Set up my server above has made the channels.
+# WHAT GETS POSTED: Pick what gets posted to Discord. Each one goes to the
+# bot's channel once Set up my server has made it, or else to the webhook you
+# saved for it (or the Everything webhook).
 
 # Every catch: Posts each fish the macro lands in #catches, with its weight
 # and what it sells for. The fish's name and weight are read from the catch
@@ -324,7 +325,8 @@ summary = true
 
 # Macro status: Posts in #macro-status when the macro starts, pauses, resumes
 # and stops. Also posts the stop alert from Discord alert (Safety page) here
-# when the bot is set up, instead of to the webhook.
+# when the bot or a webhook for #macro-status is set up, instead of to the
+# Alerts page webhook.
 # Default true. true or false.
 status = true
 

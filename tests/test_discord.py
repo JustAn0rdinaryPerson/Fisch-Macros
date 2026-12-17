@@ -366,3 +366,79 @@ def test_app_posts_catches_and_page_builds(home, qapp, monkeypatch):
     page = discord_page(ctx)
     assert not page.setup_button.isEnabled()                # needs a token first
     hub.shutdown()
+
+
+# ------------------------------------------------------------------ the easy way: webhooks, no bot
+HOOK_A = "https://discord.com/api/webhooks/111111/" + "a" * 40
+HOOK_B = "https://discord.com/api/webhooks/222222/" + "b" * 40
+
+
+class FakeHookSender:
+    def __init__(self):
+        self.sent, self.edits, self.kept = [], [], 0
+
+    def send(self, url, text):
+        self.sent.append((url, text))
+
+    def send_kept(self, url, text):
+        self.kept += 1
+        self.sent.append((url, text))
+        return f"9000{self.kept}"
+
+    def edit(self, url, mid, text):
+        self.edits.append((url, mid, text))
+
+
+def test_webhooks_are_kept_encrypted_and_checked(home):
+    from fisch_macro import notify
+    hooks = notify.Webhooks()
+    with pytest.raises(notify.NotifyError):
+        hooks.set("catches", "https://example.com/api/webhooks/1/abc")
+    hooks.set("catches", HOOK_A)
+    raw = hooks.path.read_text(encoding="utf-8")
+    assert HOOK_A not in raw and "a" * 40 not in raw
+    assert notify.Webhooks().get("catches") == HOOK_A
+    hooks.set("catches", "")
+    assert notify.Webhooks().all() == {}
+
+
+def test_without_a_bot_posts_go_to_each_channels_webhook(home, monkeypatch):
+    from fisch_macro import notify
+    from fisch_macro.discord import hub as hubmod
+    from fisch_macro.discord.api import Config
+    monkeypatch.setattr(hubmod, "CHANNEL_GAP_S", 0)
+    hooks, sender, main = notify.Webhooks(), FakeHookSender(), FakeWebhook(url="")
+    hub = hubmod.DiscordHub(config=Config(), webhook=main, rest_factory=FakeRest, gateway_factory=FakeGateway,
+                            hooks=hooks, hook_sender=sender)
+    assert not hub.post("a catch", channel="catches")              # nothing set up yet
+    hooks.set("catches", HOOK_A)
+    hooks.set(hubmod.EVERYTHING, HOOK_B)
+    assert hub.post("a catch", channel="catches")
+    assert hub.post("hourly", channel="hourly")                    # falls back to the "everything" hook
+    assert not hub.can_post("ask")                                 # questions need the bot
+    hub.board("worth", "total 1")
+    _drain(hub)
+    hub.board("worth", "total 2")
+    _drain(hub)
+    assert (HOOK_A, "a catch") in sender.sent and (HOOK_B, "hourly") in sender.sent
+    assert sender.kept == 1 and sender.edits == [(HOOK_B, "90001", "total 2")]
+    assert main.posted == []
+    hub.enabled["catches"] = False
+    assert not hub.post("a catch", channel="catches")
+    hub.shutdown()
+
+
+def test_webhook_edit_only_takes_message_ids(monkeypatch):
+    from fisch_macro import notify
+    calls = []
+    monkeypatch.setattr(notify, "_call", lambda method, url, text: calls.append((method, url)) or b'{"id": "123456"}')
+    assert notify.send_kept(HOOK_A, "hi") == "123456" and calls[-1] == ("POST", HOOK_A + "?wait=true")
+    notify.edit(HOOK_A, "123456", "hi")
+    assert calls[-1] == ("PATCH", HOOK_A + "/messages/123456")
+    with pytest.raises(notify.NotifyError):
+        notify.edit(HOOK_A, "../../evil", "hi")
+
+
+def test_two_factor_error_says_what_to_do():
+    from fisch_macro.discord.api import _http_error
+    assert "2FA" in str(_http_error(403, 60003))

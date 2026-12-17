@@ -1,8 +1,12 @@
-"""Runs your Discord bot inside the app: sends to the right channel, answers commands.
+"""Sends what the macro does to Discord, to the right channel, and runs your bot if you made one.
+
+Two ways to set it up (see docs/discord-bot.md):
+- Webhooks (easy, no bot): one webhook per kind of post, or one for everything. Posting only.
+- Your own bot: makes the channels for you and also answers questions (/stats, /worth...).
 
 Messages wait in a small queue and go out one by one on a background thread, so fishing never waits
-on the internet. Without a bot set up, event alerts and stop alerts still go to your webhook exactly
-as before (notify.py), so this object stands in for the webhook sender everywhere.
+on the internet. The main webhook from the Alerts page still gets event alerts and stop alerts when
+nothing more specific is set, exactly as before, so this object stands in for the webhook sender.
 """
 from __future__ import annotations
 
@@ -21,13 +25,16 @@ log = logging.getLogger("fisch_macro")
 WEBHOOK_CHANNELS = ("alerts", "status")   # what the plain webhook sent before there was a bot
 CHANNEL_GAP_S = 1.2                        # Discord allows 5 messages per 5 s in one channel
 QUEUE_MAX = 300
+EVERYTHING = "all"       # the webhook key used for every kind of post without its own
 
 
 class DiscordHub:
     def __init__(self, config: Config | None = None, webhook=None, source: answers.Source | None = None,
-                 rest_factory=Rest, gateway_factory=Gateway):
+                 rest_factory=Rest, gateway_factory=Gateway, hooks=None, hook_sender=None):
         self.config = config or Config()
         self.webhook = webhook or notify.Notifier()
+        self.hooks = hooks or notify.Webhooks()
+        self.hook_sender = hook_sender or notify
         self.source = source or answers.Source()
         self.rest_factory = rest_factory
         self.gateway_factory = gateway_factory
@@ -47,11 +54,12 @@ class DiscordHub:
     # ------------------------------------------------------------ the webhook sender's interface
     def loader(self):
         """Truthy when messages can go somewhere (bot set up, or a webhook saved)."""
-        return self.config.ready or self.webhook.loader()
+        return self.config.ready or self.webhook.loader() or self.hook("alerts")
 
     def post(self, text: str, on_result=None, wait: bool = False, channel: str = "alerts") -> bool:
-        """Sends to the bot's channel for `channel`, or else to the webhook for alerts and status."""
-        if self.bot_on(channel):
+        """Sends to the bot's channel for `channel`, or that channel's webhook, or else to the main webhook
+        for alerts and status."""
+        if self.can_post(channel):
             try:
                 self._q.put_nowait(("send", channel, text, on_result))
                 return True
@@ -65,9 +73,21 @@ class DiscordHub:
     def bot_on(self, channel: str) -> bool:
         return bool(self.config.ready and self.enabled.get(channel, True) and self.config.channel(channel))
 
+    def hook(self, channel: str) -> str:
+        """The webhook saved for this kind of post, or the one saved for everything (only used when the bot
+        doesn't cover it). Questions need the bot, so #ask-the-bot never has one."""
+        if channel == "ask":
+            return ""
+        return self.hooks.get(channel) or self.hooks.get(EVERYTHING)
+
+    def can_post(self, channel: str) -> bool:
+        if self.bot_on(channel):
+            return True
+        return bool(self.enabled.get(channel, True) and self.hook(channel))
+
     def board(self, channel: str, text: str) -> None:
         """Keeps one message in the channel up to date (the #fish-worth total). Only the newest text is sent."""
-        if not self.bot_on(channel):
+        if not self.can_post(channel):
             return
         with self._board_lock:
             first = channel not in self._boards
@@ -80,9 +100,10 @@ class DiscordHub:
 
     def new_board(self, channel: str) -> None:
         """The next board update starts a fresh message (a new run)."""
-        msgs = dict(self.config.get("boards") or {})
-        if msgs.pop(channel, None) is not None:
-            self.config.set(boards=msgs)
+        for key in ("boards", "hook_boards"):
+            msgs = dict(self.config.get(key) or {})
+            if msgs.pop(channel, None) is not None:
+                self.config.set(**{key: msgs})
 
     # ------------------------------------------------------------ sending
     def _work(self) -> None:
@@ -96,15 +117,23 @@ class DiscordHub:
                 time.sleep(gap)
             ok, msg = True, "Sent."
             try:
-                rest = self.rest_factory(self.config.token())
-                cid = self.config.channel(channel)
-                if kind == "send":
-                    rest.send(cid, text)
-                else:
+                if kind == "board":
                     with self._board_lock:
                         text = self._boards.pop(channel, None)
-                    if text is not None:
+                if text is None:
+                    pass
+                elif self.bot_on(channel):
+                    rest = self.rest_factory(self.config.token())
+                    cid = self.config.channel(channel)
+                    if kind == "send":
+                        rest.send(cid, text)
+                    else:
                         self._show_board(rest, channel, cid, text)
+                elif self.hook(channel):
+                    self._send_hook(kind, channel, self.hook(channel), text)
+            except notify.NotifyError as exc:
+                ok, msg = False, str(exc)
+                log.warning("Couldn't post to the %s webhook on Discord: %s", _name(channel), exc)
             except DiscordError as exc:
                 ok, msg = False, str(exc)
                 log.warning("Discord bot couldn't post in #%s: %s", _name(channel), exc)
@@ -123,6 +152,21 @@ class DiscordHub:
                 except RuntimeError:        # its window was closed meanwhile
                     pass
             self._q.task_done()
+
+    def _send_hook(self, kind: str, channel: str, url: str, text: str) -> None:
+        if kind == "send":
+            self.hook_sender.send(url, text)
+            return
+        msgs = dict(self.config.get("hook_boards") or {})
+        mid = msgs.get(channel)
+        if mid:
+            try:
+                self.hook_sender.edit(url, mid, text)
+                return
+            except notify.NotifyError:
+                pass            # deleted, or the webhook changed: post a new one
+        msgs[channel] = self.hook_sender.send_kept(url, text)
+        self.config.set(hook_boards=msgs)
 
     def _show_board(self, rest, channel: str, cid: str, text: str) -> None:
         msgs = dict(self.config.get("boards") or {})

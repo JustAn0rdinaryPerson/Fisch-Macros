@@ -187,7 +187,7 @@ class DiscordBridge(QObject):
 
     # ------------------------------------------------------------ logs and updates
     def _log_line(self, text: str, level: int) -> None:
-        if level < logging.WARNING or "Discord" in text or not self.hub.bot_on("logs"):
+        if level < logging.WARNING or "Discord" in text or not self.hub.can_post("logs"):
             return
         self._log_lines.append(text)
         del self._log_lines[:-MAX_LOG_LINES]

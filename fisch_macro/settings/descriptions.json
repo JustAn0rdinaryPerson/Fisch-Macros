@@ -544,10 +544,10 @@
     },
     {
       "key": "discord",
-      "title": "What the bot posts",
+      "title": "What gets posted",
       "scope": "global",
       "page": "discord",
-      "intro": "Pick which channels the bot posts in. Each one only works after Set up my server above has made the channels.",
+      "intro": "Pick what gets posted to Discord. Each one goes to the bot's channel once Set up my server has made it, or else to the webhook you saved for it (or the Everything webhook).",
       "settings": [
         {
           "key": "catches", "basic": true, "name": "Every catch", "type": "bool", "default": true,
@@ -582,7 +582,7 @@
         {
           "key": "status", "name": "Macro status", "type": "bool", "default": true,
           "summary": "Posts in #macro-status when the macro starts, pauses, resumes and stops.",
-          "details": "Also posts the stop alert from Discord alert (Safety page) here when the bot is set up, instead of to the webhook."
+          "details": "Also posts the stop alert from Discord alert (Safety page) here when the bot or a webhook for #macro-status is set up, instead of to the Alerts page webhook."
         },
         {
           "key": "goals", "name": "Goals and streaks", "type": "bool", "default": true,
