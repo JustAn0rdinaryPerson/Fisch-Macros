@@ -40,6 +40,10 @@ BAR_MIN_WIDTH = 40
 SOLID_BAR_DIFF = 6      # how much a column must differ from a solid track's color to be your bar
 FISH_NOTCH = 25         # how much darker the fish line is than its outline, on a solid track
 HINT_TOLERANCE = 28     # how close a pixel must be to a scanned bar color
+FLAT_STEP = 5           # most a solid bar's color changes from one column to the next
+FLAT_LIT = 22           # how much lighter than the see-through track a solid bar is, at least
+OVERHANG_SAME = 45      # most a bar's frame differs between just above and just below the track
+FLAT_MIN = 14           # shortest flat piece counted (the fish line and arrows cut a bar up)
 
 
 def hex_to_bgr(color: str) -> tuple[int, int, int]:
@@ -496,6 +500,28 @@ REEL_TRACK_W = 776            # px at 1920x1080: every single reel's track seen 
 REEL_TRACK_Y = (0.78, 0.9)    # and its middle sits in this share of the screen height
 
 
+REEL_REST_Y = (0.78, 0.88)   # where a single reel's middle sits once it has slid into place
+REEL_W_RANGE = (0.9, 1.06)   # its length, as a share of REEL_TRACK_W, once snapped
+REEL_CENTER_TOL = 16         # px at 1080p: how far off the window's middle it may be
+
+
+def reel_in_place(track: Track, origin: tuple[int, int], window: tuple[int, int], scale: float = 1.0,
+                  placed: bool = True) -> bool:
+    """Whether a track read as a single reel is where and how big a reel really is: centered in
+    the game window, REEL_TRACK_W long and in the lower middle. The hotbar, the bait line and the
+    progress bar can look like a track, and a reel locked onto one of them was played for the
+    whole reel timeout. `origin` is the picture's top-left inside the window; `placed` False (a
+    watched region picked by hand, not the whole window) only checks the length."""
+    if not REEL_W_RANGE[0] * REEL_TRACK_W * scale <= track.width <= REEL_W_RANGE[1] * REEL_TRACK_W * scale:
+        return False
+    if not placed:
+        return True
+    cx = origin[0] + (track.left + track.right) / 2
+    cy = origin[1] + (track.top + track.bottom) / 2
+    return abs(cx - window[0] / 2) <= REEL_CENTER_TOL * scale \
+        and REEL_REST_Y[0] * window[1] <= cy <= REEL_REST_Y[1] * window[1]
+
+
 def _standard_spot(img: np.ndarray, track: Track, scale: float) -> bool:
     """True for a see-through track of the usual size in the usual place. The color-free fish
     finder is only trusted there, as a busy scene has plenty of thin upright things in it."""
@@ -648,6 +674,9 @@ def find_bar(img: np.ndarray, track: Track, scale: float = 1.0,
     tol = 14 + 0.12 * expected.max(axis=1) + unsure
     # Over a darkish scene the track is near-black, so anything clearly lit on it is the bar too.
     bar = (res > tol) | ((col.max(axis=1) >= DARK) & (expected.max(axis=1) < DARK - 25))
+    # A stretch of one flat color, clearly lighter than the track would be there, is a solid bar
+    # (a tinted bar over a busy scene: the scene makes `tol` too careful to see it otherwise).
+    bar |= _flat_lit(col, expected, scale)
     if hint:
         # This rod's bar colors, from a scan: columns mostly in those colors are bar too.
         near = np.zeros(band.shape[:2], bool)
@@ -660,6 +689,24 @@ def find_bar(img: np.ndarray, track: Track, scale: float = 1.0,
         if z - a < 0.97 * band.shape[1]:
             return track.left + a, track.left + z
     return _bar_by_edges(band, ref_rows, track, scale)
+
+
+def _flat_lit(col: np.ndarray, expected: np.ndarray, scale: float) -> np.ndarray:
+    """Columns in stretches of nearly one color (a solid bar) that are clearly lighter than the
+    see-through track would be there. The scene behind a see-through track is never that flat
+    and that bright at once once darkened."""
+    w = col.shape[0]
+    out = np.zeros(w, bool)
+    if w < 2:
+        return out
+    step = np.abs(np.diff(col, axis=0)).max(axis=1) > FLAT_STEP
+    cuts = np.flatnonzero(step) + 1
+    lit = (col - expected).max(axis=1) >= FLAT_LIT
+    for a, z in zip(np.concatenate([[0], cuts]), np.concatenate([cuts, [w]])):
+        if z - a >= FLAT_MIN * scale and lit[a:z].mean() >= 0.9 \
+                and np.abs(col[a:z] - np.median(col[a:z], axis=0)).max() <= 2 * FLAT_STEP:
+            out[a:z] = True
+    return out
 
 
 def _bar_on_solid_track(col: np.ndarray, track: Track, scale: float,
@@ -910,10 +957,19 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
         track = _track_ends_by_background(img, background, track, scale)
     track = _snap_to_reel_width(img, track, scale)
     bar = None if track.solid else _bar_by_overhang(img, track, scale, fish)
-    if bar is None:
-        bar = find_bar(img, track, scale, bar_hint, background, fish)
+    general = find_bar(img, track, scale, bar_hint, background, fish)
+    if bar is None or (general is not None and _covers(general, bar)):
+        # The overhang can be cut short where the scene just above or below is busy; the general
+        # reading is taken when it holds the overhang reading and more.
+        bar = general
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
                        find_progress(img, track, scale))
+
+
+def _covers(big: tuple[int, int], small: tuple[int, int]) -> bool:
+    """big is wider than small and holds most of it."""
+    overlap = min(big[1], small[1]) - max(big[0], small[0])
+    return big[1] - big[0] > small[1] - small[0] and overlap >= 0.8 * (small[1] - small[0])
 
 
 def _snap_to_reel_width(img: np.ndarray, track: Track, scale: float) -> Track:
@@ -950,6 +1006,11 @@ def _bar_by_overhang(img: np.ndarray, track: Track, scale: float = 1.0,
     if not runs:
         return None
     a, z = max(runs, key=lambda r: r[1] - r[0])
+    # The bar's own frame is what sticks out, so it looks the same just above and just below the
+    # track. Scene clutter there (a stripe above, the track's shadow below) does not.
+    same = np.abs(seg[near_a, a:z] - seg[near_b, a:z]).max(axis=1) <= OVERHANG_SAME
+    if same.mean() < 0.6:
+        return None
     return track.left + a, track.left + z
 
 

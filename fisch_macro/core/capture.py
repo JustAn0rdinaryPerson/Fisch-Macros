@@ -45,3 +45,12 @@ def watch_region(get: Callable[[str], object]) -> tuple[list[int], float]:
     if any(picked):
         return picked, size[1] / screen.BASE_H
     return screen.capture_region(get), size[1] / screen.BASE_H
+
+
+def region_is_window(get: Callable[[str], object]) -> bool:
+    """True when watch_region() is the whole Roblox window (followed, not a region picked by hand),
+    so places in it can be checked against the window's middle."""
+    if any(list(get("detection.region"))) or not get("detection.follow_window"):
+        return False
+    hwnd = win32.foreground_roblox()
+    return bool(hwnd and win32.client_rect(hwnd))

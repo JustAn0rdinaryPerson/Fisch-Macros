@@ -38,6 +38,7 @@ from fisch_macro.core import rods
 from fisch_macro.core.reel import DEFAULT_FALL, DEFAULT_PUSH, PUSH_RANGE, BarModel
 
 log = logging.getLogger("fisch_macro")
+BAR_SCAN_MAX = 0.95     # a bar scan this wide (share of the track) read the track, not the bar
 
 VERSION = 1
 FISH_KINDS = ("calm", "fast", "erratic")
@@ -503,10 +504,14 @@ class RodTuner:
 
     def bar_colors(self) -> list[str]:
         with self.lock:
+            if self.state.bar_frac >= BAR_SCAN_MAX:
+                return []       # that scan read the whole track as the bar: its colors are the scene's
             return list(self.state.bar_colors)
 
     def save_bar_scan(self, colors: list[str], bar_frac: float) -> None:
         """A scan of this rod's reel bar: its colors and how wide it is."""
+        if bar_frac >= BAR_SCAN_MAX:
+            return              # the whole track read as the bar: not a scan of the bar
         with self.lock:
             if colors:
                 self.state.bar_colors = [c for c in colors if _is_hex(c)][:3]

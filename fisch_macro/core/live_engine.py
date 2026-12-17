@@ -25,9 +25,10 @@ from fisch_macro import paths
 from fisch_macro.core import catchinfo, reellook, rods, trackview, vision, win32
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core.castlook import CastLearner
-from fisch_macro.core.capture import Grabber, watch_region
+from fisch_macro.core.capture import Grabber, region_is_window, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
+from fisch_macro.core.reeltrack import ReelTracker
 from fisch_macro.core.reel import BarModel, FinishLine, GlitchFilter, Pwm, ReelController, SmartController, flip_point
 from fisch_macro.core.state import MacroState
 from fisch_macro.core.stats import CatchRecord
@@ -116,6 +117,8 @@ class LiveEngine(FishingEngine):
         self.input = win32.Input(self._may_send)
         self._last_frame = None
         self._bad_reel_region_said = False
+        self._placed = False                    # the watched region is the whole Roblox window
+        self._misplaced_said = 0.0
         # The frame before the latest one, with where and when it was grabbed: the screen just
         # before a reel showed, used to tell the reel's bar from a bright, busy scene behind it.
         self._prev_full: tuple[object, list[int], float] | None = None
@@ -258,16 +261,33 @@ class LiveEngine(FishingEngine):
         return self.tuner.profile_name, self.tuner.state.key
 
     def _read_reel(self, img, scale: float, origin: tuple[int, int], known: vision.Track | None,
-                   generic, last_fish: float | None = None, last_bar: float | None = None):
+                   generic, last_fish: float | None = None, last_bar: float | None = None,
+                   region: list[int] | None = None):
         """The reel through this rod's learned look first; the general reader (generic(), a
-        callable) when the look finds no bar. Returns (reading or None, read by the look)."""
+        callable) when the look finds no bar. Returns (reading or None, read by the look).
+        A reading whose track is not where a reel sits in `region` (the watched window) is
+        dropped: that is the hotbar or some other strip, not the reel."""
         look = self.learner.look if self.learner else None
         if look is not None and not self._dual():
             t = known if known is not None else look.track_at(scale, origin)
             r = look.read(img, t, scale, last_fish, last_bar)
-            if r is not None and r.bar_found:
+            if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
                 return r, True
-        return generic(), False
+        r = generic()
+        return (r if self._in_place(r, origin, region, scale) else None), False
+
+    def _in_place(self, r, origin: tuple[int, int], region: list[int] | None, scale: float) -> bool:
+        if r is None or region is None or self._dual():
+            return True
+        if vision.reel_in_place(r.track, origin, (region[2], region[3]), scale, self._placed):
+            return True
+        now = time.monotonic()
+        if now - self._misplaced_said > 5:
+            self._misplaced_said = now
+            log.debug("Ignored a reel reading out of place (track x %d-%d y %d-%d): not the reel",
+                      r.track.left + origin[0], r.track.right + origin[0],
+                      r.track.top + origin[1], r.track.bottom + origin[1])
+        return False
 
     def _watch_reels(self, grabber: Grabber) -> None:
         """Calibration, first step: you reel a few fish yourself while the macro only watches and
@@ -284,7 +304,8 @@ class LiveEngine(FishingEngine):
             img, region, scale = self._frame(grabber)
             now = time.monotonic()
             r, _by_look = self._read_reel(img, scale, (0, 0), None,
-                                          lambda: vision.find_reel(img, fish_color, tol, scale, style=self._style()))
+                                          lambda: vision.find_reel(img, fish_color, tol, scale, style=self._style()),
+                                          region=region)
             pressed = win32.left_button_down()
             if r is not None or (pressed and active_since is not None):
                 if active_since is None:
@@ -324,6 +345,7 @@ class LiveEngine(FishingEngine):
 
     def _frame(self, grabber: Grabber):
         region, scale = watch_region(self._get)
+        self._placed = region_is_window(self._get)
         img = grabber.grab(region)
         self._last_frame = img
         self._prev_full, self._cur_full = self._cur_full, (img, list(region), time.monotonic())
@@ -394,7 +416,7 @@ class LiveEngine(FishingEngine):
             left, right = vision.find_dual_reels(img, fish_color, tol, scale)
             return left or right
         r, _by_look = self._read_reel(img, scale, (0, 0), None, lambda: vision.find_reel(
-            img, fish_color, tol, scale, self._known(region), style=self._style()))
+            img, fish_color, tol, scale, self._known(region), style=self._style()), region=region)
         return r
 
     def _find_shake(self, img, color: str, tol: int, scale: float) -> list[vision.Box]:
@@ -440,7 +462,7 @@ class LiveEngine(FishingEngine):
             self._sleep(max(0.0, wait - (time.monotonic() - self._ended_at)))
             # Never cast into a reel that is still going.
             img, region, scale = self._frame(grabber)
-            reel = vision.find_reel(img, fish_color, tol, scale, self._known(region))
+            reel = self._find_reel(img, fish_color, tol, scale, region)
             if reel:
                 self._reel(grabber, 0.0, reel, region, scale)
                 return
@@ -784,9 +806,12 @@ class LiveEngine(FishingEngine):
         pwm = Pwm()
         finish = FinishLine()
         style = self._style()
-        # Single frames where something drawn over the reel (Castbound's slash, a sparkle, a bright
-        # effect in the scene) makes the fish or bar jump further than they can move: skip them.
-        glitches = GlitchFilter() if style == "castbound" else GlitchFilter(jump=0.3)
+        # Single frames where Castbound's slash makes the fish or bar jump further than they can
+        # move: skip them. For every rod, the tracker then checks each reading against where the
+        # fish and bar were heading, fixes a bar read only in part, and carries both through
+        # frames where nothing could be read, so a bad frame no longer turns into a wrong press.
+        glitches = GlitchFilter() if style == "castbound" else None
+        follow = ReelTracker()
         if style:
             log.info("Reading the %s reel", style.capitalize())
         flip_at = flip_point(self._p("rod", "name", ""))
@@ -831,7 +856,8 @@ class LiveEngine(FishingEngine):
                 self._last_frame = img
                 bg = background if background is not None and background.shape == img.shape else None
                 r, looked = self._read_reel(img, scale, origin, known, lambda: vision.find_reel(
-                    img, fish_color, tol, scale, known, hint, style=style, background=bg), last_fish, last_bar)
+                    img, fish_color, tol, scale, known, hint, style=style, background=bg), last_fish, last_bar,
+                    region=region)
                 if recording:
                     learner.record(img, origin, r.track if r is not None else known, scale)
                     learner.learn_now(scale, region[3], *self._rod_ids())
@@ -839,10 +865,15 @@ class LiveEngine(FishingEngine):
                         look_used = learner.look
                         log.info("Calibration: now reading this reel with what it just learned: %s",
                                  look_used.summary())
+                est = None
                 if r is None:
-                    self.input.mouse_up()
-                    if now - last_seen >= REEL_GONE_S:
-                        break
+                    # Nothing read: keep steering on where the fish and bar were heading for a
+                    # moment (a flash or effect), then let go.
+                    est = follow.update(now, None, None, None)
+                    if est is None:
+                        self.input.mouse_up()
+                        if now - last_seen >= REEL_GONE_S:
+                            break
                 else:
                     last_seen = now
                     known = r.track
@@ -855,33 +886,41 @@ class LiveEngine(FishingEngine):
                         self.input.mouse_up()
                         if not was_done:
                             log.debug("Progress is full, letting go until the reel closes")
-                    elif r.bar_found and glitches and not glitches.ok(
-                            *((v - r.track.left) / max(1.0, r.track.width) for v in (r.fish_x, r.bar_left, r.bar_right))):
-                        pass                                # an effect over the reel: keep the last press
-                    elif r.bar_found:
-                        frames += 1
-                        inside += r.fish_inside
-                        by_look += looked
-                        last_fish, last_bar = r.fish_x, r.bar_center
-                        centered.append(reellook.centered_share(r.fish_x, r.bar_left, r.bar_right))
-                        if smart:
-                            tw = max(1.0, r.track.width)
-                            held = ctl.update(now, (r.fish_x - r.track.left) / tw, (r.bar_left - r.track.left) / tw,
-                                              (r.bar_right - r.track.left) / tw)
-                        else:
-                            held = pwm.step(ctl.update(r.error(), r.bar_width, now - last_t, r.bar_center))
-                        # held means "push the bar right"; on a reversed rod that is a release.
-                        self.input.set_held(held != (flip_at is not None and fill >= flip_at))
-                        watcher.update(now, r.fish_x, r.bar_left, r.bar_right, held, r.track.left, r.track.right)
+                    else:
+                        tw = max(1.0, r.track.width)
+                        share = (lambda v: None if v is None else (v - r.track.left) / tw)
+                        fish_s, left_s, right_s = share(r.fish_x), share(r.bar_left), share(r.bar_right)
+                        if r.bar_found and glitches and not glitches.ok(fish_s, left_s, right_s):
+                            fish_s = left_s = right_s = None   # Castbound's slash: an effect over the reel
+                        est = follow.update(now, fish_s, left_s, right_s)
+                        if r.bar_found:
+                            frames += 1
+                            inside += r.fish_inside
+                            by_look += looked
+                            centered.append(reellook.centered_share(r.fish_x, r.bar_left, r.bar_right))
+                            if frames == 5:
+                                self._sample_fish(img, r)
+                            if frames in SCAN_FRAMES and self.tuner and (not hint or self.tuner.calibrating):
+                                scans.append(vision.bar_signature(img, r.track, (r.bar_left, r.bar_right), scale))
+                        if frames % max(1, fps // 2) == 0:
+                            self.activity.emit()
+                if est is not None and not finish.done:
+                    t_ = known
+                    tw = max(1.0, t_.width)
+                    fish_px = t_.left + est.fish * tw
+                    left_px, right_px = t_.left + est.bar_left * tw, t_.left + est.bar_right * tw
+                    last_fish, last_bar = fish_px, (left_px + right_px) / 2
+                    if smart:
+                        held = ctl.update(now, est.fish, est.bar_left, est.bar_right)
+                    else:
+                        held = pwm.step(ctl.update(fish_px - last_bar, right_px - left_px, now - last_t, last_bar))
+                    # held means "push the bar right"; on a reversed rod that is a release.
+                    self.input.set_held(held != (flip_at is not None and fill >= flip_at))
+                    if not est.coasting:
+                        watcher.update(now, fish_px, left_px, right_px, held, t_.left, t_.right)
                         if watcher.kind and not kind_applied:
                             kind_applied = True
                             self._use_kind(ctl, watcher.kind, scale)
-                        if frames == 5:
-                            self._sample_fish(img, r)
-                        if frames in SCAN_FRAMES and self.tuner and (not hint or self.tuner.calibrating):
-                            scans.append(vision.bar_signature(img, r.track, (r.bar_left, r.bar_right), scale))
-                    if frames % max(1, fps // 2) == 0:
-                        self.activity.emit()
                 self._view(img, [r], [self.input.mouse_held])
                 last_t = now
                 time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
@@ -924,6 +963,9 @@ class LiveEngine(FishingEngine):
                   peak * 100, inside, frames)
         if glitches and glitches.skipped_total:
             log.debug("Skipped %d frames where an effect hid the reel", glitches.skipped_total)
+        if follow.rejected_total or follow.fixed_total or follow.coasted_total:
+            log.debug("Tracking: ignored %d readings that jumped, rebuilt the bar %d times, steered %d frames "
+                      "on the last known positions", follow.rejected_total, follow.fixed_total, follow.coasted_total)
         report = watcher.report() if watcher.frames else None
         if report:
             log.debug("Reel: %s fish (speed %.2f, turns %.1f/s), on the fish %.0f%%, overshoots %d, too slow %d",
@@ -1031,7 +1073,7 @@ class LiveEngine(FishingEngine):
             img = grabber.grab(region)
             if vision.find_catch_message(img, scale):
                 return True, None
-            reel = vision.find_reel(img, fish_color, tol, scale)
+            reel = self._find_reel(img, fish_color, tol, scale, region)
             if reel is not None:
                 return False, reel
             self._sleep(0.05)
