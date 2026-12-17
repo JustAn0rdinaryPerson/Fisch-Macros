@@ -26,6 +26,7 @@ Only plain numbers go in or out (see ReelLook.to_json / from_json); nothing here
 """
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import dataclass, field
 
@@ -36,7 +37,10 @@ from fisch_macro.core import vision
 from fisch_macro.core.vision import ReelReading, Track, _runs
 
 VERSION = 1
+log = logging.getLogger(__name__)
+
 MAX_WIDTHS = 4
+MAX_BAR_SHARE = 0.95     # a bar read this wide was the whole track, not the bar
 WIDTH_TOL = 0.14          # a bar reading may be this much (share of its width) off a learned width
 BG_LEAK = 0.02            # a bar palette may match at most this share of the track around the bar
 MIN_LABELS = 12           # labeled frames needed to learn anything
@@ -298,8 +302,16 @@ class ReelLook:
         tr = [int(num(v, 0, 8000, -1)) for v in track]
         if min(tr) < 0 or tr[2] - tr[0] < 100 or not 8 <= tr[3] - tr[1] <= 120:
             return None
+        if not box_in_place(tr):
+            log.warning("This rod's learned reel look was learned on something that is not the reel (the "
+                        "hotbar?), so it is dropped. Run Calibrate again to learn the reel.")
+            return None
         widths = d.get("widths") if isinstance(d.get("widths"), list) else []
+        # A bar as wide as the whole track was the track itself read as the bar.
         widths = [float(num(w, 0.03, 1.0, 0.0)) for w in widths[:MAX_WIDTHS]]
+        widths = [w for w in widths if w < MAX_BAR_SHARE]
+        if not widths:
+            return None
         return cls(track=tr, solid=d.get("solid") is True, widths=[w for w in widths if w > 0],
                    bar=Palette.from_json(d.get("bar")), fish=Palette.from_json(d.get("fish")),
                    fish_out=Palette.from_json(d.get("fish_out")),
@@ -500,11 +512,28 @@ def label(img: np.ndarray, origin: tuple[int, int], scale: float, fish_color: st
         r = vision.find_reel(img, fish_color, tolerance, scale, style=style)
     except (ValueError, IndexError):
         r = None
+    if r is not None and not box_in_place(_base_box(r.track, origin, scale)):
+        r = None            # the hotbar or another strip read as a track: not the reel
     if r is not None:
         f.track, f.fish = r.track, r.fish_x
         if r.bar_found:
             f.bar = (int(r.bar_left), int(r.bar_right))
     return f
+
+
+def _base_box(t: Track, origin: tuple[int, int], scale: float) -> list[float]:
+    """A track in a picture at `origin`, as [left, top, right, bottom] at 1920x1080 in the window."""
+    s = max(scale, 1e-6)
+    return [(t.left + origin[0]) / s, (t.top + origin[1]) / s, (t.right + origin[0]) / s, (t.bottom + origin[1]) / s]
+
+
+def box_in_place(box) -> bool:
+    """Whether a track box (at 1920x1080) has a single reel's length and height on screen. A look
+    learned on the hotbar (it happened) read the hotbar as the reel on every cast after."""
+    w = box[2] - box[0]
+    cy = (box[1] + box[3]) / 2
+    return vision.REEL_W_RANGE[0] * REEL_TRACK_W <= w <= vision.REEL_W_RANGE[1] * REEL_TRACK_W \
+        and vision.REEL_REST_Y[0] * 1080 <= cy <= vision.REEL_REST_Y[1] * 1080
 
 
 def _sample(px: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
@@ -518,6 +547,7 @@ def _width_modes(widths: list[float], expected: float | None = None) -> list[flo
     """The bar widths a rod uses: the peaks of the readings' widths with real support. `expected` (the
     width the rod's stats give) keeps a peak at that width even when it is smaller than the 35% a second
     width needs otherwise: the stats say the bar really takes that size."""
+    widths = [v for v in widths if v < MAX_BAR_SHARE]
     if not widths:
         return []
     w = np.sort(np.array(widths))
@@ -726,6 +756,11 @@ def learn(frames: list[Frame], scale: float = 1.0, old: ReelLook | None = None,
         box, solid = moved, False
     else:
         return None
+    if not box_in_place(box):
+        if moved is not None and box_in_place(moved):
+            box, solid = moved, False
+        else:
+            return None
     base = ReelLook(track=list(box), solid=solid)
 
     def at(f: Frame) -> Track:
