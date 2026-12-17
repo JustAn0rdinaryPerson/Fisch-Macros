@@ -147,3 +147,18 @@ def test_app_exports_and_loads_presets(home, qapp, look, tmp_path):
     presets.mark_checked(st)
     ctx.export_preset(tmp_path / "out.json")
     assert presets.load(tmp_path / "out.json").rod == "Steady Rod"
+
+
+def test_a_finished_calibration_counts_without_a_reel_look(home, qapp):
+    """With a fast lure the fish can come in without a reel to learn from: the rod still counts as
+    calibrated once a calibration finished, until what was learned is reset."""
+    from fisch_macro.core.tuning import RodTuner
+    from fisch_macro.ui.context import AppContext
+    ctx = AppContext()
+    ctx.set("rod.name", "Steady Rod")
+    assert not ctx.rod_calibrated()
+    tuner = RodTuner(ctx.learning, ctx.store.active_profile, ctx.store.profile_values(), calibrating=True)
+    ctx._calibration_ended(tuner, True)
+    assert not ctx.current_tuning().look and ctx.rod_calibrated()
+    ctx.reset_learning()
+    assert not ctx.rod_calibrated()
