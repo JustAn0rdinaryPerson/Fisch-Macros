@@ -87,6 +87,34 @@ def setup_checks(get: Callable[[str], object], *, calibrated: bool, preset_pendi
     return out
 
 
+# ------------------------------------------------------------------ Fisch settings
+# Fisch's own settings live on Roblox's servers, so they can't be read: these are listed for you to
+# check by hand. They are the usual reasons other macros' guides give for a run going wrong.
+FISCH_CHECKLIST = (
+    ("Camera mode on", "Press the camera button at the top right in Fisch. It hides the buttons a click could "
+     "open by mistake (shop, backpack, menus)."),
+    ("Higher brightness and Higher saturation off", "In Fisch's settings. They change the colors of the reel and "
+     "the shake button."),
+    ("Wind shake off", "In Fisch's settings. It makes the reel bar wobble, which reads as the fish moving."),
+    ("Hold your rod", "Your rod should be in your hand (not bait or another item) and you should stand at the "
+     "water's edge where a cast lands in water."),
+)
+
+
+def fisch_checklist() -> list[Finding]:
+    return [Finding(INFO, title, detail) for title, detail in FISCH_CHECKLIST]
+
+
+def start_problems(get: Callable[[str], object], *, roblox=None) -> list[Finding]:
+    """What must be fixed before real fishing can start (only FAIL findings). Things the macro can
+    wait out or work around (a minimized window, a size mismatch) don't stop it."""
+    if roblox is None:
+        roblox = win32.find_roblox()
+    if not roblox:
+        return [Finding(FAIL, "Roblox isn't open",
+                        "Open Roblox and join Fisch first. The macro only works while the Roblox window is open.")]
+    return []
+
 # ------------------------------------------------------------------ watching
 @dataclass
 class Seen:

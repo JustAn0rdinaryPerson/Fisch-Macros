@@ -207,6 +207,7 @@ def test_calibration_run_stops_after_its_catches_in_a_row_and_saves_colors(home,
     # Drive the controller by hand instead of the real screen.
     ctx.controller.engine.start = lambda: None
     ctx.controller.engine.stop = lambda: None
+    ctx.controller.preflight = None         # no Roblox here; the Start check has its own tests
     ctx.controller.start(calibrate=True)
     tuner = ctx.controller.tuner
     assert tuner is not None and tuner.calibrating

@@ -405,6 +405,11 @@
           "details": "Strongly recommended. Without it, clicks could land in Discord, your browser or anything else you switch to."
         },
         {
+          "key": "check_on_start", "basic": true, "name": "Check the game before starting", "type": "bool", "default": true,
+          "summary": "When you press Start, checks that Roblox is open before real fishing begins.",
+          "details": "If Roblox isn't open, the macro doesn't start and the banner at the top of the app says so, instead of waiting until the idle failsafe stops it. Turn this off to start no matter what."
+        },
+        {
           "key": "stop_after_minutes", "basic": true, "name": "Stop after minutes", "type": "int", "default": 0, "min": 0, "max": 1440, "step": 5, "unit": "min",
           "summary": "Ends the session after this many minutes. 0 means no limit.",
           "details": "Handy for leaving it running for a set time, for example 60 for one hour."

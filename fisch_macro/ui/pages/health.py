@@ -34,7 +34,8 @@ class HealthPage(Page):
         super().__init__(ctx, "Health check", "Checks that the macro is set up right and can see the game, and "
                          "says in plain words what to fix.", max_width=860, parent=parent)
         setup = Card("1. Setup")
-        setup.body.addWidget(label("Checks Roblox, the resolution, your rod and its calibration. Instant.",
+        setup.body.addWidget(label("Checks Roblox, the resolution, your rod and its calibration, and lists the Fisch settings to "
+                                   "check by hand. Instant.",
                                    "Muted", wrap=True))
         self.setup_button = QPushButton("Check setup")
         self.setup_button.setObjectName("Primary")
@@ -75,6 +76,7 @@ class HealthPage(Page):
         findings = health.setup_checks(ctx.get, calibrated=ctx.rod_calibrated(),
                                        preset_pending=getattr(ctx, "preset_check_pending", lambda: False)(),
                                        hotkeys_ok=ctx.hotkeys.available, demo=ctx.controller.engine.demo)
+        findings += health.fisch_checklist()
         self.setup_result.setText(render(findings))
         return findings
 
