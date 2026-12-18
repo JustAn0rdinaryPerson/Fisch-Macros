@@ -173,6 +173,35 @@ opacity = 100
 # Default true. true or false.
 remember_geometry = true
 
+[appraise]
+# AUTO APPRAISE: What Auto Appraise keeps trying for, and when it gives up.
+
+# Stop on: Mutations or words to stop on, separated by commas, for example:
+# Shiny, Sparkling, Big. Auto Appraise stops as soon as the note at the lower
+# right of the game names one of these after an appraisal. Capital letters
+# don't matter. The fish's own name is ignored, so a Carrot Minnow doesn't
+# count as the Carrot mutation.
+# Default "" (none).
+mutations = ""
+
+# Or stop at a weight of: Also stops once the fish weighs at least this much.
+# 0 is off. The weight is read from the note at the lower right after each
+# appraisal (Weight Appraised 2.7kg).
+# Default 0 kg. Range 0 kg to 1000000 kg.
+min_kg = 0
+
+# Most tries: Gives up after this many appraisals. A safety limit so it never
+# keeps spending forever.
+# Default 50. Range 1 to 1000.
+max_tries = 50
+
+# Most to spend: Stops before an appraisal would take the total spent over
+# this. 0 is no limit. The price is read from the Appraise for ...C$ box
+# before Confirm is pressed. If the next try would go over the limit, Cancel
+# is pressed instead.
+# Default 10000 C$. Range 0 C$ to 1000000000 C$.
+max_coins = 10000
+
 [screenshots]
 # SCREENSHOTS: Debug screenshots and each rod's reference shots, kept only on
 # your PC.
@@ -847,3 +876,27 @@ stop_over_kg = 0
 # Default "off". Options: "off" (Off), "goals" (When a goal is reached), "any"
 # (Whenever the macro stops).
 discord = "off"
+
+[profiles.Default.selling]
+# AUTO SELL: Sells your fish with the inventory's Sell All button while
+# fishing, between casts.
+
+# Sell automatically: Every so often, between casts, opens the inventory,
+# presses Sell All and closes it again. Sell All sells every fish in your
+# inventory that isn't favorited, and it can't be undone. Favorite (star)
+# every fish you want to keep before turning this on. Needs the Sell All
+# button in your inventory (Sell Anywhere). The button is read before it is
+# clicked; if it isn't seen, nothing is sold and the macro carries on fishing
+# (after 3 misses in a row it stops trying until the next Start).
+# Default false. true or false.
+enabled = false
+
+# Sell every: Sells after this many catches. 0 is off. Counted from when you
+# press Start or from the last sale.
+# Default 50 catches. Range 0 catches to 10000 catches.
+every_catches = 50
+
+# Or every: Also sells after this many minutes of fishing. 0 is off. Whichever
+# comes first, catches or minutes.
+# Default 0 min. Range 0 min to 1440 min.
+every_minutes = 0

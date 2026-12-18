@@ -242,6 +242,36 @@ class Reader:
             return ""
 
 
+    def words(self, img: np.ndarray) -> list[tuple[str, int, int, int, int]]:
+        """Every word in the picture as it is, with where it is: (text, x, y, w, h) in the picture's
+        own pixels. [] when OCR isn't available or fails."""
+        if not self.available:
+            return []
+        try:
+            import asyncio
+
+            from winrt.windows.graphics.imaging import BitmapPixelFormat, SoftwareBitmap
+            from winrt.windows.storage.streams import DataWriter
+            gray = prepare_plain(img)                       # twice the size
+            h, w = gray.shape
+            bgra = np.dstack([gray, gray, gray, np.full_like(gray, 255)]).tobytes()
+            writer = DataWriter()
+            writer.write_bytes(bgra)
+            bitmap = SoftwareBitmap.create_copy_from_buffer(writer.detach_buffer(), BitmapPixelFormat.BGRA8, w, h)
+
+            async def run():
+                return await self._engine.recognize_async(bitmap)
+
+            out = []
+            for line in asyncio.run(run()).lines:
+                for word in line.words:
+                    r = word.bounding_rect
+                    out.append((word.text, int(r.x / 2), int(r.y / 2), int(r.width / 2), int(r.height / 2)))
+            return out
+        except Exception as exc:  # noqa: BLE001
+            log.debug("Reading screen text failed (%s)", exc)
+            return []
+
 @dataclass
 class Named:
     """What CatchNamer found for one catch."""
