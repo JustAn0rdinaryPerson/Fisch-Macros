@@ -30,6 +30,9 @@ DefaultGroupName=Fischy Macro
 UninstallDisplayName=Fischy Macro
 UninstallDisplayIcon={app}\FischyMacro.exe
 SetupIconFile=..\fisch_macro\assets\icon.ico
+; Tells Windows to refresh its icon cache after installing, so shortcuts show a new app icon
+; right away instead of the old one Windows remembered for this path.
+ChangesAssociations=yes
 LicenseFile=..\LICENSE
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
@@ -62,6 +65,8 @@ Name: "{autoprograms}\Fischy Macro"; Filename: "{app}\FischyMacro.exe"
 Name: "{autodesktop}\Fischy Macro"; Filename: "{app}\FischyMacro.exe"; Tasks: desktopicon
 
 [Run]
+; Windows' own icon cache refresh, for shortcuts that still show the previous icon.
+Filename: "{sys}\ie4uinit.exe"; Parameters: "-show"; Flags: runhidden nowait skipifdoesntexist
 Filename: "{app}\FischyMacro.exe"; Description: "Open Fischy Macro"; Flags: nowait postinstall skipifsilent runasoriginaluser
 ; The in-app updater runs setup silently with /RELAUNCH=1 so the app comes back by itself.
 Filename: "{app}\FischyMacro.exe"; Flags: nowait runasoriginaluser; Check: ShouldRelaunch

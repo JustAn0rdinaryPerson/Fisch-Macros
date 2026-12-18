@@ -304,9 +304,11 @@ def test_dreambreaker_reverses_the_controls_past_40_percent(monkeypatch):
 
 
 def test_full_progress_stops_pressing(monkeypatch):
-    script = [(0.3, "none"), (0.8, "reel_chase_95"), (1.6, "reel_chase_full")]
-    assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.35, 0.8) >= 1     # still chasing
-    assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.9, 1.6) == 0      # full: hands off
+    # The first press comes ~0.35 s after the reel shows even on a fast machine (the reel is checked over a
+    # few frames first), so give the 95% stretch a full second: a slow CI runner missed a 0.5 s window.
+    script = [(0.3, "none"), (1.3, "reel_chase_95"), (2.1, "reel_chase_full")]
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.35, 1.3) >= 1     # still chasing
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 1.4, 2.1) == 0      # full: hands off
 
 
 def test_reel_lost_for_a_moment_is_picked_back_up_not_counted_as_escaped(monkeypatch):
