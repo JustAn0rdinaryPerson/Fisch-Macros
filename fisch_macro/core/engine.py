@@ -171,6 +171,9 @@ class SessionController(QObject):
         self.engine: FishingEngine | None = None
         self.get_profile = get_profile   # callable -> (profile name, profile values)
         self.make_tuner = None           # callable (name, profile, calibrating) -> RodTuner, set by the app
+        self.make_watch = None           # callable () -> gamewatch.GameWatch for real fishing, set by the app
+        self.watch = None
+        self.trouble = False             # it stopped because Roblox closed, crashed or disconnected
         self.tuner = None
         self.calibrating = False
         self.goal_reached = False
@@ -243,6 +246,13 @@ class SessionController(QObject):
         self.stats = SessionStats(profile=name, rod=profile.get("rod", {}).get("name", ""))
         self.stats.resume_clock()
         self.engine.configure(profile)
+        self.watch = None
+        if self.make_watch is not None and not self.engine.demo and \
+                profile.get("safety", {}).get("stop_on_disconnect", True):
+            try:
+                self.watch = self.make_watch()
+            except Exception:  # never stop you fishing because the watcher couldn't start
+                log.exception("Couldn't start watching for Roblox closing or disconnecting")
         self.running, self.paused = True, False
         self._last_activity = time.time()
         self._schedule_break()
@@ -259,11 +269,14 @@ class SessionController(QObject):
         self.stats_changed.emit()
         self.engine.start()
 
-    def stop(self, reason: str = "stopped by you", goal: bool = False) -> None:
-        """Stops fishing. goal: it stopped because a session goal was reached (see goal_reached)."""
+    def stop(self, reason: str = "stopped by you", goal: bool = False, trouble: bool = False) -> None:
+        """Stops fishing. goal: it stopped because a session goal was reached (see goal_reached);
+        trouble: Roblox closed, crashed or disconnected (see trouble)."""
         if not self.running:
             return
         self.goal_reached = goal
+        self.trouble = trouble
+        self.watch = None
         # Not running any more before the engine stops: stopping it can still hand over the last catch
         # (its name was being read), which is counted but must not stop the session a second time.
         self.running = False
@@ -381,6 +394,12 @@ class SessionController(QObject):
     def _on_tick(self) -> None:
         now = time.time()
         self.tick.emit(self.stats.elapsed(now))
+        if self.watch is not None:
+            problem = self.watch.poll()
+            if problem:
+                log.warning("%s, so the macro stopped", problem)
+                self.stop(problem, trouble=True)
+                return
         if self.paused:
             return
         safety = self.profile.get("safety", {})
