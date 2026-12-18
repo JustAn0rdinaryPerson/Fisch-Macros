@@ -32,6 +32,8 @@ def frame(kind):
         fg.waraxe_reels(img, (350, 100), (50, 700), (0.6, 0.6))
     elif kind == "wx_full":
         fg.waraxe_reels(img, (200, 390), (200, 390), (1.0, 1.0))
+    elif kind == "reel_new":                    # a fresh reel right after one ended nearly full
+        fg.reel(img, 600, 1240, progress=0.05)
     elif kind == "reel_lost":
         fg.reel(img, 851, 1250, progress=0.1)
     elif kind == "caught_msg":
@@ -478,3 +480,26 @@ def test_catch_message_shown_late_still_names_the_fish(monkeypatch):
 def test_catch_is_still_counted_when_stopped_before_its_name_shows(monkeypatch):
     eng, catches, states = run_named(monkeypatch, after=60, seconds=2.6)
     assert len(catches) == 1 and catches[0].ok and catches[0].fish == ""
+
+
+def test_no_press_starts_while_the_reel_is_not_on_screen(monkeypatch):
+    # The fish is far right of the bar (push right), then the reel is gone. A press then would be a
+    # cast, not a reel move: the macro must not press until it sees the reel again.
+    script = [(0.3, "none"), (0.9, "reel_chase"), (1.4, "none"), (1.6, "reel_done")]
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.95, 1.4) == 0
+    eng, _catches, _ = run_engine(monkeypatch, script, seconds=4)
+    t = [x - FakeGrabber.started for x in eng.input.times]
+    held = list(zip(t[0::2], t[1::2] + [99.0]))           # (down, up) pairs
+    assert any(a < 0.9 for a, _b in held), "it never pushed while the reel was there"
+    # Let go soon after the reel is gone (the old way held on for 0.35 s on a guess).
+    assert not any(a < 1.1 and b > 1.1 for a, b in held), held
+
+
+def test_a_new_reel_right_after_a_full_one_ends_the_old_reel(monkeypatch):
+    # Progress at 95% then a reel at 5%: the old reel is over (caught) and this is a new one, so
+    # it must not be played on as the same reel until the reel timeout.
+    script = [(0.3, "none"), (1.0, "reel_chase_95"), (4.0, "reel_new")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=3.5)
+    assert catches, "the old reel never ended"
+    assert catches[0].ok, catches[0]
+    assert catches[0].reel_s < 1.2

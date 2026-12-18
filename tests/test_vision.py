@@ -210,6 +210,24 @@ def test_solid_framed_reel_progress_grows():
         assert r is not None and abs(r.progress - p) <= 0.03, (p, r.progress)
 
 
+@pytest.mark.parametrize("p", [0.97, 1.0])
+def test_full_framed_progress_reads_as_full_not_empty(p):
+    # Gabriel's 2026-12-18 log: the Serenade's full bar (frame lines and fill as one light block)
+    # read as 0% over a dark scene, so the macro never saw a catch finish and kept pressing.
+    r = vision.find_reel(fg.framed_reel(_night_scene(), 704, 958, progress=p), "#454958", 25)
+    assert r is not None and r.progress is None, r.progress
+
+
+def test_full_framed_progress_with_a_shaded_fill_reads_as_full():
+    img = fg.framed_reel(_night_scene(), 704, 958, progress=1.0)
+    y0, y1 = 909 + 32 + 30, 909 + 32 + 38                 # inside the frame, as drawn by fakegame
+    for i, x in enumerate(range(746, 1173)):             # gold to purple, like the real fill
+        k = i / 426
+        img[y0:y1, x] = (int(98 + 155 * k), int(195 - 103 * k), int(215 - 56 * k))
+    r = vision.find_reel(img, "#454958", 25)
+    assert r is not None and r.progress is None, r.progress
+
+
 def test_solid_framed_reel_keeps_being_found_once_known():
     img = fg.framed_reel(_night_scene(), 704, 958)
     first = vision.find_reel(img, "#454958", 25)
