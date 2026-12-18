@@ -7,7 +7,8 @@ Steps, shown as a list that ticks itself off:
 3. It fishes until it catches the goal in a row (learning.calibration_streak), learning as it goes.
 
 It also shows what was learned: the bar's widths and main colors, the fish's colors, and the symbols
-found on the bar and riding on the fish.
+found on the bar and riding on the fish, plus a list that grows after every cast with what that cast
+taught it (core/learnreport.py): new colors, a color gradient, new symbols circled in a picture.
 """
 from __future__ import annotations
 
@@ -15,11 +16,53 @@ import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton,
-                               QRadioButton, QVBoxLayout)
+                               QRadioButton, QScrollArea, QVBoxLayout, QWidget)
 
 from fisch_macro.ui.widgets import connect_alive, label
 
 STEPS = ("Learn the reel", "Macro takes over", "Catch {goal} in a row")
+MAX_NOTES = 40
+PICTURE_W = 420
+
+
+def picture_pixmap(pic: np.ndarray, width: int = PICTURE_W) -> QPixmap:
+    h, w = pic.shape[:2]
+    rgb = np.ascontiguousarray(pic[:, :, ::-1])
+    img = QImage(rgb.data, w, h, 3 * w, QImage.Format_RGB888).copy()
+    pix = QPixmap.fromImage(img)
+    return pix.scaledToWidth(min(width, max(w * 2, 1)), Qt.SmoothTransformation)
+
+
+def swatch(color: str) -> QLabel:
+    chip = QLabel()
+    chip.setFixedSize(18, 18)
+    chip.setToolTip(color)
+    chip.setStyleSheet(f"background: {color}; border: 1px solid rgba(255,255,255,90); border-radius: 4px;")
+    return chip
+
+
+def note_widget(note) -> QWidget:
+    """One thing calibration learned: a title, a line, color swatches and a picture."""
+    box = QFrame()
+    box.setObjectName("Transparent")
+    v = QVBoxLayout(box)
+    v.setContentsMargins(0, 4, 0, 4)
+    v.setSpacing(3)
+    v.addWidget(label(note.title, "CardTitle", wrap=True))
+    if note.detail:
+        v.addWidget(label(note.detail, "Muted", wrap=True))
+    if note.colors:
+        row = QHBoxLayout()
+        row.setSpacing(4)
+        for c in note.colors[:10]:
+            row.addWidget(swatch(c))
+        row.addStretch(1)
+        v.addLayout(row)
+    if note.picture is not None:
+        pic = QLabel()
+        pic.setPixmap(picture_pixmap(note.picture))
+        v.addWidget(pic)
+    return box
 
 
 def symbol_pixmap(patch: np.ndarray, size: int = 48) -> QPixmap:
@@ -107,6 +150,21 @@ class CalibrationDialog(QDialog):
         lay.addWidget(self.parts)
         self.summary = label("Nothing learned for this rod yet.", "Faint", wrap=True)
         lay.addWidget(self.summary)
+        lay.addWidget(label("What it learned, cast by cast", "StatLabel"))
+        self.notes_area = QScrollArea()
+        self.notes_area.setWidgetResizable(True)
+        self.notes_area.setMinimumHeight(180)
+        holder = QWidget()
+        self.notes = QVBoxLayout(holder)
+        self.notes.setContentsMargins(4, 4, 4, 4)
+        self.notes.setSpacing(6)
+        self.notes_empty = label("After every cast, win or lose, new colors, gradients and symbols show up here.",
+                                 "Faint", wrap=True)
+        self.notes.addWidget(self.notes_empty)
+        self.notes.addStretch(1)
+        self.notes_area.setWidget(holder)
+        lay.addWidget(self.notes_area, 1)
+        self._notes_seen = 0
 
         buttons = QHBoxLayout()
         self.start = QPushButton("Start")
@@ -189,7 +247,22 @@ class CalibrationDialog(QDialog):
             self.parts.setText(parts_text(self.look, self.cast))
         if info.get("look") is not None:
             self._show_look(info["look"])
+        notes = info.get("notes")
+        if notes and notes[0] != self._notes_seen:
+            self._notes_seen = notes[0]
+            self._add_notes(notes[1])
         self._render()
+
+    def _add_notes(self, notes) -> None:
+        """Newest cast on top."""
+        self.notes_empty.hide()
+        for note in reversed(notes):
+            self.notes.insertWidget(1, note_widget(note))
+        while self.notes.count() > MAX_NOTES + 2:
+            w = self.notes.takeAt(self.notes.count() - 2).widget()
+            if w is not None:
+                w.deleteLater()
+        self.notes_area.verticalScrollBar().setValue(0)
 
     # ------------------------------------------------------------------ showing
     def _saved_look(self):
@@ -216,11 +289,7 @@ class CalibrationDialog(QDialog):
         if look is None:
             return
         for color in look.bar.colors[:6] + look.fish.colors[:2]:
-            chip = QLabel()
-            chip.setFixedSize(18, 18)
-            chip.setToolTip(color)
-            chip.setStyleSheet(f"background: {color}; border: 1px solid rgba(255,255,255,90); border-radius: 4px;")
-            self.chips.addWidget(chip)
+            self.chips.addWidget(swatch(color))
         if look.bar_symbol is not None:
             self.bar_symbol.setPixmap(symbol_pixmap(look.bar_symbol.patch))
         if look.fish_symbol is not None:
