@@ -406,8 +406,8 @@
         },
         {
           "key": "check_on_start", "basic": true, "name": "Check the game before starting", "type": "bool", "default": true,
-          "summary": "When you press Start, checks that Roblox is open and that Roblox's settings suit your shake mode.",
-          "details": "If something is missing, the macro doesn't start and the banner at the top of the app says what to fix. It reads Roblox's own settings file (GlobalBasicSettings_13.xml) on your PC to see whether UI Navigation Toggle is on. It only reads that file, never changes it, and nothing is sent anywhere. Turn this off to start no matter what."
+          "summary": "When you press Start, checks that Roblox is open before real fishing begins.",
+          "details": "If Roblox isn't open, the macro doesn't start and the banner at the top of the app says so, instead of waiting until the idle failsafe stops it. Turn this off to start no matter what."
         },
         {
           "key": "stop_after_minutes", "basic": true, "name": "Stop after minutes", "type": "int", "default": 0, "min": 0, "max": 1440, "step": 5, "unit": "min",

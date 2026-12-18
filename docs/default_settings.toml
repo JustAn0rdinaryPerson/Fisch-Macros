@@ -773,12 +773,9 @@ debug_screenshots = false
 stop_on_focus_loss = true
 
 # Check the game before starting: When you press Start, checks that Roblox is
-# open and that Roblox's settings suit your shake mode. If something is
-# missing, the macro doesn't start and the banner at the top of the app says
-# what to fix. It reads Roblox's own settings file
-# (GlobalBasicSettings_13.xml) on your PC to see whether UI Navigation Toggle
-# is on. It only reads that file, never changes it, and nothing is sent
-# anywhere. Turn this off to start no matter what.
+# open before real fishing begins. If Roblox isn't open, the macro doesn't
+# start and the banner at the top of the app says so, instead of waiting until
+# the idle failsafe stops it. Turn this off to start no matter what.
 # Default true. true or false.
 check_on_start = true
 
