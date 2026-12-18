@@ -34,6 +34,7 @@ def parts_text(look, cast: dict | None = None) -> str:
     parts of the reel."""
     cast = cast or {}
     marks = [f"{'✓' if cast.get('power_learned') else '○'} Power bar",
+             f"{'✓' if cast.get('zone_learned') else '○'} Perfect cast color",
              f"{'✓' if cast.get('shake_learned') else '○'} Shake button"]
     if look is None:
         return "    ".join(marks)
@@ -183,7 +184,7 @@ class CalibrationDialog(QDialog):
         self.info.update(info)
         if info.get("phase"):
             self.phase = info["phase"]
-        cast = {k: info[k] for k in ("power_learned", "shake_learned") if k in info}
+        cast = {k: info[k] for k in ("power_learned", "zone_learned", "shake_learned") if k in info}
         if cast:
             self.cast.update(cast)
             self.parts.setText(parts_text(self.look, self.cast))
@@ -202,6 +203,7 @@ class CalibrationDialog(QDialog):
     def _saved_cast(self) -> dict:
         st = self.ctx.current_tuning()
         return {"power_learned": bool(st and getattr(st, "power_look", None)),
+                "zone_learned": bool(st and getattr(st, "zone_color", "")),
                 "shake_learned": bool(st and getattr(st, "shake_look", None))}
 
     def _show_look(self, look) -> None:

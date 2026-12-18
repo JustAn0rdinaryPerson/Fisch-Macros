@@ -237,6 +237,7 @@ class RodState:
     look: dict = field(default_factory=dict)         # the rod's reel look (core/reellook.py), as saved
     power_look: dict = field(default_factory=dict)   # the cast power bar's look (core/castlook.py)
     shake_look: dict = field(default_factory=dict)   # the shake button's look (core/castlook.py)
+    zone_color: str = ""                             # the Perfect zone's color, agreed on by several casts
     preset: dict = field(default_factory=dict)       # {"from", "source", "checked"} if started from a preset
     calibrated_at: float = 0.0
     updated_at: float = 0.0
@@ -249,7 +250,7 @@ class RodState:
             "colors": self.colors, "bar_frac": self.bar_frac,
             "push": self.push, "fall": self.fall, "physics_samples": self.physics_samples,
             "bar_colors": self.bar_colors, "look": self.look, "preset": self.preset,
-            "power_look": self.power_look, "shake_look": self.shake_look,
+            "power_look": self.power_look, "shake_look": self.shake_look, "zone_color": self.zone_color,
             "calibrated_at": self.calibrated_at, "updated_at": self.updated_at,
         }
 
@@ -282,6 +283,8 @@ class RodState:
         st.power_look = power.to_json() if power else {}
         shake = ShakeLook.from_json(d.get("shake_look"))
         st.shake_look = shake.to_json() if shake else {}
+        zc = d.get("zone_color")
+        st.zone_color = zc if isinstance(zc, str) and _is_hex(zc) else ""
         pre = d.get("preset")
         if isinstance(pre, dict) and isinstance(pre.get("from"), str):
             st.preset = {"from": pre["from"][:120], "source": "bundled" if pre.get("source") == "bundled" else "file",
@@ -542,6 +545,15 @@ class RodTuner:
                 self.state.power_look = dict(power)
             if shake:
                 self.state.shake_look = dict(shake)
+            self.state.updated_at = time.time()
+        self.store.save_soon()
+
+    def save_zone_color(self, color: str) -> None:
+        """The Perfect zone's color, measured cleanly on several casts (core/castlook.py)."""
+        if not _is_hex(color):
+            return
+        with self.lock:
+            self.state.zone_color = color
             self.state.updated_at = time.time()
         self.store.save_soon()
 
