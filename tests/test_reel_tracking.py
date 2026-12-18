@@ -93,7 +93,9 @@ def test_a_reel_is_only_where_a_reel_sits():
     assert vision.reel_in_place(vision.Track(606, 627, 381, 899), (0, 0), (1280, 720), 720 / 1080)
     # A region picked by hand is not the window: only the length is checked.
     assert vision.reel_in_place(vision.Track(100, 131, 10, 786), (0, 0), (900, 300), placed=False)
-    assert not vision.reel_in_place(vision.Track(100, 131, 10, 700), (0, 0), (900, 300), placed=False)
+    assert not vision.reel_in_place(vision.Track(100, 131, 10, 436), (0, 0), (900, 300), placed=False)
+    # Castbound's reel is shorter than the others (it was ignored as out of place).
+    assert vision.reel_in_place(vision.Track(909, 940, 682, 1237), (0, 0), win)
 
 
 def test_a_look_learned_on_the_hotbar_is_dropped():
