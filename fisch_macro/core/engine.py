@@ -264,6 +264,9 @@ class SessionController(QObject):
         if not self.running:
             return
         self.goal_reached = goal
+        # Not running any more before the engine stops: stopping it can still hand over the last catch
+        # (its name was being read), which is counted but must not stop the session a second time.
+        self.running = False
         self.engine.stop()
         self.engine.release_inputs()
         self.stats.pause_clock()
