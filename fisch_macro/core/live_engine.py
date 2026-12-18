@@ -454,6 +454,9 @@ class LiveEngine(FishingEngine):
         if again is not None and abs(again.track.left - reel.track.left) <= 12 * scale \
                 and abs(again.track.top - reel.track.top) <= 40 * scale:
             return again
+        if again is None and vision.find_catch_message(img, scale) and not self._message_owed():
+            # It was a reel: it ended in a blink and the fish is already caught.
+            return reel
         log.debug("A reel showed for one frame only (track x %d-%d y %d-%d): not taken as a reel",
                   reel.track.left, reel.track.right, reel.track.top, reel.track.bottom)
         return None
