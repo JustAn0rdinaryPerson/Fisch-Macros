@@ -27,6 +27,9 @@ PATHS = {
     "history": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     "calculators": '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8v4H8z"/>'
                    '<path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+    "gear": '<path d="M4 20L14.5 9.5"/><path d="M13 8l3 3"/><path d="M17 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1'
+            '-2.1-.9 2.1-.9z"/><path d="M8 3.5l.5 1.2 1.2.5-1.2.5L8 6.9l-.5-1.2-1.2-.5 1.2-.5zM19.5 12.5l.5 1.2'
+            ' 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/>',
     "modules": '<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/>',
     "general": '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1'
                'a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1'
@@ -42,6 +45,7 @@ PATHS = {
 
 # Bright colors for the sidebar icons: each section gets its own, like stickers on the glass.
 SECTION_COLORS = {"home": "#6FE3FF", "fishing": "#FFC93C", "stats": "#7BEFA8", "calculators": "#FFB347",
+                  "gear": "#C9A0FF",
                   "alerts": "#FFD84D", "general": "#8FD0FF", "help": "#D6E9FF"}
 
 

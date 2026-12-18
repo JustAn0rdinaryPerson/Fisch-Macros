@@ -5,6 +5,7 @@ Usage:
     python tools/import_wiki_data.py          (everything)
     python tools/import_wiki_data.py fish     (only fish.json and mutations.json, for fish prices)
     python tools/import_wiki_data.py chances  (only catch_chances.json, for the Catch chance calculator)
+    python tools/import_wiki_data.py accessories  (only accessories.json, for Gear guide > Accessories)
 
 tools/wiki-data/wiki_fish.psv and wiki_locations.txt hold the wiki's current fish, catch chances, preferences,
 pictures and spots (read from the wiki's Bucket:Fish and Bucket:Fish_availability). The older
@@ -16,6 +17,8 @@ tools/wiki-data/enchants.psv columns:
     name | category | lure | luck | control | resilience | progress_speed | affects_reel | effect
 tools/wiki-data/fish.psv columns (the wiki's fish data: FishInfobox base_weight and base_value):
     name | rarity | base weight kg | value in C$ at the base weight
+tools/wiki-data/accessories.psv columns (Accessories page; first line is the source):
+    name | type | rarity | available now (1/0) | event | how to get | effect (parts split by "; ")
 tools/wiki-data/mutations.psv columns (Mutations page):
     name | kind (m = mutation, a = attribute) | value multiplier
 
@@ -360,9 +363,34 @@ def write_chances(today: str) -> None:
     print(f"{len(fish)} fish and {len(pools)} pools for the catch chance calculator")
 
 
+def accessories() -> list[dict]:
+    out = []
+    for cells in _rows("accessories.psv"):
+        name, kind, rarity, available, event, obtain, effect = cells
+        out.append({"name": name, "type": kind, "rarity": rarity, "available": available == "1",
+                    "event": event, "obtain": obtain, "effect": [p.strip() for p in effect.split(";") if p.strip()],
+                    "wiki": link(name)})
+    return out
+
+
+def write_accessories(today: str) -> None:
+    items = accessories()
+    (DATA / "accessories.json").write_text(json.dumps({
+        "_source": "Official Fisch Wiki (fischipedia.org), Accessories page and each accessory's page. CC BY-SA.",
+        "_retrieved": today,
+        "_notes": "available: the wiki marks it as obtainable now (event items are not, unless their event is on). "
+                  "effect: the wiki's effect text, one part per line.",
+        "accessories": items,
+    }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(items)} accessories")
+
+
 def main() -> None:
     import sys
     today = date.today().isoformat()
+    if sys.argv[1:] == ["accessories"]:
+        write_accessories(today)
+        return
     if sys.argv[1:] == ["chances"]:
         write_chances(today)
         return
@@ -370,6 +398,7 @@ def main() -> None:
     if sys.argv[1:] == ["fish"]:
         return
     write_chances(today)
+    write_accessories(today)
     r, e = rods(), enchants()
     (DATA / "rods.json").write_text(json.dumps({
         "_source": "Official Fisch Wiki (fischipedia.org), each rod page's infobox. CC BY-SA.",
