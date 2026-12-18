@@ -835,6 +835,12 @@ def find_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | 
         framed = _framed_progress(region, scale)
     if framed is not None:
         return framed
+    if _full_framed(region, scale):
+        # A full framed bar (Astraeus Serenade) is one light block: the frame's lines and the fill
+        # between them. It used to be read as an empty pastel bar or, over a dark scene, an empty
+        # dark one (0.0), so the macro never saw the catch finish and kept pressing as the reel
+        # closed. Full bars read as None, like the others that turn solid when done.
+        return None
     pastel = _pastel_progress(region, scale)
     if pastel is not None:
         return pastel
@@ -848,6 +854,40 @@ def find_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | 
     left = int(min(dcols.min(), bcols.min())) if bcols.size else int(dcols.min())
     right = int(dcols.max()) + 1
     return float(bright[left:right].sum() / max(1, right - left))
+
+
+def _full_framed(region: np.ndarray, scale: float) -> bool:
+    """A full framed progress bar (Astraeus Serenade): a light block the progress bar's length and a
+    few px tall, whose top and bottom rows are the frame (one even color end to end) and whose inside
+    is the fill (another color, shading from gold to purple)."""
+    img = np.ascontiguousarray(region[:, :, :3]).astype(np.int16)
+    light = img.max(axis=2) >= 180
+    want = PROGRESS_W * scale
+    spans: list[tuple[int, int] | None] = []
+    for y in range(light.shape[0]):
+        runs = [r for r in _runs(light[y], max_gap=2) if abs((r[1] - r[0]) - want) <= 0.12 * want]
+        spans.append(max(runs, key=lambda r: r[1] - r[0]) if runs else None)
+    y = 0
+    while y < len(spans):
+        if spans[y] is None:
+            y += 1
+            continue
+        top = y
+        while y < len(spans) and spans[y] is not None:
+            y += 1
+        bottom = y - 1
+        if not 6 * scale <= bottom - top + 1 <= 18 * scale:
+            continue
+        a = max(spans[top][0], spans[bottom][0]) + 3
+        z = min(spans[top][1], spans[bottom][1]) - 3
+        if z - a < 0.8 * want:
+            continue
+        edge_t, edge_b, mid = img[top, a:z], img[bottom, a:z], img[(top + bottom) // 2, a:z]
+        even = lambda row: float(row.std(axis=0).max()) <= 12          # noqa: E731
+        apart = lambda row: float(np.abs(row - mid).mean()) >= 15      # noqa: E731
+        if even(edge_t) and even(edge_b) and apart(edge_t) and apart(edge_b):
+            return True
+    return False
 
 
 def _pastel_progress(region: np.ndarray, scale: float) -> float | None:

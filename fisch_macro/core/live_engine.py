@@ -70,6 +70,10 @@ CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressi
 BACKGROUND_MAX_AGE_S = 1.5   # older than this, the frame before the reel is not trusted as its background
 REEL_RESUMES = 3             # times one reel may be lost for a moment and picked back up
 CATCH_LOOK_S = 1.2           # after a reel, look this long for "You just caught a ..."
+BLIND_HOLD_S = 0.1           # the mouse may stay held this long after the reel was last seen, never pressed anew
+NEW_REEL_FROM = 0.6          # progress read at least this full, then ...
+NEW_REEL_TO = 0.15           # ... this low or less ...
+NEW_REEL_FRAMES = 3          # ... in this many frames in a row: a new reel started, the last one is over
 SCAN_FRAMES = (12, 24, 36)   # reel frames on which the bar is scanned (colors and width) for this rod
 
 
@@ -927,6 +931,9 @@ class LiveEngine(FishingEngine):
         last_fish = last_bar = None
         look_used = learner.look if learner is not None else None
         progress: list[tuple[float, float]] = []   # (time, fill), None read as full (it is solid when done)
+        last_fill: float | None = None              # the last fill read before a run of low readings
+        low_run = 0                                 # frames in a row read nearly empty after a high fill
+        next_reel: vision.ReelReading | None = None
         try:
             while True:
                 self._check()
@@ -959,6 +966,23 @@ class LiveEngine(FishingEngine):
                         if now - last_seen >= REEL_GONE_S:
                             break
                 else:
+                    if r.progress is not None and last_fill is not None and last_fill >= NEW_REEL_FROM \
+                            and r.progress <= NEW_REEL_TO:
+                        # The fill can't drop that far in a blink: the reel that was being played is
+                        # over and this is a new one. Stop here and let the next step start from
+                        # what is on screen, instead of playing it as part of the last one.
+                        low_run += 1
+                        self.input.mouse_up()
+                        if low_run >= NEW_REEL_FRAMES:
+                            log.warning("The reel's progress went from %.0f%% back to %.0f%%: that reel is "
+                                        "over and a new one is on screen", last_fill * 100, r.progress * 100)
+                            next_reel = r
+                            break
+                        time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
+                        continue
+                    low_run = 0
+                    if r.progress is not None:
+                        last_fill = r.progress
                     last_seen = now
                     known = r.track
                     progress.append((now, 1.0 if r.progress is None else r.progress))
@@ -1000,7 +1024,13 @@ class LiveEngine(FishingEngine):
                     else:
                         held = pwm.step(ctl.update(fish_px - last_bar, right_px - left_px, now - last_t, last_bar))
                     # held means "push the bar right"; on a reversed rod that is a release.
-                    self.input.set_held(held != (flip_at is not None and fill >= flip_at))
+                    want = held != (flip_at is not None and fill >= flip_at)
+                    if want and r is None and (not self.input.mouse_held or now - last_seen > BLIND_HOLD_S):
+                        # The reel is not on screen in this frame. Never press when it can't be seen:
+                        # if it has closed, a click there is a cast, and the macro would be casting
+                        # and reeling on its own instead of going through the steps.
+                        want = False
+                    self.input.set_held(want)
                     if not est.coasting:
                         watcher.update(now, fish_px, left_px, right_px, held, t_.left, t_.right)
                         if watcher.kind and not kind_applied:
@@ -1023,7 +1053,10 @@ class LiveEngine(FishingEngine):
         if recording:
             learner.end_reel(scale, region[3], *self._rod_ids())
         # "You just caught a ..." only shows for a catch: it settles it, also when the reel ended in a blink.
-        caught_msg, back = (False, None) if ok else self._watch_catch_message(grabber, region, scale)
+        if next_reel is not None:
+            caught_msg, back = False, None      # a new reel is on screen: not this one coming back
+        else:
+            caught_msg, back = (False, None) if ok else self._watch_catch_message(grabber, region, scale)
         if back is not None and resumed < REEL_RESUMES:
             # The reel is still on screen: it was only lost for a moment (a flash, the bar's glow).
             # Carry on with it instead of calling the fish lost and casting in the middle of it.
