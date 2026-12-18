@@ -672,8 +672,8 @@ class LiveEngine(FishingEngine):
         if not 1 <= slot <= 9:
             if not self._equip_said:
                 self._equip_said = True
-                log.warning("%d casts in a row with %s: is your rod in your hand? Set Rod hotbar slot on the "
-                            "Fishing page and the macro takes it out again by itself.", ROD_MISSES, why)
+                log.warning("%d casts in a row with %s: is your rod in your hand? Set Rod hotbar slot under "
+                            "Fishing setup > Cast, shake & reel and the macro takes it out again by itself.", ROD_MISSES, why)
             return
         if self._equip_presses >= ROD_PRESSES:
             if not self._equip_said:

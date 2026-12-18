@@ -88,6 +88,11 @@ def mutations(kind: str) -> list[tuple[str, float]]:
     return sorted(((n, m) for n, k, m in _mutations().values() if k == kind), key=lambda x: x[0].casefold())
 
 
+def mutation_names() -> list[str]:
+    """Every mutation and attribute name from the wiki (Shiny, Big, Hexed...), longest first."""
+    return sorted((n for n, _k, _m in _mutations().values()), key=len, reverse=True)
+
+
 def find_fish(name: str) -> Fish | None:
     return _fish().get(_key(name))
 
