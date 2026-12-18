@@ -1,4 +1,4 @@
-"""Small line icons for the sidebar, drawn from inline SVG so no image files are needed."""
+"""Small line icons for the sidebar, drawn from inline SVG, plus the app's shark icon."""
 from __future__ import annotations
 
 from PySide6.QtCore import QByteArray, Qt
@@ -62,6 +62,16 @@ def icon(name: str, color: str, size: int = 20, filled: bool = False) -> QIcon:
 
 
 def app_icon(fill: str = "#4FE3C8", bg: str = "#06243D") -> QIcon:
+    """The app's shark icon (assets/icon.png); falls back to a drawn fish if the picture is missing."""
+    from fisch_macro.paths import resource_dir
+    picture = resource_dir() / "assets" / "icon.png"
+    if picture.is_file():
+        src = QPixmap(str(picture))
+        if not src.isNull():
+            out = QIcon()
+            for s in (16, 24, 32, 48, 64, 128, 256):
+                out.addPixmap(src.scaled(s, s, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            return out
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" '
            f'fill="{bg}"/><g fill="none" stroke="{fill}" stroke-width="2" stroke-linejoin="round">'
            f'{PATHS["app"]}</g></svg>')
