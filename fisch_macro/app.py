@@ -18,6 +18,8 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication(argv if argv is not None else sys.argv)
     app.setApplicationName(APP_NAME)
     app.setOrganizationName("FischyMacro")
+    from fisch_macro.ui import wheel_guard
+    wheel_guard.install(app)
 
     from fisch_macro.ui import theme
     theme.load_fonts()

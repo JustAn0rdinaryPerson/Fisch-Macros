@@ -103,6 +103,75 @@ def learn_power(samples: list[tuple[np.ndarray, vision.PowerBar]], scale: float)
     return PowerLook.from_json(look.to_json())
 
 
+ZONE_CASTS = 3             # casts whose Perfect zone colors must agree before the color is used
+ZONE_AGREE = 24            # most a cast's zone color may differ from the others (per channel)
+
+
+def zone_color(img: np.ndarray, bar: vision.PowerBar, offset: tuple[int, int] = (0, 0),
+               scale: float = 1.0) -> tuple[int, int, int] | None:
+    """(r, g, b) of the power bar's green Perfect zone, measured only inside the bar's outline, or
+    None when it cannot be told apart from the scene: the zone must be a small, even green patch at
+    the very top of the bar, with an edge around it, and the scene right beside the bar must not be
+    a similar green (green ground or glowing stripes would otherwise be learned as the zone)."""
+    s = scale
+    x, top = bar.x - offset[0], bar.top - offset[1]
+    h, w = img.shape[:2]
+    inner = max(1, int(round(2 * s)))
+    if top < 0 or x - int(16 * s) < 0 or x + int(16 * s) >= w:
+        return None
+    rows = int(round(24 * s))
+    patch = img[top:min(h, top + rows), x - inner:x + inner + 1, :3].astype(np.int16)
+    b, g, r = patch[..., 0], patch[..., 1], patch[..., 2]
+    green = (g >= 90) & (g >= r + 25) & (g >= b + 25)
+    row_green = green.mean(axis=1) >= 0.8
+    start = int(np.argmax(row_green)) if row_green.any() else -1
+    if start < 0 or start > 3 * s:
+        return None                                       # the zone is the very top of the bar
+    end = start
+    while end < len(row_green) and row_green[end]:
+        end += 1
+    if end - start < 2 or end - start > 18 * s:
+        return None
+    core = patch[start + 1:end - 1] if end - start >= 5 else patch[start:end]   # without its darker edge
+    zone = core.reshape(-1, 3)
+    med = np.median(zone, axis=0)
+    if np.median(np.abs(zone - med), axis=0).max() > 16:
+        return None                                       # not an even color
+    # The scene beside the bar, past its outline, on the zone's rows.
+    y0, y1 = top + start, top + end
+    near, far = int(round(8 * s)), int(round(16 * s)) + 1
+    for a, c in ((x - far, x - near), (x + near, x + far)):
+        side = img[y0:y1, a:c, :3].astype(np.int16).reshape(-1, 3)
+        sb, sg, sr = side[:, 0], side[:, 1], side[:, 2]
+        if ((sg >= 90) & (sg >= sr + 25) & (sg >= sb + 25)).mean() > 0.2:
+            return None                                   # green beside the bar
+        if np.abs(np.median(side, axis=0) - med).max() < 50:
+            return None                                   # the zone does not stand out
+    # An edge between the zone and the scene: the bar's outline.
+    ring = img[y0:y1, x - near + 1:x + near, :3].astype(np.int16)
+    edge = np.abs(ring - med).max(axis=2) > 45
+    if not (edge[:, :near - inner - 1].any(axis=1).mean() >= 0.6 and edge[:, -(near - inner - 1):].any(axis=1).mean() >= 0.6):
+        return None
+    return int(med[2]), int(med[1]), int(med[0])
+
+
+def agreed_color(colors: list[tuple[int, int, int]]) -> tuple[int, int, int] | None:
+    """The color most casts agree on (median of those close to it), or None."""
+    if len(colors) < ZONE_CASTS:
+        return None
+    arr = np.array(colors, np.float32)
+    med = np.median(arr, axis=0)
+    close = arr[np.abs(arr - med).max(axis=1) <= ZONE_AGREE]
+    if len(close) < ZONE_CASTS or len(close) < 0.6 * len(arr):
+        return None
+    out = np.median(close, axis=0)
+    return int(out[0]), int(out[1]), int(out[2])
+
+
+def to_hex(rgb: tuple[int, int, int]) -> str:
+    return "#{:02X}{:02X}{:02X}".format(*rgb)
+
+
 class PowerReader:
     """Watches one cast's power bar. Call read() every frame with the general finder's reading (or
     None); it returns True once the top of the white fill touches the green zone.
@@ -325,6 +394,9 @@ def learn_shake(samples: list[tuple[np.ndarray, vision.Box]], scale: float) -> S
 
 
 # ------------------------------------------------------------------ learning while calibrating
+ZONE_KEY = "casting.perfect_color"
+
+
 class CastLearner:
     """Collects power bar and shake button sightings while calibrating and learns their looks.
     The looks are used as soon as they are learned (and saved through the tuner)."""
@@ -337,6 +409,12 @@ class CastLearner:
             st = tuner.state
             self.power = PowerLook.from_json(getattr(st, "power_look", None) or {})
             self.shake = ShakeLook.from_json(getattr(st, "shake_look", None) or {})
+        self.zone: str = ""                      # the Perfect zone's color, once casts agree
+        if tuner is not None:
+            c = getattr(tuner.state, "zone_color", "")
+            self.zone = c if isinstance(c, str) and len(c) == 7 else ""
+        self._zones: list[tuple[int, int, int]] = []   # one per cast
+        self._cast_zone: tuple[int, int, int] | None = None
         self._power: list[tuple[np.ndarray, vision.PowerBar]] = []
         self._shake: list[tuple[np.ndarray, vision.Box]] = []
         self._cast_samples = 0
@@ -346,10 +424,22 @@ class CastLearner:
         return bool(self.tuner is not None and self.tuner.calibrating)
 
     def info(self) -> dict:
-        return {"power_learned": self.power is not None, "shake_learned": self.shake is not None}
+        return {"power_learned": self.power is not None, "shake_learned": self.shake is not None,
+                "zone_learned": bool(self.zone)}
 
     def start_cast(self) -> None:
         self._cast_samples = 0
+        self._cast_zone = None
+
+    def record_zone(self, img: np.ndarray, bar: vision.PowerBar, offset: tuple[int, int], scale: float) -> None:
+        """While holding the cast: the Perfect zone's color in this frame, if it can be measured
+        cleanly. Each cast keeps its brightest clean reading (the shadow behind the text over your
+        head only ever darkens it)."""
+        if not self.calibrating or bar.green or bar.fill >= 0.9:
+            return
+        c = zone_color(img, bar, offset, scale)
+        if c is not None and (self._cast_zone is None or sum(c) > sum(self._cast_zone)):
+            self._cast_zone = c
 
     def record_power(self, img: np.ndarray, bar: vision.PowerBar, offset: tuple[int, int] = (0, 0)) -> None:
         """A power bar the general finder read (bar in region coordinates, img starting at offset)."""
@@ -367,12 +457,16 @@ class CastLearner:
         self._cast_samples += 1
 
     def end_cast(self, scale: float) -> bool:
-        """After a cast: learns the power bar once enough of it was seen. True if newly learned."""
-        if not self.calibrating or len(self._power) < POWER_SAMPLES:
+        """After a cast: learns the power bar once enough of it was seen, and the Perfect zone's
+        color once enough casts agree on it. True if something was newly learned."""
+        if not self.calibrating:
             return False
+        new_zone = self._end_zone()
+        if len(self._power) < POWER_SAMPLES:
+            return new_zone
         look = learn_power(self._power, scale)
         if look is None:
-            return False
+            return new_zone
         first = self.power is None
         self.power = look
         if self.tuner is not None:
@@ -380,6 +474,23 @@ class CastLearner:
         if first:
             log.info("Calibration: learned the power bar (zone %.0f px, empty %.0f, fill %.0f)",
                      look.zone_h, look.empty, look.fill)
+        return first or new_zone
+
+    def _end_zone(self) -> bool:
+        c, self._cast_zone = self._cast_zone, None
+        if c is None:
+            return False
+        self._zones.append(c)
+        if self.tuner is not None:
+            self.tuner.sample(ZONE_KEY, c)            # saved to the profile when calibration ends
+        agreed = agreed_color(self._zones[-12:])
+        if agreed is None:
+            return False
+        first, self.zone = not self.zone, to_hex(agreed)
+        if self.tuner is not None:
+            self.tuner.save_zone_color(self.zone)
+        if first:
+            log.info("Calibration: learned the Perfect cast color %s from %d casts", self.zone, len(self._zones))
         return first
 
     def record_shake(self, img: np.ndarray, box: vision.Box, scale: float) -> bool:

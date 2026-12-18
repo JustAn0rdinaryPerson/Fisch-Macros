@@ -154,7 +154,7 @@ Added during the build: pick the equipped rod, its enchant and secondary enchant
 
 | Setting | Default | Options or range | What it does |
 | --- | --- | --- | --- |
-| Shake mode | Click | Click, Navigation | How the macro answers shake prompts. Click moves the mouse to each shake button and clicks it. Navigation uses the game's keyboard UI selection and presses Enter, which avoids moving your mouse and is often faster. |
+| Shake mode | Click | Click, Navigation | How the macro answers shake prompts. Click moves the mouse to each shake button and clicks it. Navigation just presses Enter, which presses the shake button in the game (no UI navigation needed), avoids moving your mouse and is often faster. |
 | Scan interval | 50 ms | 10–500 | How often the macro looks for a new shake button. Lower is quicker to react but uses more CPU. |
 | Click delay | 30 ms | 0–500 | Short wait after finding a shake button before clicking it. Raise it if clicks land before the button is ready. |
 | Shake timeout | 15 s | 3–60 | If shaking has not finished in this time, the macro gives up on this fish and recasts. |

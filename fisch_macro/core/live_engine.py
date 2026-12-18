@@ -57,10 +57,10 @@ def reel_outcome(progress: list[tuple[float, float]], end: float, window_s: floa
 NAV_SETTLE_S = 0.4          # Navigation shake: wait this long after the cast before turning navigation on
 NAV_PRESS_MIN_S = 0.08      # Navigation shake: at most one Enter per this long
 SHAKE_NEVER_SEEN_S = 4.0     # no button at all since shaking started: only then fall back to the keyboard
-SHAKE_LOST_S = 1.5          # Click shake: no button seen this long, so also try backslash + Enter
+SHAKE_LOST_S = 1.5          # Click shake: no button seen this long, so also press Enter
 PERFECT_MAX_WAIT_S = 4.0     # Perfect cast gives up and lets go after this long
 PERFECT_CHECK_S = 0.5        # after letting go, watch this long for the bar to flash green (a Perfect cast)
-READ_NAME_S = 1.5            # after a catch, try this long to read the fish's name from the catch message
+READ_NAME_S = 9.0            # after a catch, watch this long (in the background) for the catch message
 
 CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing: save a debug picture
 BACKGROUND_MAX_AGE_S = 1.5   # older than this, the frame before the reel is not trusted as its background
@@ -127,6 +127,13 @@ class LiveEngine(FishingEngine):
         self._focus_reported = False
         self.tuner: RodTuner | None = None     # learned values for this profile and rod (set before start)
         self._reader: catchinfo.Reader | None = None
+        # A catch waiting for its name: (CatchRecord, CatchNamer). It is sent once the name is read or the
+        # namer gives up, and always before the next catch, so catches stay in order.
+        self._pending: tuple[CatchRecord, catchinfo.CatchNamer] | None = None
+        self._pending_report: ReelReport | None = None
+        self._settle_lock = threading.RLock()
+        self._last_catch_key = ""
+        self._where: tuple[list[int], float] | None = None
         self.tracker = MinigameTracker()
         self._ended_at = 0.0
         self.calibration: dict | None = None    # {"watch": bool}: a calibration run (set before start)
@@ -151,10 +158,12 @@ class LiveEngine(FishingEngine):
         if t and t.is_alive() and t is not threading.current_thread():
             t.join(timeout=2)
         self._thread = None
+        self._settle(force=True)      # the last catch counts even if its name wasn't read yet
 
     def pause(self) -> None:
         self._paused.set()
         self.input.release_all()
+        self._settle(force=True)
 
     def resume(self) -> None:
         self._paused.clear()
@@ -180,6 +189,8 @@ class LiveEngine(FishingEngine):
         return max(0.0, ms + random.uniform(-j, j))
 
     def _check(self) -> None:
+        if self._pending is not None and self._pending[1].done:
+            self._settle()
         if self._stop.is_set():
             raise _Stopped
         if self._paused.is_set():
@@ -349,6 +360,7 @@ class LiveEngine(FishingEngine):
         self._placed = region_is_window(self._get)
         img = grabber.grab(region)
         self._last_frame = img
+        self._where = (list(region), scale)
         self._prev_full, self._cur_full = self._cur_full, (img, list(region), time.monotonic())
         return img, region, scale
 
@@ -442,6 +454,11 @@ class LiveEngine(FishingEngine):
 
     def _watch(self, img, scale: float) -> None:
         """While waiting or shaking: a fresh catch message means an instant catch."""
+        if self._message_owed():
+            # The last fish's catch message hasn't shown yet (the game shows it late since its catch
+            # reveal came in): when it does, it is not a new catch.
+            self.tracker.hold()
+            return
         if self.tracker.instant_catch(img, scale):
             raise _InstantCatch
 
@@ -548,6 +565,8 @@ class LiveEngine(FishingEngine):
         saved = False
         trigger = ""
         color = self._p("casting", "perfect_color", "#81FF75")
+        if self.cast_learner is not None and self.cast_learner.zone:
+            color = self.cast_learner.zone      # this rod's Perfect zone, measured while calibrating
         tol = self._colors()[0]
         try:
             if mode == "perfect":
@@ -593,10 +612,9 @@ class LiveEngine(FishingEngine):
                         green = True
                         trigger = "green"
                         break
-                    if self.tuner and self.tuner.calibrating and bar.zone_color is not None:
-                        self.tuner.sample("casting.perfect_color", bar.zone_color)
                     if learned:
                         learned.record_power(img, bar, offset)
+                        learned.record_zone(img, bar, offset, scale_now)
             else:
                 self._sleep(hold / 1000)
         finally:
@@ -666,8 +684,8 @@ class LiveEngine(FishingEngine):
         return False if seen else None
 
     def _shake_by_keyboard(self, grabber: Grabber):
-        """Navigation shake: turns on Roblox UI navigation (backslash), which selects the shake button
-        for you, and presses Enter until the reel shows up. It never has to see the button, so the
+        """Navigation shake: presses Enter until the reel shows up. Enter presses the shake button in
+        the game (it no longer needs Roblox's UI navigation turned on with backslash, so none is sent). It never has to see the button, so the
         background does not matter. Returns (seconds shaking, first reel reading or None, region, scale)."""
         tol, shake_color, fish_color = self._colors()
         max_wait = self._p("casting", "max_wait_s", 60)
@@ -679,37 +697,29 @@ class LiveEngine(FishingEngine):
         presses = 0
         last_press = 0.0
         region, scale = None, 1.0
-        nav_on = False
-        try:
-            self._sleep(NAV_SETTLE_S)            # let the cast animation finish first
-            if not self.input.tap_key("backslash"):
-                raise _Interrupted
-            nav_on = True
-            while True:
-                now = time.monotonic()
-                if now - start >= max_wait or (first_seen and now - first_seen >= timeout):
-                    break
-                self._check()
-                img, region, scale = self._frame(grabber)
-                reel = self._find_reel(img, fish_color, tol, scale, region)
-                if reel:
-                    log.info("Shake done (%d presses)", presses)
-                    self._save_debug("reel start", img)
-                    self.activity.emit()
-                    return (now - first_seen if first_seen else 0.0), reel, region, scale
-                self._watch(img, scale)
-                if first_seen is None and self._find_shake(img, shake_color, tol, scale):
-                    first_seen = now           # only for the stats and the status: Enter goes out anyway
-                    self._go(MacroState.SHAKING)
-                    log.info("Bite detected, shaking")
-                if now - last_press >= every:
-                    if self.input.tap_key("enter"):
-                        presses += 1
-                    last_press = now
-                self._sleep(scan)
-        finally:
-            if nav_on:
-                self.input.tap_key("backslash")   # turn UI navigation back off
+        self._sleep(NAV_SETTLE_S)                # let the cast animation finish first
+        while True:
+            now = time.monotonic()
+            if now - start >= max_wait or (first_seen and now - first_seen >= timeout):
+                break
+            self._check()
+            img, region, scale = self._frame(grabber)
+            reel = self._find_reel(img, fish_color, tol, scale, region)
+            if reel:
+                log.info("Shake done (%d presses)", presses)
+                self._save_debug("reel start", img)
+                self.activity.emit()
+                return (now - first_seen if first_seen else 0.0), reel, region, scale
+            self._watch(img, scale)
+            if first_seen is None and self._find_shake(img, shake_color, tol, scale):
+                first_seen = now           # only for the stats and the status: Enter goes out anyway
+                self._go(MacroState.SHAKING)
+                log.info("Bite detected, shaking")
+            if now - last_press >= every:
+                if self.input.tap_key("enter"):
+                    presses += 1
+                last_press = now
+            self._sleep(scan)
         if first_seen:
             self._finish(False, "shake timeout", 0.0, time.monotonic() - first_seen)
         else:
@@ -730,59 +740,52 @@ class LiveEngine(FishingEngine):
         start = time.monotonic()
         clicks = 0
         last_click: tuple[int, int] | None = None
-        nav_on = False
+        backup = False
         region, scale = None, 1.0
         last_seen = start
         last_backup = 0.0
-        try:
-            if nav:
-                self.input.tap_key("backslash")   # turn on Roblox UI navigation
-                nav_on = True
-            while time.monotonic() - start < timeout:
-                self._check()
-                img, region, scale = self._frame(grabber)
-                reel = self._find_reel(img, fish_color, tol, scale, region)
-                if reel:
-                    log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
-                    self._save_debug("reel start", img)
-                    return time.monotonic() - start, reel, region, scale
-                self._watch(img, scale)
-                buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
-                if buttons:
-                    self._sample_shake(img, buttons[0], scale)    # learn only from the general finder
-                else:
-                    buttons = self._find_shake(img, shake_color, tol, scale)
-                now = time.monotonic()
-                if buttons:
-                    last_seen = now
-                elif not nav and now - last_seen >= (SHAKE_LOST_S if clicks else SHAKE_NEVER_SEEN_S) \
-                        and now - last_backup >= 0.25:
-                    # The button is there but not seen (odd background, effects on top): fall back
-                    # to the game's keyboard navigation, which selects it for us.
-                    if not nav_on:
-                        log.info("Shake button not seen for %.1f s, also trying keyboard navigation", now - last_seen)
-                        nav_on = bool(self.input.tap_key("backslash"))
-                    if nav_on and self.input.tap_key("enter"):
-                        clicks += 1
-                    last_backup = now
-                if buttons:
-                    cx, cy = buttons[0].center
-                    point = (region[0] + cx, region[1] + cy)
-                    # A button still in the same place right after a click is the old one fading out.
-                    if last_click and abs(point[0] - last_click[0]) < 12 * scale and abs(point[1] - last_click[1]) < 12 * scale:
-                        last_click = None
-                        self._sleep(scan)
-                        continue
-                    self._sleep(delay)
-                    sent = self.input.tap_key("enter") if nav else self.input.click_at(*point)
-                    last_click = point
-                    if sent:
-                        clicks += 1
-                        self.activity.emit()
-                self._sleep(scan)
-        finally:
-            if nav_on:
-                self.input.tap_key("backslash")   # turn UI navigation back off
+        while time.monotonic() - start < timeout:
+            self._check()
+            img, region, scale = self._frame(grabber)
+            reel = self._find_reel(img, fish_color, tol, scale, region)
+            if reel:
+                log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
+                self._save_debug("reel start", img)
+                return time.monotonic() - start, reel, region, scale
+            self._watch(img, scale)
+            buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
+            if buttons:
+                self._sample_shake(img, buttons[0], scale)    # learn only from the general finder
+            else:
+                buttons = self._find_shake(img, shake_color, tol, scale)
+            now = time.monotonic()
+            if buttons:
+                last_seen = now
+            elif not nav and now - last_seen >= (SHAKE_LOST_S if clicks else SHAKE_NEVER_SEEN_S) \
+                    and now - last_backup >= 0.25:
+                # The button is there but not seen (odd background, effects on top): Enter
+                # presses it too.
+                if not backup:
+                    log.info("Shake button not seen for %.1f s, also pressing Enter", now - last_seen)
+                    backup = True
+                if self.input.tap_key("enter"):
+                    clicks += 1
+                last_backup = now
+            if buttons:
+                cx, cy = buttons[0].center
+                point = (region[0] + cx, region[1] + cy)
+                # A button still in the same place right after a click is the old one fading out.
+                if last_click and abs(point[0] - last_click[0]) < 12 * scale and abs(point[1] - last_click[1]) < 12 * scale:
+                    last_click = None
+                    self._sleep(scan)
+                    continue
+                self._sleep(delay)
+                sent = self.input.tap_key("enter") if nav else self.input.click_at(*point)
+                last_click = point
+                if sent:
+                    clicks += 1
+                    self.activity.emit()
+            self._sleep(scan)
         log.debug("Shake gave up after %d clicks", clicks)
         return time.monotonic() - start, None, region, scale
 
@@ -980,10 +983,7 @@ class LiveEngine(FishingEngine):
             if self.tuner:
                 for note in self.tuner.learn_reel(report, ok):
                     log.info("Learning: %s", note)
-        fish, kg = self._read_catch(grabber, region, scale) if ok else ("", None)
-        if self.tuner and fish:
-            self.tuner.record_fish(fish, kg, ok, report)
-        self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, report, fish, kg,
+        self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, report,
                      centered=sum(centered) / len(centered) if centered else None)
 
     def _reel_dual(self, grabber: Grabber, shake_s: float, first: vision.ReelReading,
@@ -1063,10 +1063,7 @@ class LiveEngine(FishingEngine):
             ok = True
         self.tracker.reel_ended(caught=ok)
         self._ended_at = time.monotonic()
-        fish, kg = self._read_catch(grabber, region, scale) if ok else ("", None)
-        if self.tuner and fish:
-            self.tuner.record_fish(fish, kg, ok, None)
-        self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, None, fish, kg)
+        self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, None)
 
     def _watch_catch_message(self, grabber: Grabber, region: list[int],
                              scale: float) -> tuple[bool, vision.ReelReading | None]:
@@ -1077,7 +1074,7 @@ class LiveEngine(FishingEngine):
         while time.monotonic() < end:
             self._check()
             img = grabber.grab(region)
-            if vision.find_catch_message(img, scale):
+            if vision.find_catch_message(img, scale) and not self._message_owed():
                 return True, None
             reel = self._find_reel(img, fish_color, tol, scale, region)
             if reel is not None:
@@ -1098,25 +1095,51 @@ class LiveEngine(FishingEngine):
         log.debug("This looks like a %s fish: sensitivity %.2f, prediction %.2f, dead zone %.0f px",
                   kind, p["sensitivity"], p["prediction"], p["dead_zone_px"])
 
-    def _read_catch(self, grabber: Grabber, region: list[int], scale: float) -> tuple[str, float | None]:
-        """The fish's name and weight from the catch message, or ("", None)."""
-        if not self._p("learning", "read_fish_names", True):
-            return "", None
+    def _namer(self) -> catchinfo.CatchNamer | None:
+        """Starts reading the catch's name in the background, or None when names aren't read here."""
+        if not self._p("learning", "read_fish_names", True) or self._where is None:
+            return None
         if self._reader is None:
             self._reader = catchinfo.Reader()
         if not self._reader.available:
-            return "", None
-        box = catchinfo.message_region(region, scale)
-        end = time.monotonic() + READ_NAME_S
-        while time.monotonic() < end:
-            self._check()
-            info = catchinfo.parse(self._reader.read(grabber.grab(box)))
-            if info:
-                log.info("Caught: %s%s", info.name, f" ({info.kg:g} kg)" if info.kg else "")
-                return info.name, info.kg
-            self._sleep(0.25)
-        log.debug("Could not read the catch message")
-        return "", None
+            return None
+        region, scale = self._where
+        # Each namer gets its own OCR engine and screen grabber: it runs on its own thread.
+        return catchinfo.CatchNamer(catchinfo.Reader(), region, scale, self._last_catch_key, READ_NAME_S,
+                                    make_grabber=Grabber).start()
+
+    def _message_owed(self) -> bool:
+        """The last catch's message hasn't been seen yet (its namer is still looking for it)."""
+        p = self._pending
+        return p is not None and not p[1].done and not p[1].found_message
+
+    def _settle(self, force: bool = False) -> None:
+        """Sends the catch waiting for its name once the name is read (or the namer gave up). force:
+        send it now with whatever was read so far."""
+        with self._settle_lock:
+            p = self._pending
+            if p is None or (not force and not p[1].done):
+                return
+            self._pending = None
+            rec, namer = p
+            report, self._pending_report = self._pending_report, None
+        named = namer.finish(wait_s=1.0 if force else 0.0)
+        if named.name:
+            rec.fish, rec.kg = named.name, named.kg
+            if named.key:
+                self._last_catch_key = named.key
+            weight = f" ({named.kg:g} kg)" if named.kg else ""
+            how = "" if named.source == "message" else ", from the catch reveal, no weight"
+            log.info("Caught: %s%s%s", named.name, weight, how)
+            if self.tuner:
+                try:
+                    self.tuner.record_fish(rec.fish, rec.kg, True, report)
+                except Exception:  # noqa: BLE001 - a name must never stop fishing
+                    log.exception("Could not save the fish to the rod's stats")
+        else:
+            log.debug("Could not read the catch message%s",
+                      (": OCR saw " + " / ".join(repr(t[:90]) for t in named.raw[:6])) if named.raw else "")
+        self.catch_finished.emit(rec)
 
     # ------------------------------------------------------------ calibration samples
     def _sample_shake(self, img, box: vision.Box, scale: float = 1.0) -> None:
@@ -1136,17 +1159,24 @@ class LiveEngine(FishingEngine):
             self.tuner.sample("detection.fish_line_color", color)
 
     def _finish(self, ok: bool, reason: str, reel_s: float, shake_s: float,
-                report: ReelReport | None = None, fish: str = "", kg: float | None = None,
-                centered: float | None = None) -> None:
+                report: ReelReport | None = None, centered: float | None = None) -> None:
+        self._settle(force=True)              # the catch before this one goes first
         if ok:
             log.info("Reel complete, fish caught (%.1f s)", reel_s)
         else:
             log.warning("Catch failed: %s", reason)
             if self._p("detection", "debug_screenshots", False):
                 self._save_debug(reason)
-        self.catch_finished.emit(CatchRecord(
-            time.time(), ok, reel_s=reel_s, shake_s=shake_s, reason=reason, fish=fish, kg=kg,
-            kind=report.kind if report else "", mistakes=report.mistakes if report else {}, centered=centered))
+        rec = CatchRecord(
+            time.time(), ok, reel_s=reel_s, shake_s=shake_s, reason=reason,
+            kind=report.kind if report else "", mistakes=report.mistakes if report else {}, centered=centered)
+        namer = self._namer() if ok else None
+        if namer is None:
+            self.catch_finished.emit(rec)
+        else:
+            # Fishing goes on while the name is read; the catch is sent when it is (see _settle).
+            with self._settle_lock:
+                self._pending, self._pending_report = (rec, namer), report
         self._go(MacroState.CAUGHT if ok else MacroState.FAILED)
 
     def _save_debug(self, reason: str, img=None) -> None:

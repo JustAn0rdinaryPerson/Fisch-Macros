@@ -213,7 +213,7 @@ class _Tuner:
 def test_calibration_learns_both_and_keeps_them():
     tuner = _Tuner()
     learner = castlook.CastLearner(tuner)
-    assert learner.info() == {"power_learned": False, "shake_learned": False}
+    assert learner.info() == {"power_learned": False, "shake_learned": False, "zone_learned": False}
     learner.start_cast()
     for f in (0.15, 0.3, 0.45, 0.6, 0.75):
         img, _ = real_bar(fg.scene(), f)
@@ -223,7 +223,7 @@ def test_calibration_learns_both_and_keeps_them():
         img = hs.see_through_shake(fg.scene(), 500 + 200 * s, 400)
         learned = learner.record_shake(img, v.find_shake_buttons(img, "#3E445A", 25)[0], 1.0)
     assert learned and learner.shake is not None
-    assert learner.info() == {"power_learned": True, "shake_learned": True}
+    assert learner.info() == {"power_learned": True, "shake_learned": True, "zone_learned": False}
     # Saved with the rod, and back after a restart.
     back = RodState.from_json("k", tuner.state.to_json())
     again = castlook.CastLearner(type("T", (), {"state": back, "calibrating": False})())
@@ -242,5 +242,54 @@ def test_nothing_is_learned_outside_calibration():
 
 def test_calibration_window_ticks_power_bar_and_shake_button():
     from fisch_macro.ui.calibration import parts_text
-    text = parts_text(None, {"power_learned": True, "shake_learned": False})
-    assert "✓ Power bar" in text and "○ Shake button" in text
+    text = parts_text(None, {"power_learned": True, "zone_learned": True, "shake_learned": False})
+    assert "✓ Power bar" in text and "✓ Perfect cast color" in text and "○ Shake button" in text
+
+
+# ------------------------------------------------------------------ Perfect cast color
+def test_zone_color_is_measured_inside_the_bar():
+    for name in ("water", "snow", "night", "lava", "busy", "stripes"):
+        img, _ = real_bar(SCENES[name](0), 0.5)
+        assert castlook.zone_color(img, v.find_power_bar(img)) == (80, 200, 90), name
+
+
+def test_zone_color_is_not_learned_over_green_ground():
+    """Green ground or grass right beside the bar: the zone cannot be told apart, so no color."""
+    for s in (0, 1, 2):
+        img, _ = real_bar(hs.green_floor(s), 0.5)
+        bar = v.find_power_bar(img)
+        assert bar is None or castlook.zone_color(img, bar) is None
+    grass = np.full((1080, 1920, 3), (60, 200, 70), np.uint8)
+    img, _ = real_bar(grass, 0.5)
+    bar = v.find_power_bar(img)
+    assert bar is None or castlook.zone_color(img, bar) is None
+
+
+def test_zone_color_needs_casts_that_agree():
+    assert castlook.agreed_color([(80, 200, 90), (82, 198, 91)]) is None             # too few casts
+    assert castlook.agreed_color([(80, 200, 90), (82, 198, 91), (79, 203, 88), (20, 240, 20)]) == (80, 200, 90)
+    assert castlook.agreed_color([(80, 200, 90), (20, 240, 20), (160, 120, 60)]) is None
+
+
+def test_calibration_learns_the_perfect_color_from_clean_casts_only():
+    tuner = _Tuner()
+    tuner.samples = []
+    tuner.sample = lambda path, value: tuner.samples.append((path, value))
+    tuner.save_zone_color = lambda c: setattr(tuner.state, "zone_color", c)
+    learner = castlook.CastLearner(tuner)
+    for i, scene in enumerate((hs.green_floor(0), fg.scene(), hs.green_floor(1), hs.snow(0), hs.night(0))):
+        learner.start_cast()
+        for f in (0.2, 0.5, 0.8):
+            img, _ = real_bar(scene.copy(), f)
+            if i == 3 and f < 0.8:
+                hs.overhead_text_smear(img, y=462, x0=1000, x1=1300)   # shadow over the zone: darker
+            bar = v.find_power_bar(img)
+            if bar is not None:
+                learner.record_zone(img, bar, (0, 0), 1.0)
+        learner.end_cast(1.0)
+    # The green-ground casts gave nothing; the shadowed cast kept its brightest (clean) frame.
+    assert [p for p, _ in tuner.samples] == ["casting.perfect_color"] * 3
+    assert learner.zone == "#50C85A" and tuner.state.zone_color == "#50C85A"
+    assert learner.info()["zone_learned"]
+    back = RodState.from_json("k", tuner.state.to_json())
+    assert back.zone_color == "#50C85A"
