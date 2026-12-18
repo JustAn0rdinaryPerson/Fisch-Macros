@@ -489,17 +489,26 @@ class GlassPanel(QWidget):
 
 
 class BrandMark(QWidget):
-    """The app's round logo: a glass bubble with waves and a small fish."""
+    """The app's logo: the shark picture (assets/icon.png), or a drawn bubble with a fish if it is missing."""
 
     def __init__(self, pal: Palette, size: int = 44, parent=None):
         super().__init__(parent)
         self.pal = pal
         self.setFixedSize(size, size)
+        from fisch_macro.paths import resource_dir
+        picture = resource_dir() / "assets" / "icon.png"
+        self.picture = QPixmap(str(picture)) if picture.is_file() else QPixmap()
+        if not self.picture.isNull():     # shrink once, smoothly, with room for display scaling
+            self.picture = self.picture.scaled(size * 3, size * 3, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 
     def paintEvent(self, _event) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
         s = self.width()
+        if not self.picture.isNull():
+            p.drawPixmap(QRect(0, 0, s, s), self.picture)
+            return
         r = QRectF(1, 1, s - 2, s - 2)
         grad = QRadialGradient(QPointF(s * 0.35, s * 0.3), s * 0.8)
         grad.setColorAt(0, _alpha(self.pal.seafoam_text, 0.55))
