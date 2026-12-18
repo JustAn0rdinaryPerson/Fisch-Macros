@@ -141,7 +141,7 @@ class AppContext(QObject):
         if self.controller.running:
             return False
         if self.controller.engine.demo:
-            log.warning("Calibration needs Real fishing. Switch Fishing mode in General settings.")
+            log.warning("Calibration needs Real fishing. Switch Fishing mode in Settings > App & window.")
             return False
         self.controller.start(calibrate=True, watch=watch, full=full)
         return True

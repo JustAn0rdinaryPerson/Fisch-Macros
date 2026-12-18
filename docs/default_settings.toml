@@ -82,8 +82,8 @@ log_level = "info"
 # few hours, and offers a one-click update. This is the only time the app goes
 # online. It only asks GitHub, over a secure connection, for this project's
 # newest release, sends nothing about you, and only installs updates signed by
-# the project. Turn it off to never connect; you can still check by hand on
-# the About page.
+# the project. Turn it off to never connect; you can still check by hand under
+# Settings > About.
 # Default true. true or false.
 check_for_updates = true
 
@@ -281,10 +281,10 @@ check_every_ms = 1500
 
 # Every catch: Posts each fish the macro lands in #catches, with its weight
 # and what it sells for. The fish's name and weight are read from the catch
-# message (Read fish names, on the Fishing page). The value uses the official
-# Fisch Wiki's fish prices and its rule: price per kg times the weight, times
-# any mutation in the name, rounded up. Turn it off if the channel moves too
-# fast for you; #rare-catches and the totals still work.
+# message (Read fish names, under Fishing setup > Calibration). The value uses
+# the official Fisch Wiki's fish prices and its rule: price per kg times the
+# weight, times any mutation in the name, rounded up. Turn it off if the
+# channel moves too fast for you; #rare-catches and the totals still work.
 # Default true. true or false.
 catches = true
 
@@ -324,9 +324,9 @@ hourly = true
 summary = true
 
 # Macro status: Posts in #macro-status when the macro starts, pauses, resumes
-# and stops. Also where the stop alert from Discord alert (Safety page) goes:
-# the bot's #macro-status, or the webhook you saved for it, or the Everything
-# webhook.
+# and stops. Also where the stop alert from Discord alert (Alerts > Safety &
+# goals) goes: the bot's #macro-status, or the webhook you saved for it, or
+# the Everything webhook.
 # Default true. true or false.
 status = true
 
@@ -827,23 +827,24 @@ break_length_max = 120
 # Stop when catching: Fish names, separated by commas. The macro stops as soon
 # as it catches one of them. For example: Megalodon, Ancient Kraken. Parts of
 # names work too, and capital letters don't matter. Names come from the catch
-# message, so Read fish names (Fishing page) must be on. Leave empty to never
-# stop for a fish.
+# message, so Read fish names (Fishing setup > Calibration) must be on. Leave
+# empty to never stop for a fish.
 # Default "" (none).
 stop_on_fish = ""
 
 # Stop on a fish heavier than: Stops as soon as a caught fish weighs at least
 # this much. 0 is off. The weight is read from the catch message, so Read fish
-# names (Fishing page) must be on.
+# names (Fishing setup > Calibration) must be on.
 # Default 0 kg. Range 0 kg to 100000 kg.
 stop_over_kg = 0
 
 # Discord alert: Sends a short message to your own Discord channel when the
-# macro stops. Set up Discord on the Discord & alerts page (a webhook, or your
-# own bot). The message says why the macro stopped, how many fish it caught
-# and for how long. The webhook address is kept only on this PC (encrypted
-# with your Windows account), never in settings.toml or a shared profile, and
-# it is only ever sent to Discord over a checked HTTPS connection.
+# macro stops. Set up Discord under Alerts > Discord & events (a webhook, or
+# your own bot). The message says why the macro stopped, how many fish it
+# caught and for how long. The webhook address is kept only on this PC
+# (encrypted with your Windows account), never in settings.toml or a shared
+# profile, and it is only ever sent to Discord over a checked HTTPS
+# connection.
 # Default "off". Options: "off" (Off), "goals" (When a goal is reached), "any"
 # (Whenever the macro stops).
 discord = "off"

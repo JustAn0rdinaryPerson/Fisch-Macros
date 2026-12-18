@@ -108,7 +108,7 @@ There are 52 settings in 9 groups (the live list is `fisch_macro/settings/descri
 
 | Setting | Default | Options | What it does |
 | --- | --- | --- | --- |
-| Theme | Deep sea | Deep sea, Shallow water, Aurora, Sunset pier, Glowing abyss, Pearl | Changes the background picture and colors. Also picked from clickable previews at the top of the General page. |
+| Theme | Deep sea | Deep sea, Shallow water, Aurora, Sunset pier, Glowing abyss, Pearl | Changes the background picture and colors. Also picked from clickable previews at the top of Settings > Look. |
 | Accent color | Theme's own | Any color | Color of Start, highlights and charts. |
 | Background picture | None | PNG, JPG, WEBP, BMP on this PC | Your own picture behind the glass instead of the painted scene. |
 | Darken background | 0% | 0–80% | Darkens the background so text reads better. |
@@ -243,7 +243,7 @@ The repo contains no personal data, and the app collects none: no telemetry, no 
 
 ## Roadmap and open questions
 
-Version 1 is the fishing loop; later modules plug into the Modules page and reuse the same detection and safety settings.
+Version 1 is the fishing loop; later modules are listed under Settings > About and reuse the same detection and safety settings.
 
 1. Version 1: fishing loop, dashboard, settings, profiles, history.
 2. Auto Appraise: settings for which rarities or mutations to stop on, max coins to spend.

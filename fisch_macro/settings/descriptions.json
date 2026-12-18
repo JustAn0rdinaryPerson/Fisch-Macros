@@ -49,7 +49,7 @@
         {
           "key": "check_for_updates", "basic": true, "name": "Check for updates", "type": "bool", "default": true,
           "summary": "Looks for a newer version when the app opens and every few hours, and offers a one-click update.",
-          "details": "This is the only time the app goes online. It only asks GitHub, over a secure connection, for this project's newest release, sends nothing about you, and only installs updates signed by the project. Turn it off to never connect; you can still check by hand on the About page."
+          "details": "This is the only time the app goes online. It only asks GitHub, over a secure connection, for this project's newest release, sends nothing about you, and only installs updates signed by the project. Turn it off to never connect; you can still check by hand under Settings > About."
         },
         {
           "key": "show_advanced", "basic": true, "name": "Show advanced settings", "type": "bool", "default": false,
@@ -461,19 +461,19 @@
         {
           "key": "stop_on_fish", "name": "Stop when catching", "type": "text", "default": "",
           "summary": "Fish names, separated by commas. The macro stops as soon as it catches one of them.",
-          "details": "For example: Megalodon, Ancient Kraken. Parts of names work too, and capital letters don't matter. Names come from the catch message, so Read fish names (Fishing page) must be on. Leave empty to never stop for a fish."
+          "details": "For example: Megalodon, Ancient Kraken. Parts of names work too, and capital letters don't matter. Names come from the catch message, so Read fish names (Fishing setup > Calibration) must be on. Leave empty to never stop for a fish."
         },
         {
           "key": "stop_over_kg", "name": "Stop on a fish heavier than", "type": "float", "default": 0,
           "min": 0, "max": 100000, "step": 10, "unit": "kg",
           "summary": "Stops as soon as a caught fish weighs at least this much. 0 is off.",
-          "details": "The weight is read from the catch message, so Read fish names (Fishing page) must be on."
+          "details": "The weight is read from the catch message, so Read fish names (Fishing setup > Calibration) must be on."
         },
         {
           "key": "discord", "name": "Discord alert", "type": "choice", "default": "off",
           "options": [["off", "Off"], ["goals", "When a goal is reached"], ["any", "Whenever the macro stops"]],
           "summary": "Sends a short message to your own Discord channel when the macro stops.",
-          "details": "Set up Discord on the Discord & alerts page (a webhook, or your own bot). The message says why the macro stopped, how many fish it caught and for how long. The webhook address is kept only on this PC (encrypted with your Windows account), never in settings.toml or a shared profile, and it is only ever sent to Discord over a checked HTTPS connection."
+          "details": "Set up Discord under Alerts > Discord & events (a webhook, or your own bot). The message says why the macro stopped, how many fish it caught and for how long. The webhook address is kept only on this PC (encrypted with your Windows account), never in settings.toml or a shared profile, and it is only ever sent to Discord over a checked HTTPS connection."
         }
       ]
     },
@@ -552,7 +552,7 @@
         {
           "key": "catches", "basic": true, "name": "Every catch", "type": "bool", "default": true,
           "summary": "Posts each fish the macro lands in #catches, with its weight and what it sells for.",
-          "details": "The fish's name and weight are read from the catch message (Read fish names, on the Fishing page). The value uses the official Fisch Wiki's fish prices and its rule: price per kg times the weight, times any mutation in the name, rounded up. Turn it off if the channel moves too fast for you; #rare-catches and the totals still work."
+          "details": "The fish's name and weight are read from the catch message (Read fish names, under Fishing setup > Calibration). The value uses the official Fisch Wiki's fish prices and its rule: price per kg times the weight, times any mutation in the name, rounded up. Turn it off if the channel moves too fast for you; #rare-catches and the totals still work."
         },
         {
           "key": "rare_value", "name": "Rare catch value", "type": "int", "default": 10000, "min": 0, "max": 10000000, "step": 1000, "unit": "C$",
@@ -582,7 +582,7 @@
         {
           "key": "status", "name": "Macro status", "type": "bool", "default": true,
           "summary": "Posts in #macro-status when the macro starts, pauses, resumes and stops.",
-          "details": "Also where the stop alert from Discord alert (Safety page) goes: the bot's #macro-status, or the webhook you saved for it, or the Everything webhook."
+          "details": "Also where the stop alert from Discord alert (Alerts > Safety & goals) goes: the bot's #macro-status, or the webhook you saved for it, or the Everything webhook."
         },
         {
           "key": "goals", "name": "Goals and streaks", "type": "bool", "default": true,

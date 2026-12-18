@@ -12,7 +12,7 @@ def test_every_page_keeps_key_settings_in_basic_view():
 
 def test_settings_hide_and_show_with_the_switch(home, qapp):
     from fisch_macro.ui.context import AppContext
-    from fisch_macro.ui.pages.fishing import FishingPage
+    from fisch_macro.ui.pages.fishing import RodPage
     from fisch_macro.ui.pages.info import general_page
     ctx = AppContext()
     page = general_page(ctx)
@@ -23,7 +23,7 @@ def test_settings_hide_and_show_with_the_switch(home, qapp):
     page.view_toggle.setChecked(True)
     assert ctx.get("general.show_advanced")
     assert rows["general.log_level"].isVisibleTo(page) and not page.block.hidden_note.isVisibleTo(page)
-    fishing = FishingPage(ctx)                      # follows the same switch
+    fishing = RodPage(ctx)                      # follows the same switch
     assert fishing.view_toggle.isChecked()
     ctx.set("general.show_advanced", False)
     assert not page.view_toggle.isChecked() and not rows["general.log_level"].isVisibleTo(page)

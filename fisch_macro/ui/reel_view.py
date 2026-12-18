@@ -5,7 +5,7 @@ bar, the fish, and whether the mouse button is held). Below: the last few second
 (your bar as a band, the fish as a line), and how well it is tracking: how often the reel was
 read, how often the fish sat inside your bar, and how often the button changed.
 
-Opened with the Reel tracking hotkey (F4 by default) or the button on the Detection page.
+Opened with the Reel tracking hotkey (F4 by default) or the button under Fishing setup > Detection.
 The window is left out of screen captures, so the macro never sees it, even over the game.
 Nothing is clicked in the game.
 """

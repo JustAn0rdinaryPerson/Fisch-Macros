@@ -8,7 +8,7 @@ person who made it.
 Presets come from two places:
 - Bundled with the app, in fisch_macro/data/presets/*.json. A rod with a bundled preset starts
   from it, so it only needs a short check (a few catches in a row) instead of a full calibration.
-- Exported by you (Export preset on the Fishing page) and imported by someone else.
+- Exported by you (Export preset under Fishing setup > Rod) and imported by someone else.
 
 Files from other people are untrusted, so loading one checks every value the same way learned.json
 is checked (RodState.from_json and ReelLook.from_json), caps the file size, and keeps nothing it

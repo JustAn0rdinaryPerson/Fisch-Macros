@@ -345,6 +345,9 @@ QPushButton#Primary:hover {{ background: {p.seafoam_text}; }}
 QPushButton#Primary:disabled {{ background: {p.field}; color: {p.faint}; border-color: {p.glass_border}; }}
 QPushButton#Segment {{ min-height: 34px; padding: 0 18px; border-radius: 17px; font-weight: 600; color: {p.mist}; }}
 QPushButton#Segment:checked {{ {accent} color: {p.on_accent}; }}
+QPushButton#Tab {{ min-height: 36px; padding: 0 18px; border-radius: 18px; background: transparent; border: 1px solid transparent; color: {p.mist}; font-weight: 600; }}
+QPushButton#Tab:hover {{ background: {p.field}; color: {p.text}; }}
+QPushButton#Tab:checked {{ {glass} color: {p.seafoam_text}; }}
 QPushButton#Outline {{ border: 1px solid {p.seafoam}; color: {p.seafoam_text}; }}
 QPushButton#Danger {{ border: 1px solid {p.coral}; color: {p.coral_text}; }}
 QPushButton#Run {{ {accent} color: {p.on_accent}; border-radius: 21px; font-weight: 700; font-size: 15px; min-height: 42px; max-height: 42px; min-width: 120px; padding: 0 18px; }}
@@ -354,7 +357,7 @@ QPushButton#TopButton {{ min-height: 42px; max-height: 42px; padding: 0 18px; bo
 QComboBox#TopCombo {{ min-height: 30px; max-height: 30px; border-radius: 16px; }}
 QPushButton#Info {{ min-width: 20px; max-width: 20px; min-height: 20px; max-height: 20px; padding: 0; border-radius: 10px; color: {p.seafoam_text}; font-size: 11px; font-weight: 700; }}
 QPushButton#Link {{ background: transparent; border: none; padding: 0 4px; color: {p.seafoam_text}; text-decoration: underline; font-size: 12px; }}
-QPushButton#Nav {{ text-align: left; background: transparent; border: 1px solid transparent; border-radius: 21px; padding: 0 14px; min-height: 42px; color: {p.text}; font-size: 14px; }}
+QPushButton#Nav {{ text-align: left; background: transparent; border: 1px solid transparent; border-radius: 22px; padding: 0 16px; min-height: 44px; color: {p.text}; font-size: 15px; }}
 QPushButton#Nav:hover {{ background: {p.field}; }}
 QPushButton#Nav:checked {{ {glass} {glass_hover} color: {p.text}; font-weight: 600; }}
 QPushButton#Hotkey {{ min-width: 90px; min-height: 30px; background: {p.field}; color: {p.seafoam_text}; font-weight: 600; }}

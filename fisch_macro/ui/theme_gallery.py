@@ -1,4 +1,4 @@
-"""Clickable previews of every theme, shown at the top of the General page."""
+"""Clickable previews of every theme, shown at the top of Settings > Look."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt

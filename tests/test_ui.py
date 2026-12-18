@@ -13,7 +13,7 @@ def test_window_smoke(home, qapp):
     from fisch_macro.ui import theme
     theme.load_fonts()
     from fisch_macro.ui.context import AppContext
-    from fisch_macro.ui.main_window import PAGES, MainWindow
+    from fisch_macro.ui.main_window import SECTIONS, MainWindow
 
     ctx = AppContext()
     assert not ctx.controller.engine.demo        # real fishing is the default
@@ -21,9 +21,13 @@ def test_window_smoke(home, qapp):
     assert ctx.controller.engine.demo
     w = MainWindow(ctx)
     w.start()
-    for i in range(len(PAGES)):
-        w.full.show_page(i)
-        pump(qapp, 0.02)
+    assert len(SECTIONS) <= 7                     # a short sidebar; pages sit as tabs inside
+    for i, section in enumerate(w.full.sections):
+        for tab in range(len(section.tab_names())):
+            w.full.show_page(i, tab)
+            pump(qapp, 0.02)
+    w.full.open_tab("fishing", "Detection")
+    assert w.full.pages.currentIndex() == 1 and w.full.sections[1].current_tab() == 3
     ctx.controller.engine.speed = 200
     ctx.controller.start()
     pump(qapp, 1.0)
@@ -35,7 +39,7 @@ def test_window_smoke(home, qapp):
         w.set_mode(mode)
         pump(qapp, 0.05)
         assert ctx.get("window.mode") == mode
-    w.full.show_page([k for k, _t, _c in PAGES].index("general"))
+    w.full.open_tab("general", "Look")
     for key in theme.PALETTES:
         ctx.set("general.theme", key)
         pump(qapp, 0.05)
@@ -104,10 +108,10 @@ def test_old_profiles_move_to_the_smart_controller_once(home, qapp):
 
 def test_sovereign_enchant_shows_the_affix_pickers(home, qapp):
     from fisch_macro.ui.context import AppContext
-    from fisch_macro.ui.pages.fishing import FishingPage
+    from fisch_macro.ui.pages.fishing import RodPage
 
     ctx = AppContext()
-    page = FishingPage(ctx)
+    page = RodPage(ctx)
     rows = page._rod_rows
     assert not rows["rod.secondary_enchant"].isHidden() and rows["rod.affix_twisted"].isHidden()
     ctx.set("rod.name", "Steady Rod")
