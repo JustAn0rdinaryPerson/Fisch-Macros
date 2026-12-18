@@ -437,3 +437,38 @@ def test_perfect_cast_sees_the_fill_through_the_text_over_your_head_without_cali
     assert catches and catches[0].ok
     t_up = eng.input.times[1] - FakeGrabber.started
     assert 0.9 <= t_up <= 1.2, t_up
+
+
+class LateMessageReader:
+    """Fake Windows OCR: the catch message only shows `after` seconds after the screen starts."""
+    available = True
+    after = 2.6
+    text = "You just caught a Prismize Quartzfin Queenfish at 32.4kg! (1/8)"
+
+    def read(self, img, sep=" ", how="outline"):
+        if time.monotonic() - FakeGrabber.started >= self.after and how == "plain":
+            return self.text
+        return ""
+
+
+def run_named(monkeypatch, after, seconds):
+    from fisch_macro.core import catchinfo
+    LateMessageReader.after = after
+    monkeypatch.setattr(catchinfo, "Reader", LateMessageReader)
+    monkeypatch.setitem(PROFILE["learning"], "read_fish_names", True)
+    return run_engine(monkeypatch, [(0.3, "none"), (0.9, "shake"), (1.5, "reel"), (1.9, "reel_done")],
+                      seconds=seconds)
+
+
+def test_catch_message_shown_late_still_names_the_fish(monkeypatch):
+    # Since the game's catch reveal, "You just caught a ..." can show seconds after the reel ends.
+    # The macro keeps fishing and sends the catch once the name is read.
+    eng, catches, states = run_named(monkeypatch, after=3.2, seconds=6)
+    assert catches and catches[0].ok
+    assert (catches[0].fish, catches[0].kg) == ("Prismize Quartzfin Queenfish", 32.4)
+    assert states.count(MacroState.CASTING) >= 2          # it cast again while reading
+
+
+def test_catch_is_still_counted_when_stopped_before_its_name_shows(monkeypatch):
+    eng, catches, states = run_named(monkeypatch, after=60, seconds=2.6)
+    assert len(catches) == 1 and catches[0].ok and catches[0].fish == ""

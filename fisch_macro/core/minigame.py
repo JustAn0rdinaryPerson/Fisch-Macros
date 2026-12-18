@@ -45,6 +45,12 @@ class MinigameTracker:
             self._msg_gone_since = None
         self.phase = phase
 
+    def hold(self) -> None:
+        """A catch message that is about to show (or is showing) is an old one: don't count it, and
+        wait for it to go before a new one can count."""
+        self._armed = False
+        self._msg_gone_since = None
+
     def reel_ended(self, caught: bool) -> Outcome:
         out = Outcome(caught, "reel")
         self._record(out)
