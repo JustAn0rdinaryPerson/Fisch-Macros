@@ -224,7 +224,7 @@ def test_navigation_shake_needs_no_circle(monkeypatch):
     eng, catches, _ = run_engine(monkeypatch, [(1.2, "none"), (1.6, "reel"), (2.0, "reel_done")])
     assert catches and catches[0].ok
     keys = [e[1] for e in eng.input.events if e[0] == "key"]
-    assert keys[0] == "backslash" and keys.count("enter") >= 3 and keys[-1] == "backslash"
+    assert keys.count("enter") >= 3 and "backslash" not in keys     # Enter alone presses the button
     assert not [e for e in eng.input.events if e[0] == "click"]
 
 
@@ -233,7 +233,7 @@ def test_click_shake_falls_back_to_keyboard_when_the_circle_is_lost(monkeypatch)
                                                (3.7, "reel_done")], seconds=5.5)
     assert catches and catches[0].ok
     keys = [e[1] for e in eng.input.events if e[0] == "key"]
-    assert "enter" in keys and keys[0] == "backslash" and keys[-1] == "backslash"
+    assert "enter" in keys and "backslash" not in keys
 
 
 def test_reel_is_watched_and_learned_from(monkeypatch, tmp_path):
