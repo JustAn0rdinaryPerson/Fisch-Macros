@@ -18,6 +18,7 @@ from typing import Callable
 import numpy as np
 
 from fisch_macro.core import reellook, shots
+from fisch_macro.core.learnreport import LearnReport
 from fisch_macro.core.reellook import Frame, ReelLook
 from fisch_macro.core.vision import Track
 
@@ -51,6 +52,8 @@ class ReelLearner:
         self.last_centered: float | None = None
         self.learning = False
         self._mid_at = 0
+        self.report = LearnReport()      # what each cast taught it, for the calibration window
+        self._notes_id = 0
 
     # ------------------------------------------------------------------ state
     @property
@@ -176,6 +179,21 @@ class ReelLearner:
             t.join(timeout)
 
     # ------------------------------------------------------------------ learning
+    def _tell(self, look, pool: list[Frame], scale: float, kept: bool = False) -> None:
+        """After a cast: notes on what it learned that is new (for the calibration window and the log)."""
+        try:
+            recent = [f for f in pool if f.reel == self._reel_no] or pool
+            notes = self.report.notes(look, recent, scale, kept)
+        except Exception:  # a report must never stop learning
+            log.exception("Could not describe what calibration learned")
+            return
+        for n in notes:
+            log.info("Calibration: %s%s", n.title, f". {n.detail}" if n.detail else "")
+        self._notes_id += 1
+        info = self.info()
+        info["notes"] = (self._notes_id, notes)
+        self.on_change(info)
+
     def _learn(self, pool: list[Frame], scale: float, screen_h: int | None, profile: str, key: str,
                save_refs: bool = True) -> None:
         self.learning = True
@@ -192,6 +210,8 @@ class ReelLearner:
             new = reellook.learn(pool, scale, old=old, screen_h=screen_h, expected=self.expected_width)
             if new is None:
                 log.info("Calibration: not enough of the reel seen yet to learn this rod's look")
+                if save_refs:
+                    self._tell(old, pool, scale, kept=old is not None)
                 return
             if old is not None:
                 old_score, old_cent = reellook.check(old, pool, scale)
@@ -199,6 +219,8 @@ class ReelLearner:
                     log.info("Calibration: kept this rod's look (it reads %.0f%% of the reels, a new one %.0f%%)",
                              old_score * 100, new.score * 100)
                     old.score, old.centered = old_score, old_cent
+                    if save_refs:
+                        self._tell(old, pool, scale, kept=True)
                     return
                 new.reels = old.reels
             new.reels += len({f.reel for f in pool})
@@ -212,6 +234,8 @@ class ReelLearner:
             log.info("Calibration: learned this rod's reel look in %.1f s: %s. It reads %.0f%% of the recorded "
                      "frames; the fish sat %.0f%% centered in the bar.", time.monotonic() - started, new.summary(),
                      new.score * 100, new.centered * 100)
+            if save_refs:
+                self._tell(new, pool, scale)
             if self.tuner is not None:
                 self.tuner.save_look(new)
                 self._to_profile(new)
