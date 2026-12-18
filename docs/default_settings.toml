@@ -419,12 +419,14 @@ cycle_window = "F9"
 # Default "F10".
 snapshot = "F10"
 
-# Reel tracking: Opens or closes a live window that shows how well the macro
-# tracks your bar and the fish. During each reel it shows the picture the
-# macro reads with your bar, the fish and the track drawn on top, a graph of
-# the last few seconds, and how often the fish stays inside your bar. Screen
-# captures leave the window out, so it never confuses the macro, even on top
-# of the game.
+# Reel tracking: Shows or hides a plain copy of the reel drawn just above the
+# real one, so you can see what the macro tracks. During each reel it draws a
+# black track, a white block where the macro reads your bar, a grey line where
+# it reads the fish (blue: where it thinks the fish is), and a green box where
+# it thinks your bar is, which is what it steers on. The arrow shows which way
+# it is pushing the bar. Clicks pass through it and screen captures leave it
+# out, so it never confuses the macro. The older window with a graph is under
+# Fishing setup > Detection > Reel stats.
 # Default "F4".
 reel_view = "F4"
 

@@ -25,17 +25,20 @@ class ReelSample:
     held: list = field(default_factory=list)       # per reel: was its button held after this frame
     ended: bool = False                            # the reel is over
     region: tuple | None = None                    # screen x, y, w, h the picture shows (before shrinking)
+    guesses: list = field(default_factory=list)    # per reel: where the macro thinks the bar and fish are
+                                                   # (a vision.ReelReading, or None), what it steers on
 
 
-def shrink(img: np.ndarray, readings: list) -> tuple[np.ndarray, list]:
-    """A smaller copy of the picture with the readings scaled to match (they are not changed)."""
+def shrink_factor(img: np.ndarray) -> float:
+    """How much shrink() scales this picture by (1.0: not at all)."""
+    return min(1.0, VIEW_WIDTH / max(1, img.shape[1]))
+
+
+def scale_readings(readings: list, f: float) -> list:
+    """Copies of the readings with every position times f (None stays None)."""
     from fisch_macro.core import vision
-    h, w = img.shape[:2]
-    f = min(1.0, VIEW_WIDTH / max(1, w))
     if f >= 1.0:
-        return img.copy(), list(readings)
-    import cv2
-    small = cv2.resize(img, (int(w * f), int(h * f)), interpolation=cv2.INTER_AREA)
+        return list(readings)
 
     def sc(v):
         return None if v is None else v * f
@@ -49,7 +52,18 @@ def shrink(img: np.ndarray, readings: list) -> tuple[np.ndarray, list]:
         track = vision.Track(int(t.top * f), int(t.bottom * f), int(t.left * f), int(t.right * f), t.solid)
         out.append(vision.ReelReading(track, sc(r.fish_x), None if r.bar_left is None else int(r.bar_left * f),
                                       None if r.bar_right is None else int(r.bar_right * f), r.progress))
-    return small, out
+    return out
+
+
+def shrink(img: np.ndarray, readings: list) -> tuple[np.ndarray, list]:
+    """A smaller copy of the picture with the readings scaled to match (they are not changed)."""
+    f = shrink_factor(img)
+    if f >= 1.0:
+        return img.copy(), list(readings)
+    import cv2
+    h, w = img.shape[:2]
+    small = cv2.resize(img, (int(w * f), int(h * f)), interpolation=cv2.INTER_AREA)
+    return small, scale_readings(readings, f)
 
 
 class Throttle:

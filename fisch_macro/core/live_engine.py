@@ -408,17 +408,20 @@ class LiveEngine(FishingEngine):
             return None
         return vision.Track(y, y + rr[3], x, x + rr[2])
 
-    def _view(self, img, readings: list, held: list, ended: bool = False) -> None:
+    def _view(self, img, readings: list, held: list, ended: bool = False, guesses: list | None = None) -> None:
         """Sends a reel frame to the Reel tracking window and the live overlay, if either is open
         (a few dozen a second)."""
         if not self.view_on or not (ended or self._view_gate.ready()):
             return
         small, rs = trackview.shrink(img, readings) if img is not None else (None, list(readings))
+        gs = list(guesses or [])
+        if img is not None and gs:
+            gs = trackview.scale_readings(gs, trackview.shrink_factor(img))
         region = None
         if img is not None:
             r, _scale = watch_region(self._get)
             region = (r[0], r[1], img.shape[1], img.shape[0])
-        self.reel_sample.emit(trackview.ReelSample(time.monotonic(), small, rs, list(held), ended, region))
+        self.reel_sample.emit(trackview.ReelSample(time.monotonic(), small, rs, list(held), ended, region, gs))
 
     def _style(self) -> str:
         """Rods whose reel looks nothing like the usual one get their own reader."""
@@ -946,6 +949,7 @@ class LiveEngine(FishingEngine):
                         log.info("Calibration: now reading this reel with what it just learned: %s",
                                  look_used.summary())
                 est = None
+                guess = None
                 if r is None:
                     # Nothing read: keep steering on where the fish and bar were heading for a
                     # moment (a flash or effect), then let go.
@@ -990,6 +994,7 @@ class LiveEngine(FishingEngine):
                     fish_px = t_.left + est.fish * tw
                     left_px, right_px = t_.left + est.bar_left * tw, t_.left + est.bar_right * tw
                     last_fish, last_bar = fish_px, (left_px + right_px) / 2
+                    guess = vision.ReelReading(t_, fish_px, int(round(left_px)), int(round(right_px)))
                     if smart:
                         held = ctl.update(now, est.fish, est.bar_left, est.bar_right)
                     else:
@@ -1001,7 +1006,7 @@ class LiveEngine(FishingEngine):
                         if watcher.kind and not kind_applied:
                             kind_applied = True
                             self._use_kind(ctl, watcher.kind, scale)
-                self._view(img, [r], [self.input.mouse_held])
+                self._view(img, [r], [self.input.mouse_held], guesses=[guess])
                 last_t = now
                 time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
         finally:

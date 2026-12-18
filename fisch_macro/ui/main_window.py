@@ -341,12 +341,13 @@ class MainWindow(QMainWindow):
         ctx.actions.update({
             "start_stop": ctx.controller.toggle, "pause": ctx.controller.toggle_pause,
             "emergency_stop": self.emergency_stop, "cycle_window": self.cycle_mode,
-            "snapshot": self.freeze_screen, "reel_view": self.toggle_reel_view,
+            "snapshot": self.freeze_screen, "reel_view": self.toggle_mirror,
             "overlay": self.toggle_overlay,
         })
         self._overlay = None
         self._snapshot = None
         self._reel_view = None
+        self._mirror = None
         self._local_shortcuts: list[QShortcut] = []
         problems = ctx.register_hotkeys()
         if not ctx.hotkeys.available:
@@ -373,8 +374,13 @@ class MainWindow(QMainWindow):
         from fisch_macro.ui.overlay import toggle_overlay
         self._overlay = toggle_overlay(self.ctx.controller, self._overlay)
 
+    def toggle_mirror(self) -> None:
+        """Shows or hides the reel mirror: a plain copy of the reel drawn just above the real one (F4)."""
+        from fisch_macro.ui.reel_mirror import toggle_mirror
+        self._mirror = toggle_mirror(self.ctx.controller, self._mirror)
+
     def toggle_reel_view(self) -> None:
-        """Opens the Reel tracking window, or closes it if it is open."""
+        """Opens the Reel stats window, or closes it if it is open."""
         from fisch_macro.ui.reel_view import open_reel_view
         if self._reel_view is not None:
             try:
