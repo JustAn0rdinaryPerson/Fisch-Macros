@@ -80,7 +80,7 @@ class LogTail:
         text = self._rest + data.decode("utf-8", errors="replace")
         lines = text.split("\n")
         self._rest = lines.pop()[-2000:]                 # an unfinished line waits for the next read
-        return lines
+        return [line.rstrip("\r") for line in lines]    # Windows line endings
 
 
 class GameWatch:
