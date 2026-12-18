@@ -288,7 +288,51 @@ def _track_candidates(img: np.ndarray, scale: float, known: Track | None) -> lis
         # The hotbar along the bottom of the screen (a row of dark slots) can pass for a solid
         # track; a solid reel there is only ever one still sliding up into place (y ~909 of 1080).
         out = [t for t in out if not t.solid or t.top < HOTBAR_TOP * img.shape[0]]
+    out = by_edges(img, out, scale)
+    if known is not None and out and track_edges(img, out[0], scale) < EDGE_POOR \
+            and track_edges(img, known, scale) >= EDGE_GOOD:
+        # Near the reel the search found only a band of the scene (a dark plank above a pale
+        # track), while the reel is still right where it was: it doesn't move once in place.
+        out = [known] + out
     return out
+
+
+EDGE_GOOD = 0.35     # share of a track's length with a clear edge along its top and bottom
+EDGE_POOR = 0.15     # below this it is a band of the scene (a dark plank), not a track
+
+
+def track_edges(img: np.ndarray, track: Track, scale: float = 1.0) -> float:
+    """How much of the track's length has a straight edge right above AND right below it, both
+    stepping the same way (inside lighter or darker than outside). Every reel track has them,
+    see-through, pale or solid; a dark band of the scene (a plank, a shadow) has soft or no edges.
+    0..1."""
+    h, w = img.shape[:2]
+    d = max(2, int(round(3 * scale)))
+    if track.top - 1 - d < 0 or track.bottom + 1 + d > h or track.bottom - track.top < 2 * d + 4:
+        return 0.0
+    x0, x1 = max(0, track.left + int(10 * scale)), min(w, track.right - int(10 * scale))
+    if x1 - x0 < 10:
+        return 0.0
+    g = img[track.top - 1 - d: track.bottom + 1 + d, x0:x1:2, :3].max(axis=2).astype(np.float32)
+    t0, b0 = 1 + d, 1 + d + (track.bottom - track.top)     # the track's rows inside g
+    top = g[t0 + 2: t0 + 2 + d].mean(axis=0) - g[0: d].mean(axis=0)
+    bot = g[b0 - 2 - d: b0 - 2].mean(axis=0) - g[b0 + 1: b0 + 1 + d].mean(axis=0)
+    thr = np.maximum(10.0, 0.12 * g[t0:b0].mean(axis=0))
+    ok = (np.abs(top) > thr) & (np.abs(bot) > thr) & (np.sign(top) == np.sign(bot))
+    return float(ok.mean())
+
+
+def by_edges(img: np.ndarray, tracks: list[Track], scale: float = 1.0) -> list[Track]:
+    """The candidates with clear track edges first (in their order), and bands with almost none
+    dropped, when at least one candidate has clear edges. Otherwise unchanged."""
+    if len(tracks) < 2:
+        return tracks
+    scores = [track_edges(img, t, scale) for t in tracks]
+    if max(scores) < EDGE_GOOD:
+        return tracks
+    good = [t for t, s in zip(tracks, scores) if s >= EDGE_GOOD]
+    middling = [t for t, s in zip(tracks, scores) if EDGE_POOR <= s < EDGE_GOOD]
+    return good + middling
 
 
 HOTBAR_TOP = 0.9     # share of the screen height where the hotbar starts
@@ -313,7 +357,10 @@ def _track_candidates_all(img: np.ndarray, scale: float, known: Track | None) ->
     out += [replace(t, solid=True) for t in out if not t.solid]
     if known is None:
         edge = _track_by_edges(img, scale)
-        if edge is not None and all(abs(edge.top - o.top) > 3 for o in out):
+        # Found from its edges, it must have them clearly along most of its length (grass and
+        # writing over it make a band with ragged ones).
+        if edge is not None and track_edges(img, edge, scale) >= EDGE_GOOD \
+                and all(abs(edge.top - o.top) > 3 for o in out):
             out.append(edge)
     return out
 
@@ -360,8 +407,29 @@ def _track_by_edges(img: np.ndarray, scale: float) -> Track | None:
     x0, x1 = int(min(x0, 2 * cx - x1)), int(max(x1, 2 * cx - x0))
     if abs((x1 - x0) - REEL_TRACK_W * scale) > 40 * scale or cover < 0.25 * (x1 - x0) or x0 < 0 or x1 > w:
         return None             # only trusted at the usual track length
-    top = y + ya
-    return Track(top, top + th, x0, x1)
+    # Its ends are only found to a column step or two: it is always the usual length, centered.
+    full = int(round(REEL_TRACK_W * scale))
+    x0 = int(round(cx - full / 2))
+    # The edge rows are good to a row or two: put each on its sharpest step (the first row inside
+    # the track, and the first row below it).
+    xs = xa + np.flatnonzero(cols) * step
+    prof = img[ya: ya + v.shape[0], xs, :3].astype(np.float32).sum(axis=2).mean(axis=1)
+
+    def sharpest(r: int) -> int:
+        lo, hi = max(1, r - 5), min(len(prof) - 1, r + 5)
+        return max(range(lo, hi + 1), key=lambda i: abs(float(prof[i]) - float(prof[i - 1])))
+    t_row, b_row = sharpest(y), sharpest(y + th)
+    # A thin light border line along an edge (Nico's Yarncaster) is a row of its own: start
+    # inside it, where the other track finders do and the bar readers expect.
+    if 0 < t_row < len(prof) - 2 and abs(float(prof[t_row + 1]) - float(prof[t_row])) > \
+            0.15 * abs(float(prof[t_row]) - float(prof[t_row - 1])):
+        t_row += 1
+    if 2 < b_row < len(prof) and abs(float(prof[b_row - 1]) - float(prof[b_row - 2])) > \
+            0.15 * abs(float(prof[b_row]) - float(prof[b_row - 1])):
+        b_row -= 1
+    if not TRACK_MIN_H * scale <= b_row - t_row <= TRACK_MAX_H * scale:
+        t_row, b_row = y, y + th
+    return Track(t_row + ya, b_row + ya, x0, x0 + full)
 
 
 def _framed(img: np.ndarray, track: Track, scale: float = 1.0) -> bool:
@@ -927,7 +995,7 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
         track = find_castbound_track(img, scale, known)
         return find_castbound(img, track, scale) if track else None
     tracks = _track_candidates(img, scale, known)
-    if not tracks and known is not None:
+    if not tracks and known is not None and track_edges(img, known, scale) >= EDGE_POOR:
         # Mid-reel the track search can come up empty on a busy scene (grass) where the first
         # find needed the whole screen. The reel doesn't move once in place: read it where it was.
         # The fish must still be found on it, so a reel that has gone is still seen as gone.
