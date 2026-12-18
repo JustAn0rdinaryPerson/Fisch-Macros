@@ -11,7 +11,7 @@ Safety:
   confuse detection.
 - It only draws what the engine already found; it reads nothing from the screen itself.
 
-Opened with the Live overlay hotkey (F3 by default) or the button on the Detection page.
+Opened with the Live overlay hotkey (F3 by default) or the button under Fishing setup > Detection.
 """
 from __future__ import annotations
 

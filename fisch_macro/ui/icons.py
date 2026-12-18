@@ -6,6 +6,8 @@ from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
 PATHS = {
+    "home": '<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',
+    "stats": '<path d="M3 21h18"/><path d="M6 17v-6M11 17V5M16 17v-9M21 17v-4"/>',
     "dashboard": '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/>'
                  '<rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
     "fishing": '<path d="M5 3v12a5 5 0 0 0 10 0v-2"/><path d="M15 13l-2 2"/><path d="M15 13l2 2"/>'
@@ -37,9 +39,17 @@ PATHS = {
 }
 
 
-def icon(name: str, color: str, size: int = 20) -> QIcon:
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{color}" '
-           f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{PATHS[name]}</svg>')
+# Bright colors for the sidebar icons: each section gets its own, like stickers on the glass.
+SECTION_COLORS = {"home": "#6FE3FF", "fishing": "#FFC93C", "stats": "#7BEFA8", "calculators": "#FFB347",
+                  "alerts": "#FFD84D", "general": "#8FD0FF", "help": "#D6E9FF"}
+
+
+def icon(name: str, color: str, size: int = 20, filled: bool = False) -> QIcon:
+    """A line icon; `filled` also fills its shapes with a see-through wash of the color (a cartoon look)."""
+    fill = f'fill="{color}" fill-opacity="0.35"' if filled else 'fill="none"'
+    width = "2.3" if filled else "2"
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" {fill} stroke="{color}" '
+           f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round">{PATHS[name]}</svg>')
     renderer = QSvgRenderer(QByteArray(svg.encode()))
     pm = QPixmap(size * 2, size * 2)
     pm.fill(Qt.transparent)

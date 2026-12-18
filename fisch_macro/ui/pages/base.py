@@ -25,7 +25,7 @@ class Page(QScrollArea):
         self.viewport().setAutoFillBackground(False)
         holder.setAutoFillBackground(False)
         outer = QHBoxLayout(holder)
-        outer.setContentsMargins(6, 14, 6, 24)
+        outer.setContentsMargins(10, 14, 10, 28)
         inner = QWidget()
         inner.setObjectName("Transparent")
         if max_width:
@@ -35,7 +35,7 @@ class Page(QScrollArea):
             outer.addStretch(0)
         self.content = QVBoxLayout(inner)
         self.content.setContentsMargins(0, 0, 0, 0)
-        self.content.setSpacing(12)
+        self.content.setSpacing(16)
         head = QHBoxLayout()
         head.setSpacing(10)
         self.heading = label(title, "H1")
@@ -50,7 +50,8 @@ class Page(QScrollArea):
         """The Advanced switch in the page heading (general.show_advanced): off shows the Basic view."""
         if getattr(self, "view_toggle", None) is not None:
             return
-        self.head_extra.addWidget(label("Advanced", "Muted"))
+        self.view_label = label("Advanced", "Muted")
+        self.head_extra.addWidget(self.view_label)
         self.view_toggle = ToggleSwitch(self.pal)
         self.view_toggle.setToolTip("Shows every setting. Off shows only the few that most people need.")
         self.view_toggle.setAccessibleName("Show advanced settings")
@@ -130,7 +131,7 @@ class SettingsBlock(QWidget):
 class SettingsPage(Page):
     def __init__(self, ctx, title: str, intro: str, group_keys: list[str], top: QWidget | None = None,
                  parent=None):
-        super().__init__(ctx, title, intro, max_width=860, parent=parent)
+        super().__init__(ctx, title, intro, max_width=920, parent=parent)
         if top is not None:
             self.content.addWidget(top)
         self.block = SettingsBlock(ctx, group_keys)

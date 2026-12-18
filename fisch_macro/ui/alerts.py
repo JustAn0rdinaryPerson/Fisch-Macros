@@ -5,7 +5,7 @@ lives on the UI thread, starts and stops the watcher from the settings and the
 fishing session, and sends each alert to your own Discord channel (the webhook
 from the Discord alert card, see notify.py). Alerts go only to Discord: there
 are no Windows notifications or sounds. Each one is also a log line and an
-entry in Recent events on the Discord & alerts page.
+entry in Recent events under Alerts > Discord & events.
 """
 from __future__ import annotations
 
@@ -122,7 +122,7 @@ class AlertsController(QObject):
         self.alerted.emit((when, found))
         sent = self._send_discord(found, test)
         if not sent:
-            why = ("no webhook is saved (Discord & alerts page > Easy way)" if not self._notifier().loader()
+            why = ("no webhook is saved (Alerts > Discord & events > Easy way)" if not self._notifier().loader()
                    else "another message was just sent; wait a few seconds")
             log.warning("Event alert not sent to Discord: %s", why)
             self.discord_result.emit(False, f"Not sent to Discord: {why}.")

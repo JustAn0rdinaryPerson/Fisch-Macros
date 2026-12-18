@@ -1,4 +1,4 @@
-"""Fishing page: rod and enchant picker with its stats, then casting, shake and reel settings."""
+"""Fishing setup tabs: Rod (rod and enchant picker with its stats), Cast, shake & reel, and Calibration."""
 from __future__ import annotations
 
 import html
@@ -174,8 +174,8 @@ class LearningPanel(Card):
         except OSError as exc:
             QMessageBox.warning(self, "Export preset", f"Couldn't save the file: {exc.strerror or exc}")
         else:
-            QMessageBox.information(self, "Export preset", "Saved. Anyone can load it with Load preset… on the "
-                                    "Fishing page. It holds nothing personal.")
+            QMessageBox.information(self, "Export preset", "Saved. Anyone can load it with Load preset… under "
+                                    "Fishing setup > Rod. It holds nothing personal.")
 
     def _import(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Load rod preset", str(Path.home()), "Rod presets (*.json)")
@@ -290,10 +290,12 @@ def _delta(value: float, base: float, unit: str = "") -> str:
     return text
 
 
-class FishingPage(Page):
+class RodPage(Page):
+    """Fishing setup > Rod: the rod and its enchants, its combined stats and the calibration banner."""
+
     def __init__(self, ctx, parent=None):
-        super().__init__(ctx, "Fishing", "Every setting has a short description. Press the i button for tips.",
-                         max_width=860, parent=parent)
+        super().__init__(ctx, "Rod", "Pick your rod and enchants: the macro tunes itself to their combined stats.",
+                         max_width=980, parent=parent)
         self.banner = Card("This rod isn't calibrated yet")
         self.banner_text = label("", "Muted", wrap=True)
         self.banner.body.addWidget(self.banner_text)
@@ -314,9 +316,6 @@ class FishingPage(Page):
         connect_alive(ctx.setting_changed, self,
                       lambda path, _v: path == "rod.enchant" and self._sync_enchant_rows())
         self.content.addWidget(RodPanel(ctx))
-        self.content.addWidget(SettingsBlock(ctx, ["casting", "shake", "reel"]))
-        self.content.addWidget(LearningPanel(ctx))
-        self.content.addWidget(SettingsBlock(ctx, ["learning"]))
         self.add_view_toggle()
         self.content.addStretch(1)
         refresh = self._refresh_banner
@@ -349,5 +348,30 @@ class FishingPage(Page):
             self.banner_text.setText(
                 "Calibrate once per rod: the macro learns this rod's reel bar (sizes, colors and symbols) and keeps "
                 f"fishing until it catches {self.ctx.get('learning.calibration_streak')} in a row (the Calibration "
-                "goal below). Takes a few minutes.")
+                "goal on the Calibration tab). Takes a few minutes.")
             self.banner_go.setText("Calibrate now")
+
+
+class TuningPage(Page):
+    """Fishing setup > Cast, shake & reel."""
+
+    def __init__(self, ctx, parent=None):
+        super().__init__(ctx, "Cast, shake & reel", "How the macro casts, shakes and reels. Most of these tune "
+                         "themselves from your rod; the i button explains each one.", max_width=980, parent=parent)
+        self.block = SettingsBlock(ctx, ["casting", "shake", "reel"])
+        self.content.addWidget(self.block)
+        self.add_view_toggle()
+        self.content.addStretch(1)
+
+
+class CalibrationPage(Page):
+    """Fishing setup > Calibration: what the macro has learned about each rod, and how it learns."""
+
+    def __init__(self, ctx, parent=None):
+        super().__init__(ctx, "Calibration", "What the macro has learned about this rod, and how it keeps "
+                         "learning while it fishes.", max_width=980, parent=parent)
+        self.content.addWidget(LearningPanel(ctx))
+        self.block = SettingsBlock(ctx, ["learning"])
+        self.content.addWidget(self.block)
+        self.add_view_toggle()
+        self.content.addStretch(1)

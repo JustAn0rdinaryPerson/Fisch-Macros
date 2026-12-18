@@ -2,7 +2,7 @@
 
 An open source Windows desktop app that automates the fishing loop in the Roblox game Fisch (cast, shake, reel) by reading the screen and sending mouse and keyboard input. It comes with a full stats dashboard and settings you can change in the app or by hand in a settings file.
 
-> **Status:** v0.2, first version of the real fishing loop. Detection is tuned on recordings of the game at 1920x1080 (shake buttons, the reel track, your bar in any tint, the fish line and the progress bar) and on screenshots from a live game, so try **Detection > Test on screen** first. Set **General > Fishing mode** to **Demo** to try the app without the game. The plan lives in [`docs/design.md`](docs/design.md).
+> **Status:** v0.2, first version of the real fishing loop. Detection is tuned on recordings of the game at 1920x1080 (shake buttons, the reel track, your bar in any tint, the fish line and the progress bar) and on screenshots from a live game, so try **Detection > Test on screen** first. Set **Settings > App & window > Fishing mode** to **Demo** to try the app without the game. The plan lives in [`docs/design.md`](docs/design.md).
 
 > **Ban risk:** Roblox's Terms of Use prohibit automation. Any account that runs a macro risks a ban. Use it at your own risk.
 
@@ -14,7 +14,7 @@ An open source Windows desktop app that automates the fishing loop in the Roblox
 2. Run it. Windows may show "Windows protected your PC" because the app is not code-signed (that costs money): click **More info**, then **Run anyway**.
 3. Pick where to install it (or keep the default) and whether you want a desktop shortcut. No Python needed, no admin rights needed.
 
-**Updates:** when you open the app it checks for a newer version. If there is one, a bar shows **Update now**: one click downloads it, checks it, installs it over the old one and reopens the app. Your settings, profiles and history stay where they are (`%APPDATA%\FischyMacro`). Turn the check off under **General > Check for updates**; **About > Check for updates** still works by hand.
+**Updates:** when you open the app it checks for a newer version. If there is one, a bar shows **Update now**: one click downloads it, checks it, installs it over the old one and reopens the app. Your settings, profiles and history stay where they are (`%APPDATA%\FischyMacro`). Turn the check off under **Settings > App & window > Check for updates**; **About > Check for updates** still works by hand.
 
 To uninstall, use **Settings > Apps** in Windows. Your settings stay in `%APPDATA%\FischyMacro` in case you reinstall; delete that folder to remove them too.
 
@@ -37,7 +37,7 @@ Developers: `pip install --require-hashes -r requirements/dev.lock`, then `pytho
 - Casts, answers shake prompts (click, with a keyboard backup when a circle is not seen, or Navigation mode, which presses Enter and never needs to see the circle), and plays the reel minigame with the **Smart controller**, which measures how your rod's bar speeds up and falls and glides it onto the fish instead of spam clicking.
 - Rods that skip shaking (instant lure) go straight from the bite to reeling. Catches and escapes are told apart by the progress bar under the reel.
 - Input only goes out while the macro is running, not paused, and **Roblox is the focused window** (checked right before every click). If you click away, it pauses and lets go of the mouse.
-- **Test detection** on the Detection page: take one picture of the screen, or load a screenshot you saved, and see what the macro finds.
+- **Test detection** under Fishing setup > Detection: take one picture of the screen, or load a screenshot you saved, and see what the macro finds.
 - **Follow the Roblox window**: works in full screen and windowed Roblox; the watched area is fitted to the game window automatically, also with two monitors.
 - **Freeze screen (F10)**: freezes a picture of your screen so you can draw a box around the reel bar or the area to watch, and pick the shake button, fish line or Perfect zone colors with an eyedropper. You can save the frozen picture to share it when asking for help.
 - Works over bright water and in dark places like caves: the shake button is found by its ring and SHAKE writing, and the reel track by being darker than what is around it.
@@ -67,11 +67,9 @@ The app only looks at pixels and presses inputs. It never reads or edits Roblox 
 
 ## Look and feel
 
-Six original themes with Apple-style **liquid glass** panels (no Fisch art or logos, every background painted in code): **Deep sea** (sunlit ocean with light rays, bubbles, kelp and coral), **Shallow water** (bright turquoise), **Aurora** (northern lights over a mountain lake), **Sunset pier** (golden hour over the sea), **Glowing abyss** (dark deep sea with glowing jellyfish) and **Pearl** (soft pastel, light). Pick one from the previews on the General page.
+One bright ocean look: rippling blue water seen from above with rising bubbles, glossy navy **liquid glass** panels and a sunny yellow accent (no Fisch art or logos, the background is painted in code).
 
-The glass bends the background a little at its edges, catches light on its corners and blurs what is behind it. Under **General > Look and feel** you can change the accent color, use your own background picture, darken the background, and set the glass style (liquid or frosted), blur and tint. **Reduce decorations** swaps the painted scene for a plain color fade. Bubbles and lights stop moving while the macro runs to save CPU for the game. Fredoka headings and Inter body text.
-
-![All six themes](docs/screenshots/themes.png)
+The glass bends the background a little at its edges, catches light on its corners and blurs what is behind it. Under **Settings > Look** you can change the accent color, use your own background picture, darken the background, and set the glass style (liquid or frosted), blur and tint. **Reduce decorations** swaps the painted scene for a plain color fade. Bubbles and lights stop moving while the macro runs to save CPU for the game. Fredoka headings and Inter body text.
 
 The window has three modes: full screen, freely resizable windowed (the sidebar turns into an icon rail below 900 px), and a compact always-on-top panel snapped to a screen corner. By default the app switches to compact corner when you press Start and back when you stop.
 

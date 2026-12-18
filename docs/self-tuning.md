@@ -25,7 +25,7 @@ The fish's name and weight are read from the "You just caught a ... at ...kg!" m
 
 ## Calibrate
 
-On the Fishing page, press **Calibrate**, then click into Roblox with the rod equipped at your usual spot. It fishes **Calibration catches** fish (5 by default) with fast learning, measures the shake button, fish line and Perfect zone colors, saves those colors to the profile, and stops. It also measures how wide your reel bar is and warns if that does not match the rod and enchant picked (a sign the wrong enchant is selected).
+Under Fishing setup > Rod, press **Calibrate**, then click into Roblox with the rod equipped at your usual spot. It fishes **Calibration catches** fish (5 by default) with fast learning, measures the shake button, fish line and Perfect zone colors, saves those colors to the profile, and stops. It also measures how wide your reel bar is and warns if that does not match the rod and enchant picked (a sign the wrong enchant is selected).
 
 ## Where it is stored
 

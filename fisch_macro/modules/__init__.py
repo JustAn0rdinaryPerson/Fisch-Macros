@@ -3,7 +3,7 @@
 Each module gets the session controller and the settings store, listens to
 the controller's signals (catch finished, session ended, and so on) and can
 add its own settings group in descriptions.json with scope "profile" or
-"global". Version 1 ships none of them; they are listed so the Modules page
+"global". Version 1 ships none of them; they are listed so Settings > About
 can show what is coming.
 """
 from __future__ import annotations

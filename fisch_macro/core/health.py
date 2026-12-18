@@ -44,7 +44,7 @@ def setup_checks(get: Callable[[str], object], *, calibrated: bool, preset_pendi
     if demo:
         out.append(Finding(WARN, "Fishing mode is Demo",
                            "Demo makes up catches and never touches the game. Switch Fishing mode to Real fishing "
-                           "in General settings to fish for real."))
+                           "in Settings > App & window to fish for real."))
     if not roblox:
         out.append(Finding(FAIL, "Roblox isn't open",
                            "Open Roblox and join Fisch, then run the check again. The macro only works while the "
@@ -59,20 +59,20 @@ def setup_checks(get: Callable[[str], object], *, calibrated: bool, preset_pendi
         if not follow and (abs(rw - w) > 40 or abs(rh - h) > 80):
             out.append(Finding(WARN, "Roblox's size doesn't match the Resolution preset",
                                f"Roblox shows the game at {rw} × {rh}, but Resolution preset is {w} × {h}. Pick "
-                               "the matching preset on the Detection page, or turn on Follow the Roblox window, "
+                               "the matching preset under Fishing setup > Detection, or turn on Follow the Roblox window, "
                                "or play Roblox in full screen (F11)."))
         else:
             out.append(Finding(OK, "Roblox found", f"The game area is {rw} × {rh}."))
     if not str(get("rod.name") or "").strip():
         out.append(Finding(WARN, "No rod picked",
-                           "Pick the rod you use on the Fishing page, so the macro uses the right settings for it."))
+                           "Pick the rod you use under Fishing setup > Rod, so the macro uses the right settings for it."))
     if preset_pending:
         out.append(Finding(INFO, "This rod runs on a preset",
-                           "Press Quick check on the Fishing page once: it catches a few fish in a row to make sure "
+                           "Press Quick check under Fishing setup > Rod once: it catches a few fish in a row to make sure "
                            "the preset works on your screen."))
     elif not calibrated:
         out.append(Finding(WARN, "This rod isn't calibrated",
-                           "Press Calibrate on the Fishing page. The macro learns how this rod's reel looks and "
+                           "Press Calibrate under Fishing setup > Rod. The macro learns how this rod's reel looks and "
                            "reels much better afterwards."))
     else:
         out.append(Finding(OK, "Rod calibrated"))
@@ -82,7 +82,7 @@ def setup_checks(get: Callable[[str], object], *, calibrated: bool, preset_pendi
     rr = list(get("detection.reel_region") or [0, 0, 0, 0])
     if any(rr) and rr[3] > 2 * vision.TRACK_MAX_H * (screen.screen_size(get)[1] / screen.BASE_H):
         out.append(Finding(WARN, "The Reel bar area looks too tall",
-                           "It is taller than any reel, so the macro ignores it. Clear it on the Detection page, "
+                           "It is taller than any reel, so the macro ignores it. Clear it under Fishing setup > Detection, "
                            "or outline the reel again with Freeze screen (F10)."))
     return out
 
@@ -172,11 +172,11 @@ def explain(seen: Seen) -> list[Finding]:
     else:
         out.append(Finding(WARN, "Shake: no shake buttons seen",
                            "Some rods skip shaking; then this is fine. Otherwise pick the button's color with the "
-                           "eyedropper in Freeze screen (F10), or raise Color tolerance on the Detection page."))
+                           "eyedropper in Freeze screen (F10), or raise Color tolerance under Fishing setup > Detection."))
     if not seen.track:
         out.append(Finding(WARN, "Reel: the reel minigame wasn't seen",
                            "Did a fish bite while it watched? If the reel showed, check the Resolution preset and "
-                           "the area the macro watches (Detection page)."))
+                           "the area the macro watches (Fishing setup > Detection)."))
     else:
         bar = seen.bar / seen.track
         fish = seen.fish / seen.track

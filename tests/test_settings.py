@@ -37,12 +37,12 @@ def test_round_trip_keeps_comments(tmp_path):
 def test_out_of_range_and_wrong_type_are_fixed(tmp_path):
     path = tmp_path / "settings.toml"
     path.write_text(generate.default_text().replace("hold_ms = 900", "hold_ms = 99999")
-                    .replace('theme = "deep_sea"', 'theme = "neon"'), encoding="utf-8")
+                    .replace('log_level = "info"', 'log_level = "neon"'), encoding="utf-8")
     store = SettingsStore(path)
     result = store.load()
     assert result.ok
     assert store.get("casting.hold_ms") == 5000
-    assert store.get("general.theme") == "deep_sea"
+    assert store.get("general.log_level") == "info"
     assert len(result.warnings) == 2
 
 

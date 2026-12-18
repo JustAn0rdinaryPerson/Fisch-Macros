@@ -93,7 +93,7 @@ any time: it only adds what's missing and never changes or deletes anything else
 | #app-updates | New versions of Fischy Macro |
 
 With webhooks you pick the channel for each; the bot makes these for you. Turn any of them off under
-**What gets posted** on the Discord & alerts page. Demo (test mode) sessions are left out
+**What gets posted** under Alerts > Discord & events. Demo (test mode) sessions are left out
 unless you turn on **Include demo sessions**.
 
 ## Asking the bot (bot only)
@@ -138,5 +138,5 @@ To refresh the prices after a game update, edit `tools/wiki-data/fish.psv` and `
   formatting).
 - Webhooks only let the app post; they can't read anything in your server. **Remove** next to a webhook
   deletes it from your PC; delete it in Discord too if you're done with it.
-- **Remove bot from this app** on the Discord & alerts page deletes the token and setup from your PC. To shut the bot
+- **Remove bot from this app** under Alerts > Discord & events deletes the token and setup from your PC. To shut the bot
   down for good, also delete the application in the Developer Portal, or press Reset Token there.

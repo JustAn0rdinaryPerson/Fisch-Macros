@@ -18,7 +18,7 @@ This is the only part of the app that uses the internet. The rules it follows:
   right before it runs. File names come only from a strict pattern, never from the server.
 * Every request has a time limit and a size limit.
 * Nothing about the user is sent: only a fixed User-Agent with the app version.
-* "Check for updates" can be turned off in Settings > General.
+* "Check for updates" can be turned off in Settings > App & window.
 """
 from __future__ import annotations
 

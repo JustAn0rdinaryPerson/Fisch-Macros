@@ -226,7 +226,7 @@ class ReelLearner:
             new.reels += len({f.reel for f in pool})
             if new.matches_stats is False:
                 log.warning("Calibration: the reel bar measured %s of the track, but this rod and its enchants "
-                            "should give %.0f%%. Check the rod and enchants picked on the Fishing page.",
+                            "should give %.0f%%. Check the rod and enchants picked under Fishing setup > Rod.",
                             ", ".join(f"{w * 100:.0f}%" for w in new.widths), new.expected * 100)
             new.updated_at = time.time()
             self.look = new

@@ -115,7 +115,7 @@ class ProfilesPage(Page):
             self.ctx.profiles_changed.emit()
             if QMessageBox.question(
                     self, "New profile",
-                    f"Use \"{name}\" now? Then pick its rod and enchants on the Fishing page and press "
+                    f"Use \"{name}\" now? Then pick its rod and enchants under Fishing setup > Rod and press "
                     "Calibrate now: the macro learns that rod's reel bar and fishes until it catches 10 in a "
                     "row.") == QMessageBox.Yes:
                 self.ctx.switch_profile(name)
