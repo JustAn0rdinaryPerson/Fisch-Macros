@@ -478,6 +478,38 @@
       ]
     },
     {
+      "key": "appraise",
+      "title": "Auto Appraise",
+      "scope": "global",
+      "page": "appraise",
+      "intro": "What Auto Appraise keeps trying for, and when it gives up.",
+      "settings": [
+        {
+          "key": "mutations", "basic": true, "name": "Stop on", "type": "text", "default": "",
+          "summary": "Mutations or words to stop on, separated by commas, for example: Shiny, Sparkling, Big.",
+          "details": "Auto Appraise stops as soon as the note at the lower right of the game names one of these after an appraisal. Capital letters don't matter. The fish's own name is ignored, so a Carrot Minnow doesn't count as the Carrot mutation."
+        },
+        {
+          "key": "min_kg", "basic": true, "name": "Or stop at a weight of", "type": "float", "default": 0,
+          "min": 0, "max": 1000000, "step": 1, "unit": "kg",
+          "summary": "Also stops once the fish weighs at least this much. 0 is off.",
+          "details": "The weight is read from the note at the lower right after each appraisal (Weight Appraised 2.7kg)."
+        },
+        {
+          "key": "max_tries", "basic": true, "name": "Most tries", "type": "int", "default": 50,
+          "min": 1, "max": 1000, "step": 5,
+          "summary": "Gives up after this many appraisals.",
+          "details": "A safety limit so it never keeps spending forever."
+        },
+        {
+          "key": "max_coins", "basic": true, "name": "Most to spend", "type": "int", "default": 10000,
+          "min": 0, "max": 1000000000, "step": 1000, "unit": "C$",
+          "summary": "Stops before an appraisal would take the total spent over this. 0 is no limit.",
+          "details": "The price is read from the Appraise for ...C$ box before Confirm is pressed. If the next try would go over the limit, Cancel is pressed instead."
+        }
+      ]
+    },
+    {
       "key": "screenshots",
       "title": "Screenshots",
       "scope": "global",

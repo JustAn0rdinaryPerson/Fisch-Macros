@@ -27,6 +27,7 @@ from fisch_macro.ui.pages.fishing import FishingPage
 from fisch_macro.ui.pages.help import HelpPage
 from fisch_macro.ui.pages.health import HealthPage
 from fisch_macro.ui.pages.history import HistoryPage
+from fisch_macro.ui.pages.appraise import appraise_page
 from fisch_macro.ui.pages.info import AboutPage, ModulesPage, general_page, hotkeys_page, safety_page
 from fisch_macro.ui.pages.profiles import ProfilesPage
 from fisch_macro.ui.pages.screenshots import screenshots_page
@@ -40,7 +41,8 @@ PAGES = [
     ("safety", "Safety", safety_page),
     ("discord", "Discord & alerts", discord_page),
     ("hotkeys", "Hotkeys", hotkeys_page), ("profiles", "Profiles", ProfilesPage),
-    ("history", "History", HistoryPage), ("calculators", "Calculators", CalculatorsPage),
+    ("history", "History", HistoryPage), ("appraise", "Auto Appraise", appraise_page),
+    ("calculators", "Calculators", CalculatorsPage),
     ("screenshots", "Screenshots", screenshots_page),
     ("modules", "Modules", ModulesPage),
     ("general", "General", general_page), ("help", "Help", HelpPage), ("about", "About", AboutPage),
@@ -317,7 +319,7 @@ class MainWindow(QMainWindow):
         ctx.controller.running_changed.connect(self._running_changed)
         ctx.actions.update({
             "start_stop": ctx.controller.toggle, "pause": ctx.controller.toggle_pause,
-            "emergency_stop": ctx.controller.emergency_stop, "cycle_window": self.cycle_mode,
+            "emergency_stop": self.emergency_stop, "cycle_window": self.cycle_mode,
             "snapshot": self.freeze_screen, "reel_view": self.toggle_reel_view,
             "overlay": self.toggle_overlay,
         })
@@ -330,6 +332,11 @@ class MainWindow(QMainWindow):
             self._bind_local_shortcuts()
         if problems:
             ctx.settings_problem.emit("Hotkeys: " + "; ".join(problems))
+
+    def emergency_stop(self) -> None:
+        """F8: stops fishing and Auto Appraise at once."""
+        self.ctx.appraise.stop()
+        self.ctx.controller.emergency_stop()
 
     def freeze_screen(self) -> None:
         from fisch_macro.ui.snapshot import open_snapshot
