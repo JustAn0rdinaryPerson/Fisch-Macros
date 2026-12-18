@@ -553,6 +553,15 @@ delay_before_ms = 800
 # Default 60 s. Range 10 s to 300 s.
 max_wait_s = 60
 
+# Rod hotbar slot: The hotbar key (1 to 9) that takes out your rod, so the
+# macro can take it out again. 0 = off. If two casts in a row show no power
+# bar, or nothing bites for the whole wait, the rod may have been put away
+# (after dying, a menu or a teleport). The macro then presses this key once.
+# The key also puts the rod away, so it presses it at most 3 times until the
+# rod works again, then leaves it to the failsafes.
+# Default 0. Range 0 to 9.
+rod_slot = 0
+
 [profiles.Default.shake]
 # SHAKE: Answering the shake prompts after a bite.
 
@@ -783,6 +792,24 @@ debug_screenshots = false
 # could land in Discord, your browser or anything else you switch to.
 # Default true. true or false.
 stop_on_focus_loss = true
+
+# Stop if Roblox closes or disconnects: Stops the macro when Roblox closes,
+# crashes, or loses its connection (kicked, server shut down), and tells
+# Discord. Checks every 5 seconds that the Roblox window is still there, and
+# reads the new lines of Roblox's own log file on your PC for a disconnect. A
+# teleport inside Fisch also disconnects and joins again, so a disconnect only
+# counts if no join follows within 25 seconds. The log is only read, never
+# changed or sent anywhere. With Discord set up, you get a message so a long
+# AFK run doesn't die without you knowing.
+# Default true. true or false.
+stop_on_disconnect = true
+
+# Check the game before starting: When you press Start, checks that Roblox is
+# open before real fishing begins. If Roblox isn't open, the macro doesn't
+# start and the banner at the top of the app says so, instead of waiting until
+# the idle failsafe stops it. Turn this off to start no matter what.
+# Default true. true or false.
+check_on_start = true
 
 # Stop after minutes: Ends the session after this many minutes. 0 means no
 # limit. Handy for leaving it running for a set time, for example 60 for one
