@@ -304,9 +304,11 @@ def test_dreambreaker_reverses_the_controls_past_40_percent(monkeypatch):
 
 
 def test_full_progress_stops_pressing(monkeypatch):
-    script = [(0.3, "none"), (0.8, "reel_chase_95"), (1.6, "reel_chase_full")]
-    assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.35, 0.8) >= 1     # still chasing
-    assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.9, 1.6) == 0      # full: hands off
+    # The first press comes ~0.35 s after the reel shows even on a fast machine (the reel is checked over a
+    # few frames first), so give the 95% stretch a full second: a slow CI runner missed a 0.5 s window.
+    script = [(0.3, "none"), (1.3, "reel_chase_95"), (2.1, "reel_chase_full")]
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.35, 1.3) >= 1     # still chasing
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 1.4, 2.1) == 0      # full: hands off
 
 
 def test_reel_lost_for_a_moment_is_picked_back_up_not_counted_as_escaped(monkeypatch):
@@ -385,10 +387,11 @@ def test_calibration_learns_the_power_bar_and_shake_button(monkeypatch, tmp_path
     monkeypatch.setitem(globals(), "PROFILE", prof)
     tuner = _tuner_engine(monkeypatch, tmp_path, calibrating=True)
     script = [(0.1, "none"), (0.3, "rbar0.2"), (0.5, "rbar0.4"), (0.7, "rbar0.6"), (0.9, "rbar0.8"),
-              (1.1, "rbar1.0"), (1.5, "none"), (2.5, "shake_plain"), (3.7, "reel"), (4.1, "reel_done")]
-    # The shake button stays up for over a second: learning it takes 3 sightings, and slow CI runners
-    # (Windows) only see a few frames in 0.4 s.
-    eng, catches, _ = run_engine(monkeypatch, script, seconds=6)
+              (1.1, "rbar1.0"), (1.5, "none"), (4.0, "shake_plain"), (5.2, "reel"), (5.6, "reel_done")]
+    # The shake button stays up for 2.5 s: learning it takes 3 sightings, one per click. On a fast machine
+    # the first comes ~0.4 s after the button shows and the next ~0.13 s apart; a slow Windows CI runner
+    # got fewer than 3 in the 1 s it used to stay up.
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=8)
     assert catches and catches[0].ok
     assert eng.cast_learner.power is not None and tuner.state.power_look
     assert eng.cast_learner.shake is not None and tuner.state.shake_look
