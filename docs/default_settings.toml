@@ -356,6 +356,19 @@ updates = true
 # Default true. true or false.
 owner_only = true
 
+# Let Discord control the macro: Adds /stop, /pause, /resume and /screenshot
+# to your bot, so you can check on and stop the macro from your phone. Needs
+# your own bot (webhooks can't receive commands). Locked down: only the server
+# owner can use them (whatever Only the server owner can ask says), only in
+# the server the bot was set up in and in its own channels, at most one
+# command every 3 seconds, and the commands are hidden from everyone but the
+# server's admins. Answers and pictures are only shown to you. /screenshot
+# sends a picture of the Roblox window only (never your other windows or
+# screens) straight to Discord and keeps no copy. The macro can't be started
+# from Discord. Turning this off removes the commands from your server.
+# Default false. true or false.
+remote = false
+
 # Include demo sessions: Also posts catches and reports from Demo (test mode)
 # sessions. Off by default so made-up demo catches never mix with your real
 # ones. Turn it on to try the bot without Roblox.

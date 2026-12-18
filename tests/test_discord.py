@@ -114,6 +114,7 @@ class FakeRest:
     @classmethod
     def reset(cls):
         cls.channels, cls.calls, cls.sent, cls.edits, cls.replies, cls.next_id = [], [], [], [], [], 1000
+        cls.full = []
 
     def call(self, method, path, body=None, auth=True):
         FakeRest.calls.append((method, path))
@@ -139,8 +140,11 @@ class FakeRest:
     def edit(self, cid, mid, text):
         FakeRest.edits.append((cid, mid, text))
 
-    def reply(self, iid, itoken, text):
+    full: list = []          # (text, private, picture) for every reply
+
+    def reply(self, iid, itoken, text, private=False, picture=None):
         FakeRest.replies.append(text)
+        FakeRest.full.append((text, private, picture))
 
 
 def test_setup_makes_channels_once_and_adds_commands():

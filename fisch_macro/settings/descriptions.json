@@ -605,6 +605,11 @@
           "details": "Your stats are yours: with this on, anyone else in the server who types a command gets a polite no. Turn it off to let everyone in your server ask the bot."
         },
         {
+          "key": "remote", "basic": true, "name": "Let Discord control the macro", "type": "bool", "default": false,
+          "summary": "Adds /stop, /pause, /resume and /screenshot to your bot, so you can check on and stop the macro from your phone.",
+          "details": "Needs your own bot (webhooks can't receive commands). Locked down: only the server owner can use them (whatever Only the server owner can ask says), only in the server the bot was set up in and in its own channels, at most one command every 3 seconds, and the commands are hidden from everyone but the server's admins. Answers and pictures are only shown to you. /screenshot sends a picture of the Roblox window only (never your other windows or screens) straight to Discord and keeps no copy. The macro can't be started from Discord. Turning this off removes the commands from your server."
+        },
+        {
           "key": "include_demo", "basic": true, "name": "Include demo sessions", "type": "bool", "default": false,
           "summary": "Also posts catches and reports from Demo (test mode) sessions.",
           "details": "Off by default so made-up demo catches never mix with your real ones. Turn it on to try the bot without Roblox."
