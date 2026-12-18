@@ -501,7 +501,7 @@ REEL_TRACK_Y = (0.78, 0.9)    # and its middle sits in this share of the screen 
 
 
 REEL_REST_Y = (0.78, 0.88)   # where a single reel's middle sits once it has slid into place
-REEL_W_RANGE = (0.9, 1.06)   # its length, as a share of REEL_TRACK_W, once snapped
+REEL_W_RANGE = (0.65, 1.08)  # its length, as a share of REEL_TRACK_W (Castbound's is ~555 px, 0.72)
 REEL_CENTER_TOL = 16         # px at 1080p: how far off the window's middle it may be
 
 
@@ -927,6 +927,11 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
         track = find_castbound_track(img, scale, known)
         return find_castbound(img, track, scale) if track else None
     tracks = _track_candidates(img, scale, known)
+    if not tracks and known is not None:
+        # Mid-reel the track search can come up empty on a busy scene (grass) where the first
+        # find needed the whole screen. The reel doesn't move once in place: read it where it was.
+        # The fish must still be found on it, so a reel that has gone is still seen as gone.
+        tracks = [known]
     if not tracks:
         return None
     if style == "solid":
