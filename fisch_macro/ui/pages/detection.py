@@ -74,11 +74,18 @@ class DetectionPage(Page):
         side.addWidget(self.freeze_button)
         self.view_button = QPushButton("Reel tracking")
         self.view_button.setObjectName("Outline")
-        self.view_button.setToolTip("Opens a small live window that shows what the macro reads during the reel: "
-                                    "your bar, the fish and how well it keeps the fish inside your bar. The Reel "
-                                    "tracking hotkey (F4) opens it from inside Roblox.")
+        self.view_button.setToolTip("Shows or hides a plain copy of the reel just above the real one: a black track, "
+                                    "a white block where the macro reads your bar, the fish line, and a green box "
+                                    "where the macro thinks your bar is. Clicks pass through it. The Reel tracking "
+                                    "hotkey (F4) does the same from inside Roblox.")
         self.view_button.clicked.connect(self.reel_view)
         side.addWidget(self.view_button)
+        self.stats_button = QPushButton("Reel stats")
+        self.stats_button.setObjectName("Outline")
+        self.stats_button.setToolTip("Opens a small window with a live picture of the reel and how well the macro "
+                                     "keeps the fish inside your bar.")
+        self.stats_button.clicked.connect(self.reel_stats)
+        side.addWidget(self.stats_button)
         self.overlay_button = QPushButton("Live overlay")
         self.overlay_button.setObjectName("Outline")
         self.overlay_button.setToolTip("Shows or hides see-through outlines right over the game: the track, your bar "
@@ -170,6 +177,11 @@ class DetectionPage(Page):
                 self.result.setText(f"Could not take a picture of the screen: {exc}")
             getattr(win, "reapply_mode", win.showNormal)()
         QTimer.singleShot(600, shoot)
+
+    def reel_stats(self) -> None:
+        opener = getattr(self.window(), "toggle_reel_view", None)
+        if opener:
+            opener()
 
     def reel_view(self) -> None:
         action = self.ctx.actions.get("reel_view")
