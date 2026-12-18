@@ -130,7 +130,9 @@ glass_opacity = 100
 # Window mode: Full screen, a normal resizable window, or a small panel in a
 # corner. Full screen fills your monitor with the full dashboard. Windowed
 # lets you drag and resize the app freely. Compact corner is a small always-
-# on-top panel pinned to a corner of the screen. F9 cycles through them.
+# on-top panel pinned to a corner of the screen. F9 cycles through them. The
+# app always opens windowed or full screen: if you closed it in the compact
+# corner, it reopens in whichever of those two you used last.
 # Default "windowed". Options: "fullscreen" (Full screen), "windowed"
 # (Windowed), "compact" (Compact corner).
 mode = "windowed"
@@ -150,8 +152,9 @@ snap_corner = "top_right"
 opacity = 100
 
 # Remember size and position: Reopens the app at the same size, place and mode
-# you left it in. Turn this off if the window ever opens somewhere you cannot
-# see it, for example after unplugging a second monitor.
+# you left it in (never in the compact corner). Turn this off if the window
+# ever opens somewhere you cannot see it, for example after unplugging a
+# second monitor.
 # Default true. true or false.
 remember_geometry = true
 
