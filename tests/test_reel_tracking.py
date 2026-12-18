@@ -135,3 +135,34 @@ def test_a_bar_taller_than_the_track_is_read_whole_over_a_busy_scene():
     r = vision.find_reel(img, "#454958", 25)
     assert r is not None and r.bar_found and abs(r.fish_x - 690) <= 2
     assert abs(r.bar_left - 905) <= 4 and abs(r.bar_right - 1291) <= 4
+
+
+def _grass_reel():
+    img = fg.scene()
+    fg.reel(img, 608, 1043, bar_w=430, bar_color=(47, 58, 81))
+    return img
+
+
+def test_mid_reel_the_track_is_read_where_it_was_when_the_search_misses_it(monkeypatch):
+    """On a busy scene (grass) the track search found the reel on the whole screen but not in the
+    strip around it that reeling watches, so every reel was 'lost' after one frame."""
+    img = _grass_reel()
+    first = vision.find_reel(img, "#454958", 25)
+    top = first.track.top - 220
+    strip = img[top:first.track.bottom + 140]
+    known = vision.Track(first.track.top - top, first.track.bottom - top, first.track.left, first.track.right)
+    monkeypatch.setattr(vision, "_track_candidates", lambda *a, **k: [])
+    r = vision.find_reel(strip, "#454958", 25, 1.0, known)
+    assert r is not None and r.bar_found and abs(r.fish_x - 1043) <= 2
+    # Gone for real (only the scene there now): still seen as gone.
+    assert vision.find_reel(fg.scene()[top:first.track.bottom + 140], "#454958", 25, 1.0, known) is None
+
+
+def test_calibration_labels_frames_where_the_reel_was_seen(monkeypatch):
+    img = _grass_reel()
+    crop = img[799:1020, 502:1418].copy()
+    known = vision.Track(110, 142, 69, 847)
+    monkeypatch.setattr(vision, "_track_candidates", lambda *a, **k: [])
+    assert reellook.label(crop, (502, 799), 1.0).track is None
+    f = reellook.label(crop, (502, 799), 1.0, known=known)
+    assert f.track is not None and f.bar is not None and abs(f.fish + 502 - 1043) <= 2

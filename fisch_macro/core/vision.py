@@ -927,6 +927,11 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
         track = find_castbound_track(img, scale, known)
         return find_castbound(img, track, scale) if track else None
     tracks = _track_candidates(img, scale, known)
+    if not tracks and known is not None:
+        # Mid-reel the track search can come up empty on a busy scene (grass) where the first
+        # find needed the whole screen. The reel doesn't move once in place: read it where it was.
+        # The fish must still be found on it, so a reel that has gone is still seen as gone.
+        tracks = [known]
     if not tracks:
         return None
     if style == "solid":

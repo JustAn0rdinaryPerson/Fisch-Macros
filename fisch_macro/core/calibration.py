@@ -99,7 +99,10 @@ class ReelLearner:
         else:
             y0, y1 = max(0, top - int(110 * scale)), min(h, bottom + int(80 * scale))
         crop = np.ascontiguousarray(img[y0:y1, x0:x1, :3]).copy()
-        self._reel.append(Frame(crop, (origin[0] + x0, origin[1] + y0), reel=self._reel_no))
+        known = None
+        if track is not None:
+            known = Track(track.top - y0, track.bottom - y0, track.left - x0, track.right - x0, track.solid)
+        self._reel.append(Frame(crop, (origin[0] + x0, origin[1] + y0), reel=self._reel_no, known=known))
 
     def end_reel(self, scale: float, screen_h: int, profile: str = "", key: str = "",
                  force: bool = False, wait: bool = False) -> bool:
@@ -181,7 +184,8 @@ class ReelLearner:
         try:
             for f in pool:
                 if f.track is None and f.bar is None and f.fish is None and not getattr(f, "_labeled", False):
-                    lab = reellook.label(f.img, f.origin, scale, self.fish_color, self.tolerance, self.style)
+                    lab = reellook.label(f.img, f.origin, scale, self.fish_color, self.tolerance, self.style,
+                                         f.known)
                     f.track, f.bar, f.fish = lab.track, lab.bar, lab.fish
                     f._labeled = True
             old = self.look
