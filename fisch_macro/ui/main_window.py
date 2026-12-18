@@ -277,6 +277,20 @@ class FullView(QWidget):
         body.addLayout(right, 1)
         self.show_page(0)
         ctx.settings_problem.connect(self.show_problem)
+        ctx.controller.start_blocked.connect(self.show_start_problems)
+        ctx.controller.running_changed.connect(self._clear_start_problems)
+
+    def show_start_problems(self, problems) -> None:
+        """Start was pressed but something it needs is missing: say what, in the banner."""
+        lines = [f"• {f.title}. {f.detail}" for f in problems]
+        self.show_problem("Can't start yet. Fix this first (or turn off Check the game before starting "
+                          "in Safety):\n" + "\n".join(lines))
+        self._start_banner = True
+
+    def _clear_start_problems(self, running: bool) -> None:
+        if running and getattr(self, "_start_banner", False):
+            self._start_banner = False
+            self.show_problem("")
 
     def show_page(self, index: int) -> None:
         self.pages.setCurrentIndex(index)
