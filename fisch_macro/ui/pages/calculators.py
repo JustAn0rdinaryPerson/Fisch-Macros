@@ -1,20 +1,22 @@
 """Calculators page: fish value, catch chance, Personal Aquarium earnings and XP to level.
 
 Both use the official Fisch Wiki's numbers. The value tab follows the wiki's Fish Value Calculator
-(core/worth.py); the chance tab follows the wiki's old Fish Chance Calculator (core/chance.py).
+(core/worth.py); the chance tab uses the wiki's current fish data with the rules of the wiki's Fish Chance
+Calculator (core/chance.py), and shows each fish's picture (core/fishpics.py) and what it prefers.
 """
 from __future__ import annotations
 
 import math
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView, QButtonGroup, QCheckBox, QComboBox, QCompleter, QDoubleSpinBox, QGridLayout, QHBoxLayout,
-    QHeaderView, QLineEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QStackedWidget, QTableWidget,
+    QHeaderView, QLabel, QLineEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QStackedWidget, QTableWidget,
     QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from fisch_macro.core import aquarium, chance, levels, rods, worth
+from fisch_macro.core import aquarium, chance, fishpics, levels, rods, worth
 from fisch_macro.ui.pages.base import Page
 from fisch_macro.ui.widgets import Card, label, safe_wiki_link
 
@@ -229,6 +231,29 @@ def prefs(info: dict | None) -> list[str]:
             ", ".join(info.get("bait", [])) or "Any"]
 
 
+PICTURE_SIZE = 150
+
+
+def preference_lines(name: str, info: dict | None) -> list[str]:
+    """What a fish likes, in words, for the target card."""
+    info = info or {}
+    weather, time_, season, bait = prefs(info)
+    lines = [f"Bait: {bait}", f"Weather: {weather}", f"Time of day: {time_}", f"Season: {season}"]
+    if info.get("pool_chance"):
+        lines.append(f"Set chance: about 1 in {1 / info['pool_chance']:,.0f} catches where it bites.")
+    spots = chance.spots_of(name)
+    if spots:
+        shown = ", ".join(" › ".join(chance.location_path(s)) for s in spots[:6])
+        more = f" and {len(spots) - 6} more" if len(spots) > 6 else ""
+        lines.append(f"Bites at: {shown}{more}.")
+    return lines
+
+
+class _PictureRelay(QObject):
+    """Brings a picture from the download thread back to the window's thread."""
+    arrived = Signal(str, object, str)
+
+
 class ChancePanel(QWidget):
     """Catch chances: your gear and conditions, then a location list (location > spot) with each spot's fish."""
 
@@ -395,6 +420,7 @@ class ChancePanel(QWidget):
         target = Card("Your target fish")
         trow = QHBoxLayout()
         self.target_name = plain("Click a fish in the list above.", "BigValue")
+        self.target_name.setWordWrap(True)
         trow.addWidget(self.target_name, 1)
         trow.addWidget(label("Catches", "Muted"))
         self.casts = QSpinBox()
@@ -404,9 +430,35 @@ class ChancePanel(QWidget):
         self.casts.setToolTip("How many catches you plan to make.")
         trow.addWidget(self.casts)
         target.body.addLayout(trow)
+        body = QHBoxLayout()
+        body.setSpacing(14)
+        self.picture = QLabel()
+        self.picture.setFixedSize(PICTURE_SIZE, PICTURE_SIZE)
+        self.picture.setAlignment(Qt.AlignCenter)
+        self.picture.setAccessibleName("Fish picture")
+        self.picture.setObjectName("Muted")
+        self.picture.setWordWrap(True)
+        self.picture.hide()
+        body.addWidget(self.picture, 0, Qt.AlignTop)
+        texts = QVBoxLayout()
+        texts.setSpacing(6)
         self.target_info = plain("", "Muted", wrap=True)
-        target.body.addWidget(self.target_info)
+        texts.addWidget(self.target_info)
+        texts.addWidget(label("What it prefers", "Tip"))
+        self.target_prefs = plain("", "", wrap=True)
+        texts.addWidget(self.target_prefs)
+        self.target_link = label("", "Faint")
+        self.target_link.setOpenExternalLinks(True)
+        texts.addWidget(self.target_link)
+        body.addLayout(texts, 1)
+        target.body.addLayout(body)
+        target.body.addWidget(label(
+            "Pictures come from the official Fisch Wiki's image server (static.wikitide.net) over a checked secure "
+            "connection, the first time you look at a fish, and are kept on this PC after that.", "Faint", wrap=True))
         lay.addWidget(target)
+        self._pictures = _PictureRelay(self)
+        self._pictures.arrived.connect(self._picture_arrived)
+        self._picture_for = ""
         credit = label(f'Catch data: <a href="{WIKI}Fishing">official Fisch Wiki</a> '
                        f'({chance.data().get("_retrieved", "")}). Rebuild with tools/import_wiki_data.py chances '
                        f'when the game changes.', "Faint")
@@ -647,7 +699,14 @@ class ChancePanel(QWidget):
         if not row:
             self.target_name.setText("Click a fish in the list above.")
             self.target_info.setText("")
+            self.target_prefs.setText("")
+            self.target_link.setText("")
+            self.show_picture("")
             return
+        info = chance.fish_info(row.name)
+        self.target_prefs.setText("\n".join(preference_lines(row.name, info)))
+        self.target_link.setText(safe_wiki_link(wiki_url(row.name), f"{row.name} on the Fisch Wiki"))
+        self.show_picture((info or {}).get("image", ""))
         n = self.casts.value()
         self.target_name.setText(f"{row.name}: {fmt_percent(row.chance)} per catch")
         if row.chance <= 0:
@@ -659,6 +718,33 @@ class ChancePanel(QWidget):
             f"90%: {fmt_catches(chance.catches_for(row.chance, 0.9))}  ·  "
             f"99%: {fmt_catches(chance.catches_for(row.chance, 0.99))}.\n"
             f"On average one every {fmt_one_in(row.chance)} catches.")
+
+
+    # --- picture ----------------------------------------------------------------------------------------
+    def show_picture(self, image: str) -> None:
+        """Shows the fish's picture: from this PC if it was seen before, else downloaded in the background."""
+        self._picture_for = image
+        if not image:
+            self.picture.hide()
+            return
+        self.picture.show()
+        self.picture.setPixmap(QPixmap())
+        self.picture.setText("Loading picture…")
+        fishpics.fetch_async(image, self._pictures.arrived.emit)
+
+    def _picture_arrived(self, image: str, data, error: str) -> None:
+        if image != self._picture_for:
+            return                      # the user already moved on to another fish
+        pix = QPixmap()
+        if data and pix.loadFromData(bytes(data)):
+            self.picture.setText("")
+            self.picture.setPixmap(pix.scaled(PICTURE_SIZE, PICTURE_SIZE, Qt.KeepAspectRatio,
+                                              Qt.SmoothTransformation))
+            self.picture.setToolTip("")
+        else:
+            self.picture.setPixmap(QPixmap())
+            self.picture.setText("No picture")
+            self.picture.setToolTip(error or "The picture could not be shown.")
 
 
 class AquariumPanel(QWidget):
