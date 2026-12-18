@@ -160,3 +160,40 @@ def test_top_bar_profile_list_makes_and_manages_profiles(home, qapp, monkeypatch
     section = w.full.sections[w.full.pages.currentIndex()]
     assert section.tab_names()[section.current_tab()] == "Profiles"
     w.close()
+
+
+def test_never_opens_in_compact_corner(home, qapp):
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.main_window import MainWindow
+
+    ctx = AppContext()
+    ctx.set("general.engine", "demo")
+    w = MainWindow(ctx)
+    w.start()
+    w.set_mode("fullscreen")
+    pump(qapp, 0.05)
+    w.set_mode("compact")               # closed while in the compact corner
+    pump(qapp, 0.05)
+    w.close()
+
+    ctx = AppContext()
+    assert ctx.get("window.mode") == "compact"
+    w = MainWindow(ctx)
+    w.start()
+    pump(qapp, 0.05)
+    assert w.stack.currentIndex() == 0          # full dashboard, not the corner panel
+    assert w._mode == "fullscreen"              # the last big mode used
+    assert ctx.get("window.mode") == "fullscreen"
+    w.set_mode("windowed")
+    w.resize(380, 420)                          # can't squash the dashboard until text clips
+    pump(qapp, 0.05)
+    assert w.width() >= 900 and w.height() >= 560
+    w.close()
+
+    ctx = AppContext()                          # no big mode remembered yet -> windowed
+    ctx.set("window.mode", "compact")
+    w = MainWindow(ctx)
+    w._state.pop("last_big_mode", None)
+    w.start()
+    assert w._mode == "windowed"
+    w.close()

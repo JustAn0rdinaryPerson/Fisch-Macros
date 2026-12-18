@@ -135,15 +135,16 @@ class ValuePanel(QWidget):
         grid.addWidget(label("Mutation", "Muted"), 2, 0)
         grid.addWidget(self.mutation, 2, 1)
         grid.addWidget(label("Attributes", "Muted"), 3, 0)
-        attrs = QHBoxLayout()
+        attrs = QGridLayout()      # three per row, so the card fits a small window
+        attrs.setHorizontalSpacing(14)
         self.attrs: dict[str, tuple[QCheckBox, float]] = {}
-        for name, mult in worth.mutations("attribute") + [GLITCHED]:
+        for n, (name, mult) in enumerate(worth.mutations("attribute") + [GLITCHED]):
             box = QCheckBox(f"{name} ×{mult:g}")
             box.setToolTip(f"Tick if the fish is {name}. It multiplies the value by {mult:g}.")
             box.toggled.connect(self.update_value)
             self.attrs[name] = (box, mult)
-            attrs.addWidget(box)
-        attrs.addStretch(1)
+            attrs.addWidget(box, n // 3, n % 3)
+        attrs.setColumnStretch(3, 1)
         grid.addLayout(attrs, 3, 1)
         grid.setColumnStretch(1, 1)
         pick.body.addLayout(grid)

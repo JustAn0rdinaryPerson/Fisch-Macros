@@ -6,7 +6,7 @@ as tabs inside one section (for example Rod, Cast, shake & reel and Detection un
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QPushButton, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
 
 from fisch_macro.ui.widgets import label
 
@@ -38,6 +38,7 @@ class Section(QWidget):
                 b.setObjectName("Tab")
                 b.setCheckable(True)
                 b.setCursor(Qt.PointingHandCursor)
+                b.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)   # never squeeze a tab name
                 self.group.addButton(b, i)
                 self.tab_buttons.append(b)
                 row.addWidget(b)

@@ -49,8 +49,13 @@ SECTIONS = [
                              ("Profiles", ProfilesPage), ("Screenshots", screenshots_page), ("About", AboutPage)]),
     ("help", "Help", [("Help", HelpPage)]),
 ]
+# Smallest the full dashboard may get: below this the top bar, update banner and
+# page text start clipping and overlapping. Only the compact corner panel goes smaller.
+FULL_MIN_SIZE = (930, 580)
+COMPACT_SIZE = (360, 540)
+
 MODES = [("fullscreen", "Full screen"), ("windowed", "Windowed"), ("compact", "Compact corner")]
-RAIL_BELOW = 900
+RAIL_BELOW = 1080   # below this the sidebar shows icons only, leaving room for the page
 
 
 def fmt_clock(seconds: float) -> str:
@@ -549,6 +554,13 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------- window modes
     def start(self) -> None:
         mode = self.ctx.get("window.mode") if self.ctx.get("window.remember_geometry") else "windowed"
+        if mode not in ("fullscreen", "windowed"):
+            # Never open squeezed into the compact corner: reopen in the last big mode used.
+            mode = self._state.get("last_big_mode")
+            if mode not in ("fullscreen", "windowed"):
+                mode = "windowed"
+            if self.ctx.get("window.mode") == "compact":
+                self.ctx.set("window.mode", mode)   # keep the setting in step with the window
         self._apply_mode(mode)
 
     def set_mode(self, mode: str) -> None:
@@ -578,6 +590,8 @@ class MainWindow(QMainWindow):
             return
         self._remember_current()
         self._mode = mode
+        if mode in ("fullscreen", "windowed"):
+            self._state["last_big_mode"] = mode
         on_top = mode == "compact" or self.ctx.get("general.always_on_top")
         if bool(self.windowFlags() & Qt.WindowStaysOnTopHint) != bool(on_top):
             self.setWindowFlag(Qt.WindowStaysOnTopHint, bool(on_top))
@@ -585,20 +599,24 @@ class MainWindow(QMainWindow):
             self.stack.setCurrentIndex(1 if mode == "compact" else 0)
             self.full.top.set_mode_label(mode)
         if mode == "fullscreen":
-            self.setMinimumSize(380, 520)
+            self._set_full_minimum()
             self.showMaximized()
         elif mode == "windowed":
-            self.setMinimumSize(380, 520)
+            self._set_full_minimum()
             self.showNormal()
             if not (self._windowed_geo and self.restoreGeometry(self._windowed_geo)):
                 self.resize(1120, 740)
                 self._center()
         else:
-            self.setMinimumSize(320, 420)
+            self.setMinimumSize(*COMPACT_SIZE)
             self.showNormal()
-            self.resize(360, 540)
+            self.resize(*COMPACT_SIZE)
             QTimer.singleShot(0, self._snap)
         self.setWindowOpacity(self.ctx.get("window.opacity") / 100)
+
+    def _set_full_minimum(self) -> None:
+        """Keep the full dashboard big enough that every tab name and button reads in full."""
+        self.setMinimumSize(*FULL_MIN_SIZE)
 
     def _center(self) -> None:
         screen = (self.screen() or QGuiApplication.primaryScreen()).availableGeometry()
