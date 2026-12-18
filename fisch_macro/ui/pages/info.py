@@ -79,8 +79,7 @@ class AboutPage(Page):
             f'<a href="https://fischipedia.org/wiki/Fishing_Rods">Fishing Rods</a> and '
             f'<a href="https://fischipedia.org/wiki/Enchanting">Enchanting</a> (CC BY-SA), '
             f'retrieved {src["rods_retrieved"]}.<br>'
-            'Fonts: Fredoka, Inter, Audiowide, Orbitron, Chakra Petch, Russo One and Quicksand, all under the SIL Open '
-            'Font License.<br>'
+            'Fonts: Fredoka and Inter, both under the SIL Open Font License.<br>'
             'Not affiliated with Roblox or the makers of Fisch. All sea art in this app is original.', "Muted", wrap=True)
         text.setOpenExternalLinks(True)
         credits.body.addWidget(text)
@@ -202,16 +201,12 @@ def open_location(path) -> None:
 
 
 def look_page(ctx) -> SettingsPage:
-    from fisch_macro.ui.theme_gallery import ThemeGallery
-    return SettingsPage(ctx, "Look", "Pick a theme, then fine-tune the glass, accent color and background.",
-                        ["appearance"], top=ThemeGallery(ctx))
+    return SettingsPage(ctx, "Look", "The app has one bright ocean look. These settings fine-tune it.",
+                        ["appearance"])
 
 
 def general_page(ctx) -> SettingsPage:
-    page = SettingsPage(ctx, "App & window", "How the app runs, and where its window sits.", ["general", "window"])
-    page.block.off = {"general.theme"}          # picked from the gallery on the Look tab
-    page.block.apply_view()
-    return page
+    return SettingsPage(ctx, "App & window", "How the app runs, and where its window sits.", ["general", "window"])
 
 
 def safety_page(ctx) -> SettingsPage:

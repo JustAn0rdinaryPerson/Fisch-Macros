@@ -39,9 +39,17 @@ PATHS = {
 }
 
 
-def icon(name: str, color: str, size: int = 20) -> QIcon:
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{color}" '
-           f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{PATHS[name]}</svg>')
+# Bright colors for the sidebar icons: each section gets its own, like stickers on the glass.
+SECTION_COLORS = {"home": "#6FE3FF", "fishing": "#FFC93C", "stats": "#7BEFA8", "calculators": "#FFB347",
+                  "alerts": "#FFD84D", "general": "#8FD0FF", "help": "#D6E9FF"}
+
+
+def icon(name: str, color: str, size: int = 20, filled: bool = False) -> QIcon:
+    """A line icon; `filled` also fills its shapes with a see-through wash of the color (a cartoon look)."""
+    fill = f'fill="{color}" fill-opacity="0.35"' if filled else 'fill="none"'
+    width = "2.3" if filled else "2"
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" {fill} stroke="{color}" '
+           f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round">{PATHS[name]}</svg>')
     renderer = QSvgRenderer(QByteArray(svg.encode()))
     pm = QPixmap(size * 2, size * 2)
     pm.fill(Qt.transparent)

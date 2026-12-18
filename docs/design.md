@@ -48,7 +48,7 @@ The main window is about 1100 × 720 px with a left sidebar of pages, a top stat
 
 **Ocean theme (underwater glass):** a sunlit underwater scene fills the whole window: light from the surface, light rays, distant fish, rising bubbles and a soft seabed with kelp and coral. The sidebar, top bar and every card are frosted glass that shows a blurred view of the scene behind it, with soft white borders. Cyan (#5FE3F5) is the accent for Start, charts and highlights, with a glow; coral (#FF9F6B) is for Stop and failures. The dashboard has a progress ring, glowing line and bar charts, and a stat strip with round icon badges. Headings use Fredoka SemiBold, a rounded font; body text uses Inter. Everything is painted in code: no image files and no Fisch art or logos.
 
-**Themes and liquid glass (v0.3):** six themes, each a palette plus a background painter in `ui/backgrounds.py`: Deep sea and Shallow water (the ocean scene above), Aurora, Sunset pier, Glowing abyss and Pearl. Panels use Apple-style liquid glass: the blurred, slightly more colorful background, a sharper rim that magnifies the background a little (like light bending through thick glass), a bright edge that catches light on the top-left and bottom-right corners, an inner top highlight and a soft glare. Buttons are glass pills with a bright top edge. Users can set their own accent color and background picture, and tune blur, tint and darkening.
+**One ocean look (v0.4):** the app has a single look, replacing the earlier themes: bright rippling ocean water seen from above (painted by `decor.paint_scene`), glossy navy glass panels and a yellow accent for Start. Panels use Apple-style liquid glass: the blurred, slightly more colorful background, a sharper rim that magnifies the background a little (like light bending through thick glass), a bright edge that catches light on the top-left and bottom-right corners, an inner top highlight and a soft glare. Buttons are glass pills with a bright top edge. Users can set their own accent color and background picture, and tune blur, tint and darkening.
 
 The sea life is drawn as simple vector shapes kept behind the content at reduced opacity, so text and controls stay readable. A "Reduce decorations" toggle in General hides it, and if the fish and seaweed are animated later, they pause while the macro is running to save CPU for detection.
 
@@ -108,8 +108,7 @@ There are 52 settings in 9 groups (the live list is `fisch_macro/settings/descri
 
 | Setting | Default | Options | What it does |
 | --- | --- | --- | --- |
-| Theme | Deep sea | Deep sea, Shallow water, Aurora, Sunset pier, Glowing abyss, Pearl | Changes the background picture and colors. Also picked from clickable previews at the top of Settings > Look. |
-| Accent color | Theme's own | Any color | Color of Start, highlights and charts. |
+| Accent color | Yellow | Any color | Color of Start, highlights and charts. |
 | Background picture | None | PNG, JPG, WEBP, BMP on this PC | Your own picture behind the glass instead of the painted scene. |
 | Darken background | 0% | 0–80% | Darkens the background so text reads better. |
 | Glass style | Liquid glass | Liquid, Frosted | Liquid has bright, light-bending edges; frosted is flatter. |

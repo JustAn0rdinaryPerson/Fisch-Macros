@@ -17,23 +17,6 @@ active_profile = "Default"
 [general]
 # GENERAL: How the app looks and behaves.
 
-# Theme: Changes the app's background picture and colors. You can also click a
-# preview at the top of this page. Deep sea is the sunlit underwater look.
-# Shallow water is a lighter turquoise version for a bright room. Aurora is
-# northern lights over a mountain lake. Sunset pier is golden hour over the
-# sea. Glowing abyss is the dark deep sea with glowing jellyfish, easy on the
-# eyes at night. Pearl is a soft, light pastel look. Retrowave is a neon
-# sunset over a glowing grid. Grid legacy is a glowing digital world with
-# light trails and sharp sci-fi panels. Neon rain is a rainy cyberpunk city at
-# night. Magma is a volcano with lava and floating embers. Glacier is a
-# bright, icy polar morning. The settings under Look and feel change the
-# glass, the accent color and the background picture of any theme.
-# Default "deep_sea". Options: "deep_sea" (Deep sea), "shallow_water" (Shallow
-# water), "aurora" (Aurora), "sunset" (Sunset pier), "abyss" (Glowing abyss),
-# "pearl" (Pearl), "retrowave" (Retrowave), "grid" (Grid legacy), "neon_rain"
-# (Neon rain), "magma" (Magma), "glacier" (Glacier).
-theme = "deep_sea"
-
 # Fishing mode: Real fishing plays the game for you. Demo only pretends, so
 # you can try the app without Roblox. Real fishing watches your screen and
 # clicks for you, but only while Roblox is the focused window. Demo makes up
@@ -45,16 +28,15 @@ engine = "live"
 
 # Outline light text: Draws a thin dark outline around white text so it stays
 # easy to read over the bright water. Turn it off for plain text. It only
-# affects light text, so the Shallow water theme's dark text looks the same
-# either way.
+# affects light text.
 # Default true. true or false.
 text_outline = true
 
-# Reduce decorations: Swaps the theme's painted scene for a plain color fade
-# and stops the bubbles and lights. Turn this on if the background is
-# distracting or the app feels slow on your PC. The bubbles and lights already
-# stop moving while the macro runs, to leave CPU for the game. A background
-# picture you chose yourself is still shown.
+# Reduce decorations: Swaps the painted ocean for a plain color fade and stops
+# the bubbles and lights. Turn this on if the background is distracting or the
+# app feels slow on your PC. The bubbles and lights already stop moving while
+# the macro runs, to leave CPU for the game. A background picture you chose
+# yourself is still shown.
 # Default false. true or false.
 reduce_decorations = false
 
@@ -97,21 +79,21 @@ show_advanced = false
 
 [appearance]
 # LOOK AND FEEL: Fine-tune the liquid glass, the accent color and the
-# background picture of the theme you picked.
+# background picture.
 
 # Accent color: The color of the Start button, highlights and charts. Leave it
-# empty to use the theme's own color. Click the swatch to pick any color, or
-# type one like "#FF7AD9". Reset goes back to the theme's color. Text on the
-# Start button switches between dark and white so it stays readable.
+# empty for the usual yellow. Click the swatch to pick any color, or type one
+# like "#FF7AD9". Reset goes back to the usual yellow. Text on the Start
+# button switches between dark and white so it stays readable.
 # Default "" (none).
 accent_color = ""
 
 # Background picture: Puts your own picture (PNG, JPG, WEBP or BMP) behind the
-# glass instead of the theme's painted scene. Click Choose to pick a picture
-# on this PC. It is scaled to fill the window without stretching, so wide
-# pictures (16:9, like 1920x1080) fit best. The picture stays where it is and
-# never leaves your PC; if you move or delete it, the theme's own scene comes
-# back. Pictures over 40 MB are skipped. Clear goes back to the theme's scene.
+# glass instead of the painted ocean. Click Choose to pick a picture on this
+# PC. It is scaled to fill the window without stretching, so wide pictures
+# (16:9, like 1920x1080) fit best. The picture stays where it is and never
+# leaves your PC; if you move or delete it, the painted ocean comes back.
+# Pictures over 40 MB are skipped. Clear goes back to the painted scene.
 # Default "" (none).
 background_image = ""
 
@@ -136,9 +118,9 @@ glass_style = "liquid"
 # Default 26 px. Range 0 px to 60 px.
 glass_blur = 26
 
-# Glass tint: How milky the glass is. 100% is the theme's normal tint. Raise
-# it if text is hard to read over a busy background, lower it for clearer
-# glass. 0% shows only the blurred background.
+# Glass tint: How milky the glass is. 100% is the normal tint. Raise it if
+# text is hard to read over a busy background, lower it for clearer glass. 0%
+# shows only the blurred background.
 # Default 100 %. Range 0 % to 250 %.
 glass_opacity = 100
 

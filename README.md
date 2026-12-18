@@ -66,11 +66,9 @@ The app only looks at pixels and presses inputs. It never reads or edits Roblox 
 
 ## Look and feel
 
-Six original themes with Apple-style **liquid glass** panels (no Fisch art or logos, every background painted in code): **Deep sea** (sunlit ocean with light rays, bubbles, kelp and coral), **Shallow water** (bright turquoise), **Aurora** (northern lights over a mountain lake), **Sunset pier** (golden hour over the sea), **Glowing abyss** (dark deep sea with glowing jellyfish) and **Pearl** (soft pastel, light). Pick one from the previews on the General page.
+One bright ocean look: rippling blue water seen from above with rising bubbles, glossy navy **liquid glass** panels and a sunny yellow accent (no Fisch art or logos, the background is painted in code).
 
 The glass bends the background a little at its edges, catches light on its corners and blurs what is behind it. Under **Settings > Look** you can change the accent color, use your own background picture, darken the background, and set the glass style (liquid or frosted), blur and tint. **Reduce decorations** swaps the painted scene for a plain color fade. Bubbles and lights stop moving while the macro runs to save CPU for the game. Fredoka headings and Inter body text.
-
-![All six themes](docs/screenshots/themes.png)
 
 The window has three modes: full screen, freely resizable windowed (the sidebar turns into an icon rail below 900 px), and a compact always-on-top panel snapped to a screen corner. By default the app switches to compact corner when you press Start and back when you stop.
 

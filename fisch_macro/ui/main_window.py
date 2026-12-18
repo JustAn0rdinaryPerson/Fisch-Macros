@@ -196,8 +196,8 @@ class Sidebar(GlassPanel):
             b.setObjectName("Nav")
             b.setCheckable(True)
             b.setCursor(Qt.PointingHandCursor)
-            b.setIcon(icons.icon(key, self.pal.text))
-            b.setIconSize(QSize(18, 18))
+            b.setIcon(icons.icon(key, icons.SECTION_COLORS.get(key, self.pal.text), 22, filled=True))
+            b.setIconSize(QSize(22, 22))
             b.setToolTip(text)
             b.setProperty("full_text", text)
             self.group.addButton(b, i)
@@ -413,7 +413,7 @@ class MainWindow(QMainWindow):
         self._animate(not self.ctx.controller.running)
 
     def _rebuild(self) -> None:
-        """Rebuilds the UI in the new theme.
+        """Rebuilds the UI in the new colors (after an accent color change).
 
         The old UI is removed first and the new one is built on the next event loop turn, once the
         old widgets are really gone: restyling the app while both exist takes several times longer.

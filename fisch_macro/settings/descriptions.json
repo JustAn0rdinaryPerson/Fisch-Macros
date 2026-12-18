@@ -9,12 +9,6 @@
       "intro": "How the app looks and behaves.",
       "settings": [
         {
-          "key": "theme", "basic": true, "name": "Theme", "type": "choice", "default": "deep_sea",
-          "options": [["deep_sea", "Deep sea"], ["shallow_water", "Shallow water"], ["aurora", "Aurora"], ["sunset", "Sunset pier"], ["abyss", "Glowing abyss"], ["pearl", "Pearl"], ["retrowave", "Retrowave"], ["grid", "Grid legacy"], ["neon_rain", "Neon rain"], ["magma", "Magma"], ["glacier", "Glacier"]],
-          "summary": "Changes the app's background picture and colors. You can also click a preview at the top of this page.",
-          "details": "Deep sea is the sunlit underwater look. Shallow water is a lighter turquoise version for a bright room. Aurora is northern lights over a mountain lake. Sunset pier is golden hour over the sea. Glowing abyss is the dark deep sea with glowing jellyfish, easy on the eyes at night. Pearl is a soft, light pastel look. Retrowave is a neon sunset over a glowing grid. Grid legacy is a glowing digital world with light trails and sharp sci-fi panels. Neon rain is a rainy cyberpunk city at night. Magma is a volcano with lava and floating embers. Glacier is a bright, icy polar morning. The settings under Look and feel change the glass, the accent color and the background picture of any theme."
-        },
-        {
           "key": "engine", "basic": true, "name": "Fishing mode", "type": "choice", "default": "live",
           "options": [["live", "Real fishing"], ["demo", "Demo (test mode)"]],
           "summary": "Real fishing plays the game for you. Demo only pretends, so you can try the app without Roblox.",
@@ -23,11 +17,11 @@
         {
           "key": "text_outline", "name": "Outline light text", "type": "bool", "default": true,
           "summary": "Draws a thin dark outline around white text so it stays easy to read over the bright water.",
-          "details": "Turn it off for plain text. It only affects light text, so the Shallow water theme's dark text looks the same either way."
+          "details": "Turn it off for plain text. It only affects light text."
         },
         {
           "key": "reduce_decorations", "name": "Reduce decorations", "type": "bool", "default": false,
-          "summary": "Swaps the theme's painted scene for a plain color fade and stops the bubbles and lights.",
+          "summary": "Swaps the painted ocean for a plain color fade and stops the bubbles and lights.",
           "details": "Turn this on if the background is distracting or the app feels slow on your PC. The bubbles and lights already stop moving while the macro runs, to leave CPU for the game. A background picture you chose yourself is still shown."
         },
         {
@@ -63,17 +57,17 @@
       "title": "Look and feel",
       "scope": "global",
       "page": "general",
-      "intro": "Fine-tune the liquid glass, the accent color and the background picture of the theme you picked.",
+      "intro": "Fine-tune the liquid glass, the accent color and the background picture.",
       "settings": [
         {
           "key": "accent_color", "basic": true, "name": "Accent color", "type": "color", "default": "",
-          "summary": "The color of the Start button, highlights and charts. Leave it empty to use the theme's own color.",
-          "details": "Click the swatch to pick any color, or type one like \"#FF7AD9\". Reset goes back to the theme's color. Text on the Start button switches between dark and white so it stays readable."
+          "summary": "The color of the Start button, highlights and charts. Leave it empty for the usual yellow.",
+          "details": "Click the swatch to pick any color, or type one like \"#FF7AD9\". Reset goes back to the usual yellow. Text on the Start button switches between dark and white so it stays readable."
         },
         {
           "key": "background_image", "basic": true, "name": "Background picture", "type": "image", "default": "",
-          "summary": "Puts your own picture (PNG, JPG, WEBP or BMP) behind the glass instead of the theme's painted scene.",
-          "details": "Click Choose to pick a picture on this PC. It is scaled to fill the window without stretching, so wide pictures (16:9, like 1920x1080) fit best. The picture stays where it is and never leaves your PC; if you move or delete it, the theme's own scene comes back. Pictures over 40 MB are skipped. Clear goes back to the theme's scene."
+          "summary": "Puts your own picture (PNG, JPG, WEBP or BMP) behind the glass instead of the painted ocean.",
+          "details": "Click Choose to pick a picture on this PC. It is scaled to fill the window without stretching, so wide pictures (16:9, like 1920x1080) fit best. The picture stays where it is and never leaves your PC; if you move or delete it, the painted ocean comes back. Pictures over 40 MB are skipped. Clear goes back to the painted scene."
         },
         {
           "key": "background_dim", "name": "Darken background", "type": "int", "default": 0, "min": 0, "max": 80, "step": 5, "unit": "%",
@@ -93,7 +87,7 @@
         },
         {
           "key": "glass_opacity", "name": "Glass tint", "type": "int", "default": 100, "min": 0, "max": 250, "step": 10, "unit": "%",
-          "summary": "How milky the glass is. 100% is the theme's normal tint.",
+          "summary": "How milky the glass is. 100% is the normal tint.",
           "details": "Raise it if text is hard to read over a busy background, lower it for clearer glass. 0% shows only the blurred background."
         }
       ]

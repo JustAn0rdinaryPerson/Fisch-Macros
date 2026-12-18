@@ -66,7 +66,7 @@ class AppContext(QObject):
 
     # ------------------------------------------------------------ helpers
     def build_palette(self) -> theme.Palette:
-        return theme.build_palette(self.store.get("general.theme"), self.store.get("appearance.accent_color"))
+        return theme.build_palette(self.store.get("appearance.accent_color"))
 
     def active_profile(self):
         return self.store.active_profile, self.store.profile_values()
@@ -255,7 +255,7 @@ class AppContext(QObject):
         self._react(path)
 
     def _react(self, path: str) -> None:
-        if path in ("general.theme", "appearance.accent_color"):
+        if path == "appearance.accent_color":
             self.palette = self.build_palette()
             self.palette_changed.emit(self.palette)
         elif path == "general.log_level":

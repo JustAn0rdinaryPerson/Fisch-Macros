@@ -40,9 +40,6 @@ def test_window_smoke(home, qapp):
         pump(qapp, 0.05)
         assert ctx.get("window.mode") == mode
     w.full.open_tab("general", "Look")
-    for key in theme.PALETTES:
-        ctx.set("general.theme", key)
-        pump(qapp, 0.05)
     ctx.set("appearance.accent_color", "#FF7AD9")
     assert ctx.palette.seafoam == "#FF7AD9"
     ctx.set("appearance.glass_style", "frosted")
@@ -50,7 +47,6 @@ def test_window_smoke(home, qapp):
     ctx.set("appearance.background_dim", 30)
     pump(qapp, 0.05)
     ctx.set("appearance.accent_color", "")
-    ctx.set("general.theme", "shallow_water")
     pump(qapp, 0.05)
     ctx.set("rod.name", "Rapid Rod")
     assert ctx.get("casting.max_wait_s") == 5 * round(60 * 0.11 / 5) or ctx.get("casting.max_wait_s") == 10
