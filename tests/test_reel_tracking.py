@@ -168,3 +168,35 @@ def test_calibration_labels_frames_where_the_reel_was_seen(monkeypatch):
     assert reellook.label(crop, (502, 799), 1.0).track is None
     f = reellook.label(crop, (502, 799), 1.0, known=known)
     assert f.track is not None and f.bar is not None and abs(f.fish + 502 - 1043) <= 2
+
+
+def _plank_over_pale_reel():
+    """Nico's Yarncaster on a wooden floor: a pale track with a dark plank band right above it."""
+    import hardscenes as hs
+    scene = hs.SCENES["night"](0)
+    noise = np.random.default_rng(3).integers(0, 12, (108, 1920, 3))
+    scene[800:908] = (np.array([40, 50, 85]) + noise).astype(np.uint8)   # dark planks up to the track
+    return hs.yarn_reel(scene, bar_left=700, fish_x=760, progress=0.2)
+
+
+def test_the_reel_is_the_band_with_straight_edges_not_a_dark_plank():
+    img = _plank_over_pale_reel()
+    r = vision.find_reel(img, "#454958", 25)
+    assert r is not None and 905 <= r.track.top <= 912, r
+    assert abs(r.bar_left - 700) <= 8 and abs(r.bar_right - 1016) <= 8, r
+    plank = vision.Track(868, 900, 571, 1349)
+    assert vision.track_edges(img, plank) < vision.EDGE_POOR
+    assert vision.track_edges(img, r.track) >= vision.EDGE_GOOD
+    # Mid-reel, with the plank's place passed as the known track, the real one still wins.
+    again = vision.find_reel(img, "#454958", 25, known=plank)
+    assert again is not None and 905 <= again.track.top <= 912, again
+
+
+def test_a_learned_look_reads_nothing_where_there_is_no_track():
+    import hardscenes as hs
+    img = _plank_over_pale_reel()
+    r = vision.find_reel(img, "#454958", 25)
+    look = ReelLook(track=[r.track.left, r.track.top, r.track.right, r.track.bottom], solid=False)
+    empty = hs.SCENES["night"](0)
+    assert vision.track_edges(empty, r.track) < vision.EDGE_POOR
+    assert look.read(empty, look.track_at(1.0), 1.0) is None
