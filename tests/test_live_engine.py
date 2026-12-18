@@ -229,8 +229,12 @@ def test_navigation_shake_needs_no_circle(monkeypatch):
 
 
 def test_click_shake_falls_back_to_keyboard_when_the_circle_is_lost(monkeypatch):
-    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (0.8, "shake"), (2.9, "none"), (3.3, "reel"),
-                                               (3.7, "reel_done")], seconds=5.5)
+    # The circle shows long enough to be seen as a bite and clicked even on a slow runner (if
+    # shaking starts after it is gone, the fallback waits SHAKE_NEVER_SEEN_S, longer than this
+    # test), then stays hidden well past SHAKE_LOST_S before the reel comes.
+    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, shake=dict(PROFILE["shake"], timeout_s=6)))
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.5, "shake"), (3.8, "none"), (4.2, "reel"),
+                                               (4.6, "reel_done")], seconds=7)
     assert catches and catches[0].ok
     keys = [e[1] for e in eng.input.events if e[0] == "key"]
     assert "enter" in keys and "backslash" not in keys
