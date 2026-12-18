@@ -98,7 +98,8 @@ class TopBar(GlassPanel):
         self.profile = QComboBox()
         self.profile.setObjectName("TopCombo")
         self.profile.setMinimumWidth(130)
-        self.profile.activated.connect(lambda _i: ctx.switch_profile(self.profile.currentText()))
+        self.profile.setToolTip("Switch profile, make a new one, or manage them")
+        self.profile.activated.connect(lambda i: self._profile_picked(i, window))
         prof_box.addWidget(self.profile)
         self.profile_box = QWidget()
         self.profile_box.setObjectName("Transparent")
@@ -149,12 +150,31 @@ class TopBar(GlassPanel):
         self.pause.setText("Pause")
         self.profile.setEnabled(True)
 
+    NEW_PROFILE, MANAGE_PROFILES = "+ New profile…", "Manage profiles…"
+
     def refresh_profiles(self) -> None:
         self.profile.blockSignals(True)
         self.profile.clear()
-        self.profile.addItems(self.ctx.store.profile_names())
-        self.profile.setCurrentText(self.ctx.store.active_profile)
+        for name in self.ctx.store.profile_names():
+            self.profile.addItem(name, name)
+        self.profile.insertSeparator(self.profile.count())
+        self.profile.addItem(self.NEW_PROFILE, "__new__")
+        self.profile.addItem(self.MANAGE_PROFILES, "__manage__")
+        self.profile.setCurrentIndex(max(0, self.profile.findData(self.ctx.store.active_profile)))
         self.profile.blockSignals(False)
+
+    def _profile_picked(self, index: int, window) -> None:
+        """A profile switches to it; the two entries at the end make a new profile or open the Profiles tab."""
+        data = self.profile.itemData(index)
+        if data == "__new__":
+            self.refresh_profiles()          # show the active profile again while the dialog is open
+            from fisch_macro.ui.pages.profiles import new_profile
+            new_profile(self.ctx, window)
+        elif data == "__manage__":
+            self.refresh_profiles()
+            window.full.open_tab("general", "Profiles")
+        elif data:
+            self.ctx.switch_profile(data)
 
     def refresh_rod(self) -> None:
         parts = [self.ctx.get("rod.name")] + rods.enchant_names(self.ctx.rod_settings())

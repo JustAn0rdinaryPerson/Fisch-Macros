@@ -29,6 +29,33 @@ def open_settings_file() -> None:
     QDesktopServices.openUrl(QUrl.fromLocalFile(path))
 
 
+def ask_profile_name(ctx, parent, title: str, start: str = "") -> str | None:
+    """Asks for a profile name until it is a valid, unused one, or the user cancels."""
+    while True:
+        name, ok = QInputDialog.getText(parent, title, "Profile name:", text=start)
+        if not ok:
+            return None
+        try:
+            return ctx.store.validate_profile_name(name)
+        except ValueError as exc:
+            QMessageBox.warning(parent, title, str(exc))
+            start = name
+
+
+def new_profile(ctx, parent) -> None:
+    """Makes a new profile (from the Profiles tab or the top bar's profile list) and offers to use it."""
+    name = ask_profile_name(ctx, parent, "New profile")
+    if name:
+        ctx.store.new_profile(name)
+        ctx.profiles_changed.emit()
+        if QMessageBox.question(
+                parent, "New profile",
+                f"Use \"{name}\" now? Then pick its rod and enchants under Fishing setup > Rod and press "
+                "Calibrate now: the macro learns that rod's reel bar and fishes until it catches 10 in a "
+                "row.") == QMessageBox.Yes:
+            ctx.switch_profile(name)
+
+
 class ProfilesPage(Page):
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "Profiles",
@@ -41,7 +68,7 @@ class ProfilesPage(Page):
         self.list.itemDoubleClicked.connect(lambda _i: self._use())
         row.addWidget(self.list, 3)
         buttons = QVBoxLayout()
-        actions = [("Use this profile", self._use, "Primary"), ("New", self._new, ""),
+        actions = [("Use this profile", self._use, "Primary"), ("New profile", self._new, ""),
                    ("Duplicate", self._duplicate, ""), ("Rename", self._rename, ""),
                    ("Delete", self._delete, "Danger"), ("Import…", self._import, ""), ("Export…", self._export, "")]
         for text, fn, obj in actions:
@@ -93,15 +120,7 @@ class ProfilesPage(Page):
         return names[row] if 0 <= row < len(names) else None
 
     def _ask_name(self, title: str, start: str = "") -> str | None:
-        while True:
-            name, ok = QInputDialog.getText(self, title, "Profile name:", text=start)
-            if not ok:
-                return None
-            try:
-                return self.ctx.store.validate_profile_name(name)
-            except ValueError as exc:
-                QMessageBox.warning(self, title, str(exc))
-                start = name
+        return ask_profile_name(self.ctx, self, title, start)
 
     def _use(self) -> None:
         name = self._selected()
@@ -109,16 +128,7 @@ class ProfilesPage(Page):
             self.ctx.switch_profile(name)
 
     def _new(self) -> None:
-        name = self._ask_name("New profile")
-        if name:
-            self.ctx.store.new_profile(name)
-            self.ctx.profiles_changed.emit()
-            if QMessageBox.question(
-                    self, "New profile",
-                    f"Use \"{name}\" now? Then pick its rod and enchants under Fishing setup > Rod and press "
-                    "Calibrate now: the macro learns that rod's reel bar and fishes until it catches 10 in a "
-                    "row.") == QMessageBox.Yes:
-                self.ctx.switch_profile(name)
+        new_profile(self.ctx, self)
 
     def _duplicate(self) -> None:
         src = self._selected()

@@ -71,7 +71,7 @@ OCEAN = Palette(
     water_top="#3DB6F8", water_mid="#2398EE", water_low="#167CDC", water_floor="#1066C8",
     glass_tint="rgba(60, 120, 210, 0.16)", glass_shade="rgba(9, 36, 96, 0.80)",
     glass_border="rgba(140, 210, 255, 0.55)", glass_hover="rgba(120, 190, 255, 0.24)",
-    field="rgba(120, 180, 255, 0.12)", glow="#6FE3FF", scene="ocean", particles="bubbles",
+    field="rgba(18, 64, 140, 0.62)", glow="#6FE3FF", scene="ocean", particles="bubbles",
 )
 DEEP_SEA = OCEAN   # older name, still used by a few painters as the fallback palette
 
@@ -215,9 +215,9 @@ QPushButton#Primary:hover {{ background: {p.seafoam_text}; }}
 QPushButton#Primary:disabled {{ background: {p.field}; color: {p.faint}; border-color: {p.glass_border}; }}
 QPushButton#Segment {{ min-height: 34px; padding: 0 18px; border-radius: 17px; font-weight: 600; color: {p.mist}; }}
 QPushButton#Segment:checked {{ {accent} color: {p.on_accent}; }}
-QPushButton#Tab {{ min-height: 36px; padding: 0 18px; border-radius: 18px; background: transparent; border: 1px solid transparent; color: {p.mist}; font-weight: 600; }}
-QPushButton#Tab:hover {{ background: {p.field}; color: {p.text}; }}
-QPushButton#Tab:checked {{ {glass} border: 2px solid {p.glow}; color: {p.text}; }}
+QPushButton#Tab {{ min-height: 38px; padding: 0 18px; border-radius: 10px; background: {_rgba(p.panel, alpha=0.92)}; border: 1px solid {p.glass_border}; border-bottom: 3px solid {_rgba(p.abyss, alpha=0.9)}; color: {p.text}; font-weight: 600; }}
+QPushButton#Tab:hover {{ background: {p.nav_active}; border-color: {p.glow}; }}
+QPushButton#Tab:checked {{ background: {p.seafoam}; border: 1px solid {p.seafoam_text}; border-bottom: 3px solid {_rgba(p.on_accent, alpha=0.55)}; color: {p.on_accent}; font-weight: 700; }}
 QPushButton#Outline {{ border: 1px solid {p.seafoam}; color: {p.seafoam_text}; }}
 QPushButton#Danger {{ border: 1px solid {p.coral}; color: {p.coral_text}; }}
 QPushButton#Run {{ {accent} color: {p.on_accent}; border-radius: 21px; font-weight: 700; font-size: 15px; min-height: 42px; max-height: 42px; min-width: 120px; padding: 0 18px; }}

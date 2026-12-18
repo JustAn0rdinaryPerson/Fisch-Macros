@@ -140,3 +140,23 @@ def test_about_page_lists_every_file_location(home, qapp):
     assert "data uses" in page.files.total.text()
     assert paths.uninstaller() is None                   # running from source
     page.deleteLater()
+
+
+def test_top_bar_profile_list_makes_and_manages_profiles(home, qapp, monkeypatch):
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.main_window import MainWindow
+    from fisch_macro.ui.pages import profiles
+
+    ctx = AppContext()
+    w = MainWindow(ctx)
+    combo = w.full.top.profile
+    texts = [combo.itemText(i) for i in range(combo.count())]
+    assert w.full.top.NEW_PROFILE in texts and w.full.top.MANAGE_PROFILES in texts
+    asked = []
+    monkeypatch.setattr(profiles, "new_profile", lambda c, parent: asked.append(c))
+    w.full.top._profile_picked(combo.findData("__new__"), w)
+    assert asked == [ctx] and combo.currentData() == ctx.store.active_profile
+    w.full.top._profile_picked(combo.findData("__manage__"), w)
+    section = w.full.sections[w.full.pages.currentIndex()]
+    assert section.tab_names()[section.current_tab()] == "Profiles"
+    w.close()
