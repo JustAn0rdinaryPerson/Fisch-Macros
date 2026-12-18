@@ -39,6 +39,7 @@ log = logging.getLogger("fisch_macro")
 
 # How long the reel minigame must be gone before the catch counts as over.
 REEL_GONE_S = 0.6
+SURE_REEL_GAP_S = 0.03     # a reel must show in two frames this far apart before reeling starts
 # How long to wait before trying again after a pause or focus loss.
 FOCUS_POLL_S = 0.25
 
@@ -440,6 +441,26 @@ class LiveEngine(FishingEngine):
             img, fish_color, tol, scale, self._known(region), style=self._style()), region=region)
         return r
 
+    def _sure_reel(self, grabber: Grabber, reel, fish_color: str, tol: int):
+        """A reel read in one frame is only taken as the reel once the next frame shows it too, in
+        the same place: a one-frame look-alike (a plank, a flash, writing) must not start reeling
+        when the macro should be casting or waiting. Returns the newer reading, or None."""
+        if reel is None:
+            return None
+        self._sleep(SURE_REEL_GAP_S)
+        img, region, scale = self._frame(grabber)
+        again = self._find_reel(img, fish_color, tol, scale, region)
+        # The track slides up a little as it appears, so allow some movement up and down.
+        if again is not None and abs(again.track.left - reel.track.left) <= 12 * scale \
+                and abs(again.track.top - reel.track.top) <= 40 * scale:
+            return again
+        if again is None and vision.find_catch_message(img, scale) and not self._message_owed():
+            # It was a reel: it ended in a blink and the fish is already caught.
+            return reel
+        log.debug("A reel showed for one frame only (track x %d-%d y %d-%d): not taken as a reel",
+                  reel.track.left, reel.track.right, reel.track.top, reel.track.bottom)
+        return None
+
     def _find_shake(self, img, color: str, tol: int, scale: float) -> list[vision.Box]:
         """Shake buttons: the general finder first, then this rod's learned button look."""
         buttons = vision.find_shake_buttons(img, color, tol, scale)
@@ -475,8 +496,9 @@ class LiveEngine(FishingEngine):
 
         # If a reel is already on screen (for example after a resume), pick it up there.
         img, region, scale = self._frame(grabber)
-        reel = self._find_reel(img, fish_color, tol, scale, region)
+        reel = self._sure_reel(grabber, self._find_reel(img, fish_color, tol, scale, region), fish_color, tol)
         if reel:
+            log.info("A reel is already on screen: reeling it before casting")
             self._reel(grabber, 0.0, reel, region, scale)
             return
 
@@ -488,8 +510,9 @@ class LiveEngine(FishingEngine):
             self._sleep(max(0.0, wait - (time.monotonic() - self._ended_at)))
             # Never cast into a reel that is still going.
             img, region, scale = self._frame(grabber)
-            reel = self._find_reel(img, fish_color, tol, scale, region)
+            reel = self._sure_reel(grabber, self._find_reel(img, fish_color, tol, scale, region), fish_color, tol)
             if reel:
+                log.info("A reel is still on screen: reeling it before casting")
                 self._reel(grabber, 0.0, reel, region, scale)
                 return
         self._check()
@@ -522,7 +545,7 @@ class LiveEngine(FishingEngine):
                 return
             self._check()
             img, region, scale = self._frame(grabber)
-            reel = self._find_reel(img, fish_color, tol, scale, region)
+            reel = self._sure_reel(grabber, self._find_reel(img, fish_color, tol, scale, region), fish_color, tol)
             if not reel:
                 self._watch(img, scale)
             if reel:
