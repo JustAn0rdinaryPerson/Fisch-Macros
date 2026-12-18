@@ -19,3 +19,10 @@ def test_app_icon_uses_picture(qapp):
     assert not QPixmap(str(resource_dir() / "assets" / "icon.png")).isNull()
     ic = icons.app_icon()
     assert 256 in [s.width() for s in ic.availableSizes()]
+
+
+def test_sidebar_logo_is_the_shark(qapp):
+    from fisch_macro.ui import theme
+    from fisch_macro.ui.decor import BrandMark
+    mark = BrandMark(theme.OCEAN, 44)
+    assert not mark.picture.isNull()
