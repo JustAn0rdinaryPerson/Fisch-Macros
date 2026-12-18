@@ -386,6 +386,8 @@ def test_calibration_learns_the_power_bar_and_shake_button(monkeypatch, tmp_path
     assert catches and catches[0].ok
     assert eng.cast_learner.power is not None and tuner.state.power_look
     assert eng.cast_learner.shake is not None and tuner.state.shake_look
+    # The Perfect zone's color was measured inside the bar (one cast: not trusted on its own yet).
+    assert tuner.samples.get("casting.perfect_color") == [(80, 200, 90)] and not eng.cast_learner.zone
 
 
 def _learned(tuner):
