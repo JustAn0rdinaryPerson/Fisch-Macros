@@ -165,12 +165,14 @@ class SessionController(QObject):
     calibration_ended = Signal(object, bool)   # RodTuner, reached its catches in a row
     calibration_progress = Signal(object)      # dict: how calibration is going (see calibration_info)
     reel_sample = Signal(object)        # the engine's reel frames, for the Reel tracking window
+    start_blocked = Signal(object)      # list of health.Finding: why Start didn't start
 
     def __init__(self, engine: FishingEngine, get_profile, parent=None):
         super().__init__(parent)
         self.engine: FishingEngine | None = None
         self.get_profile = get_profile   # callable -> (profile name, profile values)
         self.make_tuner = None           # callable (name, profile, calibrating) -> RodTuner, set by the app
+        self.preflight = None            # callable () -> list of problems that stop real fishing starting
         self.tuner = None
         self.calibrating = False
         self.goal_reached = False
@@ -231,6 +233,8 @@ class SessionController(QObject):
         if self.running:
             return
         name, profile = self.get_profile()
+        if not self._preflight_ok(profile):
+            return
         self.profile = profile
         self.calibrating = calibrate
         self.tuner = self.make_tuner(name, profile, calibrate) if self.make_tuner else None
@@ -258,6 +262,25 @@ class SessionController(QObject):
         self.running_changed.emit(True)
         self.stats_changed.emit()
         self.engine.start()
+
+    def _preflight_ok(self, profile: dict) -> bool:
+        """The Start check: real fishing doesn't start while something it needs is missing (Roblox
+        closed, a Roblox setting the chosen shake mode needs). Demo never needs the game."""
+        if self.engine.demo or self.preflight is None:
+            return True
+        if not profile.get("safety", {}).get("check_on_start", True):
+            return True
+        try:
+            problems = list(self.preflight())
+        except Exception:  # a broken check must never stop you fishing
+            log.exception("The Start check hit an error, starting anyway")
+            return True
+        if not problems:
+            return True
+        for f in problems:
+            log.warning("Can't start yet: %s. %s", f.title, f.detail)
+        self.start_blocked.emit(problems)
+        return False
 
     def stop(self, reason: str = "stopped by you", goal: bool = False) -> None:
         """Stops fishing. goal: it stopped because a session goal was reached (see goal_reached)."""

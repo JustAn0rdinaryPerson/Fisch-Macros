@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable
 
-from fisch_macro.core import screen, vision, win32
+from fisch_macro.core import robloxcfg, screen, vision, win32
 
 OK, WARN, FAIL, INFO = "ok", "warn", "fail", "info"
 WATCH_S = 30.0
@@ -84,6 +84,62 @@ def setup_checks(get: Callable[[str], object], *, calibrated: bool, preset_pendi
         out.append(Finding(WARN, "The Reel bar area looks too tall",
                            "It is taller than any reel, so the macro ignores it. Clear it on the Detection page, "
                            "or outline the reel again with Freeze screen (F10)."))
+    return out
+
+
+# ------------------------------------------------------------------ game settings
+# Fisch's own settings live on Roblox's servers, so they can't be read: these are listed for you to
+# check by hand. They are the usual reasons other macros' guides give for a run going wrong.
+FISCH_CHECKLIST = (
+    ("Camera mode on", "Press the camera button at the top right in Fisch. It hides the buttons a click could "
+     "open by mistake (shop, backpack, menus)."),
+    ("Higher brightness and Higher saturation off", "In Fisch's settings. They change the colors of the reel and "
+     "the shake button."),
+    ("Wind shake off", "In Fisch's settings. It makes the reel bar wobble, which reads as the fish moving."),
+    ("Hold your rod", "Your rod should be in your hand (not bait or another item) and you should stand at the "
+     "water's edge where a cast lands in water."),
+)
+
+
+def game_checks(get: Callable[[str], object], cfg: dict | None | bool = False) -> list[Finding]:
+    """Checks Roblox's own settings file (only read, never changed). cfg: the file's values, None when
+    it couldn't be read; read from disk when left out (tests pass it in)."""
+    if cfg is False:
+        cfg = robloxcfg.read()
+    nav = robloxcfg.flag(cfg, robloxcfg.UI_NAVIGATION)
+    mode = str(get("shake.mode") or "click")
+    out: list[Finding] = []
+    if cfg is None:
+        out.append(Finding(INFO, "Couldn't read Roblox's settings",
+                           "That's fine: the macro just can't check the UI Navigation Toggle for you. Make sure "
+                           "it's on in Roblox (Esc > Settings) if you use Navigation shake."))
+    elif nav is False and mode == "navigation":
+        out.append(Finding(FAIL, "Roblox's UI Navigation Toggle is off",
+                           "Navigation shake needs it. In Roblox press Esc, open Settings and turn on UI Navigation "
+                           "Toggle (its key is backslash \\), or set Shake mode to Click on the Fishing page."))
+    elif nav is False:
+        out.append(Finding(WARN, "Roblox's UI Navigation Toggle is off",
+                           "Clicking shake works without it, but the keyboard backup (used when a shake button "
+                           "can't be seen) needs it. Turn it on in Roblox: Esc > Settings > UI Navigation Toggle."))
+    elif nav is True:
+        out.append(Finding(OK, "Roblox's UI Navigation Toggle is on"))
+    return out
+
+
+def fisch_checklist() -> list[Finding]:
+    return [Finding(INFO, title, detail) for title, detail in FISCH_CHECKLIST]
+
+
+def start_problems(get: Callable[[str], object], *, roblox=None, cfg: dict | None | bool = False) -> list[Finding]:
+    """What must be fixed before real fishing can start (only FAIL findings). Things the macro can
+    wait out or work around (a minimized window, a size mismatch) don't stop it."""
+    out: list[Finding] = []
+    if roblox is None:
+        roblox = win32.find_roblox()
+    if not roblox:
+        out.append(Finding(FAIL, "Roblox isn't open",
+                           "Open Roblox and join Fisch first. The macro only works while the Roblox window is open."))
+    out += [f for f in game_checks(get, cfg) if f.level == FAIL]
     return out
 
 
