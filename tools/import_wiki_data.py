@@ -6,6 +6,10 @@ Usage:
     python tools/import_wiki_data.py fish     (only fish.json and mutations.json, for fish prices)
     python tools/import_wiki_data.py chances  (only catch_chances.json, for the Catch chance calculator)
 
+tools/wiki-data/wiki_fish.psv and wiki_locations.txt hold the wiki's current fish, catch chances, preferences,
+pictures and spots (read from the wiki's Bucket:Fish and Bucket:Fish_availability). The older
+tools/chance_*.psv tables (from MediaWiki:FischTools-Data.json) still supply what the buckets don't say.
+
 tools/wiki-data/rods.psv columns:
     name | lure | luck | control | resilience | max_kg | progress_speed | slashes | big_shake_button | removed
 tools/wiki-data/enchants.psv columns:
@@ -22,6 +26,7 @@ game patch, edit the .psv (or the JSON directly) and run this script.
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -152,7 +157,7 @@ def _names(text: str) -> list[str]:
 
 
 def chance_fish() -> dict[str, dict]:
-    """tools/chance_fish.psv -> {name: fish}. Only the fields the catch chance maths needs."""
+    """tools/wiki-data/chance_fish.psv -> {name: fish}. Only the fields the catch chance maths needs."""
     out = {}
     for row in _rows("chance_fish.psv"):
         name, rarity, base, min_kg, *rest = row
@@ -175,7 +180,7 @@ def chance_fish() -> dict[str, dict]:
 
 
 def chance_pools(fish_names: set[str]) -> list[dict]:
-    """tools/chance_pools.psv -> pools. Abundance spots that name a mutation instead of a fish are left out."""
+    """tools/wiki-data/chance_pools.psv -> pools. Abundance spots that name a mutation instead of a fish are left out."""
     out = []
     for row in _rows("chance_pools.psv"):
         name, display, fish_list, *flags = row
@@ -205,19 +210,149 @@ def chance_pools(fish_names: set[str]) -> list[dict]:
     return out
 
 
+# Old spot names in chance_pools.psv -> the wiki's current names, so their flags (hunt fish, abundance...) carry over.
+RENAMED_POOLS = {
+    "Atlantis/Ancient Kraken Hunt": "Kraken Lair/Ancient Kraken Hunt", "Atlantis/Kraken Hunt": "Kraken Lair/Kraken Hunt",
+    "Atlantis/Kraken Pool": "Kraken Lair", "Atlantis/Ethereal Abyss": "Ethereal Abyss",
+    "Atlantis/Poseidon Temple": "Poseidon Temple", "Atlantis/Sunken Depths": "Sunken Depths",
+    "Atlantis/Zeus's Rod Room": "Zeus's Sanctuary", "Narwhal Hunt/Beluga/First Sea": "Narwhal Migration/Beluga Hunt",
+    "Narwhal Hunt/Magician Narwhal/First Sea": "Narwhal Migration/Magician Narwhal Hunt",
+    "Narwhal Hunt/Narwhal/First Sea": "Narwhal Migration/Narwhal Hunt",
+    "Whale Migration/Moby": "Blue Whale Migration/Moby", "Whale Migration/Normal": "Blue Whale Migration/Normal",
+    "Fischfest": "Fischfest 1", "New Years": "New Years Countdown",
+    "Lushgrove/Carrot Garden": "Mushgrove Swamp/Carrot Garden",
+    "Ocean/Hidden Scallop Abundance": "Ocean/Scallop Abundance",
+}
+# Spots that only exist while a limited-time event runs (shown only while the event is on).
+EVENT_SPOTS = ("Anniversary Pool", "Easter Cove", "Fischfest 1", "Fischfest 2", "FischFright 2026", "Fischmas 3",
+               "Lovestorm Turtle Pool", "Supercharged Lovestorm Turtle Pool", "Sacred Lovestorm Turtle Pool",
+               "New Years Countdown", "Patriotic Seas", "Shamrock Seas", "Sweetheart Shores", "Streamer Hideout", "Atlantean Storm")
+
+
+def _list(text: str) -> list[str]:
+    return [x for x in (v.strip() for v in text.split(",")) if x and x.upper() not in ("NONE", "NONE!")]
+
+
+def _set_chance(text: str) -> float | None:
+    """'1 in 2,000' -> 0.0005, '3%' -> 0.03."""
+    text = text.replace(",", "").strip()
+    m = re.fullmatch(r"1 in ([0-9.]+)", text)
+    if m:
+        return 1 / float(m.group(1))
+    m = re.fullmatch(r"([0-9.]+)%", text)
+    return float(m.group(1)) / 100 if m else None
+
+
+def wiki_fish() -> tuple[dict[str, dict], dict[str, list[str]]]:
+    """tools/wiki-data/wiki_fish.psv -> ({name: fish}, {spot: [fish, ...]}), the wiki's current data."""
+    spots = (ROOT / "wiki_locations.txt").read_text(encoding="utf-8").splitlines()
+    fish: dict[str, dict] = {}
+    where: dict[str, list[str]] = {}
+    for row in _rows("wiki_fish.psv"):
+        (name, rarity, base, divisor, set_chance, _roamer, weather, time_, season, bait, image, unob, event,
+         nonfish, _group, locs) = row
+        f = {"rarity": rarity, "base_chance": num(base) if base else 0}
+        if divisor:
+            try:
+                f["divisor"] = num(divisor)
+            except ValueError:
+                pass
+        times = _list(time_)
+        for key, value in (("weather", _list(weather)), ("seasons", _list(season)), ("bait", _list(bait))):
+            if value:
+                f[key] = value
+        if len(times) == 1 and times[0] in ("Day", "Night"):
+            f["time"] = times[0]
+        f["image"] = image or f"{name}.png"
+        if event:
+            f["event"] = event
+        if nonfish:
+            f["item"] = True
+        if unob:
+            f["unobtainable"] = True
+        fixed = _set_chance(set_chance) if set_chance else None
+        names = [spots[int(i)] for i in locs.split(",") if i]
+        if fixed and names:
+            f["pool_chance"] = fixed
+        fish[name] = f
+        if unob:
+            continue
+        for spot in names:
+            where.setdefault(spot, []).append(name)
+    return fish, where
+
+
+def _hunt_fish(spot: str, names: list[str]) -> list[str]:
+    last = spot.split("/")[-1]
+    for guess in (last.removesuffix(" Hunt"), last, spot.split("/")[0].removesuffix(" Migration").removesuffix(" Hunt")):
+        if guess in names:
+            return [guess]
+    return []
+
+
+def merged_chances() -> tuple[dict[str, dict], list[dict]]:
+    """The wiki's current fish and spots, keeping what the old calculator data knew and the wiki's buckets don't
+    say (crates, turkey rule, global chances, rod weight limits, each spot's hunt, abundance and Lucky Pool flags)."""
+    old_fish = chance_fish()
+    old_pools = {RENAMED_POOLS.get(p["name"], p["name"]): p for p in chance_pools(set(old_fish))}
+    new_fish, where = wiki_fish()
+    fish: dict[str, dict] = {}
+    for name, f in new_fish.items():
+        old = old_fish.get(name, {})
+        keep = {k: old[k] for k in ("min_kg", "global_chance", "crate", "turkey") if k in old}
+        if "divisor" not in f and "divisor" in old:
+            keep["divisor"] = old["divisor"]
+        fish[name] = {**f, **keep}
+    for name, f in old_fish.items():            # fixed-chance catches only the old data has (emoji fish...)
+        fish.setdefault(name, f)
+    pools = []
+    for spot in sorted(where, key=str.casefold):
+        limited = spot.split("/")[0] in EVENT_SPOTS
+        was = set(old_pools[spot]["fish"]) if spot in old_pools else set()
+        # Event catches (Fischgiving turkeys, holiday fish...) only stay in a spot that only exists for an event,
+        # or where the calculator already had them; everyday spots stay everyday.
+        names = list(dict.fromkeys(n for n in where[spot] if limited or not fish[n].get("event") or n in was))
+        if not names:
+            continue
+        old = old_pools.get(spot)
+        p = {"name": spot, "display": spot.replace("/", " — "), "fish": names}
+        if old:
+            for key in ("limited", "no_wormhole", "lucky_pools", "force_abundance", "hunt_fish"):
+                if key in old:
+                    p[key] = old[key]
+            spots = {n: c for n, c in old.get("abundance", {}).items() if n in names}
+            if spots:
+                p["abundance"] = spots
+        else:
+            if limited:
+                p["limited"] = True
+            hunt = _hunt_fish(spot, names) if spot.endswith(" Hunt") or "Migration" in spot else []
+            if hunt:
+                p["hunt_fish"] = hunt
+            if hunt or "Hunt" in spot or "Migration" in spot:
+                p["no_wormhole"] = True
+            target = spot.split("/")[-1].removesuffix(" Abundance")
+            if spot.endswith(" Abundance") and target in names:
+                p["abundance"] = {target: None}
+                p["force_abundance"] = True
+        pools.append(p)
+    return fish, pools
+
+
 def write_chances(today: str) -> None:
-    fish = chance_fish()
-    pools = chance_pools(set(fish))
+    fish, pools = merged_chances()
     extra = json.loads((ROOT / "chance_extra.json").read_text(encoding="utf-8"))
     (DATA / "catch_chances.json").write_text(json.dumps({
-        "_source": "Official Fisch Wiki (fischipedia.org), MediaWiki:FischTools-Data.json and the catch chance "
-                   "rules in MediaWiki:FischTools.js (the wiki's Fish Chance Calculator). CC BY-SA.",
+        "_source": "Official Fisch Wiki (fischipedia.org): fish, catch chances, preferences and spots from the wiki's "
+                   "Bucket:Fish and Bucket:Fish_availability data; luck rules, rods, bait, enchants and admin events "
+                   "from MediaWiki:FischTools-Data.json and MediaWiki:FischTools.js. CC BY-SA.",
         "_retrieved": today,
-        "_notes": "See fisch_macro/core/chance.py for how these turn into catch chances. rods: l = luck, w = max "
-                  "kg (null = infinite), p = passive stat sets with conditions, fb = fixed fish boosts. bait: "
-                  "[universal luck, preferred luck]. fixed: pools with a fixed chance per catch. admin: admin "
-                  "event fish weights (their total, in %, is the event's share of catches). lim: limited events "
-                  "that add fish to pools.",
+        "_notes": "See fisch_macro/core/chance.py for how these turn into catch chances. fish: image = the picture's "
+                  "file name on the wiki, pool_chance = a fixed chance per catch at its spots. "
+                  "rods: l = luck, w = max kg (null = infinite), p = passive stat sets with conditions, fb = fixed "
+                  "fish boosts. bait: [universal luck, preferred luck]. fixed: pools with a fixed chance per catch. "
+                  "admin: admin event fish weights (their total, in %, is the event's share of catches). lim: "
+                  "limited events that add fish to pools.",
         "fish": fish,
         "pools": pools,
         **extra,

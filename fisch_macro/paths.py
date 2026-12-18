@@ -85,6 +85,11 @@ def logs_dir() -> Path:
     return data_dir() / "logs"
 
 
+def fish_pictures_dir() -> Path:
+    """Fish pictures the Calculators page downloaded from the Fisch Wiki (see core/fishpics.py)."""
+    return data_dir() / "fish_pictures"
+
+
 def locations() -> list[tuple[str, Path, str]]:
     """Every folder and file the app saves to, for the About page: (name, path, what it holds).
     Keep this list in step with the functions above when the app starts saving something new."""
@@ -107,6 +112,8 @@ def locations() -> list[tuple[str, Path, str]]:
         ("Logs", logs_dir(), "What the app did, in up to 4 files of 1 MB. The oldest is replaced first."),
         ("Debug screenshots", debug_dir(),
          "Failed catches, Freeze screen pictures and each rod's reference shots. Cleaned up by age and size."),
+        ("Fish pictures", fish_pictures_dir(),
+         "Pictures of fish the Calculators page showed, saved from the Fisch Wiki so they load fast next time."),
         ("Update downloads", updates_dir(),
          "A new version's installer while it installs. Deleted again once the app restarts."),
     ]

@@ -1,5 +1,11 @@
-"""Catch chances must match the official wiki's own chance calculator (numbers taken from it, 2026-12-17)."""
+"""Catch chances must match the official wiki's own chance calculator (numbers taken from it, 2026-12-17).
+
+The wiki has stopped updating that calculator, so the app's fish and spots now come from the wiki's current fish
+data. The maths is still checked against the calculator, on the data the calculator itself used
+(tests/fixtures/catch_chances_wiki_tool.json, the app's data before the refresh)."""
+import json
 import math
+from pathlib import Path
 
 import pytest
 
@@ -63,8 +69,15 @@ CASES = {
 RELATIVE = {"moby": "Sardine"}
 
 
+@pytest.fixture
+def wiki_tool_data(monkeypatch):
+    old = json.loads((Path(__file__).parent / "fixtures" / "catch_chances_wiki_tool.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(chance, "data", lambda: old)
+    return old
+
+
 @pytest.mark.parametrize("case", sorted(CASES))
-def test_matches_wiki_calculator(case):
+def test_matches_wiki_calculator(case, wiki_tool_data):
     cond, expected = CASES[case]
     got = {r.name: r.chance for r in chance.chances(cond)}
     assert math.isclose(sum(got.values()), 1.0, rel_tol=1e-6)
@@ -97,7 +110,11 @@ def test_season_rotates_every_9_6_hours():
     assert chance.current_season(period * 4 + 1) == "Spring"
 
 
-def test_calculators_page(qapp, home):
+def test_calculators_page(qapp, home, monkeypatch):
+    from PySide6.QtCore import QBuffer
+    from PySide6.QtGui import QImage
+
+    from fisch_macro.core import fishpics
     from fisch_macro.ui.context import AppContext
     from fisch_macro.ui.pages.calculators import CalculatorsPage, wiki_url
 
@@ -116,8 +133,22 @@ def test_calculators_page(qapp, home):
     assert c.current_pool() == "Ocean"
     assert c.table.rowCount() > 10
     assert c.table.horizontalHeaderItem(4).text() == "Weather"
+    shown = []
+    monkeypatch.setattr(fishpics, "fetch_async", lambda image, done: shown.append(image))
     c.table.selectRow(0)
     assert "per catch" in c.target_name.text()
+    first = c.table.item(0, 0).text()
+    assert shown and shown[-1] == chance.fish_info(first)["image"]
+    assert "Bait:" in c.target_prefs.text() and "Season:" in c.target_prefs.text()
+    png = QBuffer()
+    png.open(QBuffer.WriteOnly)
+    img = QImage(4, 4, QImage.Format_RGB32)
+    img.fill(0x3366AA)
+    img.save(png, "PNG")
+    c._picture_arrived(shown[-1], bytes(png.data()), "")
+    assert not c.picture.pixmap().isNull()
+    c._picture_arrived("Someone else.png", None, "nope")      # a late answer for another fish is ignored
+    assert not c.picture.pixmap().isNull()
     # Holiday and past-event spots are left out of the location list.
     assert not any(chance.is_holiday(n) for n in c.pool_items)
     assert "Lucky Event/Rowdy McCharm" not in c.pool_items
@@ -126,7 +157,8 @@ def test_calculators_page(qapp, home):
     # Searching a fish shows only the spots it bites in, and its row.
     c.search.setText("Goldfish")
     shown = [n for n, it in c.pool_items.items() if not it.isHidden()]
-    assert shown and all(any("goldfish" in f.casefold() for f in chance.pool(n)["fish"]) for n in shown)
+    assert shown and all(any("goldfish" in f.casefold() for f in chance.pool(n)["fish"])
+                         or any(o.startswith(n + "/") for o in shown) for n in shown)   # or a spot inside it
     assert "found in" in c.found.text()
     assert all("goldfish" in c.table.item(i, 0).text().casefold() for i in range(c.table.rowCount()))
     assert c.conditions().holiday_fish is False
@@ -189,3 +221,65 @@ def test_aquarium_and_level_tabs(qapp, home):
     lv = page.level_panel
     lv.end.setValue(100)
     assert lv.result.text() == "940,500 XP"
+
+
+def test_wiki_refresh_has_the_new_fish_and_spots():
+    fish = chance.data()["fish"]
+    assert len(fish) >= 1700
+    for name in ("Megamouth Shark", "Forbidden Plesiosaur", "Skolopendra", "Abyssacuda"):
+        assert name in fish, name
+    names = {p["name"] for p in chance.pools()}
+    for spot in ("Skycrest", "Drylands/Claypans", "Kraken Lair", "The Deep/Lower Deep", "Toxic Grove"):
+        assert spot in names, spot
+    # Old spot names that the wiki has renamed are gone, and their hunt flags carried over.
+    assert "Atlantis/Kraken Hunt" not in names
+    assert chance.pool("Kraken Lair/Kraken Hunt")["hunt_fish"] == ["The Kraken"]
+    # Every fish knows its picture and its likes.
+    cod = chance.fish_info("Cod")
+    assert cod["image"] == "Cod.png" and cod["bait"] == ["Minnow"] and "Foggy" in cod["weather"]
+    assert "Ocean" in chance.spots_of("Cod")
+    # This year's Fischgiving turkeys are event catches: they stay out of everyday spots.
+    assert "Dino Turkey" not in chance.pool("Ancient Isle/Surrounding Ocean")["fish"]
+
+
+def test_set_chance_catches_take_their_share_first():
+    spot = next(p["name"] for p in chance.everyday_pools() if "Forbidden Plesiosaur" in p["fish"])
+    got = {r.name: r.chance for r in chance.chances(Conditions(pool=spot))}
+    assert got["Forbidden Plesiosaur"] == pytest.approx(1 / 500_000, rel=0.02)   # after relics' fixed share
+    assert sum(got.values()) == pytest.approx(1.0)
+
+
+def test_picture_addresses_follow_the_wiki():
+    from fisch_macro.core import fishpics
+    # Checked against the wiki's own image info (2026-12-17).
+    assert fishpics.urls("Manta Ray.png")[0] == \
+        "https://static.wikitide.net/fischwiki/thumb/e/e6/Manta_Ray.png/160px-Manta_Ray.png"
+    assert fishpics.urls("Sea Pickle.png")[1] == "https://static.wikitide.net/fischwiki/f/ff/Sea_Pickle.png"
+    assert "Meg%27s_Fang.png" in fishpics.urls("Meg's Fang.png")[0]
+    assert fishpics.urls("../evil.png") == [] and fishpics.urls("a/b.png") == []
+
+
+def test_pictures_only_from_the_wiki_image_server(home, monkeypatch):
+    from fisch_macro.core import fishpics
+    for bad in ("http://static.wikitide.net/x.png", "https://evil.example/x.png",
+                "https://static.wikitide.net:8443/x.png", "https://user@static.wikitide.net/x.png"):
+        with pytest.raises(fishpics.PictureError):
+            fishpics.check_url(bad)
+    assert fishpics.is_picture(b"\x89PNG\r\n\x1a\n....")
+    assert not fishpics.is_picture(b"<html>not a picture</html>")
+    calls = []
+
+    def fake(url):
+        calls.append(url)
+        if "thumb" in url:
+            raise fishpics.PictureError("no thumbnail")
+        return b"\x89PNG\r\n\x1a\nfake"
+    monkeypatch.setattr(fishpics, "download", fake)
+    assert fishpics.get("Cod.png").startswith(b"\x89PNG")
+    assert len(calls) == 2                       # thumbnail failed, the full picture worked
+    assert fishpics.cached("Cod.png").parent == home / "fish_pictures" or fishpics.cached("Cod.png").exists()
+    fishpics.get("Cod.png")
+    assert len(calls) == 2                       # second time: from this PC, no download
+    monkeypatch.setattr(fishpics, "download", lambda url: (_ for _ in ()).throw(fishpics.PictureError("x")))
+    with pytest.raises(fishpics.PictureError):
+        fishpics.get("Haddock.png")

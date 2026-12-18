@@ -265,3 +265,38 @@ def test_calibration_dialog_shows_streak(home, qapp):
     text = parts_text(look)
     assert "✓ Track" in text and "○ Bar colors" in text and "(none seen)" in text
     dlg.close()
+
+
+def test_each_cast_reports_what_is_new():
+    """After every cast the window lists what it learned: colors, a gradient, symbols circled."""
+    from fisch_macro.core.learnreport import LearnReport
+    yarn_frames, _ = _frames(STYLE["yarn"], "water")
+    look = reellook.learn(yarn_frames, 1.0, screen_h=1080)
+    report = LearnReport()
+    notes = report.notes(look, yarn_frames, 1.0)
+    titles = " / ".join(n.title for n in notes)
+    assert notes[0].title.startswith("Cast 1: ")
+    assert "Reel bar colors learned" in titles and "Bar size learned" in titles
+    symbols = [n for n in notes if "symbol" in n.title]
+    assert len(symbols) == 2 and all(n.picture is not None for n in symbols)   # paw on the bar, cat head
+    # The next cast with nothing new still gets a line.
+    again = report.notes(look, yarn_frames, 1.0)
+    assert len(again) == 1 and again[0].title.startswith("Cast 2: nothing new")
+    # A gradient bar is named as one, with the colors along it.
+    rainbow, _ = _frames(STYLE["rainbow"], "water")
+    notes = LearnReport().notes(reellook.learn(rainbow, 1.0, screen_h=1080), rainbow, 1.0)
+    grad = [n for n in notes if "gradient" in n.title]
+    assert grad and len(grad[0].colors) == 5
+
+
+def test_calibration_dialog_lists_each_cast(home, qapp):
+    from fisch_macro.core.learnreport import LearnNote
+    from fisch_macro.ui.calibration import CalibrationDialog
+    from fisch_macro.ui.context import AppContext
+    dlg = CalibrationDialog(AppContext())
+    pic = np.zeros((60, 200, 3), np.uint8)
+    dlg._progress({"notes": (1, [LearnNote("Cast 1: New symbol detected on the reel bar", "x", picture=pic),
+                                 LearnNote("Reel bar colors learned", "#FFFFFF", ["#FFFFFF"])])})
+    dlg._progress({"notes": (1, [LearnNote("duplicate")])})           # the same batch again: ignored
+    assert dlg.notes.count() == 4                                    # placeholder, 2 notes, stretch
+    assert "Cast 1" in dlg.notes.itemAt(1).widget().findChildren(type(dlg.title))[0].text()
