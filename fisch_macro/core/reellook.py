@@ -344,6 +344,11 @@ class ReelLook:
         is not there. A reel still sliding into place is found a few pixels off."""
         best = None
         h = track.bottom - track.top
+        if max(vision.track_edges(img, Track(track.top + dy, track.top + dy + h, track.left, track.right), scale)
+               for dy in (0, -3, 3, -6, 6)) < vision.EDGE_POOR:
+            # No straight track edges there: no reel (or a band of the scene learned by mistake).
+            # Reading colors there anyway is how a reel "is seen" when nothing is on screen.
+            return None
         for dy in (0, -2, 2, -4, 4, -6, 6):
             t = Track(track.top + dy, track.top + dy + h, track.left, track.right, track.solid)
             r = self._read_at(img, t, scale, last_fish, last_bar)
