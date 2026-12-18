@@ -57,7 +57,7 @@ def reel_outcome(progress: list[tuple[float, float]], end: float, window_s: floa
 NAV_SETTLE_S = 0.4          # Navigation shake: wait this long after the cast before turning navigation on
 NAV_PRESS_MIN_S = 0.08      # Navigation shake: at most one Enter per this long
 SHAKE_NEVER_SEEN_S = 4.0     # no button at all since shaking started: only then fall back to the keyboard
-SHAKE_LOST_S = 1.5          # Click shake: no button seen this long, so also try backslash + Enter
+SHAKE_LOST_S = 1.5          # Click shake: no button seen this long, so also press Enter
 PERFECT_MAX_WAIT_S = 4.0     # Perfect cast gives up and lets go after this long
 PERFECT_CHECK_S = 0.5        # after letting go, watch this long for the bar to flash green (a Perfect cast)
 READ_NAME_S = 9.0            # after a catch, watch this long (in the background) for the catch message
@@ -684,8 +684,8 @@ class LiveEngine(FishingEngine):
         return False if seen else None
 
     def _shake_by_keyboard(self, grabber: Grabber):
-        """Navigation shake: turns on Roblox UI navigation (backslash), which selects the shake button
-        for you, and presses Enter until the reel shows up. It never has to see the button, so the
+        """Navigation shake: presses Enter until the reel shows up. Enter presses the shake button in
+        the game (it no longer needs Roblox's UI navigation turned on with backslash, so none is sent). It never has to see the button, so the
         background does not matter. Returns (seconds shaking, first reel reading or None, region, scale)."""
         tol, shake_color, fish_color = self._colors()
         max_wait = self._p("casting", "max_wait_s", 60)
@@ -697,37 +697,29 @@ class LiveEngine(FishingEngine):
         presses = 0
         last_press = 0.0
         region, scale = None, 1.0
-        nav_on = False
-        try:
-            self._sleep(NAV_SETTLE_S)            # let the cast animation finish first
-            if not self.input.tap_key("backslash"):
-                raise _Interrupted
-            nav_on = True
-            while True:
-                now = time.monotonic()
-                if now - start >= max_wait or (first_seen and now - first_seen >= timeout):
-                    break
-                self._check()
-                img, region, scale = self._frame(grabber)
-                reel = self._find_reel(img, fish_color, tol, scale, region)
-                if reel:
-                    log.info("Shake done (%d presses)", presses)
-                    self._save_debug("reel start", img)
-                    self.activity.emit()
-                    return (now - first_seen if first_seen else 0.0), reel, region, scale
-                self._watch(img, scale)
-                if first_seen is None and self._find_shake(img, shake_color, tol, scale):
-                    first_seen = now           # only for the stats and the status: Enter goes out anyway
-                    self._go(MacroState.SHAKING)
-                    log.info("Bite detected, shaking")
-                if now - last_press >= every:
-                    if self.input.tap_key("enter"):
-                        presses += 1
-                    last_press = now
-                self._sleep(scan)
-        finally:
-            if nav_on:
-                self.input.tap_key("backslash")   # turn UI navigation back off
+        self._sleep(NAV_SETTLE_S)                # let the cast animation finish first
+        while True:
+            now = time.monotonic()
+            if now - start >= max_wait or (first_seen and now - first_seen >= timeout):
+                break
+            self._check()
+            img, region, scale = self._frame(grabber)
+            reel = self._find_reel(img, fish_color, tol, scale, region)
+            if reel:
+                log.info("Shake done (%d presses)", presses)
+                self._save_debug("reel start", img)
+                self.activity.emit()
+                return (now - first_seen if first_seen else 0.0), reel, region, scale
+            self._watch(img, scale)
+            if first_seen is None and self._find_shake(img, shake_color, tol, scale):
+                first_seen = now           # only for the stats and the status: Enter goes out anyway
+                self._go(MacroState.SHAKING)
+                log.info("Bite detected, shaking")
+            if now - last_press >= every:
+                if self.input.tap_key("enter"):
+                    presses += 1
+                last_press = now
+            self._sleep(scan)
         if first_seen:
             self._finish(False, "shake timeout", 0.0, time.monotonic() - first_seen)
         else:
@@ -748,59 +740,52 @@ class LiveEngine(FishingEngine):
         start = time.monotonic()
         clicks = 0
         last_click: tuple[int, int] | None = None
-        nav_on = False
+        backup = False
         region, scale = None, 1.0
         last_seen = start
         last_backup = 0.0
-        try:
-            if nav:
-                self.input.tap_key("backslash")   # turn on Roblox UI navigation
-                nav_on = True
-            while time.monotonic() - start < timeout:
-                self._check()
-                img, region, scale = self._frame(grabber)
-                reel = self._find_reel(img, fish_color, tol, scale, region)
-                if reel:
-                    log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
-                    self._save_debug("reel start", img)
-                    return time.monotonic() - start, reel, region, scale
-                self._watch(img, scale)
-                buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
-                if buttons:
-                    self._sample_shake(img, buttons[0], scale)    # learn only from the general finder
-                else:
-                    buttons = self._find_shake(img, shake_color, tol, scale)
-                now = time.monotonic()
-                if buttons:
-                    last_seen = now
-                elif not nav and now - last_seen >= (SHAKE_LOST_S if clicks else SHAKE_NEVER_SEEN_S) \
-                        and now - last_backup >= 0.25:
-                    # The button is there but not seen (odd background, effects on top): fall back
-                    # to the game's keyboard navigation, which selects it for us.
-                    if not nav_on:
-                        log.info("Shake button not seen for %.1f s, also trying keyboard navigation", now - last_seen)
-                        nav_on = bool(self.input.tap_key("backslash"))
-                    if nav_on and self.input.tap_key("enter"):
-                        clicks += 1
-                    last_backup = now
-                if buttons:
-                    cx, cy = buttons[0].center
-                    point = (region[0] + cx, region[1] + cy)
-                    # A button still in the same place right after a click is the old one fading out.
-                    if last_click and abs(point[0] - last_click[0]) < 12 * scale and abs(point[1] - last_click[1]) < 12 * scale:
-                        last_click = None
-                        self._sleep(scan)
-                        continue
-                    self._sleep(delay)
-                    sent = self.input.tap_key("enter") if nav else self.input.click_at(*point)
-                    last_click = point
-                    if sent:
-                        clicks += 1
-                        self.activity.emit()
-                self._sleep(scan)
-        finally:
-            if nav_on:
-                self.input.tap_key("backslash")   # turn UI navigation back off
+        while time.monotonic() - start < timeout:
+            self._check()
+            img, region, scale = self._frame(grabber)
+            reel = self._find_reel(img, fish_color, tol, scale, region)
+            if reel:
+                log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
+                self._save_debug("reel start", img)
+                return time.monotonic() - start, reel, region, scale
+            self._watch(img, scale)
+            buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
+            if buttons:
+                self._sample_shake(img, buttons[0], scale)    # learn only from the general finder
+            else:
+                buttons = self._find_shake(img, shake_color, tol, scale)
+            now = time.monotonic()
+            if buttons:
+                last_seen = now
+            elif not nav and now - last_seen >= (SHAKE_LOST_S if clicks else SHAKE_NEVER_SEEN_S) \
+                    and now - last_backup >= 0.25:
+                # The button is there but not seen (odd background, effects on top): Enter
+                # presses it too.
+                if not backup:
+                    log.info("Shake button not seen for %.1f s, also pressing Enter", now - last_seen)
+                    backup = True
+                if self.input.tap_key("enter"):
+                    clicks += 1
+                last_backup = now
+            if buttons:
+                cx, cy = buttons[0].center
+                point = (region[0] + cx, region[1] + cy)
+                # A button still in the same place right after a click is the old one fading out.
+                if last_click and abs(point[0] - last_click[0]) < 12 * scale and abs(point[1] - last_click[1]) < 12 * scale:
+                    last_click = None
+                    self._sleep(scan)
+                    continue
+                self._sleep(delay)
+                sent = self.input.tap_key("enter") if nav else self.input.click_at(*point)
+                last_click = point
+                if sent:
+                    clicks += 1
+                    self.activity.emit()
+            self._sleep(scan)
         log.debug("Shake gave up after %d clicks", clicks)
         return time.monotonic() - start, None, region, scale
 
