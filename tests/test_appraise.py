@@ -105,10 +105,12 @@ def test_never_clicks_what_it_cannot_read():
     game = Game([], confirm=False)                     # no fish held: no Confirm box
     reason, job = run(game, appraise.Goal(["Shiny"]))
     assert "no Confirm box" in reason and job.tries == 0 and len(game.clicks) == 1
-    game = Game([])
-    game.read = lambda rect: []                        # nothing readable at all
-    reason, job = run(game, appraise.Goal(["Shiny"]))
-    assert game.clicks == [] and "couldn't open" in reason
+    for was_open in (False, True):
+        game = Game([], open_=was_open)
+        game.read = lambda rect: []                    # nothing readable at all
+        reason, job = run(game, appraise.Goal(["Shiny"]))
+        assert game.clicks == [] and "couldn't open" in reason
+        assert game.taps == ["grave", "grave"] and game.open == was_open   # left as it was
 
 
 def test_needs_a_goal_and_focus():

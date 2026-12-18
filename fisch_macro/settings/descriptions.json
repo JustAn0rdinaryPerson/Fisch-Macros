@@ -478,6 +478,32 @@
       ]
     },
     {
+      "key": "selling",
+      "title": "Auto Sell",
+      "scope": "profile",
+      "page": "appraise",
+      "intro": "Sells your fish with the inventory's Sell All button while fishing, between casts.",
+      "settings": [
+        {
+          "key": "enabled", "basic": true, "name": "Sell automatically", "type": "bool", "default": false,
+          "summary": "Every so often, between casts, opens the inventory, presses Sell All and closes it again.",
+          "details": "Sell All sells every fish in your inventory that isn't favorited, and it can't be undone. Favorite (star) every fish you want to keep before turning this on. Needs the Sell All button in your inventory (Sell Anywhere). The button is read before it is clicked; if it isn't seen, nothing is sold and the macro carries on fishing (after 3 misses in a row it stops trying until the next Start)."
+        },
+        {
+          "key": "every_catches", "basic": true, "name": "Sell every", "type": "int", "default": 50,
+          "min": 0, "max": 10000, "step": 10, "unit": "catches",
+          "summary": "Sells after this many catches. 0 is off.",
+          "details": "Counted from when you press Start or from the last sale."
+        },
+        {
+          "key": "every_minutes", "name": "Or every", "type": "int", "default": 0,
+          "min": 0, "max": 1440, "step": 5, "unit": "min",
+          "summary": "Also sells after this many minutes of fishing. 0 is off.",
+          "details": "Whichever comes first, catches or minutes."
+        }
+      ]
+    },
+    {
       "key": "appraise",
       "title": "Auto Appraise",
       "scope": "global",

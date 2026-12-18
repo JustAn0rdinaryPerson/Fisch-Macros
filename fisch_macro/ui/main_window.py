@@ -41,7 +41,7 @@ PAGES = [
     ("safety", "Safety", safety_page),
     ("discord", "Discord & alerts", discord_page),
     ("hotkeys", "Hotkeys", hotkeys_page), ("profiles", "Profiles", ProfilesPage),
-    ("history", "History", HistoryPage), ("appraise", "Auto Appraise", appraise_page),
+    ("history", "History", HistoryPage), ("appraise", "Sell & appraise", appraise_page),
     ("calculators", "Calculators", CalculatorsPage),
     ("screenshots", "Screenshots", screenshots_page),
     ("modules", "Modules", ModulesPage),

@@ -876,3 +876,27 @@ stop_over_kg = 0
 # Default "off". Options: "off" (Off), "goals" (When a goal is reached), "any"
 # (Whenever the macro stops).
 discord = "off"
+
+[profiles.Default.selling]
+# AUTO SELL: Sells your fish with the inventory's Sell All button while
+# fishing, between casts.
+
+# Sell automatically: Every so often, between casts, opens the inventory,
+# presses Sell All and closes it again. Sell All sells every fish in your
+# inventory that isn't favorited, and it can't be undone. Favorite (star)
+# every fish you want to keep before turning this on. Needs the Sell All
+# button in your inventory (Sell Anywhere). The button is read before it is
+# clicked; if it isn't seen, nothing is sold and the macro carries on fishing
+# (after 3 misses in a row it stops trying until the next Start).
+# Default false. true or false.
+enabled = false
+
+# Sell every: Sells after this many catches. 0 is off. Counted from when you
+# press Start or from the last sale.
+# Default 50 catches. Range 0 catches to 10000 catches.
+every_catches = 50
+
+# Or every: Also sells after this many minutes of fishing. 0 is off. Whichever
+# comes first, catches or minutes.
+# Default 0 min. Range 0 min to 1440 min.
+every_minutes = 0

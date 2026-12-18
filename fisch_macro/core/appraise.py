@@ -168,6 +168,7 @@ class Appraiser:
                 return f"Roblox wasn't the focused window within {FOCUS_WAIT_S:.0f} s"
             self.sleep(POLL_S)
         if not self.inv.open():
+            self.inv.close()                     # shut it again if ` opened it but it couldn't be read
             return "couldn't open the inventory (is Roblox focused, and do you have Appraise Anywhere?)"
         while self.tries < self.goal.max_tries:
             if self._stop.is_set():

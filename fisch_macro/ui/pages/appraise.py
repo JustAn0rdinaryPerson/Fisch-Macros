@@ -1,4 +1,4 @@
-"""Auto Appraise page: how to set it up, Start/Stop, how it's going, and its settings."""
+"""Sell & appraise page: Auto Appraise (Start/Stop, how it's going) and the Auto Sell settings."""
 from __future__ import annotations
 
 from PySide6.QtWidgets import QHBoxLayout, QPushButton
@@ -43,5 +43,5 @@ def appraise_page(ctx) -> SettingsPage:
     connect_alive(runner.progress, status, show_progress)
     connect_alive(runner.finished, status, lambda reason: status.setText(f"Stopped: {reason}."))
     button.setText("Stop" if runner.running else "Start")
-    return SettingsPage(ctx, "Auto Appraise", "Appraises the fish you hold until it gets the mutation or weight "
-                        "you want.", ["appraise"], top=card)
+    return SettingsPage(ctx, "Sell & appraise", "Appraises the fish you hold until it gets the mutation or "
+                        "weight you want, and sells your fish while fishing.", ["appraise", "selling"], top=card)

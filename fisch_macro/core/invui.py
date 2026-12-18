@@ -75,6 +75,7 @@ class Inventory:
                  sleep: Callable[[float], None] = time.sleep):
         self.grab, self.read, self.window = grab, read, window
         self.tap, self.click_at, self.sleep = tap, click, sleep
+        self.toggled = False      # we pressed ` to open it: close() presses it again even if it can't be read
 
     def words(self, kind: str) -> list[Word]:
         win = self.window()
@@ -102,11 +103,15 @@ class Inventory:
             return True
         if not self.tap(TOGGLE_KEY):
             return False
+        self.toggled = True
         self.sleep(OPEN_WAIT_S)
         return self.is_open()
 
     def close(self) -> bool:
-        if not self.is_open():
+        """Closes it. If we opened it, ` is pressed again even when its buttons can't be read, since
+        the key only flips it open and shut: that way an inventory we opened is never left open."""
+        toggled, self.toggled = self.toggled, False
+        if not self.is_open() and not toggled:
             return True
         if not self.tap(TOGGLE_KEY):
             return False

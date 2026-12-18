@@ -22,7 +22,7 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import catchinfo, reellook, rods, trackview, vision, win32
+from fisch_macro.core import catchinfo, invui, reellook, rods, trackview, vision, win32
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -62,6 +62,7 @@ PERFECT_MAX_WAIT_S = 4.0     # Perfect cast gives up and lets go after this long
 PERFECT_CHECK_S = 0.5        # after letting go, watch this long for the bar to flash green (a Perfect cast)
 READ_NAME_S = 9.0            # after a catch, watch this long (in the background) for the catch message
 
+SELL_MAX_FAILS = 3           # Auto Sell: misses in a row before it stops trying for the session
 CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing: save a debug picture
 BACKGROUND_MAX_AGE_S = 1.5   # older than this, the frame before the reel is not trusted as its background
 REEL_RESUMES = 3             # times one reel may be lost for a moment and picked back up
@@ -127,6 +128,10 @@ class LiveEngine(FishingEngine):
         self._focus_reported = False
         self.tuner: RodTuner | None = None     # learned values for this profile and rod (set before start)
         self._reader: catchinfo.Reader | None = None
+        self._catches = 0                       # Auto Sell: fish caught this session
+        self._sold_at = 0                       # ... how many had been caught at the last sale
+        self._sold_time = 0.0
+        self._sell_fails = 0
         # A catch waiting for its name: (CatchRecord, CatchNamer). It is sent once the name is read or the
         # namer gives up, and always before the next catch, so catches stay in order.
         self._pending: tuple[CatchRecord, catchinfo.CatchNamer] | None = None
@@ -147,6 +152,8 @@ class LiveEngine(FishingEngine):
         self._stop.clear()
         self._paused.clear()
         self._running.set()
+        self._catches = self._sold_at = self._sell_fails = 0
+        self._sold_time = time.monotonic()
         self._thread = threading.Thread(target=self._run, name="fishing", daemon=True)
         self._thread.start()
 
@@ -471,6 +478,9 @@ class LiveEngine(FishingEngine):
         if reel:
             self._reel(grabber, 0.0, reel, region, scale)
             return
+
+        # ---- sell between catches, when it's time
+        self._maybe_sell(grabber)
 
         # ---- cast
         self._go(MacroState.CASTING)
@@ -1162,6 +1172,7 @@ class LiveEngine(FishingEngine):
                 report: ReelReport | None = None, centered: float | None = None) -> None:
         self._settle(force=True)              # the catch before this one goes first
         if ok:
+            self._catches += 1
             log.info("Reel complete, fish caught (%.1f s)", reel_s)
         else:
             log.warning("Catch failed: %s", reason)
@@ -1178,6 +1189,52 @@ class LiveEngine(FishingEngine):
             with self._settle_lock:
                 self._pending, self._pending_report = (rec, namer), report
         self._go(MacroState.CAUGHT if ok else MacroState.FAILED)
+
+    # ------------------------------------------------------------ Auto Sell
+    def _sell_due(self) -> bool:
+        if not self._p("selling", "enabled", False) or self._sell_fails >= SELL_MAX_FAILS:
+            return False
+        every = int(self._p("selling", "every_catches", 0) or 0)
+        minutes = float(self._p("selling", "every_minutes", 0) or 0)
+        return bool((every and self._catches - self._sold_at >= every) or
+                    (minutes and time.monotonic() - self._sold_time >= minutes * 60))
+
+    def _maybe_sell(self, grabber: Grabber) -> None:
+        """Auto Sell: opens the inventory with `, reads and presses Sell All (and Confirm if a box asks),
+        then closes it. Every button is read before it is clicked (core/invui.py); if anything isn't
+        where it should be it closes the inventory and tries again next time, and gives up for the
+        session after SELL_MAX_FAILS misses in a row."""
+        if not self._sell_due():
+            return
+        self._settle(force=True)              # finish reading the last catch's name first
+        if self._reader is None:
+            self._reader = catchinfo.Reader()
+        if not self._reader.available:
+            self._sell_fails = SELL_MAX_FAILS
+            log.warning("Auto Sell needs the Windows text reader to read the Sell All button, so it is off.")
+            return
+
+        def window():
+            hwnd = win32.foreground_roblox()
+            return win32.client_rect(hwnd) if hwnd else None
+
+        inv = invui.Inventory(grabber.grab, self._reader.words, window, self.input.tap_key, self.input.click_at,
+                              sleep=self._sleep)
+        log.info("Auto Sell: selling the fish in your inventory (favorites are kept)")
+        sold = inv.open() and inv.press("buttons", "Sell")
+        if sold and inv.find("confirm", "Confirm") is not None:
+            sold = inv.press("confirm", "Confirm")
+        inv.close()
+        if sold:
+            self._sold_at, self._sold_time, self._sell_fails = self._catches, time.monotonic(), 0
+            log.info("Auto Sell: sold")
+            self.activity.emit()
+            return
+        self._sell_fails += 1
+        self._sold_at, self._sold_time = self._catches, time.monotonic()     # try again next time, not now
+        log.warning("Auto Sell: the Sell All button wasn't seen, so nothing was sold%s",
+                    " (turned off for this session after %d misses)" % SELL_MAX_FAILS
+                    if self._sell_fails >= SELL_MAX_FAILS else "")
 
     def _save_debug(self, reason: str, img=None) -> None:
         """Saves a picture for finding problems, when Save debug screenshots is on."""
