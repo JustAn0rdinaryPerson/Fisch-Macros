@@ -48,7 +48,7 @@ class FirstRunWizard(QDialog):
 
         # Step 3: test detection
         s3 = self._step("Test detection",
-                        "On the Detection page, Test on screen shows what the macro sees, and Test a screenshot "
+                        "Under Fishing setup > Detection, Test on screen shows what the macro sees, and Test a screenshot "
                         "checks a picture you saved of the shake buttons or reel minigame. When things are found, "
                         "click into Roblox and press Start (F6). The macro only clicks while Roblox is the "
                         "focused window. To try the app without the game, set Fishing mode to Demo.")

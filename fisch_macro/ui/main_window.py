@@ -23,29 +23,31 @@ from fisch_macro.ui.pages.calculators import CalculatorsPage
 from fisch_macro.ui.pages.dashboard import DashboardPage
 from fisch_macro.ui.pages.detection import DetectionPage
 from fisch_macro.ui.pages.discord import discord_page
-from fisch_macro.ui.pages.fishing import FishingPage
+from fisch_macro.ui.pages.fishing import CalibrationPage, RodPage, TuningPage
 from fisch_macro.ui.pages.help import HelpPage
 from fisch_macro.ui.pages.health import HealthPage
 from fisch_macro.ui.pages.history import HistoryPage
 from fisch_macro.ui.pages.appraise import appraise_page
-from fisch_macro.ui.pages.info import AboutPage, ModulesPage, general_page, hotkeys_page, safety_page
+from fisch_macro.ui.pages.info import AboutPage, general_page, hotkeys_page, look_page, safety_page
 from fisch_macro.ui.pages.profiles import ProfilesPage
 from fisch_macro.ui.pages.screenshots import screenshots_page
+from fisch_macro.ui.pages.section import Section
 from fisch_macro.ui.widgets import StateChip, connect_alive, label, repolish
 
 log = logging.getLogger("fisch_macro")
 
-PAGES = [
-    ("dashboard", "Dashboard", DashboardPage), ("fishing", "Fishing", FishingPage),
-    ("detection", "Detection", DetectionPage), ("health", "Health check", HealthPage),
-    ("safety", "Safety", safety_page),
-    ("discord", "Discord & alerts", discord_page),
-    ("hotkeys", "Hotkeys", hotkeys_page), ("profiles", "Profiles", ProfilesPage),
-    ("history", "History", HistoryPage), ("appraise", "Auto Appraise", appraise_page),
-    ("calculators", "Calculators", CalculatorsPage),
-    ("screenshots", "Screenshots", screenshots_page),
-    ("modules", "Modules", ModulesPage),
-    ("general", "General", general_page), ("help", "Help", HelpPage), ("about", "About", AboutPage),
+# The sidebar: a few sections, each with its pages as tabs. Help sits apart at the bottom.
+SECTIONS = [
+    ("home", "Home", [("Dashboard", DashboardPage), ("Auto Appraise", appraise_page)]),
+    ("fishing", "Fishing setup", [("Rod", RodPage), ("Cast, shake & reel", TuningPage),
+                                  ("Calibration", CalibrationPage), ("Detection", DetectionPage),
+                                  ("Health check", HealthPage)]),
+    ("stats", "Stats", [("History", HistoryPage)]),
+    ("calculators", "Calculators", [("Calculators", CalculatorsPage)]),
+    ("alerts", "Alerts", [("Discord & events", discord_page), ("Safety & goals", safety_page)]),
+    ("general", "Settings", [("Look", look_page), ("App & window", general_page), ("Hotkeys", hotkeys_page),
+                             ("Profiles", ProfilesPage), ("Screenshots", screenshots_page), ("About", AboutPage)]),
+    ("help", "Help", [("Help", HelpPage)]),
 ]
 MODES = [("fullscreen", "Full screen"), ("windowed", "Windowed"), ("compact", "Compact corner")]
 RAIL_BELOW = 900
@@ -79,7 +81,7 @@ class TopBar(GlassPanel):
         lay.addWidget(self.chip, 0, Qt.AlignVCenter)
         lay.addStretch(1)
         self.rod = label("", "Muted")
-        self.rod.setToolTip("Change the rod on the Fishing page")
+        self.rod.setToolTip("Change the rod under Fishing setup > Rod")
         lay.addWidget(self.rod, 0, Qt.AlignVCenter)
         lay.addSpacing(4)
         self.session_label = label("Session", "Muted")
@@ -168,8 +170,8 @@ class Sidebar(GlassPanel):
         self.pal = ctx.palette
         self.setObjectName("Sidebar")
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(12, 16, 12, 12)
-        lay.setSpacing(4)
+        lay.setContentsMargins(12, 18, 12, 12)
+        lay.setSpacing(6)
 
         brand = QHBoxLayout()
         brand.setSpacing(10)
@@ -188,29 +190,22 @@ class Sidebar(GlassPanel):
 
         self.group = QButtonGroup(self)
         self.buttons: list[QPushButton] = []
-        self.dividers: list[QWidget] = []
-        for i, (key, text, _cls) in enumerate(PAGES):
-            if key == "general":
-                line = QWidget()
-                line.setFixedHeight(1)
-                line.setStyleSheet(f"background: {self.pal.glass_border};")
-                lay.addSpacing(6)
-                lay.addWidget(line)
-                lay.addSpacing(6)
-                self.dividers.append(line)
+        for i, (key, text, _tabs) in enumerate(SECTIONS):
+            if key == "help":
+                lay.addStretch(1)
             b = QPushButton(text)
             b.setObjectName("Nav")
             b.setCheckable(True)
             b.setCursor(Qt.PointingHandCursor)
-            b.setIcon(icons.icon(key, self.pal.text))
-            b.setIconSize(QSize(18, 18))
+            b.setIcon(icons.icon(key, icons.SECTION_COLORS.get(key, self.pal.text), 22, filled=True))
+            b.setIconSize(QSize(22, 22))
             b.setToolTip(text)
             b.setProperty("full_text", text)
             self.group.addButton(b, i)
             self.buttons.append(b)
             lay.addWidget(b)
         self.group.idClicked.connect(on_pick)
-        lay.addStretch(1)
+        lay.addSpacing(8)
 
         self.estop_card = GlassPanel(self.pal, radius=18)
         card = QHBoxLayout(self.estop_card)
@@ -271,8 +266,11 @@ class FullView(QWidget):
             right.addWidget(UpdateBar(ctx, ctx.updater))
         self.pages = QStackedWidget()
         self.pages.setObjectName("Transparent")
-        for _key, _text, factory in PAGES:
-            self.pages.addWidget(factory(ctx))
+        self.sections: list[Section] = []
+        for _key, text, tabs in SECTIONS:
+            section = Section(ctx, text, tabs)
+            self.sections.append(section)
+            self.pages.addWidget(section)
         right.addWidget(self.pages, 1)
         body.addLayout(right, 1)
         self.show_page(0)
@@ -292,9 +290,18 @@ class FullView(QWidget):
             self._start_banner = False
             self.show_problem("")
 
-    def show_page(self, index: int) -> None:
+    def show_page(self, index: int, tab: int | None = None) -> None:
+        """Shows a sidebar section, and one of its tabs if given."""
         self.pages.setCurrentIndex(index)
         self.sidebar.buttons[index].setChecked(True)
+        if tab is not None:
+            self.sections[index].show_tab(tab)
+
+    def open_tab(self, section: str, tab: str | None = None) -> None:
+        """Shows a section by key ("fishing") and a tab by name ("Detection")."""
+        index = [k for k, _t, _p in SECTIONS].index(section)
+        names = self.sections[index].tab_names()
+        self.show_page(index, names.index(tab) if tab in names else None)
 
     def show_problem(self, text: str) -> None:
         self.banner.setText(text)
@@ -426,7 +433,7 @@ class MainWindow(QMainWindow):
         self._animate(not self.ctx.controller.running)
 
     def _rebuild(self) -> None:
-        """Rebuilds the UI in the new theme.
+        """Rebuilds the UI in the new colors (after an accent color change).
 
         The old UI is removed first and the new one is built on the next event loop turn, once the
         old widgets are really gone: restyling the app while both exist takes several times longer.
@@ -436,6 +443,7 @@ class MainWindow(QMainWindow):
             return
         self._rebuilding = True
         self._rebuild_page = self.full.pages.currentIndex()
+        self._rebuild_tab = self.full.sections[self._rebuild_page].current_tab()
         still = QLabel()
         still.setPixmap(self.stack.grab())
         still.setScaledContents(True)
@@ -450,7 +458,7 @@ class MainWindow(QMainWindow):
         self._old_stack = None
         self._build()
         self._rebuilding = False
-        self.full.show_page(self._rebuild_page)
+        self.full.show_page(self._rebuild_page, self._rebuild_tab)
         self.full.top.set_mode_label(self._mode or "windowed")
         self.stack.setCurrentIndex(1 if self._mode == "compact" else 0)
 

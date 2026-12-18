@@ -218,7 +218,7 @@ class SettingsStore:
 
     def export_profile(self, name: str, target: Path) -> None:
         Path(target).write_text(
-            "# Fischy Macro profile export. Import it from the Profiles page.\n"
+            "# Fischy Macro profile export. Import it from Settings > Profiles.\n"
             + generate.profile_text(name, self.profiles[name]), encoding="utf-8")
 
     def import_profile(self, source: Path) -> list[str]:

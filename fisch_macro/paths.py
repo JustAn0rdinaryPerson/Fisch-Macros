@@ -101,7 +101,7 @@ def locations() -> list[tuple[str, Path, str]]:
          "Everything below lives here, on this PC only. Updating or uninstalling never touches it."),
         ("Settings file", settings_file(),
          "Every profile's settings, with a note above each line. Safe to edit in Notepad."),
-        ("Catch history", history_file(), "Your catches and sessions, used by the Dashboard and History pages."),
+        ("Catch history", history_file(), "Your catches and sessions, used by the Home and Stats pages."),
         ("Learned rod data", learned_file(), "What the macro has learned about each profile's rod."),
         ("Window position", window_state_file(), "Where the window was and which mode it was in."),
         ("Upgrade notes", data / "migrations.json", "Which one-time setting upgrades have already run."),

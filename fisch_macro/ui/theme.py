@@ -1,4 +1,4 @@
-"""Colors, fonts and the Qt style sheet for every theme."""
+"""Colors, fonts and the Qt style sheet of the app's ocean look."""
 from __future__ import annotations
 
 import re
@@ -61,146 +61,19 @@ class Palette:
     brackets: str = ""            # if set, glowing corner brackets on the glass (a sci-fi HUD look)
 
 
-DEEP_SEA = Palette(
-    abyss="#06365A", deep="#0A4670", deep_low="#062E4E", sidebar="#0A4670", panel="#10527E",
-    panel_soft="#0C4A74", border="#3E86B0", border_hi="#6AA9CF", seafoam="#5FE3F5", seafoam_text="#9EF2FF",
-    coral="#FF9F6B", coral_text="#FFC9A3", sand="#B8925A", sand_dark="#9C7744", kelp="#2F9E6E",
-    kelp_light="#3FB87F", sunfish="#FFD166", pink="#FF9FB2", text="#F2FBFF", mist="#D3EDF8",
-    faint="#C0E0EF", on_accent="#04263F", nav_active="#2A79A6", grid="#3E7EA6", dark=True,
+# The app's one look: bright ocean water seen from above, glossy navy glass panels and a sunny yellow accent.
+OCEAN = Palette(
+    abyss="#0B2A5C", deep="#0E3570", deep_low="#0A2752", sidebar="#0E3570", panel="#123E7E",
+    panel_soft="#0F3670", border="#3E7FD0", border_hi="#7CC4FF", seafoam="#FFC93C", seafoam_text="#FFE38A",
+    coral="#FF7A59", coral_text="#FFC2AE", sand="#B8925A", sand_dark="#9C7744", kelp="#3DDC84",
+    kelp_light="#7BEFA8", sunfish="#FFD84D", pink="#FF9FD0", text="#FFFFFF", mist="#D6E9FF",
+    faint="#BCD6F4", on_accent="#1B2A4A", nav_active="#1F5AA8", grid="#3D6FB8", dark=True,
+    water_top="#3DB6F8", water_mid="#2398EE", water_low="#167CDC", water_floor="#1066C8",
+    glass_tint="rgba(60, 120, 210, 0.16)", glass_shade="rgba(9, 36, 96, 0.80)",
+    glass_border="rgba(140, 210, 255, 0.55)", glass_hover="rgba(120, 190, 255, 0.24)",
+    field="rgba(120, 180, 255, 0.12)", glow="#6FE3FF", scene="ocean", particles="bubbles",
 )
-
-SHALLOW_WATER = Palette(
-    abyss="#CFEFF2", deep="#E3F8F9", deep_low="#BFE7EC", sidebar="#D4F1F3", panel="#F6FEFF",
-    panel_soft="#E6F7F9", border="#93CDD6", border_hi="#5FB3C0", seafoam="#13A98F", seafoam_text="#0B7F6C",
-    coral="#E8743F", coral_text="#B9531F", sand="#D9B57A", sand_dark="#BF975A", kelp="#2F9E6E",
-    kelp_light="#3FB87F", sunfish="#F2B53A", pink="#F27F98", text="#0B3445", mist="#3E6B7C",
-    faint="#4B7584", on_accent="#FFFFFF", nav_active="#B5E8EC", grid="#C9E8EC", dark=False,
-    water_top="#D2F4FA", water_mid="#8ED6EA", water_low="#4FAFD2", water_floor="#2E8AB5",
-    glass_tint="rgba(255, 255, 255, 0.55)", glass_shade="rgba(255, 255, 255, 0.10)",
-    glass_border="rgba(255, 255, 255, 0.75)", glass_hover="rgba(255, 255, 255, 0.70)",
-    field="rgba(255, 255, 255, 0.60)", glow="#13A98F",
-)
-
-AURORA = Palette(
-    abyss="#071A26", deep="#0B2433", deep_low="#050F1C", sidebar="#0B2433", panel="#12324A",
-    panel_soft="#0E2A3E", border="#2F6680", border_hi="#58A3B8", seafoam="#6CF5C2", seafoam_text="#B4FFE3",
-    coral="#FF8FA3", coral_text="#FFC2CD", sand="#3B4D5C", sand_dark="#2A3946", kelp="#2E8C6A",
-    kelp_light="#47B98C", sunfish="#FFE08A", pink="#C79BFF", text="#F1FBFF", mist="#D4E9F2",
-    faint="#B5D0DC", on_accent="#05271E", nav_active="#1D5A66", grid="#2F6680", dark=True,
-    water_top="#060F26", water_mid="#0B2140", water_low="#0F3448", water_floor="#040A14",
-    glass_tint="rgba(255, 255, 255, 0.09)", glass_shade="rgba(4, 14, 30, 0.34)",
-    glass_border="rgba(255, 255, 255, 0.24)", glass_hover="rgba(255, 255, 255, 0.15)",
-    glow="#8CFFD6", scene="aurora", particles="stars",
-)
-
-SUNSET = Palette(
-    abyss="#2A1636", deep="#3A1D40", deep_low="#22102C", sidebar="#3A1D40", panel="#4A2547",
-    panel_soft="#3F2042", border="#9A5A7A", border_hi="#D48A8F", seafoam="#FFC46B", seafoam_text="#FFE0A8",
-    coral="#FF6B8B", coral_text="#FFB3C3", sand="#7A3F4F", sand_dark="#5C2C40", kelp="#3E7F78",
-    kelp_light="#55A39A", sunfish="#FFE27A", pink="#FF9FC0", text="#FFF8F2", mist="#FFE6D8",
-    faint="#F5D2C2", on_accent="#3A1A08", nav_active="#7A3A5A", grid="#9A5A7A", dark=True,
-    water_top="#25214F", water_mid="#A8457A", water_low="#F08A5D", water_floor="#2A1636",
-    glass_tint="rgba(255, 240, 230, 0.10)", glass_shade="rgba(40, 14, 40, 0.30)",
-    glass_border="rgba(255, 236, 224, 0.30)", glass_hover="rgba(255, 240, 230, 0.17)",
-    glow="#FFD79A", scene="sunset", particles="none",
-)
-
-ABYSS = Palette(
-    abyss="#030A18", deep="#06122A", deep_low="#02060F", sidebar="#06122A", panel="#0D1A36",
-    panel_soft="#0A1630", border="#33407A", border_hi="#6A62B8", seafoam="#C08BFF", seafoam_text="#E4D0FF",
-    coral="#FF7A9C", coral_text="#FFC0D0", sand="#1A2140", sand_dark="#111733", kelp="#2BC7C9",
-    kelp_light="#5CF2E6", sunfish="#7DF9FF", pink="#FF7AD9", text="#F4F1FF", mist="#DAD4F4",
-    faint="#BDB5DE", on_accent="#1C0A33", nav_active="#2C2A66", grid="#33407A", dark=True,
-    water_top="#0A1D3A", water_mid="#06122A", water_low="#040B1D", water_floor="#02050D",
-    glass_tint="rgba(220, 210, 255, 0.08)", glass_shade="rgba(4, 6, 22, 0.36)",
-    glass_border="rgba(230, 220, 255, 0.24)", glass_hover="rgba(230, 220, 255, 0.14)",
-    glow="#D9A8FF", scene="abyss", particles="motes",
-)
-
-PEARL = Palette(
-    abyss="#ECEAF6", deep="#F4F2FA", deep_low="#E3E4F3", sidebar="#F1EFF8", panel="#FFFFFF",
-    panel_soft="#F4F3FA", border="#C9CBE4", border_hi="#9AA0D6", seafoam="#5B6CFF", seafoam_text="#3442D0",
-    coral="#E2554F", coral_text="#B83A35", sand="#E9D3C2", sand_dark="#D9BBA6", kelp="#4FA58A",
-    kelp_light="#6CC2A6", sunfish="#B97E0E", pink="#EE8FB4", text="#1B2232", mist="#465166",
-    faint="#566076", on_accent="#FFFFFF", nav_active="#DCDDF5", grid="#D5D7EC", dark=False,
-    water_top="#F7E8F1", water_mid="#E4E4FA", water_low="#D4ECF4", water_floor="#F1E4D8",
-    glass_tint="rgba(255, 255, 255, 0.42)", glass_shade="rgba(255, 255, 255, 0.16)",
-    glass_border="rgba(255, 255, 255, 0.85)", glass_hover="rgba(255, 255, 255, 0.66)",
-    field="rgba(255, 255, 255, 0.55)", glow="#6F7DFF", scene="pearl", particles="none",
-)
-
-
-RETROWAVE = Palette(
-    abyss="#12052A", deep="#1E0638", deep_low="#0D0221", sidebar="#1E0638", panel="#2A0A4A",
-    panel_soft="#22083E", border="#7A2A8C", border_hi="#FF3EA5", seafoam="#FF3EA5", seafoam_text="#FF9CD0",
-    coral="#FF8C42", coral_text="#FFC29A", sand="#3A1250", sand_dark="#2A0A3A", kelp="#29E6FF",
-    kelp_light="#7CF2FF", sunfish="#FFE66D", pink="#29E6FF", text="#FBE9FF", mist="#E7C6F2",
-    faint="#D2AEE2", on_accent="#FFFFFF", nav_active="#5A1A6E", grid="#5A2A7A", dark=True,
-    water_top="#0D0221", water_mid="#2A0A4A", water_low="#7A1E6C", water_floor="#05010D",
-    glass_tint="rgba(255, 220, 245, 0.07)", glass_shade="rgba(30, 6, 58, 0.48)",
-    glass_border="rgba(255, 62, 165, 0.70)", glass_hover="rgba(255, 120, 200, 0.16)",
-    field="rgba(255, 255, 255, 0.07)", glow="#FF7CC4", scene="retrowave", particles="none",
-    heading="Audiowide", heading_weight=400, brand_size=17, corner=0.75, neon="#FF3EA5",
-)
-
-GRID = Palette(
-    abyss="#010812", deep="#020B16", deep_low="#000206", sidebar="#020B16", panel="#031426",
-    panel_soft="#021020", border="#1E6E86", border_hi="#3DF2FF", seafoam="#3DF2FF", seafoam_text="#9FF8FF",
-    coral="#FF6A1F", coral_text="#FFB48A", sand="#0A2236", sand_dark="#061828", kelp="#3DF2FF",
-    kelp_light="#9FF8FF", sunfish="#FFB347", pink="#FF6A1F", text="#DDFBFF", mist="#9CCFDC",
-    faint="#86BCCB", on_accent="#00141C", nav_active="#0B3346", grid="#0F3A50", dark=True,
-    water_top="#000208", water_mid="#05203A", water_low="#062440", water_floor="#000206",
-    glass_tint="rgba(120, 240, 255, 0.05)", glass_shade="rgba(1, 8, 18, 0.62)",
-    glass_border="rgba(61, 242, 255, 0.45)", glass_hover="rgba(61, 242, 255, 0.14)",
-    field="rgba(61, 242, 255, 0.06)", glow="#9FF8FF", scene="grid", particles="none",
-    heading="Orbitron", heading_weight=600, brand_size=15, corner=0.35, neon="#3DF2FF", brackets="#3DF2FF",
-)
-
-NEON_RAIN = Palette(
-    abyss="#07060D", deep="#0A0912", deep_low="#030208", sidebar="#0A0912", panel="#13111F",
-    panel_soft="#0F0D19", border="#5C5320", border_hi="#FCEE0A", seafoam="#FCEE0A", seafoam_text="#FFF6A0",
-    coral="#FF2A6D", coral_text="#FF9DBA", sand="#1A1628", sand_dark="#120F1E", kelp="#00F0FF",
-    kelp_light="#8AF8FF", sunfish="#FCEE0A", pink="#00F0FF", text="#F1EEFF", mist="#C2BDE0",
-    faint="#A9A3C9", on_accent="#0A0912", nav_active="#2A2610", grid="#2A2640", dark=True,
-    water_top="#05040C", water_mid="#1A0D33", water_low="#3A1240", water_floor="#030208",
-    glass_tint="rgba(255, 255, 255, 0.04)", glass_shade="rgba(8, 7, 16, 0.66)",
-    glass_border="rgba(252, 238, 10, 0.55)", glass_hover="rgba(252, 238, 10, 0.14)",
-    field="rgba(255, 255, 255, 0.06)", glow="#FFF6A0", scene="neon_rain", particles="none",
-    heading="Chakra Petch", heading_weight=700, corner=0.15, neon="#FCEE0A", brackets="#FCEE0A",
-)
-
-MAGMA = Palette(
-    abyss="#120806", deep="#170B08", deep_low="#070202", sidebar="#170B08", panel="#241310",
-    panel_soft="#1E0F0C", border="#7A3A22", border_hi="#FF6A2B", seafoam="#FF6A2B", seafoam_text="#FFB58F",
-    coral="#FF3D1F", coral_text="#FFA592", sand="#2A1410", sand_dark="#1E0D0A", kelp="#FFC23D",
-    kelp_light="#FFDC85", sunfish="#FFC23D", pink="#FFC23D", text="#FFEDE4", mist="#E6C2B2",
-    faint="#D2A897", on_accent="#1A0602", nav_active="#4A1E12", grid="#4A2418", dark=True,
-    water_top="#0B0303", water_mid="#2A0A05", water_low="#6A1A06", water_floor="#070202",
-    glass_tint="rgba(255, 200, 170, 0.06)", glass_shade="rgba(23, 11, 8, 0.52)",
-    glass_border="rgba(255, 106, 43, 0.50)", glass_hover="rgba(255, 140, 80, 0.16)",
-    field="rgba(255, 220, 200, 0.07)", glow="#FFB58F", scene="magma", particles="motes",
-    mote_colors=("#FFC23D", "#FF8A3D", "#FF6A2B"), heading="Russo One", heading_weight=400, brand_size=18, corner=0.7,
-    neon="#FF6A2B",
-)
-
-GLACIER = Palette(
-    abyss="#DDEFFA", deep="#EAF6FD", deep_low="#CFE7F6", sidebar="#EAF6FD", panel="#FFFFFF",
-    panel_soft="#F2F9FE", border="#B9D8EE", border_hi="#2F8CFF", seafoam="#2F8CFF", seafoam_text="#1767D9",
-    coral="#FF5C7A", coral_text="#C9304F", sand="#E4EEF6", sand_dark="#CFDFEC", kelp="#7A5CFF",
-    kelp_light="#A08BFF", sunfish="#C77700", pink="#7A5CFF", text="#0E2A47", mist="#3F5F7E",
-    faint="#4C6B88", on_accent="#FFFFFF", nav_active="#D4E8FA", grid="#D2E3F0", dark=False,
-    water_top="#9FD4F5", water_mid="#DDF1FD", water_low="#7FC3E8", water_floor="#C6E8F8",
-    glass_tint="rgba(255, 255, 255, 0.52)", glass_shade="rgba(255, 255, 255, 0.14)",
-    glass_border="rgba(255, 255, 255, 0.92)", glass_hover="rgba(255, 255, 255, 0.72)",
-    field="rgba(255, 255, 255, 0.62)", glow="#2F8CFF", scene="glacier", particles="none",
-    heading="Quicksand", heading_weight=700,
-)
-
-PALETTES = {
-    "deep_sea": DEEP_SEA, "shallow_water": SHALLOW_WATER, "aurora": AURORA,
-    "sunset": SUNSET, "abyss": ABYSS, "pearl": PEARL,
-    "retrowave": RETROWAVE, "grid": GRID, "neon_rain": NEON_RAIN, "magma": MAGMA, "glacier": GLACIER,
-}
+DEEP_SEA = OCEAN   # older name, still used by a few painters as the fallback palette
 
 
 def _mix(a: QColor, b: QColor, t: float) -> QColor:
@@ -208,9 +81,9 @@ def _mix(a: QColor, b: QColor, t: float) -> QColor:
                   round(a.blue() + (b.blue() - a.blue()) * t))
 
 
-def build_palette(theme_key: str, accent: str = "") -> Palette:
-    """The palette for a theme, with its accent color swapped for `accent` ("#RRGGBB") if one is given."""
-    pal = PALETTES.get(theme_key, DEEP_SEA)
+def build_palette(accent: str = "") -> Palette:
+    """The app's palette, with its accent color swapped for `accent` ("#RRGGBB") if one is given."""
+    pal = OCEAN
     c = QColor(accent) if accent else QColor()
     if not c.isValid():
         return pal
@@ -227,11 +100,8 @@ BODY_FAMILY = "Inter"
 
 
 HEADING_WEIGHT = 600
-# Heading fonts the themes can use (all under the SIL Open Font License, see assets/fonts/OFL-*.txt)
-FONT_FILES = {
-    "Fredoka": "Fredoka-SemiBold.ttf", "Audiowide": "Audiowide-Regular.ttf", "Orbitron": "Orbitron-SemiBold.ttf",
-    "Chakra Petch": "ChakraPetch-Bold.ttf", "Russo One": "RussoOne-Regular.ttf", "Quicksand": "Quicksand-Bold.ttf",
-}
+# The heading font (SIL Open Font License, see assets/fonts/OFL-Fredoka.txt)
+FONT_FILES = {"Fredoka": "Fredoka-SemiBold.ttf"}
 FONT_FAMILIES: dict[str, str] = {}   # font name -> the family name Qt registered it under
 
 
@@ -345,6 +215,9 @@ QPushButton#Primary:hover {{ background: {p.seafoam_text}; }}
 QPushButton#Primary:disabled {{ background: {p.field}; color: {p.faint}; border-color: {p.glass_border}; }}
 QPushButton#Segment {{ min-height: 34px; padding: 0 18px; border-radius: 17px; font-weight: 600; color: {p.mist}; }}
 QPushButton#Segment:checked {{ {accent} color: {p.on_accent}; }}
+QPushButton#Tab {{ min-height: 36px; padding: 0 18px; border-radius: 18px; background: transparent; border: 1px solid transparent; color: {p.mist}; font-weight: 600; }}
+QPushButton#Tab:hover {{ background: {p.field}; color: {p.text}; }}
+QPushButton#Tab:checked {{ {glass} border: 2px solid {p.glow}; color: {p.text}; }}
 QPushButton#Outline {{ border: 1px solid {p.seafoam}; color: {p.seafoam_text}; }}
 QPushButton#Danger {{ border: 1px solid {p.coral}; color: {p.coral_text}; }}
 QPushButton#Run {{ {accent} color: {p.on_accent}; border-radius: 21px; font-weight: 700; font-size: 15px; min-height: 42px; max-height: 42px; min-width: 120px; padding: 0 18px; }}
@@ -354,9 +227,9 @@ QPushButton#TopButton {{ min-height: 42px; max-height: 42px; padding: 0 18px; bo
 QComboBox#TopCombo {{ min-height: 30px; max-height: 30px; border-radius: 16px; }}
 QPushButton#Info {{ min-width: 20px; max-width: 20px; min-height: 20px; max-height: 20px; padding: 0; border-radius: 10px; color: {p.seafoam_text}; font-size: 11px; font-weight: 700; }}
 QPushButton#Link {{ background: transparent; border: none; padding: 0 4px; color: {p.seafoam_text}; text-decoration: underline; font-size: 12px; }}
-QPushButton#Nav {{ text-align: left; background: transparent; border: 1px solid transparent; border-radius: 21px; padding: 0 14px; min-height: 42px; color: {p.text}; font-size: 14px; }}
+QPushButton#Nav {{ text-align: left; background: transparent; border: 1px solid transparent; border-radius: 22px; padding: 0 16px; min-height: 44px; color: {p.text}; font-size: 15px; }}
 QPushButton#Nav:hover {{ background: {p.field}; }}
-QPushButton#Nav:checked {{ {glass} {glass_hover} color: {p.text}; font-weight: 600; }}
+QPushButton#Nav:checked {{ {glass} {glass_hover} border: 2px solid {p.glow}; color: {p.text}; font-weight: 600; }}
 QPushButton#Hotkey {{ min-width: 90px; min-height: 30px; background: {p.field}; color: {p.seafoam_text}; font-weight: 600; }}
 QPushButton#Hotkey[listening="true"] {{ border: 2px solid {p.sunfish}; color: {p.sunfish}; }}
 

@@ -491,7 +491,7 @@ class ColorPicker(QWidget):
         self.swatch.clicked.connect(self._pick)
         self.edit.editingFinished.connect(lambda: self.changed.emit(self.edit.text().strip()))
 
-        self.edit.setPlaceholderText("Theme")
+        self.edit.setPlaceholderText("Yellow")
 
     def set_value(self, value: str) -> None:
         self.edit.setText(value)
@@ -500,7 +500,7 @@ class ColorPicker(QWidget):
         else:   # empty = the theme's own color
             self.swatch.setStyleSheet("background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #5FE3F5, "
                                       "stop:0.5 #C08BFF, stop:1 #FFC46B); border-radius: 13px; border: 1px solid #888;")
-        self.swatch.setToolTip("Pick a color" if value else "Using the theme's color. Click to pick your own.")
+        self.swatch.setToolTip("Pick a color" if value else "Using the usual yellow. Click to pick your own.")
 
     def _pick(self) -> None:
         c = QColorDialog.getColor(QColor(self.edit.text() or "#5FE3F5"), self, "Pick a color")
@@ -533,7 +533,7 @@ class ImagePicker(QWidget):
     def set_value(self, value: str) -> None:
         from pathlib import Path
         self.value = value
-        self.name.setText(Path(value).name if value else "None (theme's scene)")
+        self.name.setText(Path(value).name if value else "None (painted ocean)")
         self.name.setToolTip(value)
         self.clear.setEnabled(bool(value))
 

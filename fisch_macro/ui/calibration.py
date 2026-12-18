@@ -221,7 +221,7 @@ class CalibrationDialog(QDialog):
         self.phase = "watch" if self.watch.isChecked() else "macro"
         if not self.ctx.calibrate(watch=self.watch.isChecked(), full=self.full.isChecked()):
             self.phase = "idle"
-            self.detail.setText("Calibration needs Real fishing (General settings) and no session running.")
+            self.detail.setText("Calibration needs Real fishing (Settings > App & window) and no session running.")
         self._render()
 
     def _running(self, running: bool) -> None:
@@ -322,7 +322,7 @@ class CalibrationDialog(QDialog):
                          f"{self.info.get('reels', 0)} reels.")
         elif self.phase == "done":
             parts.append(f"Done: {self.goal} in a row. This rod is calibrated, and keeps fine-tuning as you fish. "
-                         "You can share it with Export preset on the Fishing page.")
+                         "You can share it with Export preset under Fishing setup > Rod.")
         elif self.phase == "stopped":
             parts.append("Calibration stopped. What it learned so far is kept; press Start to carry on.")
         if self.info.get("learning"):

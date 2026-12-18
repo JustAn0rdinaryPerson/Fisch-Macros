@@ -1,4 +1,4 @@
-"""Modules, About, General and Hotkeys pages."""
+"""About, Look, App & window, Safety and Hotkeys pages."""
 from __future__ import annotations
 
 import os
@@ -17,30 +17,27 @@ from fisch_macro.ui.pages.base import Page, SettingsPage
 from fisch_macro.ui.widgets import Card, label
 
 
-class ModulesPage(Page):
-    def __init__(self, ctx, parent=None):
-        super().__init__(ctx, "Modules", "Extra automation that plugs into the fishing loop. "
-                         "These are planned for later versions.", max_width=960, parent=parent)
-        grid = QGridLayout()
-        grid.setSpacing(12)
-        for i, m in enumerate(PLANNED):
-            card = Card(m.name)
-            badge = label(m.status, "DemoBadge")
-            head = QHBoxLayout()
-            head.addWidget(card.title)
-            head.addStretch(1)
-            head.addWidget(badge)
-            card.body.insertLayout(0, head)
-            card.body.addWidget(label(m.summary, "Muted", wrap=True))
-            card.body.addStretch(1)
-            grid.addWidget(card, i // 2, i % 2)
-        self.content.addLayout(grid)
-        self.content.addStretch(1)
+def modules_grid() -> QGridLayout:
+    """Cards for the planned modules (extra automation that will plug into the fishing loop)."""
+    grid = QGridLayout()
+    grid.setSpacing(16)
+    for i, m in enumerate(PLANNED):
+        card = Card(m.name)
+        badge = label(m.status, "DemoBadge")
+        head = QHBoxLayout()
+        head.addWidget(card.title)
+        head.addStretch(1)
+        head.addWidget(badge)
+        card.body.insertLayout(0, head)
+        card.body.addWidget(label(m.summary, "Muted", wrap=True))
+        card.body.addStretch(1)
+        grid.addWidget(card, i // 2, i % 2)
+    return grid
 
 
 class AboutPage(Page):
     def __init__(self, ctx, parent=None):
-        super().__init__(ctx, "About", max_width=760, parent=parent)
+        super().__init__(ctx, "About", max_width=860, parent=parent)
         src = rods.sources()
         card = Card(f"Fischy Macro {__version__}")
         card.body.addWidget(label(
@@ -50,7 +47,7 @@ class AboutPage(Page):
         card.body.addWidget(label(
             "License: MIT. No telemetry and no accounts. The only connection it makes is the update check: "
             "it asks GitHub (over HTTPS) for this app's newest release and only installs one signed by the "
-            "project. Turn it off in General.", "Muted", wrap=True))
+            "project. Turn it off in Settings > App & window.", "Muted", wrap=True))
         row = QHBoxLayout()
         repo = QPushButton("Open the GitHub repo")
         repo.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(REPO_URL)))
@@ -82,12 +79,14 @@ class AboutPage(Page):
             f'<a href="https://fischipedia.org/wiki/Fishing_Rods">Fishing Rods</a> and '
             f'<a href="https://fischipedia.org/wiki/Enchanting">Enchanting</a> (CC BY-SA), '
             f'retrieved {src["rods_retrieved"]}.<br>'
-            'Fonts: Fredoka, Inter, Audiowide, Orbitron, Chakra Petch, Russo One and Quicksand, all under the SIL Open '
-            'Font License.<br>'
+            'Fonts: Fredoka and Inter, both under the SIL Open Font License.<br>'
             'Not affiliated with Roblox or the makers of Fisch. All sea art in this app is original.', "Muted", wrap=True)
         text.setOpenExternalLinks(True)
         credits.body.addWidget(text)
         self.content.addWidget(credits)
+        self.content.addWidget(label("Coming later", "H2"))
+        self.content.addWidget(label("Extra automation planned to plug into the fishing loop.", "Faint", wrap=True))
+        self.content.addLayout(modules_grid())
         self.content.addStretch(1)
 
 
@@ -201,17 +200,20 @@ def open_location(path) -> None:
     QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
 
 
+def look_page(ctx) -> SettingsPage:
+    return SettingsPage(ctx, "Look", "The app has one bright ocean look. These settings fine-tune it.",
+                        ["appearance"])
+
+
 def general_page(ctx) -> SettingsPage:
-    from fisch_macro.ui.theme_gallery import ThemeGallery
-    return SettingsPage(ctx, "General", "How the app looks, and where its window sits.",
-                        ["general", "appearance", "window"], top=ThemeGallery(ctx))
+    return SettingsPage(ctx, "App & window", "How the app runs, and where its window sits.", ["general", "window"])
 
 
 def safety_page(ctx) -> SettingsPage:
-    page = SettingsPage(ctx, "Safety", "Every setting has a short description. Press the i button for tips.",
+    page = SettingsPage(ctx, "Safety & goals", "When the macro stops by itself, and the goals it works toward.",
                         ["safety", "goals"])
     page.content.insertWidget(page.content.count() - 1, label(
-        "The stop and goal alerts are posted to Discord: set that up on the Discord & alerts page.", "Faint",
+        "The stop and goal alerts are posted to Discord: set that up on the Discord & events tab.", "Faint",
         wrap=True))
     return page
 

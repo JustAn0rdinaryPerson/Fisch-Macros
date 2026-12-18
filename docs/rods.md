@@ -1,6 +1,6 @@
 # Rod and enchant data
 
-The rod picker on the Fishing page reads two plain JSON files:
+The rod picker under Fishing setup > Rod reads two plain JSON files:
 
 - [`fisch_macro/data/rods.json`](../fisch_macro/data/rods.json): every rod and its stats.
 - [`fisch_macro/data/enchants.json`](../fisch_macro/data/enchants.json): every rod enchant and its stat bonuses.
@@ -48,7 +48,7 @@ The Statue of Sovereignty's affix pillars (Keeper Level 4) each hold one relic, 
 - `quest`: Sanctified, Sifting or Unshakeable (Song of the Deep, Dune or Invincible Relic)
 - `limited`: one event affix, such as Spooky, Festive or Valentine's
 
-The Fishing page shows the secondary picker for a normal rod and the three affix pickers for a Keeperbound one, so every valid setup can be picked and nothing else. If the settings file names an impossible setup, `combine()` leaves out what doesn't fit and says why. The Sovereign Power Level is not modelled: the macro assumes the enchant works at full power.
+Fishing setup > Rod shows the secondary picker for a normal rod and the three affix pickers for a Keeperbound one, so every valid setup can be picked and nothing else. If the settings file names an impossible setup, `combine()` leaves out what doesn't fit and says why. The Sovereign Power Level is not modelled: the macro assumes the enchant works at full power.
 
 ## Adding a new rod
 
@@ -74,4 +74,4 @@ These are starting values worked out from the stats. They will be tuned once the
 
 ## The bar size as a calibration reference
 
-The Fishing page shows the combined reel bar size (30% of the track plus the combined control of the rod, its enchants and its affixes). Calibration gets the same number: when its two bar readers disagree on a frame, it trusts the one that sees a bar of that size, it keeps a bar width at that size even if it was seen less often than usual, and it logs a warning if no learned bar width is near it (usually a sign that the rod or enchants picked don't match the rod in game). Some rods change their bar during the reel (Santa's Wishkeeper squeezes it while you hold, Onirifalx loses control with each perfect catch), so the stats are a reference point, not a rule.
+Fishing setup > Rod shows the combined reel bar size (30% of the track plus the combined control of the rod, its enchants and its affixes). Calibration gets the same number: when its two bar readers disagree on a frame, it trusts the one that sees a bar of that size, it keeps a bar width at that size even if it was seen less often than usual, and it logs a warning if no learned bar width is near it (usually a sign that the rod or enchants picked don't match the rod in game). Some rods change their bar during the reel (Santa's Wishkeeper squeezes it while you hold, Onirifalx loses control with each perfect catch), so the stats are a reference point, not a rule.

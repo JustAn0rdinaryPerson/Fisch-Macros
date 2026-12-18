@@ -1,7 +1,7 @@
 # Bundled rod presets
 
 Each `*.json` file here is a rod preset: a finished calibration made with **Export preset…**
-on the Fishing page. A rod that has a preset here starts from it and only needs a quick check
+under Fishing setup > Rod. A rod that has a preset here starts from it and only needs a quick check
 (Preset quick check, 3 in a row by default) instead of a full calibration.
 
 To add one: calibrate the rod, press Export preset…, and put the file here

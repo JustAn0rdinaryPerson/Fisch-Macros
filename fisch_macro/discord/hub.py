@@ -282,7 +282,7 @@ class DiscordHub:
         if str(i.get("guild_id", "")) != str(self.config.get("guild_id", "")):
             text = "I only answer in the server I was set up in."
         elif self.owner_only and user != str(self.config.get("owner_id", "")):
-            text = "Only the server owner can ask me about the macro (Discord & alerts page > Who can ask)."
+            text = "Only the server owner can ask me about the macro (Alerts > Discord & events > Who can ask)."
         else:
             data = i.get("data") or {}
             opts = {o.get("name"): o.get("value") for o in (data.get("options") or []) if isinstance(o, dict)}
