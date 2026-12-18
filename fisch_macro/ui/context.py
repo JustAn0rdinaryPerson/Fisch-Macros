@@ -153,9 +153,12 @@ class AppContext(QObject):
         return health.start_problems(self.get)
 
     def rod_calibrated(self) -> bool:
-        """True if the active profile's rod has a learned reel look (from a preset counts too)."""
+        """True once the active profile's rod has finished a calibration, or has a learned reel look
+        (from a preset counts too). Only resetting what was learned makes it False again. A finished
+        calibration counts even when it learned no reel look: with a fast lure (a lure potion) the
+        fish can come in without the usual minigame to learn from."""
         st = self.current_tuning()
-        return bool(st and st.look)
+        return bool(st and (st.look or st.calibrated_at))
 
     # ------------------------------------------------------------ rod presets
     def seed_preset(self) -> None:

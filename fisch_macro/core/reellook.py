@@ -502,14 +502,16 @@ class Frame:
     bar: tuple[int, int] | None = None
     fish: float | None = None
     reel: int = 0          # which reel it is from (the scene behind can change between reels)
+    known: Track | None = None   # where the macro saw the track while reeling (picture coordinates)
 
 
 def label(img: np.ndarray, origin: tuple[int, int], scale: float, fish_color: str = "#454958",
-          tolerance: int = 25, style: str = "") -> Frame:
-    """A frame labeled by the general reader (whatever it can read of it)."""
+          tolerance: int = 25, style: str = "", known: Track | None = None) -> Frame:
+    """A frame labeled by the general reader (whatever it can read of it). `known`: where the track
+    was seen while reeling; the track search alone can miss it in a small cut-out over a busy scene."""
     f = Frame(img, origin)
     try:
-        r = vision.find_reel(img, fish_color, tolerance, scale, style=style)
+        r = vision.find_reel(img, fish_color, tolerance, scale, known, style=style)
     except (ValueError, IndexError):
         r = None
     if r is not None and not box_in_place(_base_box(r.track, origin, scale)):

@@ -546,11 +546,10 @@ max_wait_s = 60
 # Shake mode: Click finds and clicks each shake circle. Navigation presses
 # Enter and never needs to see the circle. Click looks for each shake circle
 # on screen and clicks it; if it cannot see a circle for 1.5 seconds while
-# shaking, it also tries backslash + Enter as a backup. Navigation turns on
-# Roblox's keyboard UI navigation (backslash) after the cast, which selects
-# the shake button for you, and keeps pressing Enter until the reel shows up,
-# so it works on any background. It only turns navigation back off once the
-# reel appears. Try Navigation if Click gets stuck on shakes.
+# shaking, it also presses Enter as a backup. Navigation keeps pressing Enter
+# after the cast until the reel shows up: Enter presses the shake button in
+# the game (Roblox's UI navigation no longer has to be turned on), so it works
+# on any background. Try Navigation if Click gets stuck on shakes.
 # Default "click". Options: "click" (Click), "navigation" (Navigation).
 mode = "click"
 
