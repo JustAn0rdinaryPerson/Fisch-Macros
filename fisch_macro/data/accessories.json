@@ -1,0 +1,713 @@
+{
+ "_source": "Official Fisch Wiki (fischipedia.org), Accessories page and each accessory's page. CC BY-SA.",
+ "_retrieved": "2026-12-18",
+ "_notes": "available: the wiki marks it as obtainable now (event items are not, unless their event is on). effect: the wiki's effect text, one part per line.",
+ "accessories": [
+  {
+   "name": "Glimmerfin Suit Lvl 1",
+   "type": "Suit",
+   "rarity": "Uncommon",
+   "available": true,
+   "event": "",
+   "obtain": "Volcanic Vents",
+   "effect": [
+    "Reduces heat gain by 0.01°C/s"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Glimmerfin_Suit_Lvl_1"
+  },
+  {
+   "name": "Basic Oxygen Tank",
+   "type": "Oxygen Tank",
+   "rarity": "Uncommon",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Northern Summit for 1,000C$",
+   "effect": [
+    "Increases time spent in Northern Expedition by 3×"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Basic_Oxygen_Tank"
+  },
+  {
+   "name": "Basic Diving Gear",
+   "type": "Diving Gear",
+   "rarity": "Uncommon",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Moosewood, Desolate Pocket for 3,000C$",
+   "effect": [
+    "Increases time spent underwater by 8×"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Basic_Diving_Gear"
+  },
+  {
+   "name": "Winter Cloak",
+   "type": "Suit",
+   "rarity": "Unusual",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Northern Expedition for 7,500C$",
+   "effect": [
+    "Provides immunity to cold temperatures"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Winter_Cloak"
+  },
+  {
+   "name": "Beginner Oxygen Tank",
+   "type": "Oxygen Tank",
+   "rarity": "Unusual",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Overgrowth Caves for 3,500C$",
+   "effect": [
+    "Increases time spent in Northern Expedition by 8×"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Beginner_Oxygen_Tank"
+  },
+  {
+   "name": "Flippers",
+   "type": "Flippers",
+   "rarity": "Unusual",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Desolate Deep, Atlantis for 9,000C$",
+   "effect": [
+    "Increases swim speed by +10"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Flippers"
+  },
+  {
+   "name": "Advanced Diving Gear",
+   "type": "Diving Gear",
+   "rarity": "Unusual",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Sunstone Island, Desolate, Atlantis for 15,000C$",
+   "effect": [
+    "Increases time spent underwater by 15×"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Advanced_Diving_Gear"
+  },
+  {
+   "name": "Intermediate Oxygen Tank",
+   "type": "Oxygen Tank",
+   "rarity": "Rare",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Frigid Cavern for 10,000C$",
+   "effect": [
+    "Increases time spent in Northern Expedition by 14×"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Intermediate_Oxygen_Tank"
+  },
+  {
+   "name": "Glimmerfin Suit Lvl 2",
+   "type": "Suit",
+   "rarity": "Rare",
+   "available": true,
+   "event": "",
+   "obtain": "Challenger's Deep",
+   "effect": [
+    "Reduces heat gain by 0.01°C/s and provides immunity to cold temperatures"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Glimmerfin_Suit_Lvl_2"
+  },
+  {
+   "name": "Crow Feather Charm",
+   "type": "Miscellaneous",
+   "rarity": "Rare",
+   "available": true,
+   "event": "",
+   "obtain": "Watchman",
+   "effect": [
+    "Allows the player to speak with ..? during Todd's Quest"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Crow_Feather_Charm"
+  },
+  {
+   "name": "Super Flippers",
+   "type": "Flippers",
+   "rarity": "Legendary",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Desolate Deep, Atlantis for 30,000C$",
+   "effect": [
+    "Increases swim speed by +30"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Super_Flippers"
+  },
+  {
+   "name": "Everturn Cloak",
+   "type": "Suit",
+   "rarity": "Legendary",
+   "available": true,
+   "event": "",
+   "obtain": "Thalor Virewood",
+   "effect": [
+    "Decreases Evil Oakling visibility range"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Everturn_Cloak"
+  },
+  {
+   "name": "Amulet",
+   "type": "Miscellaneous",
+   "rarity": "Legendary",
+   "available": true,
+   "event": "",
+   "obtain": "Grand Reef",
+   "effect": [
+    "Provides immunity to decay"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Amulet"
+  },
+  {
+   "name": "Winter Boots",
+   "type": "Heavy Boots",
+   "rarity": "Legendary",
+   "available": true,
+   "event": "",
+   "obtain": "Marvin",
+   "effect": [
+    "+8 walk speed on snow"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Winter_Boots"
+  },
+  {
+   "name": "Gas Mask",
+   "type": "Mask",
+   "rarity": "Legendary",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Lost Jungle for 75,000C$",
+   "effect": [
+    "Reduces toxin gain by 60%/s"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Gas_Mask"
+  },
+  {
+   "name": "Water Bubble",
+   "type": "Diving Gear",
+   "rarity": "Legendary",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Bubble Mermaid for 25,000C$",
+   "effect": [
+    "Increases time spent underwater by 30×"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Water_Bubble"
+  },
+  {
+   "name": "Advanced Oxygen Tank",
+   "type": "Oxygen Tank",
+   "rarity": "Legendary",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Glacial Grotto for 25,000C$",
+   "effect": [
+    "Increases time spent in Northern Expedition by 20×"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Advanced_Oxygen_Tank"
+  },
+  {
+   "name": "Abyssal Gauntlets",
+   "type": "Gloves",
+   "rarity": "Mythical",
+   "available": true,
+   "event": "",
+   "obtain": "Tenebris",
+   "effect": [
+    "Reveals the hooked fish's mutation at the start of the catch",
+    "+10% Universal Mutation Chance"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Abyssal_Gauntlets"
+  },
+  {
+   "name": "Calm Gauntlets",
+   "type": "Gloves",
+   "rarity": "Mythical",
+   "available": true,
+   "event": "",
+   "obtain": "Luminis",
+   "effect": [
+    "+3% Shiny/Sparkling Chance",
+    "+25% Luck"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Calm_Gauntlets"
+  },
+  {
+   "name": "Veiled Gauntlets",
+   "type": "Gloves",
+   "rarity": "Mythical",
+   "available": true,
+   "event": "",
+   "obtain": "Resonus",
+   "effect": [
+    "Converts 5 - 10% Progress Speed into Forced Progress Speed on Hunt Fish"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Veiled_Gauntlets"
+  },
+  {
+   "name": "Challenger's Gauntlets",
+   "type": "Gloves",
+   "rarity": "Mythical",
+   "available": true,
+   "event": "",
+   "obtain": "Glacius",
+   "effect": [
+    "15% chance per fish movement to freeze the fish for 1 second, with a cooldown of 3 seconds"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Challenger's_Gauntlets"
+  },
+  {
+   "name": "Angler's Glove",
+   "type": "Gloves",
+   "rarity": "Mythical",
+   "available": true,
+   "event": "",
+   "obtain": "Angler",
+   "effect": [
+    "Boosts all bait stats by 1.1×",
+    "50% chance to not consume bait"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Angler's_Glove"
+  },
+  {
+   "name": "Deep Survey Device MK I",
+   "type": "Survey Device",
+   "rarity": "Mythical",
+   "available": true,
+   "event": "",
+   "obtain": "Chief Engineer Nereus",
+   "effect": [
+    "Provides immunity to underwater survival"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Deep_Survey_Device_MK_I"
+  },
+  {
+   "name": "Volcanic Gauntlets",
+   "type": "Gloves",
+   "rarity": "Mythical",
+   "available": true,
+   "event": "",
+   "obtain": "Ignis",
+   "effect": [
+    "Every 5 seconds 100% chance to slash for 3% progress",
+    "Each slash grants +15% Progress Speed that diminishes over 5 seconds"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Volcanic_Gauntlets"
+  },
+  {
+   "name": "Crest Amulet",
+   "type": "Miscellaneous",
+   "rarity": "Mythical",
+   "available": true,
+   "event": "",
+   "obtain": "Keeper of the Sky",
+   "effect": [
+    "Allows player to view and equip Charms when interacted with"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Crest_Amulet"
+  },
+  {
+   "name": "Deep Survey Device MK II",
+   "type": "Survey Device",
+   "rarity": "Exotic",
+   "available": true,
+   "event": "",
+   "obtain": "Chief Engineer Nereus",
+   "effect": [
+    "Highlights the names of roamers"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Deep_Survey_Device_MK_II"
+  },
+  {
+   "name": "Mariana's Gauntlets",
+   "type": "Gloves",
+   "rarity": "Exotic",
+   "available": true,
+   "event": "",
+   "obtain": "Vaelor",
+   "effect": [
+    "7.5% chance per fish movement to freeze the fish for 1 second, with a cooldown of 3 seconds",
+    "Converts 2.5 - 5% Progress Speed into Forced Progress Speed on Hunt Fish",
+    "Every 5 seconds 100% chance to slash for 1.5% progress",
+    "Each slash grants +7.5% Progress Speed that diminishes over 5 seconds",
+    "Reveals the hooked fish's mutation at the start of the catch",
+    "+5% Universal Mutation Chance",
+    "+1.5% Shiny/Sparkling Chance",
+    "+12.5% Luck"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Mariana's_Gauntlets"
+  },
+  {
+   "name": "GlimmerSuit Boots",
+   "type": "Running Boots",
+   "rarity": "Exotic",
+   "available": true,
+   "event": "",
+   "obtain": "Dr. Crookspine",
+   "effect": [
+    "Increases walk speed by +10"
+   ],
+   "wiki": "https://fischipedia.org/wiki/GlimmerSuit_Boots"
+  },
+  {
+   "name": "Glimmerfin Suit Lvl 3",
+   "type": "Suit",
+   "rarity": "Exotic",
+   "available": true,
+   "event": "",
+   "obtain": "Abyssal Zenith",
+   "effect": [
+    "Reduces heat gain by 0.01°C/s and provides immunity to cold temperatures"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Glimmerfin_Suit_Lvl_3"
+  },
+  {
+   "name": "Scoria Armor",
+   "type": "Suit",
+   "rarity": "Secret",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Scoria Reach for 75,000C$",
+   "effect": [
+    "Reduces heat gain by 0.75°C/s",
+    "-10% Movespeed"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Scoria_Armor"
+  },
+  {
+   "name": "Dutchman's Treads",
+   "type": "Running Boots",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 3",
+   "obtain": "Beatrix's Cauldron during FischFright 3",
+   "effect": [
+    "Increases walk speed by +11"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Dutchman's_Treads"
+  },
+  {
+   "name": "Soulwalker",
+   "type": "Running Boots",
+   "rarity": "Limited",
+   "available": false,
+   "event": "",
+   "obtain": "Noiseform Mastery",
+   "effect": [
+    "+28 walk speed increasing over time"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Soulwalker"
+  },
+  {
+   "name": "Zombie Nessie Mask",
+   "type": "Mask",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 3",
+   "obtain": "Beatrix's Cauldron during FischFright 3",
+   "effect": [
+    "+20% Treats from Trick-or-Treating",
+    "1.2× chance for Eldritch, Doomed, Grim and Vile Relics and Plush Nessie from Trick-or-Treating"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Zombie_Nessie_Mask"
+  },
+  {
+   "name": "Mossjaw Mask",
+   "type": "Mask",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 3",
+   "obtain": "Purchasable from Dutchman Merchant for 1,500 Treats during FischFright 3",
+   "effect": [
+    "+25% Treats from Trick-or-Treating"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Mossjaw_Mask"
+  },
+  {
+   "name": "Pumpkin Mask",
+   "type": "Mask",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 3",
+   "obtain": "Pumpkin King during FischFright 3",
+   "effect": [
+    "+25% Treats from Trick-or-Treating",
+    "1.05× chance for Eldritch, Doomed, Grim and Vile Relics and Plush Nessie from Trick-or-Treating"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Pumpkin_Mask"
+  },
+  {
+   "name": "Dutchman's Gauntlets",
+   "type": "Gloves",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 3",
+   "obtain": "Beatrix's Cauldron during FischFright 3",
+   "effect": [
+    "12% chance for one of these mutations: Doomed (6×), Vile (6×), Grim (6×), Eldritch (7×)"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Dutchman's_Gauntlets"
+  },
+  {
+   "name": "Leviathan Mask",
+   "type": "Mask",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 3",
+   "obtain": "Purchasable from Dutchman Merchant for 1,500 Treats during FischFright 3",
+   "effect": [
+    "+15% Treats from Trick-or-Treating",
+    "1.15× chance for Eldritch, Doomed, Grim and Vile Relics and Plush Nessie from Trick-or-Treating"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Leviathan_Mask"
+  },
+  {
+   "name": "Blobfish Mask",
+   "type": "Mask",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 3",
+   "obtain": "Purchasable from Dutchman Merchant for 10 Treats during FischFright 3",
+   "effect": [
+    "Halves Trick-or-Treating Treats, but boosts Relic and Plush Nessie chances by 50%"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Blobfish_Mask"
+  },
+  {
+   "name": "Lucky Gloves",
+   "type": "Gloves",
+   "rarity": "Limited",
+   "available": false,
+   "event": "Shamrock Seas",
+   "obtain": "Leprechaun Logan during Shamrock Seas",
+   "effect": [
+    "+25% Luck",
+    "10% chance for Lucky Gold (6.14×)"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Lucky_Gloves"
+  },
+  {
+   "name": "Oven Mitts",
+   "type": "Gloves",
+   "rarity": "Limited",
+   "available": false,
+   "event": "Fischgiving 3",
+   "obtain": "The Phantom Mariners during Fischgiving 3",
+   "effect": [
+    "15% chance for Thankful (5×)",
+    "+50 Line Distance",
+    "+50 Durability"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Oven_Mitts"
+  },
+  {
+   "name": "Jack's Treads",
+   "type": "Running Boots",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 2",
+   "obtain": "Pumpkin King during FischFright 2",
+   "effect": [
+    "Increases walk speed by +10"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Jack's_Treads"
+  },
+  {
+   "name": "Snowshoes",
+   "type": "Running Boots",
+   "rarity": "Limited",
+   "available": false,
+   "event": "Fischmas 2",
+   "obtain": "Advent Calendar during Fischmas 2",
+   "effect": [
+    "Increases walk speed by +10"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Snowshoes"
+  },
+  {
+   "name": "Scylla Mask",
+   "type": "Mask",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 2",
+   "obtain": "Purchasable from Flying Dutchman (NPC) for 1,500 Candy during FischFright 2",
+   "effect": [
+    "+20% treat chances when Trick-or-Treating"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Scylla_Mask"
+  },
+  {
+   "name": "Megalodon Mask",
+   "type": "Mask",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 2",
+   "obtain": "Purchasable from Flying Dutchman (NPC) for 1,500 Candy during FischFright 2",
+   "effect": [
+    "+20% candies when Trick-or-Treating"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Megalodon_Mask"
+  },
+  {
+   "name": "Winter Gloves",
+   "type": "Gloves",
+   "rarity": "Limited",
+   "available": false,
+   "event": "Fischmas 2",
+   "obtain": "Advent Calendar during Fischmas 2",
+   "effect": [
+    "10% chance for Peppermint, Gingerbread or Merry (5×)",
+    "during Winter: +20% Progress Speed, +10% Resilience and 15% chance for those mutations"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Winter_Gloves"
+  },
+  {
+   "name": "Ugly Sweater",
+   "type": "Suit",
+   "rarity": "Limited",
+   "available": false,
+   "event": "Fischmas 2",
+   "obtain": "Advent Calendar during Fischmas 2",
+   "effect": [
+    "Provides immunity to cold temperatures"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Ugly_Sweater"
+  },
+  {
+   "name": "Amphibian Boots",
+   "type": "Running Boots",
+   "rarity": "Limited",
+   "available": false,
+   "event": "",
+   "obtain": "MiguRod Mastery",
+   "effect": [
+    "+28 walk speed increasing over 3 seconds",
+    "higher jumps"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Amphibian_Boots"
+  },
+  {
+   "name": "Water Shoes",
+   "type": "Heavy Boots",
+   "rarity": "Limited",
+   "available": false,
+   "event": "",
+   "obtain": "Bonfire Blake",
+   "effect": [
+    "Increases swim speed by +12",
+    "+12 walk speed on sand"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Water_Shoes"
+  },
+  {
+   "name": "Haunted Vacuum",
+   "type": "Miscellaneous",
+   "rarity": "Limited",
+   "available": false,
+   "event": "FischFright 3",
+   "obtain": "Beatrix's Cauldron during FischFright 3",
+   "effect": [
+    "The ability to lure the Giddy Ghost"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Haunted_Vacuum"
+  },
+  {
+   "name": "Noise-Cancelling Headphones",
+   "type": "Miscellaneous",
+   "rarity": "Special",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Black Market for 499C$",
+   "effect": [
+    "Disables modifications to fish chances from Admin Events"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Noise-Cancelling_Headphones"
+  },
+  {
+   "name": "Dune Boots",
+   "type": "Heavy Boots",
+   "rarity": "Unique",
+   "available": true,
+   "event": "",
+   "obtain": "Paleontologist Petri",
+   "effect": [
+    "+24 walk speed on sand"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Dune_Boots"
+  },
+  {
+   "name": "Dune Goggles",
+   "type": "Mask",
+   "rarity": "Unique",
+   "available": true,
+   "event": "",
+   "obtain": "Paleontologist Petri",
+   "effect": [
+    "Increase player's vision during a Dust Storm"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Dune_Goggles"
+  },
+  {
+   "name": "Voided Glove",
+   "type": "Gloves",
+   "rarity": "Unique",
+   "available": true,
+   "event": "",
+   "obtain": "Level 1900",
+   "effect": [
+    "10% chance to duplicate caught fish with Chaotic (6.2×)"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Voided_Glove"
+  },
+  {
+   "name": "Celestial Waders",
+   "type": "Running Boots",
+   "rarity": "Unique",
+   "available": true,
+   "event": "",
+   "obtain": "Level 1800",
+   "effect": [
+    "Increases walk speed by +11"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Celestial_Waders"
+  },
+  {
+   "name": "Dunehaven Wraps",
+   "type": "Suit",
+   "rarity": "Unique",
+   "available": true,
+   "event": "",
+   "obtain": "Purchasable from Dunehaven Merchant for 40,000C$",
+   "effect": [
+    "Reduces heat gain by 0.09°C/s"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Dunehaven_Wraps"
+  },
+  {
+   "name": "Christmas Mittens",
+   "type": "Gloves",
+   "rarity": "Limited",
+   "available": true,
+   "event": "Fischmas 3",
+   "obtain": "Day 18 of the Fischmas 3 Advent Calendar",
+   "effect": [
+    "+10% chance for Holly",
+    "+5% Resilience"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Christmas_Mittens"
+  },
+  {
+   "name": "Snow-Skis",
+   "type": "Heavy Boots",
+   "rarity": "Limited",
+   "available": true,
+   "event": "Fischmas 3",
+   "obtain": "Day 27 of the Fischmas 3 Advent Calendar",
+   "effect": [
+    "+18 walk speed on snow"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Snow-Skis"
+  }
+ ]
+}

@@ -24,6 +24,7 @@ from fisch_macro.ui.pages.dashboard import DashboardPage
 from fisch_macro.ui.pages.detection import DetectionPage
 from fisch_macro.ui.pages.discord import discord_page
 from fisch_macro.ui.pages.fishing import CalibrationPage, RodPage, TuningPage
+from fisch_macro.ui.pages.gear import AccessoriesPage, EnchantFinderPage
 from fisch_macro.ui.pages.help import HelpPage
 from fisch_macro.ui.pages.health import HealthPage
 from fisch_macro.ui.pages.history import HistoryPage
@@ -44,6 +45,7 @@ SECTIONS = [
                                   ("Health check", HealthPage)]),
     ("stats", "Stats", [("History", HistoryPage)]),
     ("calculators", "Calculators", [("Calculators", CalculatorsPage)]),
+    ("gear", "Gear guide", [("Enchant finder", EnchantFinderPage), ("Accessories", AccessoriesPage)]),
     ("alerts", "Alerts", [("Discord & events", discord_page), ("Safety & goals", safety_page)]),
     ("general", "Settings", [("Look", look_page), ("App & window", general_page), ("Hotkeys", hotkeys_page),
                              ("Profiles", ProfilesPage), ("Screenshots", screenshots_page), ("About", AboutPage)]),
