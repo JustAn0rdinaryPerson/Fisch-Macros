@@ -415,6 +415,11 @@
           "details": "Checks every 5 seconds that the Roblox window is still there, and reads the new lines of Roblox's own log file on your PC for a disconnect. A teleport inside Fisch also disconnects and joins again, so a disconnect only counts if no join follows within 25 seconds. The log is only read, never changed or sent anywhere. With Discord set up, you get a message so a long AFK run doesn't die without you knowing."
         },
         {
+          "key": "check_on_start", "basic": true, "name": "Check the game before starting", "type": "bool", "default": true,
+          "summary": "When you press Start, checks that Roblox is open before real fishing begins.",
+          "details": "If Roblox isn't open, the macro doesn't start and the banner at the top of the app says so, instead of waiting until the idle failsafe stops it. Turn this off to start no matter what."
+        },
+        {
           "key": "stop_after_minutes", "basic": true, "name": "Stop after minutes", "type": "int", "default": 0, "min": 0, "max": 1440, "step": 5, "unit": "min",
           "summary": "Ends the session after this many minutes. 0 means no limit.",
           "details": "Handy for leaving it running for a set time, for example 60 for one hour."

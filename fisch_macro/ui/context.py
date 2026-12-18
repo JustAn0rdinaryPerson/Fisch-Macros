@@ -43,6 +43,7 @@ class AppContext(QObject):
         self.controller = SessionController(self._make_engine(), self.active_profile, self)
         self.controller.make_tuner = self._make_tuner
         self.controller.make_watch = self._make_watch
+        self.controller.preflight = self.start_problems
         self.controller.catch_recorded.connect(self._catch_recorded)
         self.controller.calibration_ended.connect(self._calibration_ended)
         self.controller.calibration_progress.connect(self.calibration_progress)
@@ -150,6 +151,11 @@ class AppContext(QObject):
             return False
         self.controller.start(calibrate=True, watch=watch, full=full)
         return True
+
+    def start_problems(self) -> list:
+        """What stops real fishing from starting (see health.start_problems)."""
+        from fisch_macro.core import health
+        return health.start_problems(self.get)
 
     def rod_calibrated(self) -> bool:
         """True once the active profile's rod has finished a calibration, or has a learned reel look

@@ -53,6 +53,7 @@ Developers: `pip install --require-hashes -r requirements/dev.lock`, then `pytho
 - Dashboard with catches, success rate, catches per hour, average reel time, streaks, a catches-over-time chart, a success/fail donut, recent catches and a live log.
 - **Roblox closed or disconnected**: the macro notices when Roblox closes, crashes or gets disconnected (kicked, server shut down), stops, and tells your Discord, so a long AFK run never dies without you knowing. It checks the Roblox window and reads the new lines of Roblox's own log file on your PC (only reads, never sends). Teleports inside Fisch don't count.
 - **Takes the rod out again**: set **Rod hotbar slot** and if casts stop working (the rod was put away after dying, a menu or a teleport) the macro presses that key to take it out again, a few times at most.
+- **Start check**: pressing Start first checks that Roblox is open; if not, it doesn't start and says so. The Health check page also lists the Fisch settings to check by hand (Camera mode, Higher brightness and saturation, Wind shake, holding your rod).
 - Failsafes: stop after a time or catch limit, after repeated failures, or when nothing is detected; random breaks.
 - Global hotkeys (Start/Stop F6, Pause F7, Emergency stop F8, Cycle window mode F9, Freeze screen F10) that work while Roblox is focused.
 - Profiles (for example one per rod), import/export, and a history of past sessions with CSV export.
