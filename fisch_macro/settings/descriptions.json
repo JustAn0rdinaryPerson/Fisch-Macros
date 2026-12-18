@@ -209,6 +209,11 @@
           "key": "max_wait_s", "name": "Max wait for bite", "type": "int", "default": 60, "min": 10, "max": 300, "step": 5, "unit": "s",
           "summary": "Reels in and casts again if nothing bites in this time.",
           "details": "Stops the macro from waiting forever on a bad cast, for example one that landed on land or in a spot with no fish."
+        },
+        {
+          "key": "rod_slot", "basic": true, "name": "Rod hotbar slot", "type": "int", "default": 0, "min": 0, "max": 9, "step": 1,
+          "summary": "The hotbar key (1 to 9) that takes out your rod, so the macro can take it out again. 0 = off.",
+          "details": "If two casts in a row show no power bar, or nothing bites for the whole wait, the rod may have been put away (after dying, a menu or a teleport). The macro then presses this key once. The key also puts the rod away, so it presses it at most 3 times until the rod works again, then leaves it to the failsafes."
         }
       ]
     },
@@ -397,6 +402,11 @@
           "key": "stop_on_focus_loss", "basic": true, "name": "Stop if Roblox loses focus", "type": "bool", "default": true,
           "summary": "Pauses when you click away from Roblox so it never clicks into another window.",
           "details": "Strongly recommended. Without it, clicks could land in Discord, your browser or anything else you switch to."
+        },
+        {
+          "key": "stop_on_disconnect", "basic": true, "name": "Stop if Roblox closes or disconnects", "type": "bool", "default": true,
+          "summary": "Stops the macro when Roblox closes, crashes, or loses its connection (kicked, server shut down), and tells Discord.",
+          "details": "Checks every 5 seconds that the Roblox window is still there, and reads the new lines of Roblox's own log file on your PC for a disconnect. A teleport inside Fisch also disconnects and joins again, so a disconnect only counts if no join follows within 25 seconds. The log is only read, never changed or sent anywhere. With Discord set up, you get a message so a long AFK run doesn't die without you knowing."
         },
         {
           "key": "check_on_start", "basic": true, "name": "Check the game before starting", "type": "bool", "default": true,

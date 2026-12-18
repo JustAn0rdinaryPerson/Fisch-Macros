@@ -42,6 +42,7 @@ class AppContext(QObject):
         self.learning = LearningStore(paths.learned_file())
         self.controller = SessionController(self._make_engine(), self.active_profile, self)
         self.controller.make_tuner = self._make_tuner
+        self.controller.make_watch = self._make_watch
         self.controller.preflight = self.start_problems
         self.controller.catch_recorded.connect(self._catch_recorded)
         self.controller.calibration_ended.connect(self._calibration_ended)
@@ -89,6 +90,10 @@ class AppContext(QObject):
             self.controller.set_engine(engine)
             log.info("Fishing mode: %s", "demo (no input is sent)" if engine.demo else "real fishing")
         self.controller.stats_changed.emit()
+
+    def _make_watch(self):
+        from fisch_macro.core import gamewatch, win32
+        return gamewatch.GameWatch(win32.find_roblox)
 
     def _make_tuner(self, name: str, profile: dict, calibrating: bool):
         if self.controller.engine.demo:
@@ -372,7 +377,7 @@ class AppContext(QObject):
     def alert_discord(self, stats, reason: str) -> bool:
         """Sends the Discord alert for a stopped session if Discord alert asks for it."""
         mode = self.get("goals.discord")
-        if mode == "off" or (mode == "goals" and not self.controller.goal_reached):
+        if mode == "off" or (mode == "goals" and not (self.controller.goal_reached or self.controller.trouble)):
             return False
         if self.controller.engine.demo or self.controller.calibrating:
             return False
@@ -380,7 +385,8 @@ class AppContext(QObject):
         if isinstance(self.notifier, DiscordHub) and self.notifier.config.ready:
             return False        # the bot posts the stop and the goal in #macro-status and #goals-and-streaks
         mins = int(stats.elapsed() // 60)
-        head = "Goal reached" if self.controller.goal_reached else "Fischy Macro stopped"
+        head = ("Goal reached" if self.controller.goal_reached else
+                "Roblox problem" if self.controller.trouble else "Fischy Macro stopped")
         text = (f"**{head}:** {reason}.\nCaught {stats.caught} fish in {mins // 60} h {mins % 60} min"
                 + (f" with {stats.rod}." if stats.rod else "."))
         return self.notifier.post(text, wait=True)      # sent a moment later if an event alert just went out

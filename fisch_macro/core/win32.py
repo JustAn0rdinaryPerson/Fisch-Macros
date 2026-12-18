@@ -75,7 +75,7 @@ KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x2, 0x8
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
 # Keyboard scan codes (set 1). Roblox reads scan codes, so these work in game.
-SCAN = {"enter": 0x1C, "backslash": 0x2B}
+SCAN = {"enter": 0x1C, "backslash": 0x2B, **{str(n): 0x01 + n for n in range(1, 10)}}   # "1".."9" = 0x02..0x0A
 
 
 def _exe_name(hwnd) -> str:

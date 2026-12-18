@@ -62,6 +62,9 @@ PERFECT_MAX_WAIT_S = 4.0     # Perfect cast gives up and lets go after this long
 PERFECT_CHECK_S = 0.5        # after letting go, watch this long for the bar to flash green (a Perfect cast)
 READ_NAME_S = 9.0            # after a catch, watch this long (in the background) for the catch message
 
+ROD_MISSES = 2               # casts in a row with no power bar / no bite before the rod's hotbar key is pressed
+ROD_PRESSES = 3              # presses of the hotbar key without the rod coming back before giving up
+REEQUIP_SETTLE_S = 0.8       # time for the rod to come out after its hotbar key
 CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing: save a debug picture
 BACKGROUND_MAX_AGE_S = 1.5   # older than this, the frame before the reel is not trusted as its background
 REEL_RESUMES = 3             # times one reel may be lost for a moment and picked back up
@@ -139,6 +142,9 @@ class LiveEngine(FishingEngine):
         self.calibration: dict | None = None    # {"watch": bool}: a calibration run (set before start)
         self.learner: ReelLearner | None = None
         self.cast_learner: CastLearner | None = None
+        self._rod_misses = 0                    # casts in a row that looked like no rod was in hand
+        self._equip_presses = 0                 # hotbar key presses since the rod last worked
+        self._equip_said = False
 
     # ------------------------------------------------------------ controls
     def start(self) -> None:
@@ -147,6 +153,8 @@ class LiveEngine(FishingEngine):
         self._stop.clear()
         self._paused.clear()
         self._running.set()
+        self._rod_misses = self._equip_presses = 0
+        self._equip_said = False
         self._thread = threading.Thread(target=self._run, name="fishing", daemon=True)
         self._thread.start()
 
@@ -510,6 +518,7 @@ class LiveEngine(FishingEngine):
                 if self._p("detection", "debug_screenshots", False):
                     self._save_debug("no bite seen")
                 self.activity.emit()
+                self._rod_missing("no bite")
                 return
             self._check()
             img, region, scale = self._frame(grabber)
@@ -629,6 +638,11 @@ class LiveEngine(FishingEngine):
                         "Power bar never reached the top" if seen else "Power bar was not found", held)
         else:
             log.info("%s (held %d ms)", "Perfect cast" if green else "Cast", held)
+        if mode == "perfect":
+            if seen:
+                self._rod_ok()
+            else:
+                self._rod_missing("no power bar")
         if mode == "perfect" and seen and self.tuner:
             perfect = self._cast_result(grabber, color, tol)
             if perfect is not None:
@@ -636,6 +650,39 @@ class LiveEngine(FishingEngine):
                 note = self.tuner.learn_cast(perfect, trigger)
                 if note:
                     log.info("Learning: %s", note)
+
+    # ------------------------------------------------------------ rod in hand
+    def _rod_ok(self) -> None:
+        self._rod_misses = self._equip_presses = 0
+        self._equip_said = False
+
+    def _rod_missing(self, why: str) -> None:
+        """A cast showed no power bar, or nothing bit for the whole wait: maybe the rod isn't in your
+        hand (a respawn, a menu, a teleport put it away). After ROD_MISSES in a row, press its hotbar
+        key once. The key toggles the rod, so it is pressed at most ROD_PRESSES times until the rod
+        works again, then left to the failsafes."""
+        self._rod_misses += 1
+        if self._rod_misses < ROD_MISSES:
+            return
+        self._rod_misses = 0
+        slot = int(self._p("casting", "rod_slot", 0) or 0)
+        if not 1 <= slot <= 9:
+            if not self._equip_said:
+                self._equip_said = True
+                log.warning("%d casts in a row with %s: is your rod in your hand? Set Rod hotbar slot on the "
+                            "Fishing page and the macro takes it out again by itself.", ROD_MISSES, why)
+            return
+        if self._equip_presses >= ROD_PRESSES:
+            if not self._equip_said:
+                self._equip_said = True
+                log.warning("Pressed hotbar key %d %d times but the rod still doesn't cast. Check the game.",
+                            slot, ROD_PRESSES)
+            return
+        self._check()
+        if self.input.tap_key(str(slot)):
+            self._equip_presses += 1
+            log.info("%d casts in a row with %s: pressing hotbar key %d to take the rod out", ROD_MISSES, why, slot)
+            self._sleep(REEQUIP_SETTLE_S)
 
     def _power_bar_spot(self, bar: vision.PowerBar) -> list[int]:
         """A small screen area around a power bar found in the full region (screen coordinates)."""
@@ -727,6 +774,7 @@ class LiveEngine(FishingEngine):
             if self._p("detection", "debug_screenshots", False):
                 self._save_debug("no bite seen")
             self.activity.emit()
+            self._rod_missing("no bite")
         return 0.0, None, region, scale
 
     def _shake(self, grabber: Grabber):
@@ -1161,6 +1209,7 @@ class LiveEngine(FishingEngine):
     def _finish(self, ok: bool, reason: str, reel_s: float, shake_s: float,
                 report: ReelReport | None = None, centered: float | None = None) -> None:
         self._settle(force=True)              # the catch before this one goes first
+        self._rod_ok()                        # a bite came, so the rod is in hand
         if ok:
             log.info("Reel complete, fish caught (%.1f s)", reel_s)
         else:
