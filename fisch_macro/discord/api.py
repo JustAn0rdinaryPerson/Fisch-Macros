@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import os
 import re
 import threading
 import time
@@ -153,13 +154,16 @@ class Rest:
         self._opener = opener or notify._opener()
         self._sleep = sleep
 
-    def call(self, method: str, path: str, body=None, auth: bool = True):
+    def call(self, method: str, path: str, body=None, auth: bool = True, raw: tuple[bytes, str] | None = None):
+        """raw: (body bytes, content type) to send instead of JSON (a picture upload)."""
         if method not in ("GET", "POST", "PUT", "PATCH", "DELETE") or not _PATH.match(path) or ".." in path:
             raise DiscordError("Refused an unexpected Discord address.")
         url = API + path
         data = json.dumps(body).encode() if body is not None else None
         headers = {"User-Agent": USER_AGENT}
-        if data is not None:
+        if raw is not None:
+            data, headers["Content-Type"] = raw
+        elif data is not None:
             headers["Content-Type"] = "application/json"
         if auth:
             headers["Authorization"] = f"Bot {self._token}"
@@ -203,12 +207,36 @@ class Rest:
     def edit(self, channel_id: str, message_id: str, text: str) -> None:
         self.call("PATCH", f"/channels/{_id(channel_id)}/messages/{_id(message_id)}", message(text))
 
-    def reply(self, interaction_id: str, interaction_token: str, text: str) -> None:
-        """Answers a slash command (type 4: a message in the channel)."""
+    def reply(self, interaction_id: str, interaction_token: str, text: str, private: bool = False,
+              picture: bytes | None = None) -> None:
+        """Answers a slash command (type 4: a message in the channel). private: only the person who
+        asked sees it. picture: a PNG to attach (the /screenshot answer)."""
         if not re.match(r"^[A-Za-z0-9_\-.]{20,600}$", interaction_token or ""):
             raise DiscordError("Refused an unexpected interaction.")
-        self.call("POST", f"/interactions/{_id(interaction_id)}/{interaction_token}/callback",
-                  {"type": 4, "data": message(text)}, auth=False)
+        data = message(text)
+        if private:
+            data["flags"] = 64
+        path = f"/interactions/{_id(interaction_id)}/{interaction_token}/callback"
+        if picture is None:
+            self.call("POST", path, {"type": 4, "data": data}, auth=False)
+            return
+        if len(picture) > MAX_PICTURE:
+            raise DiscordError("The picture is too big to send.")
+        data["attachments"] = [{"id": 0, "filename": "roblox.png"}]
+        self.call("POST", path, auth=False, raw=multipart({"type": 4, "data": data}, picture, "roblox.png"))
+
+
+MAX_PICTURE = 8_000_000
+
+
+def multipart(payload: dict, png: bytes, filename: str) -> tuple[bytes, str]:
+    """A Discord message with one PNG attached, as multipart/form-data."""
+    boundary = "fischy" + base64.urlsafe_b64encode(os.urandom(12)).decode().rstrip("=")
+    head = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"payload_json\"\r\n"
+            f"Content-Type: application/json\r\n\r\n{json.dumps(payload)}\r\n"
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"files[0]\"; filename=\"{filename}\"\r\n"
+            f"Content-Type: image/png\r\n\r\n").encode()
+    return head + png + f"\r\n--{boundary}--\r\n".encode(), f"multipart/form-data; boundary={boundary}"
 
 
 def message(text: str) -> dict:

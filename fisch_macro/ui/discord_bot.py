@@ -25,9 +25,35 @@ MAX_LOG_LINES = 15
 REAL_ONLY = ("catches", "rare", "lost", "worth", "hourly", "summary", "goals")
 
 
+PICTURE_MAX_W = 1280
+
+
+def roblox_picture() -> bytes | None:
+    """A PNG of the Roblox window's game area only (never your other windows or screens), at most
+    PICTURE_MAX_W wide, or None when Roblox isn't open or is minimized. Kept only in memory."""
+    from fisch_macro.core import win32
+    hwnd = win32.find_roblox()
+    rect = win32.client_rect(hwnd) if hwnd else None
+    if not rect or rect[2] < 50 or rect[3] < 50:
+        return None
+    import cv2
+    from fisch_macro.core.capture import Grabber
+    g = Grabber()
+    try:
+        img = g.grab(list(rect))
+    finally:
+        g.close()
+    h, w = img.shape[:2]
+    if w > PICTURE_MAX_W:
+        img = cv2.resize(img, (PICTURE_MAX_W, int(h * PICTURE_MAX_W / w)), interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode(".png", img[:, :, :3])
+    return buf.tobytes() if ok else None
+
+
 class DiscordBridge(QObject):
     status_changed = Signal(str, bool)     # on the UI thread
     _status = Signal(str, bool)            # from the bot's threads
+    _command = Signal(str)                 # a remote control command, carried to the UI thread
 
     def __init__(self, ctx, parent=None, hub: DiscordHub | None = None):
         super().__init__(parent)
@@ -37,6 +63,9 @@ class DiscordBridge(QObject):
         self.hub.source.live = self._live
         self.hub.on_status.append(self._status.emit)
         self._status.connect(self.status_changed)
+        self._command.connect(self._run_command)
+        self.hub.control = self._control
+        self.hub.snapshot = roblox_picture
         self._log_lines: list[str] = []
         self._best = 0
         self._hour_mark = 0
@@ -65,6 +94,8 @@ class DiscordBridge(QObject):
                             ("catches", "lost", "worth", "hourly", "summary", "status", "goals", "logs", "updates")}
         self.hub.enabled["rare"] = True
         self.hub.owner_only = bool(get("discord.owner_only"))
+        self.hub.remote = bool(get("discord.remote"))
+        self.hub.sync_commands()
         self.hub.source.include_demo = bool(get("discord.include_demo"))
         from fisch_macro import paths
         self.hub.source.history_path = paths.history_file()
@@ -84,6 +115,32 @@ class DiscordBridge(QObject):
     def shutdown(self) -> None:
         self._flush_logs()
         self.hub.shutdown()
+
+    def _control(self, name: str) -> str:
+        """Called on the bot's thread: answers right away and does the command on the UI thread."""
+        c = self.ctx.controller
+        if not c.running:
+            return "The macro isn't running." if name != "stop" else "The macro is already stopped."
+        if name == "pause" and c.paused:
+            return "Already paused."
+        if name == "resume" and not c.paused:
+            return "It isn't paused."
+        self._command.emit(name)
+        return {"stop": "Stopping the macro.", "pause": "Pausing the macro.",
+                "resume": "Resuming. Roblox must be the focused window on your PC for it to fish."}[name]
+
+    def _run_command(self, name: str) -> None:
+        c = self.ctx.controller
+        if not c.running:
+            return
+        if name == "stop":
+            c.stop("stopped from Discord")
+        elif name == "pause" and not c.paused:
+            log.info("Paused from Discord")
+            c.toggle_pause()
+        elif name == "resume" and c.paused:
+            log.info("Resumed from Discord")
+            c.toggle_pause()
 
     def _live(self) -> answers.Live:
         c = self.ctx.controller

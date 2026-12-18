@@ -116,6 +116,27 @@ By default only the server's owner gets answers. Turn off **Only the server owne
 in your server use it. The answers are worked out on your PC from your own stats; nothing is sent to any AI
 service.
 
+## Remote control (bot only, off by default)
+
+Turn on **Let Discord control the macro** on the Discord & alerts page to add four commands to your server:
+
+| Command | What it does |
+| --- | --- |
+| `/stop` | Stops the macro. |
+| `/pause` | Pauses it (lets go of the mouse). |
+| `/resume` | Carries on after a pause. Roblox must still be the focused window on your PC. |
+| `/screenshot` | A picture of the Roblox window, only you see it. |
+
+How it is locked down:
+
+- Off until you turn it on. Turning it off removes the commands from your server again.
+- Only the **server owner** can use them, even if *Only the server owner can ask* is off, and Discord hides them from everyone but the server's admins.
+- Only in the server the bot was set up in, and only in the Fischy Macro channels.
+- At most one command every 3 seconds (one picture every 10 seconds).
+- Answers and pictures are only shown to you (Discord's "only you can see this").
+- `/screenshot` takes the Roblox window only, never your other windows or screens, sends it straight to Discord and keeps no copy.
+- The macro can **not** be started from Discord: starting always happens on your PC.
+
 ## How fish values are worked out
 
 Prices come from the official Fisch Wiki ([fischipedia.org](https://fischipedia.org)): each fish's base weight

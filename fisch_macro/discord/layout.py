@@ -62,13 +62,36 @@ COMMANDS = [
 ]
 
 
+# Remote control, only added while "Let Discord control the macro" is on. "0" as the default member
+# permissions hides them from everyone but the server's admins; the bot also checks it's the owner.
+CONTROL_COMMANDS = [
+    {"name": "stop", "description": "Stop the macro.", "default_member_permissions": "0"},
+    {"name": "pause", "description": "Pause the macro.", "default_member_permissions": "0"},
+    {"name": "resume", "description": "Carry on after a pause.", "default_member_permissions": "0"},
+    {"name": "screenshot", "description": "A picture of the Roblox window, only you see it.",
+     "default_member_permissions": "0"},
+]
+CONTROL = frozenset(c["name"] for c in CONTROL_COMMANDS)
+
+
+def commands(remote: bool) -> list[dict]:
+    return COMMANDS + (CONTROL_COMMANDS if remote else [])
+
+
+def sync_commands(rest: Rest, app_id: str, guild_id: str, remote: bool) -> None:
+    """Puts the slash commands in your server (replacing the old list), with or without remote control."""
+    if not app_id:
+        raise DiscordError("Couldn't work out the bot's id from its token. Paste the token again.")
+    rest.call("PUT", f"/applications/{app_id}/guilds/{guild_id}/commands", commands(remote))
+
+
 def bot_guilds(rest: Rest) -> list[dict]:
     """Servers the bot has been invited to: [{"id", "name"}]."""
     return [{"id": str(g["id"]), "name": str(g.get("name", ""))[:100]}
             for g in (rest.call("GET", "/users/@me/guilds") or [])]
 
 
-def set_up(rest: Rest, guild_id: str, app_id: str, wanted=KEYS) -> dict:
+def set_up(rest: Rest, guild_id: str, app_id: str, wanted=KEYS, remote: bool = False) -> dict:
     """Makes the category and channels (reusing ones that exist) and adds the slash commands.
 
     Returns {"guild_id", "guild_name", "owner_id", "channels": {key: id}, "made": [names]}.
@@ -92,9 +115,6 @@ def set_up(rest: Rest, guild_id: str, app_id: str, wanted=KEYS) -> dict:
                               {"name": ch.name, "type": 0, "parent_id": cat_id, "topic": ch.topic})
             made.append(f"#{ch.name}")
         ids[ch.key] = str(found["id"])
-    if app_id:
-        rest.call("PUT", f"/applications/{app_id}/guilds/{guild_id}/commands", COMMANDS)
-    else:
-        raise DiscordError("Couldn't work out the bot's id from its token. Paste the token again.")
+    sync_commands(rest, app_id, str(guild_id), remote)
     return {"guild_id": str(guild_id), "guild_name": str(guild.get("name", ""))[:100],
             "owner_id": str(guild.get("owner_id", "")), "channels": ids, "made": made}

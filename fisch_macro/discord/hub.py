@@ -25,6 +25,8 @@ WEBHOOK_CHANNELS = ("alerts", "status")   # what the plain webhook sent before t
 CHANNEL_GAP_S = 1.2                        # Discord allows 5 messages per 5 s in one channel
 QUEUE_MAX = 300
 EVERYTHING = notify.EVERYTHING   # the main webhook, used for every kind of post without its own
+CONTROL_GAP_S = 3.0                        # remote control: at most one command this often
+SCREENSHOT_GAP_S = 10.0                    # ... and one picture this often
 
 
 class DiscordHub:
@@ -39,6 +41,11 @@ class DiscordHub:
         self.gateway_factory = gateway_factory
         self.enabled: dict[str, bool] = {}
         self.owner_only = True
+        self.remote = False                 # "Let Discord control the macro" (off unless you turn it on)
+        self.control = None                 # callable(command) -> reply text; set by the app
+        self.snapshot = None                # callable() -> PNG bytes of the Roblox window, or None
+        self._last_control = 0.0
+        self._last_picture = 0.0
         self.status_text, self.status_ok = "Not set up yet.", False
         self.on_status = []                 # callables (text, ok), called from any thread
         self._q: queue.Queue = queue.Queue(maxsize=QUEUE_MAX)
@@ -191,6 +198,7 @@ class DiscordHub:
         self._set_status("Connecting…", False)
         self._gateway = self.gateway_factory(self.config.token(), self.handle_interaction, self._set_status)
         self._gateway.start()
+        self.sync_commands()
 
     def stop_gateway(self) -> None:
         if self._gateway is not None:
@@ -230,13 +238,31 @@ class DiscordHub:
     def set_up(self, guild_id: str) -> dict:
         """Makes the channels and commands in the chosen server, then connects."""
         rest = self.rest_factory(self.config.token())
-        result = layout.set_up(rest, guild_id, str(self.config.get("app_id", "")))
+        result = layout.set_up(rest, guild_id, str(self.config.get("app_id", "")), remote=self.remote)
         self.config.set(guild_id=result["guild_id"], guild_name=result["guild_name"],
-                        owner_id=result["owner_id"], channels=result["channels"], boards={})
+                        owner_id=result["owner_id"], channels=result["channels"], boards={},
+                        commands_remote=self.remote)
         rest.send(result["channels"]["ask"], "Hi! I'm your Fischy Macro bot. Ask me things here with /stats, "
                                             "/worth, /fish, /price or /ask. Type /help to see everything.")
         self.start()
         return result
+
+    def sync_commands(self) -> None:
+        """Adds or removes the remote control commands in your server to match the setting. Runs on
+        its own thread (it talks to Discord); does nothing when they already match."""
+        if not self.config.ready or bool(self.config.get("commands_remote", False)) == self.remote:
+            return
+        remote = self.remote
+
+        def run():
+            try:
+                layout.sync_commands(self.rest_factory(self.config.token()), str(self.config.get("app_id", "")),
+                                     str(self.config.get("guild_id", "")), remote)
+                self.config.set(commands_remote=remote)
+                log.info("Discord: remote control commands %s", "added" if remote else "removed")
+            except DiscordError as exc:
+                log.warning("Discord: couldn't update the bot's commands: %s", exc)
+        threading.Thread(target=run, name="discord-commands", daemon=True).start()
 
     def forget(self) -> None:
         self.stop_gateway()
@@ -249,6 +275,10 @@ class DiscordHub:
             return
         rest = self.rest_factory(self.config.token())
         user = str(((i.get("member") or {}).get("user") or i.get("user") or {}).get("id", ""))
+        name = str((i.get("data") or {}).get("name", ""))
+        if name in layout.CONTROL:
+            self._handle_control(rest, i, name, user)
+            return
         if str(i.get("guild_id", "")) != str(self.config.get("guild_id", "")):
             text = "I only answer in the server I was set up in."
         elif self.owner_only and user != str(self.config.get("owner_id", "")):
@@ -262,6 +292,46 @@ class DiscordHub:
                 log.warning("Discord command /%s failed: %s", data.get("name"), exc)
                 text = "Sorry, something went wrong working that out."
         rest.reply(str(i.get("id", "")), str(i.get("token", "")), text)
+
+    def _handle_control(self, rest, i: dict, name: str, user: str) -> None:
+        """/stop, /pause, /resume and /screenshot. Locked down: only when remote control is turned on,
+        only in the server the bot was set up in and one of its own channels, only the server owner
+        (whatever Who can ask says), at most one command every few seconds. Answers only the owner sees."""
+        iid, token = str(i.get("id", "")), str(i.get("token", ""))
+        owner = str(self.config.get("owner_id", ""))
+        own_channels = set((self.config.get("channels") or {}).values())
+        now = time.monotonic()
+        picture = None
+        if not self.remote or self.control is None:
+            text = "Remote control is off. Turn on Let Discord control the macro in the app (Discord & alerts)."
+        elif str(i.get("guild_id", "")) != str(self.config.get("guild_id", "")):
+            text = "I only take commands in the server I was set up in."
+        elif not owner or user != owner:
+            log.warning("Discord: refused /%s from someone who isn't the server owner", name)
+            text = "Only the server owner can control the macro."
+        elif str(i.get("channel_id", "")) not in own_channels:
+            text = "Use this in one of the Fischy Macro channels."
+        elif now - self._last_control < CONTROL_GAP_S or \
+                (name == "screenshot" and now - self._last_picture < SCREENSHOT_GAP_S):
+            text = "One moment: too many commands at once. Try again in a few seconds."
+        else:
+            self._last_control = now
+            log.info("Discord: /%s from the server owner", name)
+            if name == "screenshot":
+                self._last_picture = now
+                try:
+                    picture = self.snapshot() if self.snapshot else None
+                except Exception as exc:  # noqa: BLE001 - a failed grab is just "no picture"
+                    log.warning("Discord: couldn't take the picture: %s", type(exc).__name__)
+                text = "The Roblox window right now:" if picture else "Roblox isn't open (or is minimized), so " \
+                                                                       "there's nothing to take a picture of."
+            else:
+                try:
+                    text = self.control(name)
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("Discord: /%s failed: %s", name, exc)
+                    text = "Sorry, that didn't work."
+        rest.reply(iid, token, text, private=True, picture=picture)
 
 
 def _name(key: str) -> str:
