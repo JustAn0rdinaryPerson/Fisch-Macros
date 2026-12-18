@@ -61,10 +61,11 @@ def test_workflow_actions_are_pinned_to_commits():
         assert re.search(r"@[0-9a-f]{40}$", ref), f"{ref} is not pinned to a commit"
 
 
-def test_only_the_updater_and_discord_use_the_network():
+def test_only_the_updater_discord_and_fish_pictures_use_the_network():
     banned = ("import socket", "urllib", "requests", "http.client", "QNetwork", "websocket")
     allowed = (ROOT / "fisch_macro" / "updater.py", ROOT / "fisch_macro" / "notify.py",
-               ROOT / "fisch_macro" / "discord" / "api.py", ROOT / "fisch_macro" / "discord" / "gateway.py")
+               ROOT / "fisch_macro" / "discord" / "api.py", ROOT / "fisch_macro" / "discord" / "gateway.py",
+               ROOT / "fisch_macro" / "core" / "fishpics.py")
     for path in (ROOT / "fisch_macro").rglob("*.py"):
         if path in allowed:
             continue
@@ -155,3 +156,11 @@ def test_discord_token_never_goes_to_settings_or_log(home, caplog):
     for f in home.rglob("*.toml"):
         assert token not in f.read_text(encoding="utf-8")
     assert token not in caplog.text
+
+
+def test_fish_pictures_only_know_the_wiki_image_server():
+    import re
+    text = (ROOT / "fisch_macro" / "core" / "fishpics.py").read_text(encoding="utf-8")
+    assert 'HOST = "static.wikitide.net"' in text
+    for url in re.findall(r"[a-z]+://[^\s\"']+", text):
+        assert url.startswith("https://"), url

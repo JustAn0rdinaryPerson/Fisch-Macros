@@ -1,7 +1,9 @@
 """Catch chances: how likely each fish is on one catch, from the official Fisch Wiki's chance data.
 
-The data (data/catch_chances.json) and the maths both come from the wiki's Fish Chance Calculator
-(fischipedia.org, MediaWiki:FischTools.js and MediaWiki:FischTools-Data.json), rebuilt here in Python.
+The fish, their base chances, preferences, pictures and spots come from the wiki's current fish data (its
+Bucket:Fish and Bucket:Fish_availability tables). The maths, rods, bait and enchants come from the wiki's Fish
+Chance Calculator (MediaWiki:FischTools.js and MediaWiki:FischTools-Data.json), rebuilt here in Python. The wiki
+has since stopped updating that calculator, so its rules are the latest published ones.
 
 How one catch is picked, in short:
 1. A few things take a fixed share first: fish with a fixed global chance, rod passives that boost one fish,
@@ -29,7 +31,8 @@ SEASON_PENALTY = 0.9
 WEATHER_FACTOR = 1.35
 LUCK_FAVORING = ("Legendary", "Mythical", "Exotic", "Secret", "Apex")
 LUCK_UNFAVORING = ("Trash", "Common")
-WEATHERS = ("Clear", "Foggy", "Rain", "Windy", "Aurora Borealis", "Eclipse", "Starfall", "Rainbow", "Frost Moon")
+WEATHERS = ("Clear", "Foggy", "Rain", "Windy", "Stormy", "Aurora Borealis", "Eclipse", "Starfall", "Rainbow",
+            "Frost Moon", "Jack-o-Moon", "Tropical Sun", "Sovereign Surge", "Sovereign Storm", "Sovereign Reckoning")
 SEASONS = ("Spring", "Summer", "Autumn", "Winter")
 TIMES = ("Day", "Night")
 WEATHER_LUCK = {"Aurora Borealis": 9, "Rainbow": 10, "Frost Moon": 12}
@@ -85,7 +88,8 @@ def running_events(now: float | None = None) -> list[str]:
 # Spots and admin events tied to a holiday or a past event (birthday, Halloween, Christmas, New Year,
 # Valentine's, St Patrick's, Easter). The calculator hides them; the data keeps them.
 HOLIDAY_WORDS = ("fischfright", "fischmas", "new years", "birthday", "lovestorm", "lucky event", "anniversary",
-                 "christmas", "ghastly", "egg horde", "winter village")
+                 "christmas", "ghastly", "egg horde", "winter village", "shamrock", "easter", "sweetheart",
+                 "patriotic", "fischfest", "fischgiving", "valentide")
 
 
 def is_holiday(name: str) -> bool:
@@ -402,8 +406,18 @@ class Calculator:
                 totals[name] = totals.get(name, 0) + ch
             left -= share
 
-        main = self.within_pool(self.pool_fish(p), left)
-        if self.cond.pool == "Whale Migration/Moby" and "Blue Whale" in main:
+        # Catches with a set chance at their own spots (Divine Secrets, relics...): 1 in N per catch, first.
+        for name in dict.fromkeys(self.pool_fish(p)):
+            f = self.fish.get(name, {})
+            pc = f.get("pool_chance")
+            if pc and f.get("min_kg", 0) <= strength and (self.cond.holiday_fish or not f.get("event")):
+                share = min(pc, 1) * left
+                totals[name] = totals.get(name, 0) + share
+                left -= share
+
+        main = self.within_pool([n for n in self.pool_fish(p) if not self.fish.get(n, {}).get("pool_chance")], left)
+        # The old wiki data had no Moby of its own at the Moby migration: Moby took 15% of the Blue Whale's share.
+        if p["name"].endswith("Migration/Moby") and "Blue Whale" in main and "Moby" not in main:
             ch, w, cap = main["Blue Whale"]
             main["Moby"] = (ch * 0.15, 0.0, False)
             main["Blue Whale"] = (ch * 0.85, w, cap)
@@ -421,6 +435,10 @@ class Calculator:
             totals[name] = totals.get(name, 0) + ch
             weights[name] = (w, cap)
 
+        total = sum(totals.values())
+        if 0 < total < 1 and not any(ch > 0 for ch, _w, _c in main.values()):
+            # Nothing at this spot bites by weight, only fixed-chance catches: they share every catch.
+            totals = {n: ch / total for n, ch in totals.items()}
         out = []
         for name, ch in totals.items():
             f = self.fish.get(name)
@@ -454,3 +472,13 @@ def catches_for(chance: float, sure: float = 0.5) -> float:
 
 def fish_info(name: str) -> dict | None:
     return data()["fish"].get(name)
+
+
+def all_fish() -> list[str]:
+    """Every fish and item the chance data knows, sorted by name."""
+    return sorted(data()["fish"], key=str.casefold)
+
+
+def spots_of(name: str) -> list[str]:
+    """Every everyday spot (no holiday or limited-time spots) where a fish can bite."""
+    return [p["name"] for p in everyday_pools() if name in p["fish"]]

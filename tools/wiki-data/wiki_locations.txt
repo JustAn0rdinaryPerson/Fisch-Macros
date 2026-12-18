@@ -1,0 +1,263 @@
+Moosewood/Docks
+Moosewood/Seaweed and Mini-Island
+Moosewood/Surrounding Ocean
+Keepers Altar
+Roslit Bay/Coral Reef
+Roslit Bay/Crash Site
+Roslit Bay/Surrounding Ocean
+Terrapin Island/Surrounding Ocean
+Ancient Isle/Algae Hunt
+Apex Fish Hunt/Mosslurker
+Atlantis/Surrounding Ocean
+Baby Bloop Fish Hunt
+Birthday Megalodon Hunt
+Bloop Fish Hunt
+Blue Whale Migration/Moby
+Blue Whale Migration/Normal
+Earthquake
+Fin Whale Migration
+Forsaken Shores/Algae Hunt
+Glacial Ridge
+Humpback Whale Migration
+LEGO Pool/Studolodon Hunt
+Lovestorm/Normal
+Lovestorm/Supercharged
+Lucky Event/Blarney McBreeze
+Lucky Event/O'Mango Goldgrin
+Lucky Event/Plumrick O'Luck
+Lucky Event/Rowdy McCharm
+Lucky Event/Sunny O'Coin
+Megalodon Hunt/Eclipse and Weekend
+Megalodon Hunt/Normal
+Megamouth Shark Hunt
+Mushgrove Swamp/Algae Hunt
+Narwhal Migration/Beluga Hunt
+Narwhal Migration/Magician Narwhal Hunt
+Narwhal Migration/Narwhal Hunt
+Northern Summit/Surrounding Ocean
+Ocean
+Ocean/Deep Ocean
+Ocean/The Arch
+Orca Migration/Ancient
+Orca Migration/Normal
+Sei Whale Migration
+Shamrock Seas/Golden Lucky Gold Abundance
+Shamrock Seas/Lucky Gold Abundance
+Shamrock Seas/Shamrock Bloop Fish Hunt
+Shamrock Seas/Shamrock Megalodon Hunt
+Smurf Pool
+Smurf Storm Pool
+Snowcap Island/Algae Hunt
+Snowcap Island/Snowburrow
+Snowcap Island/Surrounding Ocean
+Roslit Bay/Roslit Volcano
+Roslit Bay/Roslit Volcano/Eruption
+Terrapin Island/Olm Cave
+Snowcap Island/Freshwater Pond
+Vertigo/Vertigos Dip
+Ocean/Harvesters Spike
+Sunstone Island
+Ancient Isle/Surrounding Ocean
+Livyatan Hunt
+Shark Hunt/Great Hammerhead Shark
+Moosewood/Freshwater Pond
+Shark Hunt/Great White Shark
+Ocean/Strange Whirlpool
+Roslit Bay/Clam Abundance
+FischFright 2024/Frightful Pool
+FischFright 2025/Frightful Pool
+Golden Tide
+Maple Meadow
+Roslit Bay/Freshwater Pond Seaweed
+Mushgrove Swamp
+Shark Hunt/Whale Shark
+Boreal Pines
+Boreal Pines/Cave
+Boreal Pines/Frostwyrm Hunt
+Boreal Pines/Ice Fishing
+Boreal Pines/Peak
+Fischfest 2/Heart of the Island
+Scoria Reach
+Scoria Reach/Skeletal Leviathan Hunt
+Ocean/Scallop Abundance
+Ancient Archives
+Cryogenic Canal
+Ethereal Abyss
+Forsaken Shores/Coral Reef
+Forsaken Shores/Freshwater Pond
+Forsaken Shores/Surrounding Ocean
+Frigid Cavern
+Glacial Grotto
+Grand Reef
+Kraken Lair
+Kraken Lair/Ancient Kraken Hunt
+Kraken Lair/Kraken Hunt
+Overgrowth Caves
+Poseidon Temple
+Shamrock Seas/Shamrock Kraken Hunt
+Sunken Depths
+Sunstone Island/Crate Cave
+Zeus's Sanctuary
+Desolate Deep/Brine Pool
+Desolate Deep/Desolate Pocket
+Drylands/Claypans
+Drylands/Sunken Reservoir
+Drylands/Photic Terrosunder Hunt
+Mineshaft
+Living Garden
+Living Garden/Flower Guardian Hunt
+Living Garden/Toxic Guardian Hunt
+Lost Jungle
+Roslit Bay/Freshwater Pond
+Ancient Isle/Freshwater Pond
+Ancient Isle/Waterfall
+Collapsed Ruins
+Collapsed Ruins/Ancestral Pliosaur Hunt
+Collapsed Ruins/Pliosaur Hunt
+Colossal Ancient Dragon Hunt
+Colossal Blue Dragon Hunt
+Colossal Ethereal Dragon Hunt
+Crimson Cavern
+Cultist Lair
+Cultist Lair/Hall of Whispers
+Cultist Lair/Hall of Whispers/Cathulid Abundance
+Cultist Lair/Passage of Oaths
+Cultist Lair/Passage of Oaths/Cathulith Abundance
+Cultist Lair/The Sanctum
+Drylands/Drylands Sand
+Drylands/Drylands Sand/Dust Storm
+Drylands/Terrosunder Hunt
+Inner Tidefall Castle
+Inner Tidefall Castle/Plesiosaur Hunt
+Luminescent Cavern
+Sunken Reliquary
+Sunken Reliquary/Omnithal Hunt
+Sunken Reliquary/Awakened Omnithal Hunt
+Tidefall
+Tidefall Castle
+Coral Bastion
+Coral Bastion/Colossus Reef Titan Hunt
+Coral Bastion/Reef Titan Hunt
+Roslit Bay/Ashfall
+Toxic Grove
+Toxic Grove/Rotbloom Hunt
+Toxic Grove/Witherbloom Hunt
+Above The Clouds
+Above The Clouds/Wyvern Hunt
+The Depths/Absolute Darkness
+The Depths
+Crystal Cove
+Crowned Ruins
+Crowned Ruins/Ancient Goldwraith Hunt
+Crowned Ruins/Goldwraith Hunt
+Fischmas/Winter Village
+Grand Reef/Atlantean Storm
+Mariana's Veil/Volcanic Vents
+Mariana's Veil/Abyssal Zenith
+Mariana's Veil/Challenger's Deep
+Mariana's Veil/Calm Zone
+Mariana's Veil/Scylla Hunt
+Mariana's Veil/Veil of the Forsaken
+Shamrock Seas/Shamrock Scylla Hunt
+Cultist Lair/The Sanctum/Leviathan Hunt
+Cults Curse
+Crypt of the Green One
+Cursed Isle
+The Deep/Lower Deep
+The Deep/Outer Deep
+Animal Hunt/First Sea
+Octophant Hunt/Octophant Catchable
+Octophant Hunt/Octophant Uncatchable
+Blue Moon/First Sea
+Fischfest 1
+LEGO Pool
+Mushgrove Swamp/Carrot Garden
+Treasure Island
+Castaway Cliffs
+Jurassic Island Ocean Pool
+Jurassic Island Pool
+Mariana's Veil/Obsidian Trench
+Lost Jungle/Elder Mossjaw Hunt
+Lost Jungle/Mossjaw Hunt
+FischFright 2025/Frightful Village
+FischFright 2025/Nessie's Catacomb
+Cultist Lair/The Sanctum/Profane Leviathan Hunt
+Shamrock Seas/Shamrock Leviathan Hunt
+Glacial Ridge/Cryoshock Cellar
+Glacial Ridge/Northstar Village
+New Years Countdown
+Lovestorm Turtle Pool
+Sweetheart Shores
+Scoria Reach/Infernal Isonade Abundance
+Scoria Reach/Cindercoil Eel Abundance
+Scoria Reach/Molten Serpent Abundance
+Sweetheart Shores/Sweet Stream
+Scoria Reach/Crag-Crab Abundance
+Scoria Mines
+Supercharged Lovestorm Turtle Pool
+Sacred Lovestorm Turtle Pool
+Streamer Hideout
+Desolate Deep/Brine Pool/Brine Storm
+Living Garden/Nectar Koi Abundance
+Toxic Grove/Toxic Boil
+Toxic Grove/Blight Pufferfish Abundance
+Toxic Grove/Planterech Abundance
+Nectar Den
+Nectar Den/Queen Bee Serpent Abundance
+Dreadfin Hunt
+Everturn Forest
+Easter Cove/Basketback Tortoise Hunt
+Atlantean Storm
+Atlantean Storm/Stormbound Leviathan Hunt
+Bellona's Frenzy of War
+Bellona's Frenzy of War/Legionnaire Lamprey Hunt
+Bellona's Frenzy of War/War Surge
+Atlantean Storm/Typhoon Devourer Hunt
+Atlantean Storm/Tempest Colossus Hunt
+Apollo's Song of Light
+Apollo's Song of Light/Helios Sunray Hunt
+Apollo's Song of Light/Solar Chorus
+Hades' Underworld of Indefinite/Soul Scourge
+Hades' Underworld of Indefinite/Styx Angler Hunt
+Hades' Underworld of Indefinite/Soul Pools
+Hades' Underworld of Indefinite/Wisp Haunt
+Hades' Underworld of Indefinite
+Poseidon's Storm of Floods
+Poseidon's Storm of Floods/Poseidon Wrath
+Poseidon's Storm of Floods/Storm Flood
+Poseidon's Storm of Floods/Tidecrasher Archon Hunt
+Zeus's Thunder of Chaos
+Zeus's Thunder of Chaos/Kerauno Wyrm Hunt
+Olympian Fissure
+Olympian Fissure/Olympian Devil Hunt
+Enchanted Crevice
+Fischfest 2
+Fischfest 2/King Crabstle Hunt
+Patriotic Seas
+Patriotic Seas/Patriot Shark Hunt
+Fischfest 2/Waterpark Lazy River
+Fischfest 2/Waterpark Pool
+Fischfest 2/Waterpark Slides
+The Deep/Gloomy Crevice
+Astral Observatory/Everturn Forest - Astral Cavern
+Astral Observatory/Snowcap Island - Astral Cavern
+Astral Observatory/Boreal Pines - Astral Cavern
+Astral Observatory/Abyssal Zenith - Astral Cavern
+Astral Observatory/Cryogenic Canal - Astral Cavern
+Astral Observatory/Boreal Hollow
+Astral Observatory/Boreal Hollow/Goliath Siphonophore Hunt
+Skycrest/Abaia Hunt
+Skycrest/Ancestral Abaia Hunt
+Skycrest/Fruity Abaia Hunt
+Skycrest
+Mariana's Veil/Skolopendra Hunt
+Anniversary Pool
+Anniversary Pool/Birthday Profane Leviathan
+FischFright 2026/Caustic Hallow
+FischFright 2026/Frightful Pool
+FischFright 2026/Haunted Cemetery
+FischFright 2026/Phantasmal Pool
+Shark Hunt/Colossal Whale Shark
+Shark Hunt/Ancient Hammerhead Shark
+Shark Hunt/Greater White Shark
+Fischmas 3
