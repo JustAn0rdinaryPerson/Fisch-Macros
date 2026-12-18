@@ -118,7 +118,7 @@ service.
 
 ## Remote control (bot only, off by default)
 
-Turn on **Let Discord control the macro** on the Discord & alerts page to add four commands to your server:
+Turn on **Let Discord control the macro** under Alerts > Discord & events to add four commands to your server:
 
 | Command | What it does |
 | --- | --- |
