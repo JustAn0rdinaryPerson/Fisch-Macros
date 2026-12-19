@@ -1317,30 +1317,59 @@ def find_castbound(img: np.ndarray, track: Track, scale: float = 1.0) -> ReelRea
 
 
 # Bellona's Waraxe shows two reels side by side, centered at these fractions of the screen width
-# (measured at 1920x1080: x 142-920 and 1000-1776). Each is looked for in its own slice.
+# (measured at 1920x1080: x 142-920 and 1000-1776). Each is looked for in its own slice, just
+# wider than one track. The right one slides in sideways as it appears; until it is in place it
+# is read as too long (with its end marker taken for the fish), so it is not taken as a reel yet.
 DUAL_CENTERS = (0.2766, 0.7234)
-DUAL_HALF = 0.22
+DUAL_PAD = 24          # px at 1080p on each side of a track in its slice
+DUAL_W_TOL = 40        # px at 1080p: how far a Waraxe track's length may be off REEL_TRACK_W
+DUAL_REST_Y = (0.78, 0.98)   # where a Waraxe track's middle may be (it slides up from below)
 
 
 def _shift_track(t: Track, dx: int) -> Track:
     return Track(t.top, t.bottom, t.left + dx, t.right + dx, t.solid)
 
 
+def dual_in_place(track: Track, side: int, window: tuple[int, int], scale: float = 1.0, dy: int = 0) -> bool:
+    """Whether a track read for Waraxe reel `side` (0 left, 1 right) is where and how big that
+    reel is: REEL_TRACK_W long, centered on its spot and in the bottom part of the window. `dy`:
+    the picture's top row inside the window. A box of writing (the "+20% Lure" note) or a dark
+    band of the scene was read as a reel and played until the reel timeout."""
+    if abs(track.width - REEL_TRACK_W * scale) > DUAL_W_TOL * scale:
+        return False
+    if abs((track.left + track.right) / 2 - DUAL_CENTERS[side] * window[0]) > REEL_CENTER_TOL * scale:
+        return False
+    mid = dy + (track.top + track.bottom) / 2
+    return DUAL_REST_Y[0] * window[1] <= mid <= DUAL_REST_Y[1] * window[1]
+
+
+def mirror_track(t: Track, width: int) -> Track:
+    """The Waraxe's other track: the two sit mirrored about the middle of the window."""
+    return Track(t.top, t.bottom, width - t.right, width - t.left, t.solid)
+
+
 def find_dual_reels(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1.0,
                     known: tuple[Track | None, Track | None] = (None, None),
-                    bar_hint: list[str] | None = None) -> tuple[ReelReading | None, ReelReading | None]:
+                    bar_hint: list[str] | None = None,
+                    rows: tuple[int, int] | None = None) -> tuple[ReelReading | None, ReelReading | None]:
     """Bellona's Waraxe: (left reel, right reel), each None when it is not on screen. Positions are
-    in `img` coordinates, like find_reel's."""
-    w = img.shape[1]
+    in `img` coordinates, like find_reel's. `img` spans the game window's whole width; when it is
+    only a strip of its rows, `rows` is (the strip's top row in the window, the window's height)."""
+    h, w = img.shape[:2]
+    dy, window_h = rows if rows is not None else (0, h)
     out = []
-    for center, k in zip(DUAL_CENTERS, known):
-        x0, x1 = max(0, int(w * (center - DUAL_HALF))), min(w, int(w * (center + DUAL_HALF)))
+    for side, (center, k) in enumerate(zip(DUAL_CENTERS, known)):
+        cx = int(round(w * center))
+        half = int((REEL_TRACK_W / 2 + DUAL_PAD) * scale)
+        x0, x1 = max(0, cx - half), min(w, cx + half)
         r = find_reel(img[:, x0:x1], fish_color, tolerance, scale,
                       _shift_track(k, -x0) if k else None, bar_hint)
         if r is not None:
             r = ReelReading(_shift_track(r.track, x0), None if r.fish_x is None else r.fish_x + x0,
                             None if r.bar_left is None else r.bar_left + x0,
                             None if r.bar_right is None else r.bar_right + x0, r.progress)
+            if not dual_in_place(r.track, side, (w, window_h), scale, dy):
+                r = None
         out.append(r)
     return out[0], out[1]
 
