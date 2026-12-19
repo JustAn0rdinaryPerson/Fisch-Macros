@@ -1375,6 +1375,9 @@ def find_dual_reels(img: np.ndarray, fish_color: str, tolerance: int, scale: flo
 
 
 # ------------------------------------------------------------------ cast
+POWER_BAR_MIN_X = 0.5     # the power bar is right of the window's middle (your character)
+
+
 @dataclass
 class PowerBar:
     x: int
@@ -1408,8 +1411,11 @@ def find_power_bar(img: np.ndarray, color: str = "#81FF75", tolerance: int = 25,
     Perfect zone at the top and a white fill that rises from the bottom while you hold the mouse.
     When the fill reaches the green zone the whole bar flashes green: that is the moment to let go."""
     h, w = img.shape[:2]
-    # The bar is never near the screen's edges; `whole` searches all of a small capture around it.
-    y0, x0 = (0, 0) if whole else (int(h * 0.15), int(w * 0.2))
+    # The bar is never near the screen's edges, and always shows on the right of your character, who
+    # stands in the middle. Left of the middle sit other bars that are not it, such as the Hades'
+    # Soul Scythe's green passive meter, which read as a full Perfect bar and let casts go after
+    # 30 ms. `whole` searches all of a small capture around the bar.
+    y0, x0 = (0, 0) if whole else (int(h * 0.15), int(w * POWER_BAR_MIN_X))
     y1, x1 = (h, w) if whole else (int(h * 0.85), int(w * 0.8))
     mid = np.ascontiguousarray(img[y0:y1, x0:x1, :3])
     b, g, r = cv2.split(mid)

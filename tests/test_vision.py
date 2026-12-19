@@ -165,6 +165,14 @@ def test_power_bar_at_the_green_zone_is_perfect():
     assert vision.find_power_bar(fg.power_bar(fg.scene(), 1.0, full_green=True)).perfect
 
 
+def test_green_meter_left_of_the_character_is_not_the_power_bar():
+    # Hades' Soul Scythe's passive meter: a full green outlined bar left of the middle.
+    img = fg.power_bar(fg.scene(), 1.0, x=795, top=478, length=244, full_green=True)
+    assert vision.find_power_bar(img) is None
+    bar = vision.find_power_bar(fg.power_bar(img, 0.4))
+    assert bar is not None and bar.x > 1000 and not bar.perfect
+
+
 def _scenes():
     bright = np.full((1080, 1920, 3), 235, np.uint8)
     return {"water": fg.scene(), "cave": fg.dark_scene(), "snow": bright}

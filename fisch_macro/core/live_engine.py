@@ -66,6 +66,7 @@ READ_NAME_S = 9.0            # after a catch, watch this long (in the background
 ROD_MISSES = 2               # casts in a row with no power bar / no bite before the rod's hotbar key is pressed
 ROD_PRESSES = 3              # presses of the hotbar key without the rod coming back before giving up
 REEQUIP_SETTLE_S = 0.8       # time for the rod to come out after its hotbar key
+RISING_FILL = 0.9           # Perfect cast: a fill below this shows the bar belongs to this cast
 CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing: save a debug picture
 BACKGROUND_MAX_AGE_S = 1.5   # older than this, the frame before the reel is not trusted as its background
 REEL_RESUMES = 3             # times one reel may be lost for a moment and picked back up
@@ -601,6 +602,8 @@ class LiveEngine(FishingEngine):
         start = time.monotonic()
         green = False
         seen = False
+        rising = False      # this cast's own fill was seen below the zone
+        stale = False       # a full green bar was already on screen when the cast began
         saved = False
         trigger = ""
         color = self._p("casting", "perfect_color", "#81FF75")
@@ -628,7 +631,10 @@ class LiveEngine(FishingEngine):
                     self._check()
                     bar, img = self._power_bar_reading(grabber, spot, color, tol)
                     offset = self._spot_offset(spot)
-                    if reader is not None and not (bar is not None and bar.perfect) and reader.read(img, bar, offset):
+                    if bar is not None and not bar.perfect and bar.fill < RISING_FILL:
+                        rising = True
+                    if rising and reader is not None and not (bar is not None and bar.perfect) \
+                            and reader.read(img, bar, offset):
                         # The fill touches the zone, seen row by row (through the text over
                         # your head, or when the zone blends into the scene).
                         green = True
@@ -648,9 +654,21 @@ class LiveEngine(FishingEngine):
                     if spot is None:
                         spot = self._power_bar_spot(bar)
                     if bar.perfect:
-                        green = True
-                        trigger = "green"
-                        break
+                        if rising:
+                            green = True
+                            trigger = "green"
+                            break
+                        # Full and green before this cast's fill was ever seen low: the bar left on
+                        # screen from before (Gabriel's Hades' Soul Scythe calibration let go after
+                        # 30 ms on it, so nothing was cast). Wait for the fill to start over; if it
+                        # never does, let go after the usual hold time instead of holding 4 s.
+                        if not stale:
+                            stale = True
+                            log.debug("A full green power bar was already on screen: waiting for this cast's fill")
+                        if time.monotonic() - start >= hold / 1000:
+                            break
+                        time.sleep(0.002)
+                        continue
                     if learned:
                         learned.record_power(img, bar, offset)
                         learned.record_zone(img, bar, offset, scale_now)
@@ -662,7 +680,10 @@ class LiveEngine(FishingEngine):
         if mode == "perfect" and self.cast_learner is not None:
             if self.cast_learner.end_cast(watch_region(self._get)[1]):
                 self.calibration_progress.emit(self.cast_learner.info())
-        if mode == "perfect" and not green:
+        if mode == "perfect" and not green and stale and not rising:
+            log.warning("The power bar was already full and green when the cast began and never started over, "
+                        "so the cast was let go after %d ms (the Cast hold time).", held)
+        elif mode == "perfect" and not green:
             log.warning("%s in %d ms, so the cast was let go anyway. Use Freeze screen (F10) while "
                         "casting to check the power bar is seen.",
                         "Power bar never reached the top" if seen else "Power bar was not found", held)
@@ -673,7 +694,7 @@ class LiveEngine(FishingEngine):
                 self._rod_ok()
             else:
                 self._rod_missing("no power bar")
-        if mode == "perfect" and seen and self.tuner:
+        if mode == "perfect" and rising and self.tuner:
             perfect = self._cast_result(grabber, color, tol)
             if perfect is not None:
                 log.debug("Cast result: %s (let go on %s)", "Perfect" if perfect else "not Perfect", trigger or "timeout")
