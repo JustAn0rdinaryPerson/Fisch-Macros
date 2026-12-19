@@ -32,6 +32,14 @@ def frame(kind):
         fg.waraxe_reels(img, (350, 100), (50, 700), (0.6, 0.6))
     elif kind == "wx_full":
         fg.waraxe_reels(img, (200, 390), (200, 390), (1.0, 1.0))
+    elif kind.startswith("wx:"):                 # wx:<track top>:<sides LR>:<left fill>:<right fill>
+        _, top, sides, lp, rp = kind.split(":")
+        fg.waraxe_reels(img, (50, 700), (50, 700), (float(lp), float(rp)), top=int(top),
+                        sides=("L" in sides, "R" in sides))
+    elif kind == "lure_note":                    # the "+20% Lure" note: a dark box with a light frame
+        cv2.rectangle(img, (288, 927), (512, 951), (40, 30, 20), -1)
+        cv2.rectangle(img, (288, 927), (512, 951), (220, 200, 90), 2)
+        cv2.putText(img, "+20% Lure", (296, 945), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (240, 240, 240), 1)
     elif kind == "reel_new":                    # a fresh reel right after one ended nearly full
         fg.reel(img, 600, 1240, progress=0.05)
     elif kind == "reel_lost":
@@ -330,6 +338,30 @@ def test_bellona_waraxe_plays_both_reels(monkeypatch):
     assert not any(0.35 <= t < 1.0 for t in right)     # right reel: let go of the right button to go left
     assert any(1.0 <= t < 1.7 for t in right)          # then the right reel needs pushing right
     assert not inp.mouse_held and not inp.right_held   # both let go at the end
+
+
+def test_waraxe_reels_slide_up_into_place_and_close_one_at_a_time(monkeypatch):
+    # Live (Dec 18): the reels were first seen low down while sliding up, and only the left one.
+    # Once in place neither was found again in the reel strip, so a reel was left unplayed
+    # ("left 0%, right 100%") and the catch counted as escaped.
+    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Bellona's Waraxe"}))
+    slide = [(0.3, "none"), (0.9, "wx:1015:L:0.05:0.05"), (1.0, "wx:985:LR:0.05:0.05"),
+             (1.1, "wx:955:LR:0.1:0.1"), (1.2, "wx:930:LR:0.1:0.1"), (2.0, "wx:908:LR:0.5:0.5"),
+             (2.4, "wx:908:LR:0.7:1.0"), (3.2, "wx:908:L:0.8:0"), (3.6, "wx:908:L:1.0:0")]
+    eng, catches, _ = run_engine(monkeypatch, slide, seconds=7)
+    assert catches and catches[0].ok, catches and catches[0]
+    t0, inp = FakeGrabber.started, eng.input
+    assert any(0.9 <= t - t0 < 2.0 for t in inp.right_downs)    # the right reel was played too
+    assert not any(2.8 <= t - t0 for t in inp.right_downs)       # the closed right reel: no more presses
+    assert not inp.mouse_held and not inp.right_held
+
+
+def test_waraxe_never_plays_a_note_on_screen_as_a_reel(monkeypatch):
+    # Live: the "+20% Lure" note was read as a Waraxe reel and "played" until the stop key.
+    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Bellona's Waraxe"}))
+    eng, catches, states = run_engine(monkeypatch, [(0.3, "none"), (3.0, "lure_note")], seconds=2.5)
+    assert MacroState.REELING not in states
+    assert not eng.input.right_downs
 
 
 def test_other_rods_never_use_the_right_button(monkeypatch):

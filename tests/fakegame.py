@@ -158,12 +158,15 @@ def catch_message(img, name="Christmas Tree Trout", color=(201, 91, 79)):
     return img
 
 
-def waraxe_reels(img, left=(196, 600), right=(196, 600), progress=(0.2, 0.2), top=908):
+def waraxe_reels(img, left=(196, 600), right=(196, 600), progress=(0.2, 0.2), top=908, sides=(True, True)):
     """Bellona's Waraxe: two reels side by side (tracks x 142-920 and 1000-1776 at 1920 wide), each with
     a white bar, a fish line and a progress bar drawn as a fading grey outline with a white fill.
-    left/right: (bar left, fish x) measured from that track's left end."""
+    left/right: (bar left, fish x) measured from that track's left end. sides: which reels to draw
+    (each closes on its own once it is reeled in)."""
     bottom = top + 31
-    for (bar, fish), fill, t0 in zip((left, right), progress, (142, 1000)):
+    for (bar, fish), fill, t0, shown in zip((left, right), progress, (142, 1000), sides):
+        if not shown:
+            continue
         cv2.rectangle(img, (t0, top), (t0 + 777, bottom - 1), (8, 6, 7), -1)
         cv2.rectangle(img, (t0 + bar, top), (t0 + bar + 386, bottom - 1), WHITE, -1)
         cv2.rectangle(img, (t0 + fish - 4, top - 14), (t0 + fish + 4, bottom + 13), FISH_LINE, -1)

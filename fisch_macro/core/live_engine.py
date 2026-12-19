@@ -1130,13 +1130,14 @@ class LiveEngine(FishingEngine):
         finish = (FinishLine(), FinishLine())
         progress: tuple[list, list] = ([], [])
         seen = [None, None]                         # when each reel was last on screen
-        known: list = [None, None]
+        closed = [False, False]                     # that reel was reeled in and has closed
         hint = self.tuner.bar_colors() if self.tuner else []
         log.info("Bellona's Waraxe: playing both reels (left and right mouse)")
         # Capture only the rows around the reels, the full width.
         t = first.track
         top = region[1] + max(0, t.top - int(220 * scale))
         roi = [region[0], top, region[2], min(region[1] + region[3], region[1] + t.bottom + int(140 * scale)) - top]
+        known = self._dual_known(grabber, first, region, scale, fish_color, tol, roi[1] - region[1])
         start = last_seen = time.monotonic()
         frames = 0
         try:
@@ -1149,10 +1150,19 @@ class LiveEngine(FishingEngine):
                     return
                 img = grabber.grab(roi)
                 self._last_frame = img
-                readings = vision.find_dual_reels(img, fish_color, tol, scale, tuple(known), hint)
+                readings = list(vision.find_dual_reels(img, fish_color, tol, scale, tuple(known), hint,
+                                                      rows=(roi[1] - region[1], region[3])))
+                for i in range(2):
+                    if closed[i]:
+                        # That reel is over (each closes on its own): whatever is read in its
+                        # spot now is the scene, such as the "+20% Lure" note behind it.
+                        readings[i] = None
+                    elif readings[i] is None and finish[i].done and seen[i] is not None \
+                            and now - seen[i] >= REEL_GONE_S:
+                        closed[i] = True                # reeled in, then gone: that one is caught
                 if readings[0] is None and readings[1] is None:
                     self.input.release_all()
-                    if now - last_seen >= REEL_GONE_S:
+                    if now - last_seen >= REEL_GONE_S or all(closed):
                         break
                 else:
                     last_seen = now
@@ -1187,6 +1197,30 @@ class LiveEngine(FishingEngine):
         self.tracker.reel_ended(caught=ok)
         self._ended_at = time.monotonic()
         self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, None)
+
+    def _dual_known(self, grabber: Grabber, first: vision.ReelReading, region: list[int], scale: float,
+                    fish_color: str, tol: int, dy: int) -> list:
+        """Where both Waraxe tracks are, in the reel strip's coordinates (`dy` rows below the
+        window's top), to start the reel with. The strip is too short for a reel to be found in
+        it from scratch (a track that high up in a picture is not taken for a reel), so without
+        this a reel that wasn't found first was never found at all: it was left unplayed while
+        the other was reeled in. A reel not on screen yet gets the other one's spot mirrored
+        (the two sit mirrored about the middle of the window)."""
+        img, _region, _scale = self._frame(grabber)
+        found = list(vision.find_dual_reels(img, fish_color, tol, scale))
+        tracks = [r.track if r is not None else None for r in found]
+        if tracks[0] is None and tracks[1] is None:
+            # The reel that started this one: on its own side.
+            mid = (first.track.left + first.track.right) / 2
+            tracks[0 if mid < region[2] / 2 else 1] = first.track
+        for i in range(2):
+            if tracks[i] is None and tracks[1 - i] is not None:
+                tracks[i] = vision.mirror_track(tracks[1 - i], region[2])
+        log.debug("Waraxe reels start at: left %s, right %s (found %s, %s)",
+                  tracks[0] and (tracks[0].left, tracks[0].top), tracks[1] and (tracks[1].left, tracks[1].top),
+                  found[0] is not None, found[1] is not None)
+        return [None if t is None else vision.Track(t.top - dy, t.bottom - dy, t.left, t.right, t.solid)
+                for t in tracks]
 
     def _watch_catch_message(self, grabber: Grabber, region: list[int],
                              scale: float) -> tuple[bool, vision.ReelReading | None]:
