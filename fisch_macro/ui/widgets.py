@@ -686,6 +686,11 @@ class SettingRow(QFrame):
             self.image = ImagePicker()
             self.image.changed.connect(lambda v: self._emit(v))
             lay.addWidget(self.image, 1)
+        elif t == "appraise_mutations":
+            from fisch_macro.ui.mutation_picker import MutationPicker
+            self.mutations = MutationPicker()
+            self.mutations.changed.connect(lambda v: self._emit(v))
+            lay.addWidget(self.mutations, 1)
         elif t == "events":
             from fisch_macro.ui.event_picker import EventPicker
             self.events = EventPicker()
@@ -753,9 +758,10 @@ class SettingRow(QFrame):
         except ValueError:
             self.set_value(self._value)
             return
+        is_new = value != self._value
         if update_controls:
-            self.set_value(value)
-        if value != self._value:
+            self.set_value(value)          # this sets _value too, so compare first
+        if is_new:
             self._value = value
             self._sync_reset()
             self.changed.emit(self.s.path, value)
@@ -785,6 +791,8 @@ class SettingRow(QFrame):
                 self.text.setText(value)
             elif t == "events":
                 self.events.set_value(value)
+            elif t == "appraise_mutations":
+                self.mutations.set_value(value)
             elif t == "region":
                 for sp, v in zip(self.region, value):
                     sp.setValue(v)

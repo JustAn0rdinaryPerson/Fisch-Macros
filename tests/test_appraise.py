@@ -126,3 +126,53 @@ def test_page_and_runner_refuse_to_start_without_windows_or_while_fishing(home, 
     assert page is not None and not ctx.appraise.running
     assert ctx.appraise.start()                        # a reason, never a start, off Windows
     ctx.shutdown()
+
+
+def test_stop_on_lists_only_what_the_appraiser_gives():
+    picks = appraise.choices()
+    assert "Scorched" in picks and "Shiny" in picks and "Sparkling" in picks
+    assert "Atlantean" not in picks and "Aurora" not in picks       # can't be appraised
+    known = {m.casefold() for m in worth.mutation_names()}
+    assert all(p.casefold() in known for p in picks)                # spelled like the wiki's mutations
+    assert appraise.pick(["scorched", "Atlantean", "SHINY"]) == ["Shiny", "Scorched"]
+    assert appraise.pick("Scorched, Big") == ["Scorched"]           # older comma text still loads
+
+
+def test_goal_reads_the_picked_list():
+    goal = appraise.Goal.from_settings({"appraise.mutations": ["Scorched"], "appraise.min_kg": 0,
+                                        "appraise.max_tries": 5, "appraise.max_coins": 0}.get)
+    assert goal.mutations == ["Scorched"]
+    result = appraise.parse_result("Appraised Scorched Resin Weight Depressed 2.5kg", worth.mutation_names())
+    assert appraise.reached(goal, result) == "got Scorched"
+
+
+def test_picking_a_mutation_on_the_page_is_saved(home, qapp):
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.mutation_picker import MutationDialog
+    from fisch_macro.ui.pages.appraise import appraise_page
+    ctx = AppContext()
+    page = appraise_page(ctx)
+    row = page.block.rows["appraise.mutations"]
+    dlg = MutationDialog([])
+    dlg.search.setText("scorch")
+    dlg._tick_only_match()
+    assert dlg.picked() == ["Scorched"]
+    row.mutations.changed.emit(dlg.picked())
+    assert ctx.get("appraise.mutations") == ["Scorched"]
+    assert appraise.Goal.from_settings(ctx.get).mutations == ["Scorched"]
+    ctx.shutdown()
+
+
+def test_typed_settings_are_saved(home, qapp):
+    """Text and number boxes save what was typed when you leave them (this was lost before)."""
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.pages.appraise import appraise_page
+    ctx = AppContext()
+    page = appraise_page(ctx)
+    row = page.block.rows["appraise.min_kg"]
+    row.spin.setValue(12)
+    row.spin.editingFinished.emit()
+    assert ctx.get("appraise.min_kg") == 12
+    row.reset_link.click()
+    assert ctx.get("appraise.min_kg") == 0
+    ctx.shutdown()
