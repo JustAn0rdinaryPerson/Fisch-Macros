@@ -4,7 +4,7 @@
 through the same states (cast, wait, shake, reel) with made-up timings, so
 the dashboard, failsafes and history can be tried without the game. It never
 touches the mouse or keyboard. Both emit the same signals, so nothing else in
-the app cares which one runs. Later modules (auto appraise, auto sell,
+the app cares which one runs. Later modules (auto appraise,
 Discord alerts) hook into `SessionController` signals.
 """
 from __future__ import annotations

@@ -64,7 +64,6 @@ Developers: `pip install --require-hashes -r requirements/dev.lock`, then `pytho
 **Later modules**
 
 - Auto appraisal
-- Auto sell
 - Discord alerts (rare catches, session summaries, failsafe stops)
 
 The app only looks at pixels and presses inputs. It never reads or edits Roblox memory, injects code, needs admin rights, or asks for your Roblox login.
@@ -100,7 +99,7 @@ fisch_macro/
   core/               real engine (live_engine.py), vision, reel controller, Windows input, demo engine, session + failsafes, stats, history, hotkeys, rod data logic
   settings/           descriptions.json, settings store (tomlkit), default file generator
   data/               rods.json, enchants.json, fish.json and mutations.json (fish prices), events.json
-  modules/            plug-in point for auto appraise, auto sell, Discord alerts
+  modules/            plug-in point for auto appraise, Discord alerts
   ui/                 themes, painted backgrounds, liquid glass, widgets, pages, compact view, region picker, wizard
 installer/            build.bat (makes the .exe and setup file), FischyMacro.pyw (exe entry point), Inno Setup script
 requirements/         pinned Python packages: app, dev (tests + build), release (signing in CI)

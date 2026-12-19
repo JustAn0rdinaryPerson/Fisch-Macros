@@ -10,7 +10,7 @@ The app is a Windows desktop program, written in Python, that runs the Fisch fis
 
 - Windows only, Python, packaged as a double-clickable .exe.
 - Full dashboard with stats, not a minimal overlay.
-- Version 1 automates fishing only. Auto appraisal, auto sell and Discord alerts come later as separate modules.
+- Version 1 automates fishing only. Auto appraisal and Discord alerts come later as separate modules.
 - Every setting is editable in the app and in a human-readable settings file.
 - Fully open source, with no personal data anywhere in the repo.
 
@@ -77,7 +77,7 @@ The sea life is drawn as simple vector shapes kept behind the content at reduced
 | Hotkeys | All keybinds in one list | Click a row, press the new key |
 | Profiles | Saved presets (e.g. per rod) | New, duplicate, rename, delete, import/export, open settings file |
 | History | All past sessions with totals, filterable by date and profile | Export CSV, clear history |
-| Modules | Placeholder cards for Auto Appraise, Auto Sell, Discord Alerts marked Coming soon | None in version 1 |
+| Modules | Placeholder cards for Auto Appraise, Discord Alerts marked Coming soon | None in version 1 |
 | About | Version, license, link to the repo, the ban-risk notice | Check for updates (opens the GitHub releases page) |
 
 **Window modes:** the app works at any size, so it can fill the screen or sit in a corner next to Roblox. One button in the top bar cycles the modes, and the app remembers the last size and position.
@@ -246,8 +246,7 @@ Version 1 is the fishing loop; later modules are listed under Settings > About a
 
 1. Version 1: fishing loop, dashboard, settings, profiles, history.
 2. Auto Appraise: settings for which rarities or mutations to stop on, max coins to spend.
-3. Auto Sell: sell every N catches or when the inventory is full, with a keep list.
-4. Discord alerts: webhook for rare catches, session summaries, and stops caused by failsafes.
+3. Discord alerts: webhook for rare catches, session summaries, and stops caused by failsafes.
 
 **Open questions**
 
