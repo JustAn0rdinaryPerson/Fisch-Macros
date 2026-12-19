@@ -18,6 +18,9 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication(argv if argv is not None else sys.argv)
     app.setApplicationName(APP_NAME)
     app.setOrganizationName("FischyMacro")
+    from fisch_macro.ui import icons
+    # Every window and dialog gets the shark, and so does the taskbar button (set before any window shows).
+    app.setWindowIcon(icons.app_icon())
     from fisch_macro.ui import wheel_guard
     wheel_guard.install(app)
 

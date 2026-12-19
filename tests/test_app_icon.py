@@ -26,3 +26,14 @@ def test_sidebar_logo_is_the_shark(qapp):
     from fisch_macro.ui.decor import BrandMark
     mark = BrandMark(theme.OCEAN, 44)
     assert not mark.picture.isNull()
+
+
+def test_shortcuts_share_the_apps_taskbar_id():
+    """The taskbar shows a shortcut's icon only when the shortcut's AppUserModelID matches the app's."""
+    import re
+    root = resource_dir().parent
+    app_id = re.search(r'SetCurrentProcessExplicitAppUserModelID\("([^"]+)"\)',
+                       (root / "fisch_macro" / "app.py").read_text(encoding="utf-8")).group(1)
+    iss = (root / "installer" / "FischyMacro.iss").read_text(encoding="utf-8")
+    shortcuts = [ln for ln in iss.splitlines() if ln.startswith("Name:") and 'Filename: "{app}\\FischyMacro.exe"' in ln]
+    assert len(shortcuts) == 2 and all(f'AppUserModelID: "{app_id}"' in ln for ln in shortcuts)
