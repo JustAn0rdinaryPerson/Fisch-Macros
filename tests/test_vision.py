@@ -271,6 +271,36 @@ def test_bellona_waraxe_two_reels_and_outlined_progress():
     assert vision.find_dual_reels(img, "#454958", 25)[0].progress is None   # full turns solid
 
 
+def test_waraxe_reels_ignore_look_alikes():
+    # Live (Dec 18): the right reel, still sliding in sideways, was read 845 px long with its end
+    # marker taken for the fish; and a note box was read as a reel and played until stopped.
+    img = fg.dark_scene()
+    fg.waraxe_reels(img, (100, 700), (300, 150), (0.05, 0.05), sides=(True, False))
+    fg.waraxe_reels(img[:, 52:], (100, 700), (300, 150), (0.05, 0.05), sides=(False, True))   # 52 px short
+    left, right = vision.find_dual_reels(img, "#454958", 25)
+    assert left and abs(left.track.left - 142) <= 3 and right is None
+    img = fg.dark_scene()
+    cv2.rectangle(img, (288, 927), (512, 951), (40, 30, 20), -1)
+    cv2.rectangle(img, (288, 927), (512, 951), (220, 200, 90), 2)
+    cv2.putText(img, "+20% Lure", (296, 945), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (240, 240, 240), 1)
+    assert vision.find_dual_reels(img, "#454958", 25) == (None, None)
+
+
+def test_waraxe_reels_found_in_the_reel_strip_from_where_they_were():
+    # The reel strip is cut around where the reels first showed (low down, sliding up). Once in
+    # place they sit high up in it, too high to be taken for a reel from scratch: they are found
+    # from where they were a moment ago (the right one from the left one's spot, mirrored).
+    img = fg.scene()
+    fg.waraxe_reels(img, (100, 700), (300, 150), (0.4, 0.4))
+    strip = img[795:1080]
+    assert vision.find_dual_reels(strip, "#454958", 25, rows=(795, 1080)) == (None, None)
+    k = vision.Track(935 - 795, 966 - 795, 142, 920, False)
+    left, right = vision.find_dual_reels(strip, "#454958", 25, 1.0, (k, vision.mirror_track(k, 1920)),
+                                         rows=(795, 1080))
+    assert left and right and abs(left.track.top - 113) <= 3 and abs(right.track.left - 1000) <= 3
+    assert abs(left.progress - 0.4) <= 0.02 and abs(right.fish_x - 1150) <= 3
+
+
 def test_castbound_reel_ignores_decorations():
     for failing, bar, width, fish in ((False, 700, 405, 950), (True, 624, 180, 1180)):
         for fill in (0.0, 0.14, 0.6, 1.0):
