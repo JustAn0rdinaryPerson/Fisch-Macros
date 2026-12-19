@@ -61,8 +61,10 @@ Type: filesandordirs; Name: "{app}\_internal"
 Source: "..\dist\FischyMacro\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Fischy Macro"; Filename: "{app}\FischyMacro.exe"
-Name: "{autodesktop}\Fischy Macro"; Filename: "{app}\FischyMacro.exe"; Tasks: desktopicon
+; AppUserModelID matches the one the app sets for itself (app.py), so Windows ties the running
+; app's taskbar button to these shortcuts and shows their (shark) icon instead of a generic one.
+Name: "{autoprograms}\Fischy Macro"; Filename: "{app}\FischyMacro.exe"; AppUserModelID: "FischyMacro.App"
+Name: "{autodesktop}\Fischy Macro"; Filename: "{app}\FischyMacro.exe"; AppUserModelID: "FischyMacro.App"; Tasks: desktopicon
 
 [Run]
 ; Windows' own icon cache refresh, for shortcuts that still show the previous icon.
