@@ -49,6 +49,12 @@ def frame(kind):
     elif kind == "reel_quick":
         fg.reel(img, 851, 960, progress=0.05)
         fg.catch_message(img)
+    elif kind == "bar_green":                  # a full green bar left on screen from before
+        fg.power_bar(img, 1.0, full_green=True)
+    elif kind.startswith("hades"):              # Hades' Soul Scythe: its green passive meter left of you
+        fg.power_bar(img, 1.0, x=795, top=478, length=244, full_green=True)
+        if kind[5:]:
+            fg.power_bar(img, float(kind[5:]))
     elif kind.startswith("bar"):
         fg.power_bar(img, float(kind[3:]))
     elif kind.startswith("rbar"):               # the game's own look; "rbarS": text over your head on it
@@ -217,6 +223,39 @@ def test_perfect_cast_waits_for_the_fill_to_touch_the_green_zone(monkeypatch):
     assert catches and catches[0].ok
     t_up = eng.input.times[1] - FakeGrabber.started
     assert 1.0 <= t_up <= 1.3, t_up
+
+
+def test_perfect_cast_ignores_the_hades_soul_scythe_meter(monkeypatch):
+    """Gabriel's calibration with Hades' Soul Scythe: its green passive meter, left of the
+    character, read as a full Perfect bar, so the cast was let go after 30 ms and nothing was cast."""
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    script = [(0.2, "hades"), (0.4, "hades0.3"), (0.7, "hades0.7"), (1.0, "hades0.9"), (1.3, "hades0.99"),
+              (1.6, "hades"), (2.0, "reel"), (2.4, "reel_done")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
+    assert catches and catches[0].ok
+    t_up = eng.input.times[1] - FakeGrabber.started
+    assert 1.0 <= t_up <= 1.3, t_up
+
+
+def test_perfect_cast_waits_out_a_green_bar_left_on_screen(monkeypatch):
+    # A full green bar already showing when the cast starts is not this cast's: wait for the fill.
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect", hold_ms=3000))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    script = [(0.3, "bar_green"), (0.5, "bar0.3"), (0.8, "bar0.7"), (1.1, "bar0.99"), (1.4, "bar0.4"),
+              (1.8, "none"), (2.2, "reel"), (2.6, "reel_done")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
+    assert catches and catches[0].ok
+    t_up = eng.input.times[1] - FakeGrabber.started
+    assert 0.8 <= t_up <= 1.1, t_up
+
+
+def test_perfect_cast_lets_go_after_the_hold_time_when_a_green_bar_never_clears(monkeypatch):
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect", hold_ms=600))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    eng, _catches, _ = run_engine(monkeypatch, [(1.5, "bar_green"), (1.9, "reel"), (2.3, "reel_done")], seconds=3)
+    held = eng.input.times[1] - eng.input.times[0]
+    assert 0.55 <= held <= 0.9, held
 
 
 def test_quick_cast_is_a_short_click(monkeypatch):
