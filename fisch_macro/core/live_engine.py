@@ -266,6 +266,14 @@ class LiveEngine(FishingEngine):
         self.learner = ReelLearner(self.tuner, self._style(), fish_color, tol,
                                    on_change=lambda info: self.calibration_progress.emit(info), expected_width=bar)
         look = self.learner.look
+        if look is not None and self._style() == "castbound" and look.bar.colors \
+                and vision.castbound_track_color(look.bar.colors[0]):
+            # Learned on the track's own purple-grey instead of the bar (before the Dec 19 fix).
+            log.warning("This rod's learned reel look took Castbound's track for the bar, so it is "
+                        "dropped. Run Calibrate again to learn the bar's real colors.")
+            self.learner.look = look = None
+            if self.tuner is not None:
+                self.tuner.drop_look()
         if look is not None:
             look.expected = bar    # the rod's enchants may have changed since it was learned
             log.info("Using this rod's learned reel look: %s", look.summary())
@@ -293,6 +301,12 @@ class LiveEngine(FishingEngine):
         A reading whose track is not where a reel sits in `region` (the watched window) is
         dropped: that is the hotbar or some other strip, not the reel."""
         look = self.learner.look if self.learner else None
+        if self._style() == "castbound":
+            # Castbound's own reader knows the sword and the bar's frame; a learned look only
+            # fills in when it finds nothing (a look learned before Dec 19 took the track for the bar).
+            r = generic()
+            if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
+                return r, False
         if look is not None and not self._dual():
             t = known if known is not None else look.track_at(scale, origin)
             r = look.read(img, t, scale, last_fish, last_bar)

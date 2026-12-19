@@ -155,7 +155,7 @@ def learn_palette(mine: np.ndarray, others: np.ndarray, leak: float = BG_LEAK) -
     return Palette(np.sort(bins), _main_colors(mine))
 
 
-SYMBOL_MAX = 64           # px: the biggest symbol picture kept
+SYMBOL_MAX = 96           # px: the biggest symbol picture kept (Castbound's sword is ~72 px wide)
 
 
 def _edges(img: np.ndarray) -> np.ndarray:
@@ -253,6 +253,8 @@ class ReelLook:
     solid: bool = False
     widths: list[float] = field(default_factory=list)  # bar widths, as shares of the track width
     bar: Palette = field(default_factory=Palette)
+    bar_on: Palette = field(default_factory=Palette)    # the bar's colors while the fish is inside it
+    bar_off: Palette = field(default_factory=Palette)   # ... and while it is outside (many rods recolor it)
     fish: Palette = field(default_factory=Palette)
     fish_out: Palette = field(default_factory=Palette)  # where the fish sticks out of the track
     fish_w: float = 8.0
@@ -279,6 +281,7 @@ class ReelLook:
     def to_json(self) -> dict:
         return {"version": VERSION, "track": list(self.track), "solid": self.solid,
                 "widths": [round(w, 4) for w in self.widths], "bar": self.bar.to_json(),
+                "bar_on": self.bar_on.to_json(), "bar_off": self.bar_off.to_json(),
                 "fish": self.fish.to_json(), "fish_out": self.fish_out.to_json(),
                 "fish_w": round(self.fish_w, 2), "reels": self.reels, "frames": self.frames,
                 "bar_symbol": self.bar_symbol.to_json() if self.bar_symbol else None,
@@ -314,6 +317,7 @@ class ReelLook:
             return None
         return cls(track=tr, solid=d.get("solid") is True, widths=[w for w in widths if w > 0],
                    bar=Palette.from_json(d.get("bar")), fish=Palette.from_json(d.get("fish")),
+                   bar_on=Palette.from_json(d.get("bar_on")), bar_off=Palette.from_json(d.get("bar_off")),
                    fish_out=Palette.from_json(d.get("fish_out")),
                    fish_w=float(num(d.get("fish_w"), 2.0, 60.0, 8.0)),
                    bar_symbol=Symbol.from_json(d.get("bar_symbol")),
@@ -329,7 +333,11 @@ class ReelLook:
         extra = "".join(f", {n} symbol" for n, v in (("bar", self.bar_symbol), ("fish", self.fish_symbol)) if v)
         if self.expected:
             w += f" (stats say {self.expected * 100:.0f}%)"
-        return (f"bar {w} of the track, main colors {', '.join(self.bar.colors[:4]) or 'none'}, "
+        split = ""
+        if self.bar_on or self.bar_off:
+            split = (f" (on the fish {', '.join(self.bar_on.colors[:3]) or 'not seen'}, "
+                     f"off it {', '.join(self.bar_off.colors[:3]) or 'not seen'})")
+        return (f"bar {w} of the track, main colors {', '.join(self.bar.colors[:4]) or 'none'}{split}, "
                 f"fish {self.fish_w:.0f} px wide{extra}")
 
     # ---------------------------------------------------------------- reading
@@ -898,8 +906,12 @@ def _symbols(look: ReelLook, good: list[Frame], scale: float) -> None:
     if found is not None:
         pic, (x0, y0, x1, y1) = found
         th = good[0].track.bottom - good[0].track.top
+        # A plain line through the track is no symbol, but a shape much wider than the fish line
+        # that crosses it is one (Castbound's sword sticks out far above and a little below).
+        crosses = y0 < up and y1 > up + th
+        wide = pic.shape[1] >= max(24 * scale, 2.2 * look.fish_w * scale)
         if pic.shape[1] <= SYMBOL_MAX * scale and pic.shape[0] <= SYMBOL_MAX * scale \
-                and not (y0 < up and y1 > up + th):        # a plain line through the track is no symbol
+                and (wide or not crosses):
             look.fish_symbol = Symbol(_to_1080(pic, scale), ((x0 + x1) / 2 - half) / scale,
                                       ((y0 + y1) / 2 - up) / scale)
 
@@ -913,6 +925,7 @@ def _to_1080(pic: np.ndarray, scale: float) -> np.ndarray:
 
 def _palettes(look: ReelLook, good: list[Frame], scale: float, rng: np.random.Generator) -> None:
     bar_px, bg_px, fish_px, out_px, scene_px = [], [], [], [], []
+    on_px, off_px = [], []      # the bar with the fish inside it / outside it
     a_out, b_out = (max(1, int(v * scale)) for v in OUT_ROWS)
     per = max(40, 12000 // max(1, len(good)))
     for f in good:
@@ -931,7 +944,10 @@ def _palettes(look: ReelLook, good: list[Frame], scale: float, rng: np.random.Ge
         inside[max(0, a + pad): max(0, z - pad)] = True
         outside = np.ones(band.shape[1], bool)
         outside[max(0, a - pad): z + pad] = False
-        bar_px.append(_sample(band[:, inside & ~fish_cols], per, rng))
+        mine = _sample(band[:, inside & ~fish_cols], per, rng)
+        bar_px.append(mine)
+        margin = max(2, int(4 * scale))
+        (on_px if a + margin <= fc <= z - margin else off_px if (fc < a or fc > z) else []).append(mine)
         bg_px.append(_sample(band[:, outside & ~fish_cols], per, rng))
         core = slice(max(0, fc - 1), fc + 2)
         fish_px.append(_sample(band[:, core], 30, rng))
@@ -947,6 +963,10 @@ def _palettes(look: ReelLook, good: list[Frame], scale: float, rng: np.random.Ge
     bar, bg, fish, out, scene = (cat(p) for p in (bar_px, bg_px, fish_px, out_px, scene_px))
     # A bar color must not show in the track around the bar (a see-through track shows the scene).
     look.bar = learn_palette(bar, bg)
+    # The same apart for the fish inside and outside the bar: many rods recolor the bar when the fish
+    # leaves it (white -> brown, Castbound's rainbow -> dark grey). Shown in the calibration notes.
+    look.bar_on = learn_palette(cat(on_px), bg)
+    look.bar_off = learn_palette(cat(off_px), bg)
     look.fish = learn_palette(fish, cat([bg, bar]), 0.01)
     look.fish_out = learn_palette(out, scene, 0.01)
     # The fish's width: the run of fish colored columns around its center.

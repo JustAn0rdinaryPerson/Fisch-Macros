@@ -300,3 +300,28 @@ def test_calibration_dialog_lists_each_cast(home, qapp):
     dlg._progress({"notes": (1, [LearnNote("duplicate")])})           # the same batch again: ignored
     assert dlg.notes.count() == 4                                    # placeholder, 2 notes, stretch
     assert "Cast 1" in dlg.notes.itemAt(1).widget().findChildren(type(dlg.title))[0].text()
+
+
+def test_castbound_calibration_learns_bar_on_and_off_the_fish_and_the_sword():
+    """Gabriel's Dec 18 calibration learned Castbound's track purple as the bar and no sword. With
+    the reader fixed, the look keeps the bar's colors on and off the fish apart and the sword as
+    the fish's symbol, and none of the bar colors is the track's."""
+    from fisch_macro.core import learnreport, vision
+    from tests import fakegame as fg
+    frames = []
+    for i in range(48):
+        on = i % 2 == 0
+        bar = 600 + (i * 37) % 450
+        fish = bar + 100 if on else (bar + 330 if bar < 900 else bar - 120)
+        img = fg.castbound_see_through_scene(glow_right=700 if i % 3 else 0)
+        fg.castbound_see_through_reel(img, bar, fish, bar_w=225 if on else 175, on_fish=on)
+        frames.append(reellook.label(img, (0, 0), 1.0, style="castbound"))
+    assert sum(f.bar is not None for f in frames) >= 40
+    look = reellook.learn(frames, 1.0)
+    assert look is not None and look.bar_on and look.bar_off
+    assert not any(vision.castbound_track_color(c) for c in look.bar.colors)
+    assert look.fish_symbol is not None
+    titles = " | ".join(n.title for n in learnreport.LearnReport().notes(look, frames, 1.0))
+    assert "inside it" in titles and "outside it" in titles
+    again = reellook.ReelLook.from_json(look.to_json())
+    assert again.bar_on.colors == look.bar_on.colors and again.bar_off.colors == look.bar_off.colors

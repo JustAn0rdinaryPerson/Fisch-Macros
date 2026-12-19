@@ -1173,9 +1173,20 @@ def _sword(hsv: np.ndarray) -> np.ndarray:
 
 
 def _castbound_plain(hsv: np.ndarray) -> np.ndarray:
-    """The track's own purple-grey. It is a little see-through, so it shifts with the scene."""
+    """The track's own purple-grey. It is see-through, so its hue shifts with the scene behind it:
+    #5E4363 over dark water (hue ~148), #56456B over blue (~134), bluer still over cyan (~110).
+    The sword is far more saturated, your bar either grey (off the fish) or bright (on it)."""
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    return (h >= 135) & (h <= 165) & (s >= 40) & (s <= 135) & (v >= 55) & (v <= 135)
+    return (h >= 100) & (h <= 170) & (s >= 30) & (s <= 128) & (v >= 50) & (v <= 150)
+
+
+def castbound_track_color(hex_color: str) -> bool:
+    """Whether a #RRGGBB color is Castbound's track purple-grey (see _castbound_plain)."""
+    try:
+        r, g, b = (int(hex_color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    except ValueError:
+        return False
+    return bool(_castbound_plain(_hsv(np.array([[[b, g, r]]], np.uint8)))[0, 0])
 
 
 CASTBOUND_TRACK_W = 776   # px at 1920x1080
@@ -1185,20 +1196,26 @@ PROGRESS_W = 428          # px at 1920x1080: the progress bar under a single ree
 def find_castbound_track(img: np.ndarray, scale: float = 1.0, known: Track | None = None) -> Track | None:
     """Castbound's track: a band of purple-grey rows in the lower middle of the screen. The usual
     track finder looks for a dark band and can lock onto the hotbar instead (it did live).
-    With `known` (the track found earlier, in this picture's coordinates) it looks around it."""
+    The track is always CASTBOUND_TRACK_W long and centered in the game window (or, with `known`,
+    the track found earlier in this picture's coordinates, centered where that one was), so only
+    its rows are searched for. Its ends are not: your bar, the sword and a see-through stretch
+    tinted by bright scenery (yellow, cyan) can cover half of it (Gabriel's Dec 18 pictures)."""
     h, w = img.shape[:2]
+    expected = CASTBOUND_TRACK_W * scale
+    cx = (known.left + known.right) / 2 if known is not None else w / 2
+    x0, x1 = int(round(cx - expected / 2)), int(round(cx + expected / 2))
+    if x0 < 0 or x1 > w:
+        return None
     if known is not None:
-        pad = int(0.1 * CASTBOUND_TRACK_W * scale)
-        y0, y1 = 0, h
-        x0, x1 = max(0, known.left - pad), min(w, known.right + pad)
+        y0, y1 = max(0, known.top - int(40 * scale)), min(h, known.bottom + int(40 * scale))
+    elif h < 500 * scale:
+        y0, y1 = 0, h                      # a cut-out around the reel (calibration's reference shots)
     else:
         y0, y1 = int(h * 0.70), int(h * 0.96)
-        x0, x1 = int(w * 0.25), int(w * 0.75)
     plain = _castbound_plain(_hsv(img[y0:y1, x0:x1]))
     frac = plain.mean(axis=1)
-    good = frac >= 0.22
     best = None
-    for a, b in _runs(good, max_gap=max(1, int(2 * scale))):
+    for a, b in _runs(frac >= 0.2, max_gap=max(1, int(2 * scale))):
         if not 18 * scale <= b - a <= 46 * scale:
             continue
         score = float(frac[a:b].mean())
@@ -1207,22 +1224,11 @@ def find_castbound_track(img: np.ndarray, scale: float = 1.0, known: Track | Non
     if best is None:
         return None
     _, a, b = best
-    cols = plain[a:b].mean(axis=0) >= 0.5
-    expected = CASTBOUND_TRACK_W * scale
-    runs = _runs(cols, max_gap=int(0.62 * expected))
-    if not runs:
+    track = Track(y0 + a, y0 + b, x0, x1)
+    # A purple band of the scene has no straight edges along it; the track has its light frame.
+    if track_edges(img, track, scale) < EDGE_POOR:
         return None
-    left, right = max(runs, key=lambda r: r[1] - r[0])
-    if right - left < 0.45 * expected or right - left > 1.15 * expected:
-        return None
-    if right - left < 0.95 * expected:
-        # Your bar covers one end: the track is centered in the screen, so mirror the other end.
-        mid = (x1 - x0) / 2
-        if abs(left - (mid - expected / 2)) > abs(right - (mid + expected / 2)):
-            left = int(right - expected)
-        else:
-            right = int(left + expected)
-    return Track(y0 + a, y0 + b, x0 + max(0, left), x0 + min(x1 - x0, right))
+    return track
 
 
 def find_castbound_fish(img: np.ndarray, track: Track, scale: float = 1.0) -> float | None:
@@ -1240,9 +1246,28 @@ def find_castbound_fish(img: np.ndarray, track: Track, scale: float = 1.0) -> fl
     return track.left + (a + b - 1) / 2
 
 
+def _castbound_frame_lines(img: np.ndarray, track: Track, scale: float = 1.0) -> list[tuple[int, int]]:
+    """Columns (in the track's own coordinates) of the light vertical lines of your bar's frame:
+    a few px lighter than the columns both sides of them, all down the track. The sword's outline
+    makes them too; the caller keeps the ones at a bar's ends."""
+    y0, y1 = _castbound_rows(track, scale)
+    seg = img[y0:y1, track.left:track.right, :3].max(axis=2).astype(np.int16)
+    if seg.shape[1] < 20:
+        return []
+    d = max(3, int(round(4 * scale)))
+    left = np.full_like(seg, 255)
+    right = np.full_like(seg, 255)
+    left[:, d:] = seg[:, :-d]
+    right[:, :-d] = seg[:, d:]
+    lit = ((seg - left) >= 18) & ((seg - right) >= 18)
+    return [(a, b) for a, b in _runs(lit.mean(axis=0) >= 0.6, max_gap=1) if b - a <= max(6, int(7 * scale))]
+
+
 def find_castbound_bar(img: np.ndarray, track: Track, scale: float = 1.0) -> tuple[int, int] | None:
-    """Your bar: the longest stretch of the track that is not the track's purple-grey (the sword
-    is skipped over, it can sit on top of the bar)."""
+    """Your bar: a stretch of the track that is not the track's purple-grey (the sword is skipped
+    over, it can sit on top of the bar), cut to the light lines of the bar's frame. Off the fish the
+    bar is dark grey, and the see-through track over yellow scenery turns a similar olive, so a
+    stretch only counts as your bar where its frame shows (when any stretch has one)."""
     y0, y1 = _castbound_rows(track, scale)
     hsv = _hsv(img[y0:y1, track.left:track.right])
     plain = _castbound_plain(hsv)
@@ -1250,12 +1275,64 @@ def find_castbound_bar(img: np.ndarray, track: Track, scale: float = 1.0) -> tup
     other = (~plain).mean(axis=0) >= 0.6
     # The sword counts as bar only where it is drawn over the bar (bar on both sides of it).
     runs = _runs((other & ~sword) | _fill_between(other & ~sword, sword), max_gap=int(3 * scale))
+    runs = [r for r in runs if r[1] - r[0] >= 40 * scale]
     if not runs:
         return None
-    a, b = max(runs, key=lambda r: r[1] - r[0])
-    if b - a < 40 * scale:
+    sword_cols = np.flatnonzero(sword)
+    pad = int(6 * scale)
+    lines = [ln for ln in _castbound_frame_lines(img, track, scale)
+             if not (sword_cols.size and np.abs(sword_cols - (ln[0] + ln[1]) / 2).min() <= pad)]
+    reach, slack = int(40 * scale), int(5 * scale)
+    over = _castbound_overhang(img, track, scale)
+    pieces = set()
+    for a, b in runs:
+        # A frame line inside a stretch splits it: the bar on one side, an olive stretch of track
+        # (over a yellow glow) on the other. Every run of whole pieces is a candidate.
+        inner = sorted(ln for ln in lines if a + slack < ln[0] and ln[1] < b - slack)
+        cuts = [a] + [(ln[0] + ln[1]) // 2 for ln in inner] + [b]
+        for i in range(len(cuts) - 1):
+            for j in range(i + 1, len(cuts)):
+                pieces.add((cuts[i], cuts[j]))
+    framed = []
+    for a, b in pieces:
+        lefts = [ln for ln in lines if a - slack <= ln[0] <= a + reach]
+        rights = [ln for ln in lines if b - reach <= ln[1] <= b + slack]
+        na = min(lefts)[0] if lefts else a
+        nb = max(rights, key=lambda ln: ln[1])[1] if rights else b
+        if nb - na < 40 * scale:
+            continue
+        # On the fish the rainbow is as bright as the frame line (and off it the line can blend into
+        # an olive stretch), so a missing line is found from where the frame stops sticking out
+        # above and below the track.
+        sticks = [(na + u, na + v) for u, v in _runs(over[na:nb], max_gap=int(3 * scale))]
+        if sticks and sticks[-1][1] - sticks[0][0] >= 40 * scale:
+            if not lefts:
+                na = sticks[0][0]
+            if not rights:
+                nb = sticks[-1][1]
+        if nb - na < 40 * scale:
+            continue
+        share = round(float(over[na:nb].mean()), 1)
+        framed.append((share, bool(lefts) + bool(rights), nb - na, na, nb))
+    if not framed:
         return None
+    *_, a, b = max(framed)
     return track.left + a, track.left + b
+
+
+def _castbound_overhang(img: np.ndarray, track: Track, scale: float = 1.0) -> np.ndarray:
+    """Per column of the track: whether something sticks out just above AND just below it that
+    differs from the scene a little further out. Your bar's frame does (by ~5 px above, ~3 below);
+    the see-through track does not, whatever the scene behind it."""
+    W = track.right - track.left
+    na, fa = track.top - max(2, int(3 * scale)), track.top - int(12 * scale)
+    nb, fb = track.bottom + max(1, int(2 * scale)), track.bottom + int(11 * scale)
+    if fa < 0 or fb >= img.shape[0]:
+        return np.ones(W, bool)                  # can't tell: don't hold it against any stretch
+    seg = img[:, track.left:track.right, :3].astype(np.int16)
+    up = np.abs(seg[na] - seg[fa]).max(axis=1) > 40
+    down = np.abs(seg[nb] - seg[fb]).max(axis=1) > 40
+    return up & down
 
 
 def _fill_between(bar: np.ndarray, sword: np.ndarray) -> np.ndarray:
@@ -1309,9 +1386,9 @@ def find_castbound(img: np.ndarray, track: Track, scale: float = 1.0) -> ReelRea
     fish = find_castbound_fish(img, track, scale)
     if fish is None:
         return None
-    # The bar's light frame sticks out above and below the track: that finds it even where a glow
-    # in the scene washes out the track's own color (it was read far too wide there).
-    bar = _bar_by_overhang(img, track, scale, fish) or find_castbound_bar(img, track, scale)
+    # The bar's own reader first (cut to its frame lines); the frame sticking out above and below
+    # the track finds it where a glow in the scene washes out the track's color.
+    bar = find_castbound_bar(img, track, scale) or _bar_by_overhang(img, track, scale, fish)
     return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
                        find_gradient_progress(img, track, scale))
 
