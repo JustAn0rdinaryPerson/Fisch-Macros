@@ -15,11 +15,13 @@ core/invui.py), so it never clicks blind.
 """
 from __future__ import annotations
 
+import json
 import logging
 import re
 import threading
 import time
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Callable
 
 from fisch_macro.core import invui
@@ -34,6 +36,37 @@ _COST = re.compile(r"for\s*([\d][\d,.]*)\s*([kKmM]?)\s*C", re.IGNORECASE)
 _KG = re.compile(r"([\d]+(?:[.,]\d+)?)\s*k\s*g", re.IGNORECASE)
 
 
+@lru_cache(maxsize=1)
+def _pool_data() -> dict:
+    from fisch_macro.paths import resource_dir
+    return json.loads((resource_dir() / "data" / "appraisal.json").read_text(encoding="utf-8"))
+
+
+def pool() -> list[tuple[str, float]]:
+    """The mutations the Appraiser can give and their base chance per appraisal in percent, most
+    likely first (wiki, Appraiser page). Seasonal ones only appear in their season and aren't listed."""
+    return [(m["name"], float(m["chance"])) for m in _pool_data()["mutations"]]
+
+
+def attributes() -> list[str]:
+    """Attributes the Appraiser can add (Shiny, Sparkling)."""
+    return list(_pool_data()["attributes"])
+
+
+def choices() -> list[str]:
+    """Everything Stop on can pick: the attributes, then the mutations in the pool."""
+    return attributes() + [name for name, _ in pool()]
+
+
+def pick(values) -> list[str]:
+    """Only the names in choices(), in their proper spelling and order. Takes a list, or older
+    comma-separated text ("scorched, shiny"); anything the Appraiser can't give is dropped."""
+    if isinstance(values, str):
+        values = values.split(",")
+    wanted = {str(v).strip().casefold() for v in values or ()}
+    return [c for c in choices() if c.casefold() in wanted]
+
+
 @dataclass
 class Goal:
     mutations: list[str] = field(default_factory=list)   # stop on any of these (case ignored)
@@ -43,7 +76,7 @@ class Goal:
 
     @classmethod
     def from_settings(cls, get: Callable[[str], object]) -> "Goal":
-        muts = [m.strip() for m in str(get("appraise.mutations") or "").split(",") if m.strip()]
+        muts = pick(get("appraise.mutations") or [])
         return cls(muts, float(get("appraise.min_kg") or 0), int(get("appraise.max_tries") or 1),
                    int(get("appraise.max_coins") or 0))
 

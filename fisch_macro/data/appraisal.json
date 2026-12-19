@@ -1,0 +1,143 @@
+{
+ "_source": "Official Fisch Wiki (fischipedia.org), Appraiser page, Appraisal Chances > Current Pool. CC BY-SA.",
+ "_retrieved": "2026-12-19",
+ "_notes": "Mutations the Appraiser can give, with the base chance per appraisal in percent (no Mutation Surge, no Appraiser's Luck). Seasonal mutations only appear during their season, so they are not listed. Shiny and Sparkling are attributes the Appraiser can add but never takes away.",
+ "mutations": [
+  {
+   "name": "Albino",
+   "chance": 0.652
+  },
+  {
+   "name": "Darkened",
+   "chance": 0.652
+  },
+  {
+   "name": "Negative",
+   "chance": 0.652
+  },
+  {
+   "name": "Glossy",
+   "chance": 0.543
+  },
+  {
+   "name": "Bioluminescent",
+   "chance": 0.435
+  },
+  {
+   "name": "Lunar",
+   "chance": 0.435
+  },
+  {
+   "name": "Translucent",
+   "chance": 0.435
+  },
+  {
+   "name": "Electric",
+   "chance": 0.326
+  },
+  {
+   "name": "Hexed",
+   "chance": 0.326
+  },
+  {
+   "name": "Silver",
+   "chance": 0.326
+  },
+  {
+   "name": "Entrenched",
+   "chance": 0.217
+  },
+  {
+   "name": "Frozen",
+   "chance": 0.217
+  },
+  {
+   "name": "Mosaic",
+   "chance": 0.217
+  },
+  {
+   "name": "Scorched",
+   "chance": 0.196
+  },
+  {
+   "name": "Amber",
+   "chance": 0.174
+  },
+  {
+   "name": "Abyssal",
+   "chance": 0.109
+  },
+  {
+   "name": "Coral",
+   "chance": 0.109
+  },
+  {
+   "name": "Decayed",
+   "chance": 0.109
+  },
+  {
+   "name": "Gusty",
+   "chance": 0.109
+  },
+  {
+   "name": "Poisoned",
+   "chance": 0.109
+  },
+  {
+   "name": "Fossilized",
+   "chance": 0.087
+  },
+  {
+   "name": "Vined",
+   "chance": 0.087
+  },
+  {
+   "name": "Crimson",
+   "chance": 0.065
+  },
+  {
+   "name": "Honey",
+   "chance": 0.065
+  },
+  {
+   "name": "Midas",
+   "chance": 0.065
+  },
+  {
+   "name": "Petrified",
+   "chance": 0.065
+  },
+  {
+   "name": "Boreal",
+   "chance": 0.043
+  },
+  {
+   "name": "Fallen",
+   "chance": 0.043
+  },
+  {
+   "name": "Greedy",
+   "chance": 0.033
+  },
+  {
+   "name": "Spirit",
+   "chance": 0.033
+  },
+  {
+   "name": "Mourned",
+   "chance": 0.022
+  },
+  {
+   "name": "Mythical",
+   "chance": 0.022
+  },
+  {
+   "name": "Shrouded",
+   "chance": 0.022
+  }
+ ],
+ "attributes": [
+  "Shiny",
+  "Sparkling"
+ ]
+}

@@ -161,13 +161,19 @@ remember_geometry = true
 [appraise]
 # AUTO APPRAISE: What Auto Appraise keeps trying for, and when it gives up.
 
-# Stop on: Mutations or words to stop on, separated by commas, for example:
-# Shiny, Sparkling, Big. Auto Appraise stops as soon as the note at the lower
-# right of the game names one of these after an appraisal. Capital letters
-# don't matter. The fish's own name is ignored, so a Carrot Minnow doesn't
-# count as the Carrot mutation.
-# Default "" (none).
-mutations = ""
+# Stop on: The mutations to stop on. Only ones the Appraiser can give are
+# listed, with their chance per try. Auto Appraise stops as soon as the note
+# at the lower right of the game names one of these after an appraisal. The
+# list is the Appraiser's current pool from the wiki, plus Shiny and
+# Sparkling. Seasonal mutations can only be appraised during their season, so
+# they aren't listed. The fish's own name is ignored, so a Carrot Minnow
+# doesn't count as the Carrot mutation.
+# Default [] (none). Choices: Shiny, Sparkling, Albino, Darkened, Negative,
+# Glossy, Bioluminescent, Lunar, Translucent, Electric, Hexed, Silver,
+# Entrenched, Frozen, Mosaic, Scorched, Amber, Abyssal, Coral, Decayed, Gusty,
+# Poisoned, Fossilized, Vined, Crimson, Honey, Midas, Petrified, Boreal,
+# Fallen, Greedy, Spirit, Mourned, Mythical, Shrouded.
+mutations = []
 
 # Or stop at a weight of: Also stops once the fish weighs at least this much.
 # 0 is off. The weight is read from the note at the lower right after each

@@ -494,9 +494,9 @@
       "intro": "What Auto Appraise keeps trying for, and when it gives up.",
       "settings": [
         {
-          "key": "mutations", "basic": true, "name": "Stop on", "type": "text", "default": "",
-          "summary": "Mutations or words to stop on, separated by commas, for example: Shiny, Sparkling, Big.",
-          "details": "Auto Appraise stops as soon as the note at the lower right of the game names one of these after an appraisal. Capital letters don't matter. The fish's own name is ignored, so a Carrot Minnow doesn't count as the Carrot mutation."
+          "key": "mutations", "basic": true, "name": "Stop on", "type": "appraise_mutations", "default": [],
+          "summary": "The mutations to stop on. Only ones the Appraiser can give are listed, with their chance per try.",
+          "details": "Auto Appraise stops as soon as the note at the lower right of the game names one of these after an appraisal. The list is the Appraiser's current pool from the wiki, plus Shiny and Sparkling. Seasonal mutations can only be appraised during their season, so they aren't listed. The fish's own name is ignored, so a Carrot Minnow doesn't count as the Carrot mutation."
         },
         {
           "key": "min_kg", "basic": true, "name": "Or stop at a weight of", "type": "float", "default": 0,

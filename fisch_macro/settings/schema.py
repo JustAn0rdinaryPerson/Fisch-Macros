@@ -65,6 +65,9 @@ class Setting:
         if self.type == "events":
             from fisch_macro.core import events
             return f"Default {default}. Event ids: {', '.join(events.ids())}."
+        if self.type == "appraise_mutations":
+            from fisch_macro.core import appraise
+            return f"Default {default}. Choices: {', '.join(appraise.choices())}."
         return f"Default {default}."
 
     def format_value(self, value: Any) -> str:
@@ -77,7 +80,7 @@ class Setting:
             return f"{text} {self.unit}".strip()
         if self.type in ("rod", "enchant", "enchant2", "affix", "color", "hotkey", "image", "text"):
             return f'"{value}"' if value else '"" (none)'
-        if self.type == "events":
+        if self.type in ("events", "appraise_mutations"):
             return "[" + ", ".join(f'"{v}"' for v in value) + "]" if value else "[] (none)"
         return str(value)
 
@@ -132,6 +135,11 @@ class Setting:
             # Catalog order, no repeats. Ids this version does not know (a typo, or an event a later
             # version removed) are dropped rather than throwing away the whole list.
             return [i for i in events.ids() if i in picked]
+        if t == "appraise_mutations":
+            if isinstance(value, str) or (isinstance(value, (list, tuple)) and all(isinstance(v, str) for v in value)):
+                from fisch_macro.core import appraise
+                return appraise.pick(value)   # only what the Appraiser can give; old comma text still works
+            raise ValueError(f'{self.name} must be a list of mutation names in quotes, like ["Scorched", "Shiny"]')
         if t in ("hotkey", "rod", "enchant", "enchant2", "affix"):
             if isinstance(value, str):
                 return value.strip()
