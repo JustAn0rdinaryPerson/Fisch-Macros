@@ -41,6 +41,7 @@ log = logging.getLogger("fisch_macro")
 BAR_SCAN_MAX = 0.95     # a bar scan this wide (share of the track) read the track, not the bar
 
 VERSION = 1
+MAX_FISH = 400            # fish names kept per rod in learned.json
 FISH_KINDS = ("calm", "fast", "erratic")
 KIND_LABELS = {"calm": "Calm fish", "fast": "Fast fish", "erratic": "Jumpy fish"}
 CLASSIFY_AFTER_S = 0.8          # watch the fish this long before deciding what kind it is
@@ -266,6 +267,10 @@ class RodState:
         for name, raw in (d.get("fish") or {}).items():
             if isinstance(raw, dict) and isinstance(name, str):
                 st.fish[name[:60]] = _load(FishLog, raw)
+        if len(st.fish) > MAX_FISH:
+            # Before names had to be real fish, every misread catch message added an entry.
+            keep = sorted(st.fish.items(), key=lambda kv: -(kv[1].caught + kv[1].lost))[:MAX_FISH]
+            st.fish = dict(keep)
         if isinstance(d.get("colors"), dict):
             st.colors = {k: v for k, v in d["colors"].items() if isinstance(k, str) and isinstance(v, str)}
         st.bar_frac = _num(d.get("bar_frac"), 0.0)
@@ -462,6 +467,8 @@ class RodTuner:
         if not name:
             return
         with self.lock:
+            if name not in self.state.fish and len(self.state.fish) >= MAX_FISH:
+                return
             f = self.state.fish.setdefault(name, FishLog())
             if caught:
                 f.caught += 1

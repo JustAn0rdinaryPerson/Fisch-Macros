@@ -67,7 +67,8 @@ def screenshots_page(ctx) -> SettingsPage:
     timer.setInterval(5000)
     timer.timeout.connect(lambda: refresh() if page.isVisible() else None)
     timer.start()
-    connect_alive(ctx.learned_changed, page, refresh)
+    # learned_changed comes after every catch: counting the files then is only worth it on screen.
+    connect_alive(ctx.learned_changed, page, lambda: refresh() if page.isVisible() else None)
     page.refresh_usage = refresh
     page.usage_cells = cells
     page.clean_button = clean

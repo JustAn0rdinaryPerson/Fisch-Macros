@@ -132,7 +132,7 @@ def _fish_keys() -> list[tuple[str, set[str], Fish]]:
     return [(k, _bigrams(k), f) for f in _fish().values() if len(k := _compact(f.name)) >= 3]
 
 
-@lru_cache(maxsize=256)
+@lru_cache(maxsize=4096)
 def _prefix_cost_cached(text: str):
     return _prefix_cost(text)
 
@@ -198,6 +198,21 @@ def identify(text: str) -> tuple[list[str], Fish] | None:
     """The mutations and fish in a name as OCR read it, forgiving a few misread letters and lost spaces:
     'Crystäl Corydoras' -> ([], Crystal Corydoras), 'Prism Dihnoffd Discus' -> (['Prism'], Diamond Discus).
     None when no fish name is close enough."""
+    hit = _identify_cached(str(text))
+    return None if hit is None else (list(hit[0]), hit[1])
+
+
+# Matching a misread name against every fish costs tens of milliseconds, and the same catches are
+# priced again and again (each catch line, the #fish-worth board every 15 s, the summary when you
+# stop). Without this, an overnight run of 2,500 catches spent minutes re-matching the same names:
+# the app froze when stopped, and the work starved the fishing loop more as the night went on.
+@lru_cache(maxsize=8192)
+def _identify_cached(text: str) -> tuple[tuple[str, ...], Fish] | None:
+    hit = _identify(text)
+    return None if hit is None else (tuple(hit[0]), hit[1])
+
+
+def _identify(text: str) -> tuple[list[str], Fish] | None:
     muts, name = split_name(text)
     if find_fish(name):
         return [m for m in muts if m not in SIZE_WORDS], find_fish(name)

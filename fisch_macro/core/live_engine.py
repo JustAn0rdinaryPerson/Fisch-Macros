@@ -22,7 +22,7 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import catchinfo, reellook, rods, trackview, vision, win32
+from fisch_macro.core import catchinfo, reellook, rods, trackview, vision, win32, worth
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -1343,7 +1343,9 @@ class LiveEngine(FishingEngine):
             weight = f" ({named.kg:g} kg)" if named.kg else ""
             how = "" if named.source == "message" else ", from the catch reveal, no weight"
             log.info("Caught: %s%s%s", named.name, weight, how)
-            if self.tuner:
+            if self.tuner and worth.identify(named.name) is not None:
+                # Only real fish: a misread message ("Big Früen Chr7Qfiiä'SEé Trout") would add a new
+                # entry to the rod's learned file each time, and an overnight run made it huge.
                 try:
                     self.tuner.record_fish(rec.fish, rec.kg, True, report)
                 except Exception:  # noqa: BLE001 - a name must never stop fishing
