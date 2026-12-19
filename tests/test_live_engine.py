@@ -40,6 +40,10 @@ def frame(kind):
         cv2.rectangle(img, (288, 927), (512, 951), (40, 30, 20), -1)
         cv2.rectangle(img, (288, 927), (512, 951), (220, 200, 90), 2)
         cv2.putText(img, "+20% Lure", (296, 945), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (240, 240, 240), 1)
+    elif kind == "reel_chase_97":
+        fg.reel(img, 600, 1240, progress=0.97)
+    elif kind.startswith("reel_closing"):        # caught: the bar empties as the reel slides down
+        fg.reel(img, 600, 1240, progress=0.0, top=909 + int(kind[len("reel_closing"):] or 0))
     elif kind == "reel_new":                    # a fresh reel right after one ended nearly full
         fg.reel(img, 600, 1240, progress=0.05)
     elif kind == "reel_lost":
@@ -156,7 +160,7 @@ PROFILE = {
 }
 
 
-def run_engine(monkeypatch, script, focused=True, seconds=3.0):
+def run_engine(monkeypatch, script, focused=True, seconds=3.0, catches_wanted=1):
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
     monkeypatch.setattr(win32, "foreground_roblox", lambda: 1 if focused else None)
@@ -170,7 +174,7 @@ def run_engine(monkeypatch, script, focused=True, seconds=3.0):
     eng.configure(PROFILE)
     eng.start()
     end = time.monotonic() + seconds
-    while time.monotonic() < end and not catches:
+    while time.monotonic() < end and len(catches) < catches_wanted:
         app.processEvents()
         time.sleep(0.02)
     eng.stop()
@@ -577,3 +581,16 @@ def test_a_new_reel_right_after_a_full_one_ends_the_old_reel(monkeypatch):
     assert catches, "the old reel never ended"
     assert catches[0].ok, catches[0]
     assert catches[0].reel_s < 1.2
+
+
+def test_a_caught_reel_sliding_away_is_not_played_again(monkeypatch):
+    # Live (Dec 18, every rod): the fill read 97%, then empty as the caught reel slid away. That was
+    # taken for a new reel, "played" for a moment (clicks, a second catch, learning from it).
+    script = [(0.3, "none"), (1.0, "reel_chase_97"), (1.3, "reel_closing0"), (1.45, "reel_closing15"),
+              (1.6, "reel_closing30"), (1.75, "reel_closing45")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=3.0, catches_wanted=2)
+    assert catches and catches[0].ok, catches
+    assert len(catches) == 1, catches
+    t0 = FakeGrabber.started
+    assert not any(1.05 < t - t0 < 1.8 for t in eng.input.down_times), ("it pressed on the closing reel",
+                                                                     [round(t - t0, 2) for t in eng.input.down_times])

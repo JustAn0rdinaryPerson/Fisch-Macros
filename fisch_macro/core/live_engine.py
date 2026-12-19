@@ -30,7 +30,8 @@ from fisch_macro.core.capture import Grabber, region_is_window, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
 from fisch_macro.core.reeltrack import ReelTracker
-from fisch_macro.core.reel import BarModel, FinishLine, GlitchFilter, Pwm, ReelController, SmartController, flip_point
+from fisch_macro.core.reel import (NEAR_FULL, BarModel, FinishLine, GlitchFilter, Pwm, ReelController, SmartController,
+                                    flip_point)
 from fisch_macro.core.state import MacroState
 from fisch_macro.core.stats import CatchRecord
 from fisch_macro.core.tuning import ReelReport, ReelWatcher, RodTuner
@@ -75,6 +76,8 @@ BLIND_HOLD_S = 0.1           # the mouse may stay held this long after the reel 
 NEW_REEL_FROM = 0.6          # progress read at least this full, then ...
 NEW_REEL_TO = 0.15           # ... this low or less ...
 NEW_REEL_FRAMES = 3          # ... in this many frames in a row: a new reel started, the last one is over
+CLOSE_WAIT_S = 2.0          # after a catch, wait at most this long for the closing reel to slide away
+LEARN_MIN_FRAMES = 25        # a reel read in fewer frames teaches the rod nothing (a reel sliding away)
 SCAN_FRAMES = (12, 24, 36)   # reel frames on which the bar is scanned (colors and width) for this rod
 
 
@@ -969,6 +972,7 @@ class LiveEngine(FishingEngine):
         last_fill: float | None = None              # the last fill read before a run of low readings
         low_run = 0                                 # frames in a row read nearly empty after a high fill
         next_reel: vision.ReelReading | None = None
+        closing = False                             # caught, and the reel is sliding away
         try:
             while True:
                 self._check()
@@ -1009,6 +1013,13 @@ class LiveEngine(FishingEngine):
                         low_run += 1
                         self.input.mouse_up()
                         if low_run >= NEW_REEL_FRAMES:
+                            if last_fill >= NEAR_FULL:
+                                # Caught: the game empties the bar as the reel slides away. That is
+                                # this reel closing, not a new one (there was no cast for one).
+                                log.debug("Progress went from %.0f%% to empty: the fish is in and the reel "
+                                          "is closing", last_fill * 100)
+                                closing = True
+                                break
                             log.warning("The reel's progress went from %.0f%% back to %.0f%%: that reel is "
                                         "over and a new one is on screen", last_fill * 100, r.progress * 100)
                             next_reel = r
@@ -1101,9 +1112,13 @@ class LiveEngine(FishingEngine):
         if caught_msg:
             log.info("Caught (the catch message showed, the reel ended at %.0f%%)", peak * 100)
         ok = ok or caught_msg
+        if closing:
+            self._wait_reel_gone(grabber, region, scale)
         self.tracker.reel_ended(caught=ok)
         self._ended_at = time.monotonic()
-        if self.tuner:
+        if self.tuner and frames < LEARN_MIN_FRAMES:
+            log.debug("Only %d frames of this reel were read: nothing learned from it", frames)
+        elif self.tuner:
             if smart:
                 note = self.tuner.learn_physics(ctl.model)
                 if note:
@@ -1124,7 +1139,7 @@ class LiveEngine(FishingEngine):
             log.debug("Reel: %s fish (speed %.2f, turns %.1f/s), on the fish %.0f%%, overshoots %d, too slow %d",
                       report.kind, report.fish_speed, report.fish_turns, report.inside_frac * 100,
                       report.overshoots, report.slow)
-            if self.tuner:
+            if self.tuner and frames >= LEARN_MIN_FRAMES:
                 for note in self.tuner.learn_reel(report, ok):
                     log.info("Learning: %s", note)
         self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, report,
@@ -1242,6 +1257,25 @@ class LiveEngine(FishingEngine):
                   found[0] is not None, found[1] is not None)
         return [None if t is None else vision.Track(t.top - dy, t.bottom - dy, t.left, t.right, t.solid)
                 for t in tracks]
+
+    def _wait_reel_gone(self, grabber: Grabber, region: list[int], scale: float) -> None:
+        """After a catch, waits (pressing nothing) until the closing reel has slid out of view, so
+        the next step doesn't take it for a reel still on screen and "play" it: that counted the
+        catch twice, could cast with the clicks, and taught the rod from a reel sliding away."""
+        tol, _shake_color, fish_color = self._colors()
+        end = time.monotonic() + CLOSE_WAIT_S
+        gone_since = None
+        while time.monotonic() < end:
+            self._check()
+            img = grabber.grab(region)
+            if self._find_reel(img, fish_color, tol, scale, region) is None:
+                gone_since = gone_since or time.monotonic()
+                if time.monotonic() - gone_since >= 0.15:
+                    return
+            else:
+                gone_since = None
+            self._sleep(0.03)
+        log.debug("The finished reel was still on screen after %.1f s", CLOSE_WAIT_S)
 
     def _watch_catch_message(self, grabber: Grabber, region: list[int],
                              scale: float) -> tuple[bool, vision.ReelReading | None]:
