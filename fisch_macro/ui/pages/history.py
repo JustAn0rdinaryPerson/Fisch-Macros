@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import time
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QMessageBox, QPushButton,
     QTableWidget, QTableWidgetItem,
@@ -13,6 +13,7 @@ from fisch_macro.ui.pages.base import Page
 from fisch_macro.ui.rod_trend import RodTrendChart
 from fisch_macro.ui.widgets import Card, label
 
+HISTORY_REFRESH_MS = 5000
 RANGES = [("All time", None), ("Today", 0), ("Last 7 days", 7), ("Last 30 days", 30)]
 ROD_COLUMNS = ["Rod", "Reels", "Catch rate", "Fish centered in bar", "Last 7 days"]
 FISH_COLUMNS = ["Rod", "Fish", "Caught", "Lost", "Heaviest", "Avg reel", "Last caught"]
@@ -116,11 +117,34 @@ class HistoryPage(Page):
         for w in (self.profile, self.range):
             w.currentIndexChanged.connect(self.refresh)
         self.demo.toggled.connect(self.refresh)
-        ctx.history_changed.connect(self._reload_profiles)
+        # Every catch changes the history. Rebuilding these tables (thousands of rows after a long run)
+        # on every catch kept the app busy and slowed fishing down over a night, so the page is only
+        # rebuilt while you look at it, at most every few seconds, and when you open it.
+        self._stale = False
+        self._soon = QTimer(self)
+        self._soon.setSingleShot(True)
+        self._soon.setInterval(HISTORY_REFRESH_MS)
+        self._soon.timeout.connect(self._refresh_if_shown)
+        ctx.history_changed.connect(self._history_changed)
         self._rows = []
         self._reload_profiles()
 
+    def _history_changed(self) -> None:
+        self._stale = True
+        if not self._soon.isActive():
+            self._soon.start()
+
+    def _refresh_if_shown(self) -> None:
+        if self._stale and self.isVisible():
+            self._reload_profiles()
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        if self._stale:
+            self._reload_profiles()
+
     def _reload_profiles(self) -> None:
+        self._stale = False
         current = self.profile.currentData()
         self.profile.blockSignals(True)
         self.profile.clear()

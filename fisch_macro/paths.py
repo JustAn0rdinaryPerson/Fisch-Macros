@@ -109,7 +109,7 @@ def locations() -> list[tuple[str, Path, str]]:
          "Your bot's token (encrypted with your Windows account) and channel ids, if you set one up."),
         ("Discord webhook", data / "discord_webhook.json",
          "Your webhook address (encrypted with your Windows account), if you set one up."),
-        ("Logs", logs_dir(), "What the app did, in up to 4 files of 1 MB. The oldest is replaced first."),
+        ("Logs", logs_dir(), "What the app did, in up to 6 files of 4 MB (about a night of fishing), plus crash.log if the app ever crashed. The oldest is replaced first."),
         ("Debug screenshots", debug_dir(),
          "Failed catches, Freeze screen pictures and each rod's reference shots. Cleaned up by age and size."),
         ("Fish pictures", fish_pictures_dir(),
