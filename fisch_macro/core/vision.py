@@ -16,6 +16,7 @@ What the game shows (measured from recordings at 1920 x 1080):
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 import cv2
@@ -44,6 +45,12 @@ FLAT_STEP = 5           # most a solid bar's color changes from one column to th
 FLAT_LIT = 22           # how much lighter than the see-through track a solid bar is, at least
 OVERHANG_SAME = 45      # most a bar's frame differs between just above and just below the track
 FLAT_MIN = 14           # shortest flat piece counted (the fish line and arrows cut a bar up)
+
+
+def is_hex(color: str) -> bool:
+    """True for a color written as #RRGGBB."""
+    return isinstance(color, str) and len(color) == 7 and color[0] == "#" \
+        and all(ch in "0123456789abcdefABCDEF" for ch in color[1:])
 
 
 def hex_to_bgr(color: str) -> tuple[int, int, int]:
@@ -543,8 +550,17 @@ def _tracks_by_row_fill(dark: np.ndarray, pieces: list, scale: float, solid: boo
     return out
 
 
-def find_fish(img: np.ndarray, track: Track, color: str, tolerance: int, scale: float = 1.0) -> float | None:
-    """x of the fish line: thin, fish colored, and sticking out above or below the track."""
+def find_fish(img: np.ndarray, track: Track, color: str | Sequence[str], tolerance: int,
+              scale: float = 1.0) -> float | None:
+    """x of the fish line: thin, fish colored, and sticking out above or below the track.
+    `color` can be a list of colors to try in turn (the profile's, then the rod's learned one): a
+    profile left with another rod's fish color found no fish once the bar slid off it."""
+    if not isinstance(color, str):
+        for c in dict.fromkeys(color):
+            x = find_fish(img, track, c, tolerance, scale)
+            if x is not None:
+                return x
+        return None
     off, depth = max(1, int(3 * scale)), max(2, int(8 * scale))
     y0 = max(0, track.top - off - depth)
     x0, x1 = track.left, track.right

@@ -594,3 +594,46 @@ def test_a_caught_reel_sliding_away_is_not_played_again(monkeypatch):
     t0 = FakeGrabber.started
     assert not any(1.05 < t - t0 < 1.8 for t in eng.input.down_times), ("it pressed on the closing reel",
                                                                      [round(t - t0, 2) for t in eng.input.down_times])
+
+
+class SameMessageReader:
+    """Fake Windows OCR: the same catch message all along (the game leaves it up 10 s and more)."""
+    available = True
+    text = "You just caught a Prismize Quartzfin Queenfish at 32.4kg! (1/3)"
+
+    def read(self, img, sep=" ", how="outline"):
+        return self.text if how == "plain" else ""
+
+
+def test_last_catch_message_seen_again_is_not_an_instant_catch(monkeypatch):
+    """Gabriel's Exalted One run (Dec 19): the last fish's message stayed up through the next bite,
+    was hidden for a moment by the shake button, and was then taken for an instant catch 11 times.
+    The macro then cast with the fish still on the line."""
+    from fisch_macro.core import catchinfo
+    monkeypatch.setattr(catchinfo, "Reader", SameMessageReader)
+    monkeypatch.setitem(PROFILE["learning"], "read_fish_names", True)
+    script = [(0.3, "none"), (0.9, "shake"), (1.5, "reel"), (1.9, "reel_done"), (2.6, "caught_msg"),
+              (3.2, "none"), (4.0, "caught_msg"), (9.0, "none")]
+    _eng, catches, _ = run_engine(monkeypatch, script, seconds=5.0, catches_wanted=2)
+    assert len(catches) == 1 and catches[0].ok, catches
+
+
+def test_a_reel_that_comes_up_while_casting_is_let_go_and_played(monkeypatch):
+    """With no power bar (the fish was still on the line), the cast held the mouse for 4 s while the
+    reel came up, pushing its bar into the wall. Let go and play the reel instead."""
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    eng, catches, _ = run_engine(monkeypatch, [(0.5, "none"), (1.6, "reel"), (2.0, "reel_done")], seconds=4)
+    assert catches and catches[0].ok
+    t_up = eng.input.times[1] - FakeGrabber.started
+    assert t_up < 1.0, t_up                                  # not the 4 s give-up
+
+
+def test_no_cast_while_a_shake_button_is_still_up(monkeypatch):
+    # The next cast is due but the bite is still on (shake button up): shake, don't cast.
+    script = [(0.3, "none"), (0.9, "shake"), (1.5, "reel"), (1.9, "reel_done"), (3.0, "shake"),
+              (3.6, "reel"), (4.0, "reel_done")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=5.5, catches_wanted=2)
+    assert len(catches) == 2 and all(c.ok for c in catches), catches
+    t0 = FakeGrabber.started
+    assert not any(1.95 < t - t0 < 2.9 for t in eng.input.down_times), [round(t - t0, 2) for t in eng.input.down_times]
