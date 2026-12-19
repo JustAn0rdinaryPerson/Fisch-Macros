@@ -233,3 +233,31 @@ def test_calibration_run_stops_after_its_catches_in_a_row_and_saves_colors(home,
     ctx.reset_learning()
     assert ctx.current_tuning() is None
     ctx.shutdown()
+
+
+def test_calibration_lets_the_fish_on_the_line_finish_before_stopping(home, qapp):
+    # Live (Dec 19, Bellona's Waraxe): the last catch of the streak was counted once its name was
+    # read, while the next fish was already being reeled, and calibration stopped mid-reel.
+    from fisch_macro.core.state import MacroState
+    from fisch_macro.ui.context import AppContext
+    ctx = AppContext()
+    ctx.set("learning.calibration_streak", 3)
+    ctrl = ctx.controller
+    ctrl.engine.start = lambda: None
+    ctrl.engine.stop = lambda: None
+    ctrl.preflight = None
+    ctrl.start(calibrate=True)
+    for i in range(3):
+        ctrl._on_state(MacroState.REELING)
+        ctrl._on_catch(CatchRecord(1.0 + i, True, reel_s=3))
+    assert ctrl.running                                  # the fish being reeled comes first
+    ctrl._on_state(MacroState.REELING)
+    assert ctrl.running
+    ctrl._on_state(MacroState.CASTING)                   # that fish is done: now it stops
+    assert not ctrl.running
+    ctrl.start(calibrate=True)                           # between fish it stops at once
+    for i in range(3):
+        ctrl._on_state(MacroState.WAITING)
+        ctrl._on_catch(CatchRecord(5.0 + i, True, reel_s=3))
+    assert not ctrl.running
+    ctx.shutdown()

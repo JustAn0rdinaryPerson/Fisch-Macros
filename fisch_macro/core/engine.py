@@ -21,6 +21,8 @@ from fisch_macro.core.stats import CatchRecord, SessionStats
 
 log = logging.getLogger("fisch_macro")
 
+FISH_ON = (MacroState.SHAKING, MacroState.REELING)   # a fish is on the line
+
 # Made-up names so the demo fills the Fish by rod table. Not real fish from the game.
 DEMO_FISH = ("Demo Minnow", "Demo Perch", "Demo Pike", "Demo Eel", "Demo Sunfish")
 
@@ -184,6 +186,7 @@ class SessionController(QObject):
         self.running = False
         self.paused = False
         self.state = MacroState.IDLE
+        self._stop_after_fish: tuple[str, bool] | None = None   # a stop waiting for the fish on the line
         self._last_activity = time.time()
         self._next_break_at: float | None = None
         self._break_until: float | None = None
@@ -295,6 +298,7 @@ class SessionController(QObject):
     def stop(self, reason: str = "stopped by you", goal: bool = False, trouble: bool = False) -> None:
         """Stops fishing. goal: it stopped because a session goal was reached (see goal_reached);
         trouble: Roblox closed, crashed or disconnected (see trouble)."""
+        self._stop_after_fish = None
         if not self.running:
             return
         self.goal_reached = goal
@@ -359,6 +363,21 @@ class SessionController(QObject):
     def _on_state(self, state: MacroState) -> None:
         if self.running and not self.paused:
             self._set_state(state)
+            if self._stop_after_fish is not None and state not in FISH_ON:
+                reason, goal = self._stop_after_fish
+                self.stop(reason, goal=goal)
+
+    def _stop_when_free(self, reason: str, goal: bool = False) -> None:
+        """Stops for a reason the session itself reached (calibration done, a catch goal). A catch
+        is only counted once its name is read, a few seconds after its reel, and by then the next
+        fish can be on the line: stopping right away dropped that fish halfway through its reel
+        (it looked like the macro gave up). So with a fish on, it stops once that fish is done."""
+        if self.state in FISH_ON:
+            if self._stop_after_fish is None:
+                log.info("%s: stopping once the fish on the line is reeled in", reason.capitalize())
+            self._stop_after_fish = (reason, goal)
+            return
+        self.stop(reason, goal=goal)
 
     def _on_focus_lost(self) -> None:
         if self.running and not self.paused and self.profile.get("safety", {}).get("stop_on_focus_loss", True):
@@ -397,16 +416,16 @@ class SessionController(QObject):
                                           "best": self.stats.best_streak, "reels": len(self.stats.records)})
             self.calibration_progress.emit(dict(self.calibration_info))
             if self.stats.streak >= self._calibration_target():
-                self.stop("calibration finished")
+                self._stop_when_free("calibration finished")
                 return
         safety = self.profile.get("safety", {})
         limit = safety.get("stop_after_catches", 0)
         if limit and self.stats.caught >= limit:
-            self.stop(f"reached {limit} catches", goal=True)
+            self._stop_when_free(f"reached {limit} catches", goal=True)
             return
         goal = goal_fish(self.profile.get("goals", {}), rec)
         if goal:
-            self.stop(goal, goal=True)
+            self._stop_when_free(goal, goal=True)
             return
         max_fail = safety.get("max_failed_in_row", 0)
         if max_fail and self.calibrating:
