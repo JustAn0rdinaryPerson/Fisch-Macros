@@ -352,3 +352,24 @@ def test_a_hand_drawn_reel_area_shorter_than_the_track_grows_to_the_whole_track(
     assert r is not None
     assert abs(r.track.left - 570) <= 4 and abs(r.track.right - 1350) <= 4
     assert abs(r.fish_x - 1290) <= 2
+
+
+def test_castbound_see_through_track_over_bright_scenery():
+    """Dec 18: Castbound's track went bluer over blue water and olive over a yellow glow, so the old
+    reader lost it and calibration learned the track's purple as the bar. The bar is cut to its
+    frame lines, and an olive stretch of track beside it is not part of it."""
+    for glow in (0, 700, 900):
+        for bar, fish, on in ((572, 1150, False), (590, 700, True), (880, 1200, False), (1100, 1180, True)):
+            img = fg.castbound_see_through_scene(glow_right=glow)
+            fg.castbound_see_through_reel(img, bar, fish, bar_w=225 if on else 175, on_fish=on)
+            r = vision.find_reel(img, "#454958", 25, style="castbound")
+            assert r is not None, (glow, bar)
+            assert (r.track.left, r.track.right) == (572, 1348) and abs(r.track.top - 909) <= 2
+            assert abs(r.fish_x - fish) <= 6, (glow, bar, r.fish_x)
+            w = 225 if on else 175
+            assert abs(r.bar_left - bar) <= 6 and abs(r.bar_right - (bar + w)) <= 6, (glow, bar, r.bar_left, r.bar_right)
+
+
+def test_castbound_track_color_spots_a_look_learned_on_the_track():
+    assert vision.castbound_track_color("#56456B") and vision.castbound_track_color("#5E4363")
+    assert not vision.castbound_track_color("#323430") and not vision.castbound_track_color("#FFFFFF")

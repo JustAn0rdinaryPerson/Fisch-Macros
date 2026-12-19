@@ -185,6 +185,46 @@ def castbound_scene(w=1920, h=1080):
     return img
 
 
+def castbound_see_through_scene(w=1920, h=1080, glow_right=0):
+    """Castbound over bright scenery (Gabriel's Dec 18 pictures): blue water, with a yellow and cyan
+    glow on the left of the reel up to x glow_right."""
+    img = np.zeros((h, w, 3), np.uint8)
+    img[:] = (190, 160, 150)                     # light blue-grey water
+    if glow_right:
+        img[700:1080, 300:glow_right] = (90, 250, 255)       # yellow
+        img[700:900, glow_right - 60:glow_right] = (250, 245, 140)   # cyan edge
+    return img
+
+
+def castbound_see_through_reel(img, bar_left, fish_x, bar_w=175, on_fish=False):
+    """Castbound as it looked on Dec 18: a see-through purple-grey track (it turns olive over the
+    yellow glow, bluer over blue), your bar in a light frame whose 3 px end lines show, dark grey with
+    a pink diamond off the fish or a rainbow running top to bottom on it, and a violet sword with a
+    pale outline that sticks far out above the track."""
+    top, bottom, left, right = 909, 940, 572, 1348
+    tint = np.array((107, 69, 86), np.float32)            # #56456B
+    under = img[top:bottom, left:right].astype(np.float32)
+    img[top:bottom, left:right] = np.clip(0.55 * tint + 0.45 * under * 0.55, 0, 255).astype(np.uint8)
+    img[top - 1, left:right] = img[bottom, left:right] = (230, 225, 225)     # the track's light frame
+    b0, b1 = bar_left, bar_left + bar_w
+    img[top - 5:top, b0:b1] = img[bottom:bottom + 4, b0:b1] = (200, 200, 205)   # frame sticks out
+    if on_fish:
+        for i, y in enumerate(range(top - 5, bottom + 4)):   # yellow -> green -> cyan -> blue
+            hue = int(28 + 80 * i / (bottom + 4 - top + 5))
+            img[y, b0:b1] = cv2.cvtColor(np.uint8([[[hue, 150, 250]]]), cv2.COLOR_HSV2BGR)[0, 0]
+    else:
+        img[top:bottom, b0:b1] = (img[top:bottom, b0:b1].astype(np.float32) * 0.25 + 35).astype(np.uint8)
+        cx = (b0 + b1) // 2
+        cv2.fillConvexPoly(img, np.array([[cx, top + 4], [cx + 11, top + 15], [cx, bottom - 4], [cx - 11, top + 15]]),
+                           (240, 104, 239))
+    for x in (b0, b1 - 3):                                   # the frame's end lines
+        img[top - 5:bottom + 4, x:x + 3] = np.clip(img[top - 5:bottom + 4, x:x + 3].astype(np.int16) + 60,
+                                                   0, 255).astype(np.uint8)
+    cv2.rectangle(img, (fish_x - 22, top - 130), (fish_x + 22, bottom + 20), (225, 190, 200), -1)   # outline
+    cv2.rectangle(img, (fish_x - 17, top - 125), (fish_x + 17, bottom + 15), (170, 22, 90), -1)
+    return img
+
+
 def castbound_reel(img, bar_left, fish_x, bar_w=405, failing=False, progress=0.14):
     """Castbound: a light purple-grey track, a rainbow bar in a light frame (dark grey with a pink
     diamond while failing), a big violet sword for the fish, a gradient progress bar, and thin

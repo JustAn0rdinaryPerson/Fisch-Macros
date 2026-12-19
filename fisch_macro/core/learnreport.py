@@ -3,7 +3,8 @@
 After every reel (caught or not) calibration learns the rod's reel look again. LearnReport compares
 the new look with what it has already told you about and writes a note for each new thing:
 
-- the bar's colors (every new main color, as swatches), and whether the bar is a color gradient
+- the bar's colors (every new main color, as swatches), apart for the fish inside the bar and
+  outside it (many rods recolor the bar when the fish leaves it), and whether the bar is a color gradient
   (with the colors along it, left to right),
 - a symbol on the bar or one that moves with the fish, with a picture of the reel where the
   symbol is circled,
@@ -138,6 +139,8 @@ class LearnReport:
 
     def __init__(self):
         self.bar_colors: list[str] = []
+        self.on_colors: list[str] = []
+        self.off_colors: list[str] = []
         self.fish_colors: list[str] = []
         self.gradient: list[str] | None = None
         self.symbols: dict[str, np.ndarray] = {}
@@ -173,6 +176,16 @@ class LearnReport:
             first = len(self.bar_colors) == len(colors)
             out.append(LearnNote("Reel bar colors learned" if first else "New reel bar colors detected",
                                  ", ".join(colors), colors))
+        for pal, told, title in ((getattr(look, "bar_on", None), self.on_colors, "the fish is inside it"),
+                                 (getattr(look, "bar_off", None), self.off_colors, "the fish is outside it")):
+            if not pal:
+                continue
+            new = _new_colors(pal.colors[:6], told)
+            if new:
+                first = not told
+                told += new
+                out.append(LearnNote(("Reel bar colors learned while " if first
+                                      else "New reel bar colors while ") + title, ", ".join(new), new))
         fish = _new_colors((look.fish.colors + look.fish_out.colors)[:4], self.fish_colors)
         if fish:
             self.fish_colors += fish

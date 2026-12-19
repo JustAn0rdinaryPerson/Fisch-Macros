@@ -532,6 +532,13 @@ class RodTuner:
         look = ReelLook.from_json(raw) if raw else None
         return look if look is not None and look.ready else None
 
+    def drop_look(self) -> None:
+        """Forgets this rod's learned reel look (it was learned on the wrong thing)."""
+        with self.lock:
+            self.state.look = {}
+            self.state.updated_at = time.time()
+        self.store.save_soon()
+
     def save_look(self, look) -> None:
         with self.lock:
             self.state.look = look.to_json()
