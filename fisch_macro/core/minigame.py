@@ -51,6 +51,14 @@ class MinigameTracker:
         self._armed = False
         self._msg_gone_since = None
 
+    def forget_last(self) -> None:
+        """The instant catch just counted was the last fish's message seen again: take it back,
+        and wait for that message to go before a new one counts."""
+        if self.last_outcome is not None and self.last_outcome.how == "instant":
+            self.catches = max(0, self.catches - 1)
+            self.last_outcome = None
+        self.hold()
+
     def reel_ended(self, caught: bool) -> Outcome:
         out = Outcome(caught, "reel")
         self._record(out)

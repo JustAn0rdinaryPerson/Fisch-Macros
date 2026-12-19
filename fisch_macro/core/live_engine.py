@@ -68,10 +68,13 @@ ROD_MISSES = 2               # casts in a row with no power bar / no bite before
 ROD_PRESSES = 3              # presses of the hotbar key without the rod coming back before giving up
 REEQUIP_SETTLE_S = 0.8       # time for the rod to come out after its hotbar key
 RISING_FILL = 0.9           # Perfect cast: a fill below this shows the bar belongs to this cast
+CAST_REEL_CHECK_S = 0.6      # Perfect cast with no power bar this long: check for a reel ...
+CAST_REEL_EVERY_S = 0.25     # ... this often
 CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing: save a debug picture
 BACKGROUND_MAX_AGE_S = 1.5   # older than this, the frame before the reel is not trusted as its background
 REEL_RESUMES = 3             # times one reel may be lost for a moment and picked back up
 CATCH_LOOK_S = 1.2           # after a reel, look this long for "You just caught a ..."
+DEFAULT_FISH_COLOR = "#454958"   # the usual fish line (dark grey-blue)
 BLIND_HOLD_S = 0.1           # the mouse may stay held this long after the reel was last seen, never pressed anew
 NEW_REEL_FROM = 0.6          # progress read at least this full, then ...
 NEW_REEL_TO = 0.15           # ... this low or less ...
@@ -150,6 +153,8 @@ class LiveEngine(FishingEngine):
         self._ended_at = 0.0
         self.calibration: dict | None = None    # {"watch": bool}: a calibration run (set before start)
         self.learner: ReelLearner | None = None
+        self._cast_reel: vision.ReelReading | None = None   # a reel that came up while casting
+        self._msg_reader: catchinfo.Reader | None = None      # reads a catch message that might be the last one
         self.cast_learner: CastLearner | None = None
         self._rod_misses = 0                    # casts in a row that looked like no rod was in hand
         self._equip_presses = 0                 # hotbar key presses since the rod last worked
@@ -493,10 +498,26 @@ class LiveEngine(FishingEngine):
             buttons = self.cast_learner.find_shake(img, scale)
         return buttons
 
-    def _colors(self) -> tuple[int, str, str]:
+    def _colors(self) -> tuple[int, str, tuple[str, ...]]:
+        """Color tolerance, shake button color, and the fish line colors to try in turn."""
         d = self.profile.get("detection", {})
-        return (d.get("color_tolerance", 25), d.get("shake_button_color", "#3E445A"),
-                d.get("fish_line_color", "#454958"))
+        return (d.get("color_tolerance", 25), d.get("shake_button_color", "#3E445A"), self._fish_colors())
+
+    def _fish_colors(self) -> tuple[str, ...]:
+        """The profile's fish line color first, then the ones this rod's calibration measured, then
+        the usual one. Gabriel's Exalted One profile had a purple fish color (#7147A7) while the rod's
+        fish line is grey-blue: every reel where the fish left the bar (the bar turns red then, which
+        the learned look had never seen) lost the reel, let go, and the fish escaped."""
+        colors = [str(self.profile.get("detection", {}).get("fish_line_color") or DEFAULT_FISH_COLOR)]
+        look = self.learner.look if self.learner is not None else None
+        if look is not None:
+            colors += list(look.fish.colors[:2])
+        if self.tuner is not None:
+            measured = self.tuner.state.colors.get("detection.fish_line_color")
+            if measured:
+                colors.append(str(measured))
+        colors.append(DEFAULT_FISH_COLOR)
+        return tuple(c for c in dict.fromkeys(colors) if vision.is_hex(c))
 
     def _cycle(self, grabber: Grabber, first: bool) -> None:
         try:
@@ -514,7 +535,49 @@ class LiveEngine(FishingEngine):
             self.tracker.hold()
             return
         if self.tracker.instant_catch(img, scale):
+            if self._last_message_again(img, scale):
+                # The last fish's message, still up (it can stay 10 s and more) and seen again after
+                # something hid it for a moment: not a new catch. Gabriel's Exalted One run took it
+                # for an instant catch 11 times, then cast with the fish still on the line.
+                log.debug("The last catch's message is still on screen: not a new catch")
+                self.tracker.forget_last()
+                return
             raise _InstantCatch
+
+    def _still_biting(self, grabber: Grabber, img, shake_color: str, tol: int, scale: float) -> bool:
+        """A shake button on screen in two frames in a row, in the same place: the bite is still on."""
+        buttons = self._find_shake(img, shake_color, tol, scale)
+        if not buttons:
+            return False
+        self._sleep(SURE_REEL_GAP_S)
+        img2, _region, scale = self._frame(grabber)
+        again = self._find_shake(img2, shake_color, tol, scale)
+        c = buttons[0].center
+        return any(abs(b.center[0] - c[0]) <= 25 * scale and abs(b.center[1] - c[1]) <= 25 * scale for b in again)
+
+    def _last_message_again(self, img, scale: float) -> bool:
+        """True when the catch message on screen reads as the last catch's (same fish, same weight)."""
+        key = self._last_catch_key
+        if not key or self._where is None or not self._p("learning", "read_fish_names", True):
+            return False
+        if self._msg_reader is None:
+            self._msg_reader = catchinfo.Reader()
+        if not self._msg_reader.available:
+            return False
+        region, _scale = self._where
+        x, y, w, h = catchinfo.message_region(region, scale)
+        x, y = max(0, x - region[0]), max(0, y - region[1])
+        part = img[y:y + h, x:x + w]
+        if part.size == 0:
+            return False
+        try:
+            for how, pic in (("plain", catchinfo.text_line(part, scale)), ("outline", part)):
+                info = catchinfo.parse(self._msg_reader.read(pic, how=how))
+                if info is not None:
+                    return catchinfo.clean(info).key == key
+        except Exception:  # noqa: BLE001 - reading must never stop fishing
+            log.debug("Could not read the catch message to compare it with the last one", exc_info=True)
+        return False
 
     def _cycle_once(self, grabber: Grabber, first: bool) -> None:
         tol, shake_color, fish_color = self._colors()
@@ -540,11 +603,26 @@ class LiveEngine(FishingEngine):
                 log.info("A reel is still on screen: reeling it before casting")
                 self._reel(grabber, 0.0, reel, region, scale)
                 return
+            biting = self._still_biting(grabber, img, shake_color, tol, scale)
+        else:
+            biting = False
         self._check()
         self.tracker.set_phase("casting")
-        self._cast(grabber)
+        if biting:
+            # The fish is still on the line (a catch message from the last fish was taken for an
+            # instant catch): casting now held the mouse for 4 s while the reel came up.
+            log.info("A shake button is still on screen: shaking instead of casting")
+        else:
+            self._cast(grabber)
         self.tracker.set_phase("waiting")
         self.activity.emit()
+        reel, self._cast_reel = self._cast_reel, None
+        if reel is not None:
+            log.info("A reel came up while casting: let go and reeling it")
+            self._save_debug("reel start")
+            region, scale = watch_region(self._get)
+            self._reel(grabber, 0.0, reel, region, scale)
+            return
 
         if self._p("shake", "mode", "click") == "navigation":
             self._go(MacroState.WAITING)
@@ -603,6 +681,7 @@ class LiveEngine(FishingEngine):
         self._reel(grabber, shake_s, reel, region, scale)
 
     def _cast(self, grabber: Grabber) -> None:
+        self._cast_reel = None
         mode = self._p("casting", "mode", "perfect")
         hold = self._jitter(self._p("casting", "hold_ms", 900))
         if mode == "quick":
@@ -637,6 +716,7 @@ class LiveEngine(FishingEngine):
                 # Once the bar is found, only its own small area is captured, which keeps it quick.
                 spot: list[int] | None = None
                 misses = 0
+                next_reel_check = 0.0
                 learned = self.cast_learner
                 scale_now = watch_region(self._get)[1]
                 # Watches the fill row by row, so the top of it still counts when the shadow
@@ -661,6 +741,18 @@ class LiveEngine(FishingEngine):
                         misses += 1
                         if spot is not None and misses >= 3:
                             spot = None          # lost it: look over the whole screen again
+                        if spot is None and not seen and time.monotonic() - start >= CAST_REEL_CHECK_S \
+                                and time.monotonic() >= next_reel_check:
+                            # No power bar: the rod may not be casting at all because a fish is still
+                            # on the line. Holding the mouse with a reel up pushes its bar into the wall.
+                            next_reel_check = time.monotonic() + CAST_REEL_EVERY_S
+                            region_now = watch_region(self._get)[0]
+                            ftol, _sc, fish_color = self._colors()
+                            found = self._find_reel(img, fish_color, ftol, scale_now, region_now)
+                            found = self._sure_reel(grabber, found, fish_color, ftol)
+                            if found is not None:
+                                self._cast_reel = found
+                                break
                         if not seen and not saved and time.monotonic() - start >= CAST_BAR_WAIT_S:
                             saved = True
                             self._save_debug("power bar not found", img)
@@ -694,6 +786,11 @@ class LiveEngine(FishingEngine):
         finally:
             self.input.mouse_up()
         held = (time.monotonic() - start) * 1000
+        if self._cast_reel is not None:
+            if self.cast_learner is not None and mode == "perfect":
+                self.cast_learner.end_cast(watch_region(self._get)[1])
+            log.info("Let go of the cast after %d ms: a reel is on screen (the fish was still on the line)", held)
+            return
         if mode == "perfect" and self.cast_learner is not None:
             if self.cast_learner.end_cast(watch_region(self._get)[1]):
                 self.calibration_progress.emit(self.cast_learner.info())
@@ -1020,6 +1117,19 @@ class LiveEngine(FishingEngine):
                                           "is closing", last_fill * 100)
                                 closing = True
                                 break
+                            fresh = vision.find_reel(img, fish_color, tol, scale, None, hint, style=style)
+                            if fresh is not None and fresh.progress is not None \
+                                    and fresh.progress > NEW_REEL_TO + 0.1 and self._in_place(fresh, origin, region, scale):
+                                # Read afresh (not where the track was last read), the fill is still
+                                # there: the low readings were the progress bar read in the wrong spot
+                                # (the Exalted One's reel settles ~20 px off from where it was first
+                                # read). Same reel: carry on with it where it really is.
+                                log.debug("Progress read %.0f%% where the track was, but %.0f%% read afresh: same "
+                                          "reel, carrying on", r.progress * 100, fresh.progress * 100)
+                                known = fresh.track
+                                low_run = 0
+                                last_fill = fresh.progress
+                                continue
                             log.warning("The reel's progress went from %.0f%% back to %.0f%%: that reel is "
                                         "over and a new one is on screen", last_fill * 100, r.progress * 100)
                             next_reel = r

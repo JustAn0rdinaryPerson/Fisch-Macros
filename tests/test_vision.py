@@ -381,3 +381,17 @@ def test_castbound_see_through_track_over_bright_scenery():
 def test_castbound_track_color_spots_a_look_learned_on_the_track():
     assert vision.castbound_track_color("#56456B") and vision.castbound_track_color("#5E4363")
     assert not vision.castbound_track_color("#323430") and not vision.castbound_track_color("#FFFFFF")
+
+
+def test_fish_line_found_with_a_list_of_colors():
+    """A profile left with another rod's fish color (purple) found no fish on the Exalted One's dark
+    track once the bar slid off it; the rod's own learned color comes next in the list."""
+    import cv2
+    import numpy as np
+    from fisch_macro.core import vision
+    img = np.full((1080, 1920, 3), (14, 17, 6), np.uint8)
+    cv2.rectangle(img, (572, 909), (1347, 940), (4, 5, 2), -1)
+    cv2.rectangle(img, (1136, 895), (1144, 954), (91, 75, 67), -1)      # #434B5B
+    track = vision.Track(909, 941, 572, 1348)
+    assert vision.find_fish(img, track, "#7147A7", 25) is None
+    assert abs(vision.find_fish(img, track, ["#7147A7", "#434B5B"], 25) - 1140) <= 2
