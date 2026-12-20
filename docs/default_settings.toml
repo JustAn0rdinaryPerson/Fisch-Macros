@@ -556,6 +556,34 @@ hold_ms = 900
 # Default "#81FF75".
 perfect_color = "#81FF75"
 
+# Reset camera on start: Zooms and tilts the Roblox camera to the same spot
+# each time the macro starts, so the power bar always looks the same size. The
+# power bar next to your character gets bigger or smaller with the camera, so
+# a bar learned at one zoom can be missed at another. Before the first cast
+# (and after a pause or after Roblox lost focus) the macro scrolls all the way
+# in, scrolls out Camera zoom notches, then holds the right mouse button to
+# tilt the camera down as far as it goes and back up by Camera tilt. Turning
+# left or right is left as it is. Turn this off to keep your own camera.
+# Default true. true or false.
+camera_reset = true
+
+# Camera zoom: How many mouse wheel notches the camera zooms out from first
+# person when it is reset. Only used by Reset camera on start. Each notch
+# zooms out a bit further than the last. Pick a value where you can see your
+# character, the power bar and the water. If you change it, run Calibrate
+# again so the macro relearns the power bar at the new size.
+# Default 6 notches. Range 1 notches to 20 notches.
+camera_zoom_notches = 6
+
+# Camera tilt: How far the camera tilts back up from looking straight down
+# when it is reset. Only used by Reset camera on start. 0 leaves the camera
+# looking down from above. Higher values tilt it up toward the horizon: at
+# Roblox's normal camera sensitivity 100 px is a little under 40 degrees,
+# about halfway between straight down and level. If you change it, run
+# Calibrate again.
+# Default 100 px. Range 0 px to 500 px.
+camera_tilt_px = 100
+
 # Random cast jitter: Adds a small random amount to each timing so casts are
 # not identical. Each timing is changed by up to this many milliseconds, plus
 # or minus, so the macro never repeats the exact same movement. 0 turns it

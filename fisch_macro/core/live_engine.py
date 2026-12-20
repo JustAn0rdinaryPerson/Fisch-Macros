@@ -22,7 +22,7 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import bosses, catchinfo, reellook, rods, trackview, vision, win32, worth
+from fisch_macro.core import bosses, camera, catchinfo, reellook, rods, trackview, vision, win32, worth
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -172,6 +172,7 @@ class LiveEngine(FishingEngine):
         self._rod_misses = 0                    # casts in a row that looked like no rod was in hand
         self._equip_presses = 0                 # hotbar key presses since the rod last worked
         self._equip_said = False
+        self._camera_due = False                # put the camera in its usual spot before the next cast
 
     # ------------------------------------------------------------ controls
     def start(self) -> None:
@@ -182,6 +183,7 @@ class LiveEngine(FishingEngine):
         self._running.set()
         self._rod_misses = self._equip_presses = 0
         self._equip_said = False
+        self._camera_due = True
         self._thread = threading.Thread(target=self._run, name="fishing", daemon=True)
         self._thread.start()
 
@@ -203,6 +205,7 @@ class LiveEngine(FishingEngine):
     def resume(self) -> None:
         self._paused.clear()
         self._focus_reported = False
+        self._camera_due = True                 # you may have moved the camera while paused
 
     def release_inputs(self) -> None:
         self.input.release_all()
@@ -271,6 +274,7 @@ class LiveEngine(FishingEngine):
                     first = False
                 except _Interrupted:
                     self.input.release_all()
+                    self._camera_due = True     # you may have moved the camera while away
                     time.sleep(FOCUS_POLL_S)
         except _Stopped:
             pass
@@ -605,6 +609,8 @@ class LiveEngine(FishingEngine):
 
         # ---- cast
         self._go(MacroState.CASTING)
+        if self._camera_due:
+            self._reset_camera()
         if not first:
             # Part of the wait already went by watching for the catch message.
             wait = self._jitter(self._p("casting", "delay_before_ms", 800)) / 1000
@@ -692,6 +698,22 @@ class LiveEngine(FishingEngine):
 
         # ---- reel
         self._reel(grabber, shake_s, reel, region, scale)
+
+    def _reset_camera(self) -> None:
+        """Zooms and tilts the camera to the same spot each start, so the power bar is the size it was learned at."""
+        self._camera_due = False
+        if not self._p("casting", "camera_reset", True) or (self.calibration and self.calibration.get("watch")):
+            return
+        hwnd = win32.foreground_roblox()
+        rect = win32.client_rect(hwnd) if hwnd else None
+        if not rect:
+            return
+        x, y, w, h = rect
+        self._check()
+        done = camera.reset(self.input, camera.CameraPlan.from_settings(self._p), (x + w // 2, y + h // 2),
+                            sleep=self._sleep, over_roblox=win32.roblox_at)
+        if not done:
+            self._check()           # stopped, paused or focus lost part way: try again when back
 
     def _cast(self, grabber: Grabber) -> None:
         self._cast_reel = None
