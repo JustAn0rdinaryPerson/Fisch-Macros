@@ -19,6 +19,7 @@ from fisch_macro.ui import icons, theme
 from fisch_macro.ui.compact import CompactView
 from fisch_macro.ui import decor
 from fisch_macro.ui.decor import BrandMark, GlassPanel, SeaBackground
+from fisch_macro.ui.pages.bosses import BossesPage
 from fisch_macro.ui.pages.calculators import CalculatorsPage
 from fisch_macro.ui.pages.dashboard import DashboardPage
 from fisch_macro.ui.pages.detection import DetectionPage
@@ -42,7 +43,7 @@ SECTIONS = [
     ("home", "Home", [("Dashboard", DashboardPage), ("Auto Appraise", appraise_page)]),
     ("fishing", "Fishing setup", [("Rod", RodPage), ("Cast, shake & reel", TuningPage),
                                   ("Calibration", CalibrationPage), ("Detection", DetectionPage),
-                                  ("Health check", HealthPage)]),
+                                  ("Boss fights", BossesPage), ("Health check", HealthPage)]),
     ("stats", "Stats", [("History", HistoryPage)]),
     ("calculators", "Calculators", [("Calculators", CalculatorsPage)]),
     ("gear", "Gear guide", [("Enchant finder", EnchantFinderPage), ("Accessories", AccessoriesPage)]),

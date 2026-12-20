@@ -103,6 +103,8 @@ def locations() -> list[tuple[str, Path, str]]:
          "Every profile's settings, with a note above each line. Safe to edit in Notepad."),
         ("Catch history", history_file(), "Your catches and sessions, used by the Home and Stats pages."),
         ("Learned rod data", learned_file(), "What the macro has learned about each profile's rod."),
+        ("Learned boss fights", bosses_file(),
+         "What the macro has learned about boss fish that attack while you reel: their attacks and warnings."),
         ("Window position", window_state_file(), "Where the window was and which mode it was in."),
         ("Upgrade notes", data / "migrations.json", "Which one-time setting upgrades have already run."),
         ("Discord bot", data / "discord_bot.json",
@@ -136,3 +138,8 @@ def size_of(path: Path) -> int | None:
         return total
     except OSError:
         return None
+
+
+def bosses_file() -> Path:
+    """What the macro has learned about boss fish that fight back during the reel (core/bosses.py)."""
+    return data_dir() / "bosses.json"
