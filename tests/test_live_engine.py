@@ -44,6 +44,8 @@ def frame(kind):
         fg.reel(img, 600, 1240, progress=0.97)
     elif kind.startswith("reel_closing"):        # caught: the bar empties as the reel slides down
         fg.reel(img, 600, 1240, progress=0.0, top=909 + int(kind[len("reel_closing"):] or 0))
+    elif kind == "reel_hit":                    # a boss rampage: most of the progress gone in a blink
+        fg.reel(img, 600, 1240, progress=0.1)
     elif kind == "reel_new":                    # a fresh reel right after one ended nearly full
         fg.reel(img, 600, 1240, progress=0.05)
     elif kind == "reel_lost":
@@ -637,3 +639,28 @@ def test_no_cast_while_a_shake_button_is_still_up(monkeypatch):
     assert len(catches) == 2 and all(c.ok for c in catches), catches
     t0 = FakeGrabber.started
     assert not any(1.95 < t - t0 < 2.9 for t in eng.input.down_times), [round(t - t0, 2) for t in eng.input.down_times]
+
+
+def test_a_boss_attack_taking_most_of_the_progress_is_not_a_new_reel(monkeypatch, tmp_path):
+    # A rampage or whip takes a big chunk of progress in a blink, with the reel still in its place.
+    # That is the same reel: it must be played on to the catch, and the fight goes in the boss book.
+    from fisch_macro.core import bosses
+    book = bosses.BossBook(tmp_path / "bosses.json")
+    monkeypatch.setattr(bosses, "_book", book)
+    script = [(0.3, "none"), (1.0, "reel_chase"), (1.6, "reel_hit"), (2.0, "reel_chase"), (2.5, "reel_done"),
+              (3.2, "none")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=5.0)
+    assert catches and catches[0].ok, catches
+    assert catches[0].reel_s > 1.3, "the reel was cut short at the attack"
+    assert book.names() == [bosses.UNKNOWN]
+    assert book.entry(bosses.UNKNOWN)["events"]["hit"]["count"] == 1
+
+
+def test_an_ordinary_reel_is_no_boss_fight(monkeypatch, tmp_path):
+    from fisch_macro.core import bosses
+    book = bosses.BossBook(tmp_path / "bosses.json")
+    monkeypatch.setattr(bosses, "_book", book)
+    script = [(0.3, "none"), (1.0, "reel_chase"), (1.8, "reel"), (2.6, "reel_done"), (3.2, "none")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=5.0)
+    assert catches and catches[0].ok, catches
+    assert book.names() == []

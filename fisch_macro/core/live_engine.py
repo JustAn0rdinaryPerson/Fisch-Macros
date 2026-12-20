@@ -22,7 +22,7 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import catchinfo, reellook, rods, trackview, vision, win32, worth
+from fisch_macro.core import bosses, catchinfo, reellook, rods, trackview, vision, win32, worth
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -82,6 +82,8 @@ NEW_REEL_FRAMES = 3          # ... in this many frames in a row: a new reel star
 CLOSE_WAIT_S = 2.0          # after a catch, wait at most this long for the closing reel to slide away
 LEARN_MIN_FRAMES = 25        # a reel read in fewer frames teaches the rod nothing (a reel sliding away)
 SCAN_FRAMES = (12, 24, 36)   # reel frames on which the bar is scanned (colors and width) for this rod
+BOSS_SHOTS = 3               # debug pictures saved per boss fight (one per attack, the first few)
+BOSS_RESIZE_S = 0.3          # while a boss attack is on, the bar's read width is believed this long
 
 
 def _set_smart(ctl: SmartController, params: dict, track_px: float | None) -> None:
@@ -146,6 +148,7 @@ class LiveEngine(FishingEngine):
         # namer gives up, and always before the next catch, so catches stay in order.
         self._pending: tuple[CatchRecord, catchinfo.CatchNamer] | None = None
         self._pending_report: ReelReport | None = None
+        self._pending_boss: tuple[bosses.BossReel, bosses.WarningSpotter | None] | None = None
         self._settle_lock = threading.RLock()
         self._last_catch_key = ""
         self._where: tuple[list[int], float] | None = None
@@ -1034,6 +1037,9 @@ class LiveEngine(FishingEngine):
         # frames where nothing could be read, so a bad frame no longer turns into a wrong press.
         glitches = GlitchFilter() if style == "castbound" else None
         follow = ReelTracker()
+        boss = self._boss_watcher()
+        dodge = boss is not None and bool(self._p("bosses", "dodge", True))
+        boss_shots = 0
         if style:
             log.info("Reading the %s reel", style.capitalize())
         flip_at = flip_point(self._p("rod", "name", ""))
@@ -1084,7 +1090,10 @@ class LiveEngine(FishingEngine):
                 r, looked = self._read_reel(img, scale, origin, known, lambda: vision.find_reel(
                     img, fish_color, tol, scale, known, hint, style=style, background=bg), last_fish, last_bar,
                     region=region)
-                if recording:
+                effect = boss is not None and boss.effect_on(now)
+                if recording and not effect:
+                    # Not while a boss attack is shrinking or throwing the bar: calibration would
+                    # learn that as how this rod's reel looks.
                     learner.record(img, origin, r.track if r is not None else known, scale)
                     learner.learn_now(scale, region[3], *self._rod_ids())
                     if learner.look is not look_used:
@@ -1093,6 +1102,18 @@ class LiveEngine(FishingEngine):
                                  look_used.summary())
                 est = None
                 guess = None
+                raw = (None, None, None)                # this frame's fish, bar left, bar right (track shares)
+                if boss is not None:
+                    boss.look(img, (known.top, known.bottom), (known.left, known.right), scale, now)
+                    if r is not None:
+                        tw0 = max(1.0, r.track.width)
+                        span = None if not r.bar_found else ((r.bar_left - r.track.left) / tw0,
+                                                             (r.bar_right - r.track.left) / tw0)
+                        before = len(boss.reel.events)
+                        boss.note_progress(now, r.progress, span)
+                        if len(boss.reel.events) > before and boss_shots < BOSS_SHOTS:
+                            boss_shots += 1
+                            self._save_debug("boss attack", img)
                 if r is None:
                     # Nothing read: keep steering on where the fish and bar were heading for a
                     # moment (a flash or effect), then let go.
@@ -1130,6 +1151,14 @@ class LiveEngine(FishingEngine):
                                 low_run = 0
                                 last_fill = fresh.progress
                                 continue
+                            if boss is not None and boss.recent_hit(now) and self._in_place(r, origin, region, scale):
+                                # A boss attack took most of the progress in a blink (a rampage or
+                                # whip): the same reel, still in its place. Keep playing it.
+                                log.info("A boss attack took the progress from %.0f%% to %.0f%%: same reel, "
+                                         "carrying on", last_fill * 100, r.progress * 100)
+                                low_run = 0
+                                last_fill = r.progress
+                                continue
                             log.warning("The reel's progress went from %.0f%% back to %.0f%%: that reel is "
                                         "over and a new one is on screen", last_fill * 100, r.progress * 100)
                             next_reel = r
@@ -1156,6 +1185,9 @@ class LiveEngine(FishingEngine):
                         fish_s, left_s, right_s = share(r.fish_x), share(r.bar_left), share(r.bar_right)
                         if r.bar_found and glitches and not glitches.ok(fish_s, left_s, right_s):
                             fish_s = left_s = right_s = None   # Castbound's slash: an effect over the reel
+                        raw = (fish_s, left_s, right_s) if r.bar_found else (fish_s, None, None)
+                        if effect or (boss is not None and boss.squeezed):
+                            follow.resize_until = now + BOSS_RESIZE_S
                         est = follow.update(now, fish_s, left_s, right_s)
                         if r.bar_found:
                             frames += 1
@@ -1164,7 +1196,8 @@ class LiveEngine(FishingEngine):
                             centered.append(reellook.centered_share(r.fish_x, r.bar_left, r.bar_right))
                             if frames == 5:
                                 self._sample_fish(img, r)
-                            if frames in SCAN_FRAMES and self.tuner and (not hint or self.tuner.calibrating):
+                            if frames in SCAN_FRAMES and self.tuner and (not hint or self.tuner.calibrating) \
+                                    and not effect:
                                 scans.append(vision.bar_signature(img, r.track, (r.bar_left, r.bar_right), scale))
                         if frames % max(1, fps // 2) == 0:
                             self.activity.emit()
@@ -1175,10 +1208,22 @@ class LiveEngine(FishingEngine):
                     left_px, right_px = t_.left + est.bar_left * tw, t_.left + est.bar_right * tw
                     last_fish, last_bar = fish_px, (left_px + right_px) / 2
                     guess = vision.ReelReading(t_, fish_px, int(round(left_px)), int(round(right_px)))
+                    aim = est.fish
+                    if boss is not None:
+                        if smart:
+                            boss.push, boss.fall = ctl.model.push, ctl.model.fall
+                            ctl.learn = not effect
+                        boss.update(now, raw[0], raw[1], raw[2], self.input.mouse_held,
+                                    r.progress if r is not None else None)
+                        if dodge:
+                            # A warning the macro has learned is marking where an attack will land:
+                            # aim the bar just clear of it instead of at the fish, until it is gone.
+                            aim = boss.steer_target(now, est.fish, est.bar_left, est.bar_right)
+                    aim_px = t_.left + aim * tw
                     if smart:
-                        held = ctl.update(now, est.fish, est.bar_left, est.bar_right)
+                        held = ctl.update(now, aim, est.bar_left, est.bar_right)
                     else:
-                        held = pwm.step(ctl.update(fish_px - last_bar, right_px - left_px, now - last_t, last_bar))
+                        held = pwm.step(ctl.update(aim_px - last_bar, right_px - left_px, now - last_t, last_bar))
                     # held means "push the bar right"; on a reversed rod that is a release.
                     want = held != (flip_at is not None and fill >= flip_at)
                     if want and r is None and (not self.input.mouse_held or now - last_seen > BLIND_HOLD_S):
@@ -1187,7 +1232,7 @@ class LiveEngine(FishingEngine):
                         # and reeling on its own instead of going through the steps.
                         want = False
                     self.input.set_held(want)
-                    if not est.coasting:
+                    if not est.coasting and not effect:
                         watcher.update(now, fish_px, left_px, right_px, held, t_.left, t_.right)
                         if watcher.kind and not kind_applied:
                             kind_applied = True
@@ -1200,6 +1245,10 @@ class LiveEngine(FishingEngine):
             self._view(None, [], [], ended=True)
         reel_s = last_seen - start
         ok, peak = reel_outcome(progress, last_seen)
+        boss_reel = boss.finish(time.monotonic()) if boss is not None else None
+        fought = boss_reel is not None and boss_reel.is_boss
+        if fought:
+            log.info("Boss fight: %s", boss_reel.summary())
         if centered:
             how = sum(centered) / len(centered)
             if learner is not None:
@@ -1226,7 +1275,11 @@ class LiveEngine(FishingEngine):
             self._wait_reel_gone(grabber, region, scale)
         self.tracker.reel_ended(caught=ok)
         self._ended_at = time.monotonic()
-        if self.tuner and frames < LEARN_MIN_FRAMES:
+        if self.tuner and fought:
+            # A boss threw the bar around and took progress on its own: none of that is how this
+            # rod plays, so the rod's learned values stay as they were.
+            log.info("Learning: this reel was a boss fight, so the rod's settings learned nothing from it")
+        elif self.tuner and frames < LEARN_MIN_FRAMES:
             log.debug("Only %d frames of this reel were read: nothing learned from it", frames)
         elif self.tuner:
             if smart:
@@ -1253,7 +1306,37 @@ class LiveEngine(FishingEngine):
                 for note in self.tuner.learn_reel(report, ok):
                     log.info("Learning: %s", note)
         self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, report,
-                     centered=sum(centered) / len(centered) if centered else None)
+                     centered=sum(centered) / len(centered) if centered else None,
+                     boss=(boss_reel, boss.spotter) if boss is not None else None)
+
+    def _boss_watcher(self) -> bosses.BossWatcher | None:
+        """Watches this reel for a boss fish's attacks (Fishing setup > Boss fights), or None when
+        that is switched off."""
+        if not self._p("bosses", "learn", True):
+            return None
+        try:
+            book = bosses.book()
+            return bosses.BossWatcher(bosses.WarningSpotter(book.warnings()))
+        except Exception:  # noqa: BLE001 - boss learning must never stop fishing
+            log.exception("Could not start watching for boss attacks")
+            return None
+
+    def _record_boss(self, fish: str | None, caught: bool) -> None:
+        """Puts the last reel's boss fight (if it was one) in the book under its fish."""
+        with self._settle_lock:
+            pending, self._pending_boss = self._pending_boss, None
+        if pending is None:
+            return
+        reel, spotter = pending
+        try:
+            book = bosses.book()
+            if reel.is_boss:
+                name = book.record(fish, reel, caught, spotter)
+                log.info("Learned from the boss fight with %s: %s", name, reel.summary())
+            elif spotter is not None and spotter.known:
+                book.note_known(spotter)
+        except Exception:  # noqa: BLE001 - boss learning must never stop fishing
+            log.exception("Could not save what was learned from the boss fight")
 
     def _reel_dual(self, grabber: Grabber, shake_s: float, first: vision.ReelReading,
                    region: list[int], scale: float) -> None:
@@ -1446,6 +1529,7 @@ class LiveEngine(FishingEngine):
             rec, namer = p
             report, self._pending_report = self._pending_report, None
         named = namer.finish(wait_s=1.0 if force else 0.0)
+        self._record_boss(named.name or None, True)
         if named.name:
             rec.fish, rec.kg = named.name, named.kg
             if named.key:
@@ -1483,7 +1567,8 @@ class LiveEngine(FishingEngine):
             self.tuner.sample("detection.fish_line_color", color)
 
     def _finish(self, ok: bool, reason: str, reel_s: float, shake_s: float,
-                report: ReelReport | None = None, centered: float | None = None) -> None:
+                report: ReelReport | None = None, centered: float | None = None,
+                boss: tuple[bosses.BossReel, bosses.WarningSpotter | None] | None = None) -> None:
         self._settle(force=True)              # the catch before this one goes first
         self._rod_ok()                        # a bite came, so the rod is in hand
         if ok:
@@ -1496,7 +1581,11 @@ class LiveEngine(FishingEngine):
             time.time(), ok, reel_s=reel_s, shake_s=shake_s, reason=reason,
             kind=report.kind if report else "", mistakes=report.mistakes if report else {}, centered=centered)
         namer = self._namer() if ok else None
+        with self._settle_lock:
+            self._pending_boss = boss
         if namer is None:
+            # No name coming (got away, or names aren't read): the boss goes in the book as it is.
+            self._record_boss(None, ok)
             self.catch_finished.emit(rec)
         else:
             # Fishing goes on while the name is read; the catch is sent when it is (see _settle).
