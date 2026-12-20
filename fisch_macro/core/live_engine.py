@@ -1139,15 +1139,6 @@ class LiveEngine(FishingEngine):
                 raw = (None, None, None)                # this frame's fish, bar left, bar right (track shares)
                 if boss is not None:
                     boss.look(img, (known.top, known.bottom), (known.left, known.right), scale, now)
-                    if r is not None:
-                        tw0 = max(1.0, r.track.width)
-                        span = None if not r.bar_found else ((r.bar_left - r.track.left) / tw0,
-                                                             (r.bar_right - r.track.left) / tw0)
-                        before = len(boss.reel.events)
-                        boss.note_progress(now, r.progress, span)
-                        if len(boss.reel.events) > before and boss_shots < BOSS_SHOTS:
-                            boss_shots += 1
-                            self._save_debug("boss attack", img)
                 if r is None:
                     # Nothing read: keep steering on where the fish and bar were heading for a
                     # moment (a flash or effect), then let go.
@@ -1176,6 +1167,17 @@ class LiveEngine(FishingEngine):
                             dropped_since = None
                     elif r.progress is not None and r.progress > NEW_REEL_TO:
                         dropped_since = None
+                    if boss is not None:
+                        # After the misread check above: a progress reading set aside as something
+                        # drawn over the progress bar must not count as an attack either.
+                        tw0 = max(1.0, r.track.width)
+                        span = None if not r.bar_found else ((r.bar_left - r.track.left) / tw0,
+                                                             (r.bar_right - r.track.left) / tw0)
+                        before = len(boss.reel.events)
+                        boss.note_progress(now, r.progress, span)
+                        if len(boss.reel.events) > before and boss_shots < BOSS_SHOTS:
+                            boss_shots += 1
+                            self._save_debug("boss attack", img)
                     if r.progress is not None and last_fill is not None and last_fill >= NEW_REEL_FROM \
                             and r.progress <= NEW_REEL_TO:
                         # The fill can't drop that far in a blink: the reel that was being played is
@@ -1384,6 +1386,8 @@ class LiveEngine(FishingEngine):
         if pending is None:
             return
         reel, spotter = pending
+        if fish and not catchinfo.known(fish):
+            fish = None                 # a misread name would add a "boss" that doesn't exist
         try:
             book = bosses.book()
             if reel.is_boss:

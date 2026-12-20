@@ -56,7 +56,10 @@ REVERSE_MIN_S = 0.5      # progress falling this long with the fish in the bar i
 REVERSE_DROP = 0.03
 EFFECT_GRACE_S = 0.4     # learning stays paused this long after an effect ends
 RECENT_HIT_S = 0.4       # a big drop this soon after a hit is the hit, not a new reel
-CLOSING_FROM, CLOSING_TO = 0.9, 0.15   # full to empty is the reel closing on a catch, not an attack
+CLOSING_FROM, CLOSING_TO = 0.75, 0.15  # nearly full to empty is the reel closing on a catch, not an attack
+SETTLE_S = 0.5           # a drop only counts once the reel has gone on this long after it, still lower
+SETTLE_RISE = 0.6        # ... rising from the new level no faster than this per second (a misread snaps back)
+START_QUIET_S = 0.5      # drops in a reel's first moments are the reel sliding in, not attacks
 MIN_EVENTS = 1           # a reel with at least this many attacks was a boss fight
 
 KINDS = {
@@ -100,7 +103,9 @@ class BossReel:
 
     @property
     def is_boss(self) -> bool:
-        return sum(1 for e in self.events if e.kind in ("hit", "lock", "reverse")) >= MIN_EVENTS
+        # Progress taken (or reversed) is the sure sign. A lock alone can also be the bar misread for a
+        # while (it looks like it ignores the clicks), so on its own it only pauses learning for a moment.
+        return sum(1 for e in self.events if e.kind in ("hit", "reverse")) >= MIN_EVENTS
 
     def counts(self) -> dict[str, int]:
         out: dict[str, int] = {}
@@ -124,6 +129,10 @@ class BossWatcher:
         self._start: float | None = None
         self._prog: list[tuple[float, float]] = []          # (time, progress) lately
         self._pending_hit: tuple[float, float, float, int] | None = None   # (t, before, after, agree)
+        # Drops confirmed by a few frames, waiting to be sure: (t, before, after, bar). A drop at the
+        # very end of a reel (it closing) or one the progress snaps back from (something drawn over
+        # the progress bar) never becomes an attack.
+        self._unsettled: list[tuple[float, float, float, tuple[float, float] | None]] = []
         self._last_hit: float | None = None
         self._widths: list[float] = []
         self._usual: float | None = None
@@ -147,6 +156,7 @@ class BossWatcher:
             self._start = now
         if progress is None:
             return
+        self._settle(now, progress)
         ph = self._pending_hit
         if ph is not None:
             t0, before, after, agree = ph
@@ -161,7 +171,7 @@ class BossWatcher:
             else:
                 self._pending_hit = None          # it came back: a misread
         recent = [(t, p) for t, p in self._prog if now - t <= HIT_WITHIN_S]
-        if recent and self._pending_hit is None:
+        if recent and self._pending_hit is None and now - self._start >= START_QUIET_S:
             top = max(p for _, p in recent)
             if top - progress >= HIT_DROP:
                 self._pending_hit = (now, top, progress, 0)
@@ -170,10 +180,28 @@ class BossWatcher:
         self._prog = [(t, p) for t, p in self._prog if now - t <= 1.0]
 
     def _hit(self, at: float, before: float, amount: float, bar: tuple[float, float] | None) -> None:
+        """A drop the next frames agreed with. It waits (see _settle) before it counts."""
         if before >= CLOSING_FROM and before - amount <= CLOSING_TO:
             return            # caught: the game empties the bar as the reel slides away
-        self._last_hit = at
+        self._unsettled.append((at, before, before - amount, bar))
         self._effect_until = max(self._effect_until, at + EFFECT_GRACE_S)
+
+    def _settle(self, now: float, progress: float) -> None:
+        keep = []
+        for at, before, after, bar in self._unsettled:
+            if progress > after + SETTLE_RISE * (now - at) + HIT_AGREE:
+                # Back up faster than progress can fill: the low readings were wrong (an effect
+                # over the progress bar), not an attack.
+                log.debug("Progress dropped from %.0f%% to %.0f%% and came straight back: a misread, not an "
+                          "attack", before * 100, after * 100)
+            elif now - at >= SETTLE_S:
+                self._commit(at, before, before - after, bar)
+            else:
+                keep.append((at, before, after, bar))
+        self._unsettled = keep
+
+    def _commit(self, at: float, before: float, amount: float, bar: tuple[float, float] | None) -> None:
+        self._last_hit = at
         ev = BossEvent("hit", at, before, amount, bar_span=bar)
         self.reel.events.append(ev)
         log.info("Boss attack: %s", ev.describe())
@@ -185,6 +213,10 @@ class BossWatcher:
     def recent_hit(self, now: float) -> bool:
         """A hit (or a drop that is turning into one) just now: a big drop is the boss, not a new reel."""
         if self._pending_hit is not None and now - self._pending_hit[0] <= RECENT_HIT_S:
+            before, after = self._pending_hit[1], self._pending_hit[2]
+            if not (before >= CLOSING_FROM and after <= CLOSING_TO):
+                return True
+        if any(now - at <= RECENT_HIT_S + SETTLE_S for at, *_x in self._unsettled):
             return True
         return self._last_hit is not None and now - self._last_hit <= RECENT_HIT_S
 
@@ -318,7 +350,7 @@ class BossWatcher:
     def effect_on(self, now: float) -> bool:
         """An attack is changing how the bar behaves right now: don't learn the rod from it."""
         return (self._squeeze is not None or self._lock_from is not None or now <= self._effect_until
-                or (self._pending_hit is not None))
+                or self._pending_hit is not None or bool(self._unsettled))
 
     def look(self, img, track_rows: tuple[int, int], track_x: tuple[int, int], scale: float, now: float) -> None:
         """Checks the strip around the reel for an attack's warning (see WarningSpotter)."""
@@ -361,6 +393,12 @@ class BossWatcher:
         self._dodge_hit = False
 
     def finish(self, now: float) -> BossReel:
+        if self._unsettled:
+            # Drops in the reel's last moments: the reel ending (caught or lost), not attacks.
+            log.debug("%d progress drop(s) right at the end of the reel: the reel closing, not attacks",
+                      len(self._unsettled))
+            self._unsettled = []
+        self._pending_hit = None
         if self._squeeze is not None:
             self._width(now, self._usual or 1.0, None, 0.0, 1.0)
         self._end_lock(now)
@@ -380,6 +418,7 @@ WARN_MIN_AREA = 90        # new things at least this big (full-size pixels at 10
 WARN_BG_RATE = 0.08       # how fast the strip's look follows the scene (water, light, effects)
 WARN_LEAD = (0.2, 2.2)    # a hit this long after a warning showed is that warning's attack
 WARN_MAX_AGE_S = 2.5      # a warning showing longer than this is part of the scene
+SEEN_KEEP_S = 1.2         # a warning is remembered this long after it went (a hit is only sure 0.5 s later)
 SOAK_RATE = 0.5           # ... and is soaked into the strip's usual look this fast
 HUE_MATCH = 14            # warnings with hues this close (OpenCV 0-180 scale) are the same kind
 CONFIRM_HITS = 2          # a warning kind must come before a hit this often before the bar dodges it
@@ -504,13 +543,13 @@ class WarningSpotter:
             seen = self._match(now, _Seen(now, now, zone, span, hue, float(pix[:, 1].mean()), float(pix[:, 2].mean())))
             rate[here] = SOAK_RATE if seen is None else 0.0
         self._bg += rate[:, :, None] * (hsv - self._bg)
-        self._seen = [s for s in self._seen if now - s.last <= 0.25]
+        self._seen = [s for s in self._seen if now - s.last <= SEEN_KEEP_S]
 
     def _match(self, now: float, f: _Seen) -> "_Seen | None":
         """Matches a new thing to one already showing, or starts following it. None: it has shown
         too long to be a warning."""
-        old = next((s for s in self._seen if s.zone == f.zone and _overlap(s.span, f.span) > 0
-                    and _same_color(s, f)), None)
+        old = next((s for s in self._seen if now - s.last <= 0.25 and s.zone == f.zone
+                    and _overlap(s.span, f.span) > 0 and _same_color(s, f)), None)
         if old is not None:
             old.last, old.span = now, f.span
             return None if now - old.first > WARN_MAX_AGE_S else old
@@ -525,7 +564,7 @@ class WarningSpotter:
         gets the credit."""
         for s in self._seen:
             lead = at - s.first
-            if s.credited or not (WARN_LEAD[0] <= lead <= WARN_LEAD[1]):
+            if s.credited or not (WARN_LEAD[0] <= lead <= WARN_LEAD[1]) or s.last < at - 0.3:
                 continue
             if bar is not None and s.zone in ("above", "below") and _overlap(s.span, bar) <= 0:
                 continue
@@ -540,7 +579,7 @@ class WarningSpotter:
         """The spot a trusted warning showing right now marks (track shares), if any."""
         best = None
         for s in self._seen:
-            if s.known is None or not s.known.trusted or now - s.first > WARN_LEAD[1]:
+            if s.known is None or not s.known.trusted or now - s.first > WARN_LEAD[1] or now - s.last > 0.15:
                 continue
             if s.zone not in ("above", "below"):
                 continue                  # side attacks sweep the whole reel: nowhere to dodge to
@@ -617,6 +656,7 @@ def boss_for_fish(name: str) -> Boss | None:
     return best[1] if best else None
 
 
+BOOK_VERSION = 2               # bosses.json format; older files are dropped (see BossBook.load)
 UNKNOWN = "Unknown boss"      # a boss fight whose fish got away (or whose name couldn't be read)
 
 
@@ -630,7 +670,10 @@ class BossBook:
         self.path = Path(path)
         self.lock = threading.RLock()
         self.data: dict[str, dict] = {}
+        self._wiped = False
         self.load()
+        if self._wiped:
+            self.save()
 
     def load(self) -> None:
         with self.lock:
@@ -640,11 +683,17 @@ class BossBook:
                 log.warning("Could not read bosses.json (%s); starting fresh.", exc)
                 raw = {}
             bosses = raw.get("bosses") if isinstance(raw, dict) else None
+            if bosses and int(raw.get("version", 1)) < BOOK_VERSION:
+                # Learned by version 1, which took every catch's closing reel and effects over the
+                # progress bar for attacks, and learned (and dodged) "warnings" from them. Start over.
+                log.info("Forgetting the boss fights learned before Dec 20: most were ordinary catches")
+                bosses = {}
+                self._wiped = True
             self.data = {str(k): v for k, v in (bosses or {}).items() if isinstance(v, dict)}
 
     def save(self) -> None:
         with self.lock:
-            text = json.dumps({"version": 1, "bosses": self.data}, indent=1, sort_keys=True)
+            text = json.dumps({"version": BOOK_VERSION, "bosses": self.data}, indent=1, sort_keys=True)
         tmp = self.path.with_suffix(".json.tmp")
         try:
             tmp.write_text(text, encoding="utf-8")
