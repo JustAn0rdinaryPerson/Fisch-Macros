@@ -138,6 +138,9 @@ class ReelTracker:
         self._coast_frames = 0
         self.fixed_total = 0
         self.coasted_total = 0
+        # Until this time a bar of a new width is taken as it is read, not rebuilt to the usual width:
+        # a boss attack is shrinking (or growing) the bar right now (see core/bosses.py).
+        self.resize_until = 0.0
 
     @property
     def rejected_total(self) -> int:
@@ -177,6 +180,11 @@ class ReelTracker:
     def _fix_bar(self, now: float, left: float, right: float) -> tuple[float, float, bool]:
         """A bar of an odd width with one edge where it was expected: rebuilt from that edge."""
         w, usual = right - left, self._width
+        if usual is not None and now <= self.resize_until and abs(w - usual) > WIDTH_OFF * usual:
+            # A boss is changing the bar's size: that is its real width now.
+            self._widths, self._new_widths = [w], []
+            self._width = w
+            return left, right, False
         pred = self.predicted_bar(now)
         if usual is None or pred is None or abs(w - usual) <= WIDTH_OFF * usual:
             return left, right, False

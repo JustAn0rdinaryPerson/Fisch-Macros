@@ -17,6 +17,8 @@ from fisch_macro.settings.store import SettingsStore
 from fisch_macro.ui import theme
 
 log = logging.getLogger("fisch_macro")
+OPTIMAL_FPS = 60                 # Roblox draws 60 frames a second unless its frame cap was raised
+CLEAN_EVERY_MS = 10 * 60 * 1000  # screenshot clean up while a session runs (debug shots are on by default)
 
 
 class AppContext(QObject):
@@ -50,6 +52,11 @@ class AppContext(QObject):
         self._pending_engine = False
         self.controller.session_ended.connect(self._session_ended)
         self.controller.running_changed.connect(self._running_changed)
+        self._cleaning = None
+        self._clean_timer = QTimer(self)
+        self._clean_timer.setInterval(CLEAN_EVERY_MS)
+        self._clean_timer.timeout.connect(self._clean_while_running)
+        self.controller.running_changed.connect(self._running_changed_clean)
         self.hotkeys = GlobalHotkeys()
         self.actions: dict[str, callable] = {}
         self._pending_reload = False
@@ -126,6 +133,19 @@ class AppContext(QObject):
             if changed:
                 self.store.save()
             done.add("smart-controller")
+        if "debug-shots-default" not in done:
+            # Debug screenshots are now on by default with the best capture rate (60 fps), in every
+            # profile once. Anyone can switch them off again in Fishing > Detection.
+            for name in self.store.profile_names():
+                det = self.store.profiles[name].get("detection", {})
+                table = self.store._table("profiles", name, "detection")
+                for key, value in (("debug_screenshots", True), ("fps", OPTIMAL_FPS)):
+                    det[key] = value
+                    table[key] = value
+                log.info("Profile \"%s\" now saves debug screenshots at %d fps", name, OPTIMAL_FPS)
+            if self.store.profile_names():
+                self.store.save()
+            done.add("debug-shots-default")
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(sorted(done)), "utf-8")
@@ -367,6 +387,23 @@ class AppContext(QObject):
         if not running and (self._pending_engine or
                             (self.store.get("general.engine") == "demo") != self.controller.engine.demo):
             self.apply_engine_mode()
+
+    def _running_changed_clean(self, running: bool) -> None:
+        """Keeps the screenshots folder under its size limit during long runs, not only at the end."""
+        if running:
+            self._clean_timer.start()
+        else:
+            self._clean_timer.stop()
+
+    def _clean_while_running(self) -> None:
+        if not self.store.get("screenshots.auto_clean"):
+            return
+        if self._cleaning and self._cleaning.is_alive():
+            return
+        import threading
+        self._cleaning = threading.Thread(target=self.clean_screenshots, kwargs={"quiet": True},
+                                          name="screenshot-clean", daemon=True)
+        self._cleaning.start()
 
     def _session_ended(self, stats, reason: str) -> None:
         self.alert_discord(stats, reason)

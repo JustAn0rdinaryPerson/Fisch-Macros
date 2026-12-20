@@ -713,6 +713,35 @@ calibration_streak = 10
 # Default 3 in a row. Range 1 in a row to 10 in a row.
 preset_check_streak = 3
 
+[profiles.Default.bosses]
+# BOSS FIGHTS: Boss fish that attack while you reel: the macro spots their
+# attacks, learns their warnings and steers around them. Fishing setup > Boss
+# fights lists every boss and what the macro has learned.
+
+# Learn boss fights: Watches every reel for a boss fish's attacks and learns
+# them. Some fish fight back while you reel them in: a Megalodon's rampage
+# takes progress and shrinks your bar, the Kraken throws your bar to one side,
+# and the Wrath of Olympus bosses drop swords, spears and lasers on it. With
+# this on, the macro notices each attack from what the reel does, follows your
+# bar when it shrinks, and keeps a boss's attacks out of what it learns about
+# your rod, so one boss fight can't throw your rod's settings off. What it
+# learns about each boss is listed in Fishing setup > Boss fights and kept in
+# bosses.json in the app's folder, on your PC only.
+# Default true. true or false.
+learn = true
+
+# Dodge boss attacks: Moves your bar out of the way of attacks the macro has
+# learned to see coming. The Wrath of Olympus bosses (and the Wyvern) show a
+# warning about a second before an attack lands: a sword under the reel, a
+# spear, trident or harp above it, a laser on your bar. The macro learns what
+# each warning looks like from the attacks that follow it. Once it has seen a
+# warning come right before a hit a few times, it steers your bar just clear
+# of that spot until the warning is gone, then goes straight back to the fish.
+# Attacks from the sides sweep the whole reel and can't be dodged. Turn this
+# off to always keep the bar on the fish.
+# Default true. true or false.
+dodge = true
+
 [profiles.Default.detection]
 # DETECTION: How the macro finds things on screen. Color defaults are starting
 # guesses until detection is tuned in game.
@@ -794,17 +823,23 @@ fish_line_color = "#454958"
 # Default 25. Range 0 to 100.
 color_tolerance = 25
 
-# Capture rate: How many times per second the macro takes a screenshot. Higher
-# reacts faster in the reel minigame but uses more CPU. Lower it if the game
-# stutters while the macro runs.
+# Capture rate: How many times per second the macro takes a screenshot. 60 is
+# best for most PCs. 60 matches the frame rate Roblox draws at unless you
+# raised its frame cap, so the macro sees every new frame of the reel minigame
+# without reading the same frame twice. Higher only helps if you raised
+# Roblox's frame cap and your PC keeps up; it uses more CPU. Lower it if the
+# game stutters while the macro runs.
 # Default 60 fps. Range 15 fps to 144 fps.
 fps = 60
 
-# Save debug screenshots on failure: Saves a picture of the capture region
-# whenever a catch fails. Helps you or others fix detection. Pictures are
-# saved only on your PC, in the app's data folder, and never uploaded.
-# Default false. true or false.
-debug_screenshots = false
+# Save debug screenshots: Saves a picture of the capture region when a catch
+# fails, a reel starts or no bite comes. On by default; switch it off here.
+# Helps you or others fix detection. Pictures are saved only on your PC, in
+# the app's data folder, and never uploaded. They are saved in the background
+# so fishing is never slowed, and Clean up (Screenshots settings) keeps the
+# folder under its size limit, also during long runs.
+# Default true. true or false.
+debug_screenshots = true
 
 [profiles.Default.safety]
 # SAFETY: Failsafes and limits that stop the macro on its own.

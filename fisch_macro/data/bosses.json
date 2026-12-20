@@ -1,0 +1,165 @@
+{
+  "_about": "Boss fish that attack during the reel minigame, from the official Fisch wiki (fischipedia.org, each fish's Gameplay Notes). 'dodge' bosses telegraph attacks about a second before they land and can be dodged by moving the bar; 'ability' bosses hit without a warning you can steer around. Numbers are the wiki's. Re-check with the wiki's MediaWiki API (action=query&prop=revisions on each fish page) after big game updates.",
+  "retrieved": "2026-12-20",
+  "groups": [
+    ["dodge", "Bosses with attacks you can dodge"],
+    ["ability", "Bosses with reel abilities (can't be dodged)"],
+    ["area", "Places that attack every reel"]
+  ],
+  "bosses": [
+    {
+      "id": "legionnaire_lamprey", "name": "Legionnaire Lamprey", "group": "dodge",
+      "fish": ["Legionnaire Lamprey"], "where": "Bellona's Frenzy of War (Wrath of Olympus), Legionnaire Lamprey Hunt", "hunt": "lamprey",
+      "does": "Three attacks. A sword shows up under the reel for about 1 second and then slashes. Arrows fly in from one side of the screen. A spear drops from above the reel after a short warning of about 1 second. Any of them hitting your bar costs reel progress.",
+      "look_out": "Watch just under the reel for the sword and just above it for the spear's warning. Both land about a second after they show, so move the bar off that spot. Arrows come in from the left or right edge.",
+      "macro": "Learns where the sword and spear warnings show and what color they are, then steers the bar out of their way, as close to the fish as it can. Arrows from the sides sweep the whole reel and can't be dodged."
+    },
+    {
+      "id": "helios_sunray", "name": "Helios Sunray", "group": "dodge",
+      "fish": ["Helios Sunray"], "where": "Apollo's Song of Light (Wrath of Olympus), Helios Sunray Hunt", "hunt": "helios",
+      "does": "A giant harp floats above the reel for about 1 second, then drops. A light beam shows on the reel for about 1 second, then fires. If either hits your bar you lose progress.",
+      "look_out": "Watch above the reel for the harp and for the bright warning strip of the light beam. Get the bar out from under it before the second is up.",
+      "macro": "Learns the harp and beam warnings (where they show and their color) and steers the bar off that spot until they're gone."
+    },
+    {
+      "id": "tidecrasher_archon", "name": "Tidecrasher Archon", "group": "dodge",
+      "fish": ["Tidecrasher Archon"], "where": "Poseidon's Storm of Floods (Wrath of Olympus), Tidecrasher Archon Hunt", "hunt": "tidecrasher",
+      "does": "A blue orb zig-zags toward the reel. A trident drops from above after a warning of about 1 second. A whirlpool or tsunami shows on one side with a warning of about 1 second, then hits. Any hit on the bar costs progress.",
+      "look_out": "Watch above the reel for the trident's warning and for the blue orb. The tsunami shows on one side first, so keep the bar on the other side when you can.",
+      "macro": "Learns the trident's warning and steers the bar out from under it. The orb and the tsunami sweep across the reel, so the macro just keeps the bar on the fish through them."
+    },
+    {
+      "id": "kerauno_wyrm", "name": "Kerauno Wyrm", "group": "dodge",
+      "fish": ["Kerauno Wyrm"], "where": "Zeus's Thunder of Chaos (Wrath of Olympus), Kerauno Wyrm Hunt", "hunt": "kerauno",
+      "does": "One of 3 blue orbs comes down and shoots the reel after a warning of about 1 second. A lightning strike hits the reel after a quick warning of about 1 second. A hit on the bar costs progress.",
+      "look_out": "Watch above the reel for which orb lights up and for the lightning's warning flash, then move the bar off that spot.",
+      "macro": "Learns the orb and lightning warnings and steers the bar out from under them."
+    },
+    {
+      "id": "styx_angler", "name": "Styx Angler", "group": "dodge",
+      "fish": ["Styx Angler"], "where": "Hades' Underworld of Indefinite (Wrath of Olympus), Styx Angler Hunt", "hunt": "styx_angler",
+      "does": "Groups of wisps fly in from one side. Green wisps make your bar bigger and pink wisps make it smaller, but they don't take progress. A laser beam shows on the bar after a warning of about 1 second. If the laser hits the bar you lose progress.",
+      "look_out": "The laser's warning shows right where your bar is, so move off it as soon as it shows. Expect your bar to change size when wisps go by.",
+      "macro": "Follows the bar's new size when wisps change it, so it doesn't steer as if the bar were still full size. Learns the laser warning and moves the bar off it."
+    },
+    {
+      "id": "olympian_devil", "name": "Olympian Devil", "group": "dodge",
+      "fish": ["Olympian Devil"], "where": "Olympian Fissure (Wrath of Olympus), Olympian Devil Hunt. Also the Tormentor's boss fight.", "hunt": "olympian_devil",
+      "does": "Has every attack of the other 5 Wrath of Olympus bosses: sword, arrows, spear, harp, light beam, orbs, trident, tsunami, lightning, wisps and laser. It can also pull your bar to one side of the reel, like the Kraken.",
+      "look_out": "Everything above, at once. When it pulls your bar to one side, your clicks do nothing for a moment.",
+      "macro": "Uses every warning it learned from the other Olympus bosses. When the bar is pulled, it stops learning your rod's bar movement until you have control again."
+    },
+    {
+      "id": "redlip_batfish", "name": "Redlip Batfish", "group": "dodge",
+      "fish": ["Redlip Batfish"], "where": "Luminescent Cavern, only with MiguRod (mastery passive off)",
+      "does": "Its own boss fight with 6 knives and much less time to react than other bosses. Slashing enchants lose the fish right away when they slash.",
+      "look_out": "Knife warnings come fast. Don't use a slashing enchant on it.",
+      "macro": "Learns the knife warnings like the other dodge bosses, but there is very little time to move."
+    },
+    {
+      "id": "megalodon", "name": "Megalodon (all kinds)", "group": "ability",
+      "fish": ["Megalodon", "Ancient Megalodon", "Phantom Megalodon"], "where": "Ancient Isle, Megalodon Hunt", "hunt": "megalodon",
+      "does": "Rampage: each time the fish moves, it has a chance to take a chunk of your progress and shrink your bar for 2 seconds. Megalodon: 12% chance, takes 25% of your progress, bar 15% smaller, waits 8 s before it can do it again. Ancient: 15%, 35%, 25% smaller, 7 s. Phantom: 18%, 40%, 25% smaller, 6 s. The chance drops a little after each rampage.",
+      "look_out": "The progress bar suddenly jumps back and your bar gets smaller for 2 seconds. Stay on the fish: the smaller bar is easy to slip off.",
+      "macro": "Notices the sudden progress loss and the smaller bar and follows the new size right away. It doesn't let the rampage teach your rod's settings anything."
+    },
+    {
+      "id": "plesiosaur", "name": "Plesiosaur and Pliosaur", "group": "ability",
+      "fish": ["Plesiosaur", "Forbidden Plesiosaur", "Pliosaur", "Ancestral Pliosaur"], "where": "Tidefall area hunts", "hunt": "plesiosaur",
+      "does": "Rampage, like the Megalodon. Plesiosaur: 15% chance per move, takes 12% of your progress, bar 50% smaller for 3 s. Forbidden Plesiosaur (only past 30% progress): 12%, 30%, bar 75% smaller for 5 s. Pliosaur: 13%, 20%, bar 30% smaller for 2.8 s. Ancestral Pliosaur: 18%, 22%, bar 32% smaller for 2.5 s.",
+      "look_out": "Big bar shrinks. The Forbidden Plesiosaur leaves you a tiny bar for 5 seconds.",
+      "macro": "Follows the shrunken bar and keeps it centered on the fish until it grows back."
+    },
+    {
+      "id": "leviathan", "name": "Leviathans", "group": "ability",
+      "fish": ["Leviathan", "Profane Leviathan", "Skeletal Leviathan", "Birthday Leviathan", "Birthday Profane Leviathan"], "where": "The Sanctum, Leviathan hunts and the birthday event", "hunt": "leviathan",
+      "does": "Whip: once you pass a certain amount of progress, every few seconds it may whip. Leviathan (past 50%): 15% every 4 s, takes 35% of your progress, bar 60% smaller for 3 s. Profane (past 30%): 20% every 4 s, 35%, bar 70% smaller for 5 s. Skeletal (past 40%): 20% every 4 s, 50%, bar 50% smaller for 3 s. It can also Reverse past 30%: the progress bar turns red and goes backwards for 4 s. Birthday ones also make the bar much slower while it is small.",
+      "look_out": "Whips come late in the reel, so a reel that is going well can drop back. A red progress bar means it is going backwards even with the fish in your bar.",
+      "macro": "Notices whips and the red reversal, keeps tracking the small bar, and won't take a big drop for a new reel starting."
+    },
+    {
+      "id": "scylla", "name": "Scylla", "group": "ability",
+      "fish": ["Scylla"], "where": "Veil of the Forsaken (Mariana's Veil), Scylla Hunt", "hunt": "scylla",
+      "does": "Bite: past 50% progress, 10% chance every 5 seconds to take 30% of your progress and make your bar 20% smaller for 15 seconds. Leviathan's Fang Rod removes most of this.",
+      "look_out": "A long 15-second bar shrink after the halfway point.",
+      "macro": "Follows the smaller bar for the whole 15 seconds."
+    },
+    {
+      "id": "kraken", "name": "The Kraken", "group": "ability",
+      "fish": ["The Kraken", "Kraken"], "where": "Kraken Lair (Atlantis), Kraken Hunt", "hunt": "kraken",
+      "does": "Fling: 11% chance each time it moves to throw your bar to the left or right side and lock your clicks for 1 second, draining 8% progress over 0.8 s. Waits 6 s before it can do it again.",
+      "look_out": "The bar flies to one side and ignores your clicks for a second.",
+      "macro": "Sees the bar moving against its clicks and stops learning your rod's movement from it. Then it heads straight back to the fish."
+    },
+    {
+      "id": "bloop", "name": "Bloop Fish", "group": "ability",
+      "fish": ["Bloop Fish"], "where": "Bloop Fish Hunt", "hunt": "bloop",
+      "does": "Line Breaker: a Break Meter under the reel drains as you gain progress and fills as you lose it. When it runs out it takes 40% of your progress, makes your bar 30% smaller for 3 s, flings the bar to one side with your clicks locked for 3 s, and drains another 15% over 2 s. The meter then resets to half.",
+      "look_out": "Watch the Break Meter under the reel. When it empties, expect a 3-second lock.",
+      "macro": "Handles the lock and smaller bar like the Kraken's fling, without learning from it."
+    },
+    {
+      "id": "mossjaw", "name": "Mossjaw", "group": "ability",
+      "fish": ["Mossjaw"], "where": "Lost Jungle, Mossjaw Hunt", "hunt": "mossjaw",
+      "does": "Stagger: 15% chance per move to take 3% of your progress and make your bar ignore clicks for 1.8 s. Waits 4 s before it can do it again.",
+      "look_out": "The bar stops answering for almost 2 seconds.",
+      "macro": "Notices the bar ignoring its clicks and doesn't learn from that moment."
+    },
+    {
+      "id": "frostwyrm", "name": "Frostwyrm", "group": "ability",
+      "fish": ["Frostwyrm"], "where": "Boreal Pines, Frostwyrm Hunt", "hunt": "frostwyrm",
+      "does": "Freeze: 16% chance per move to take 20% of your progress and slow your bar's speed by 75%. Waits 5 s before it can do it again.",
+      "look_out": "The bar gets sluggish, so start moving it sooner.",
+      "macro": "Notices the slow bar and doesn't let it change what it learned about your rod."
+    },
+    {
+      "id": "goliath", "name": "Goliath Siphonophore", "group": "ability",
+      "fish": ["Goliath Siphonophore"], "where": "Goliath Siphonophore Hunt", "hunt": "goliath",
+      "does": "Freeze: 14% chance per move to stop progress from filling for 3 s (progress speed set to -100%). Waits 8 s before it can do it again.",
+      "look_out": "Progress stops filling even with the fish in your bar. Just keep the fish in the bar.",
+      "macro": "Keeps steering normally and logs the freeze."
+    },
+    {
+      "id": "dragons", "name": "Colossal Dragons", "group": "ability",
+      "fish": ["Colossal Blue Dragon", "Colossal Ethereal Dragon"], "where": "Colossal Dragon Hunts", "hunt": "colossal_dragon",
+      "does": "Deadly pulse: progress goes up first (Blue +15%, Ethereal +25% over 0.8 s), then 1.2 s later drops by more (Blue -30%, Ethereal -35% over 1.2 s). Blue: 20% chance per move, 7 s wait. Ethereal: 30%, 5.5 s wait.",
+      "look_out": "A quick jump in progress that you lose again soon after. Don't relax when it jumps.",
+      "macro": "Logs the pulse and won't call a catch from the jump."
+    },
+    {
+      "id": "terrosunder", "name": "Terrosunder", "group": "ability",
+      "fish": ["Terrosunder", "Photic Terrosunder"], "where": "Terrosunder Hunt", "hunt": "terrosunder",
+      "does": "Bite: at 70% progress (Photic: right at the start) it eats half your bar for the rest of the reel. Sandstorm: sand slowly covers the screen and hides the reel.",
+      "look_out": "Half a bar until the end, and sand over the reel.",
+      "macro": "Follows the half-size bar. When sand hides the reel it keeps steering on where the fish and bar were heading."
+    },
+    {
+      "id": "wyvern", "name": "Wyvern", "group": "dodge",
+      "fish": ["Wyvern"], "where": "Wyvern Hunt", "hunt": "wyvern",
+      "does": "Every 5 to 15 seconds a wyvern drops onto the reel. If it lands on your bar you lose 15% progress and 20% control for a while.",
+      "look_out": "Watch above the reel for the falling wyvern and move the bar out from under it.",
+      "macro": "Learns where the falling wyvern shows and steers the bar away from it."
+    },
+    {
+      "id": "rampagers", "name": "Other rampaging fish", "group": "ability",
+      "fish": ["Livyatan", "Omnithal", "Awakened Omnithal", "Reef Titan", "Colossus Reef Titan", "Goldwraith", "Ancient Goldwraith", "Basketback Tortoise", "Northstar Whale"], "where": "Their hunts (Livyatan, Omnithal, Reef Titan, Goldwraith) and events",
+      "does": "Rampage or bite, like the Megalodon: a chance each time the fish moves to take progress and shrink your bar. Livyatan 30% chance, 20% progress, bar 30% smaller for 2.2 s. Omnithal 14%, 30%, 10% for 1.8 s. Reef Titan 6%, 50%, 10% for 3 s. Colossus Reef Titan 9%, 55%, 15% for 4 s. Goldwraith 18%, 10%, 5% for 1 s. Ancient Goldwraith 20%, 12%, 8% for 1.1 s. Basketback Tortoise 20%, 15%, 10% for 2 s. Northstar Whale bites: bar 20% smaller and progress lost.",
+      "look_out": "Sudden progress drops with a briefly smaller bar.",
+      "macro": "Follows the smaller bar and doesn't learn from the drop."
+    },
+    {
+      "id": "bellona_layer", "name": "Bellona's Frenzy of War (every fish)", "group": "area",
+      "fish": [], "where": "Bellona's Frenzy of War (Wrath of Olympus)",
+      "does": "Every fish here can bite: 15% chance per move (25% in a War Surge) to take 15% of your progress (25% in a Surge) and make your bar 8% smaller for 1.5 s (12% for 2 s). Every 45 to 90 seconds the area shakes and the reel loses 3% progress (6% in a Surge).",
+      "look_out": "Small, frequent bites on every reel, worse in a War Surge.",
+      "macro": "Treats the bites like any boss bite."
+    },
+    {
+      "id": "hades_layer", "name": "Hades' Underworld (every fish)", "group": "area",
+      "fish": [], "where": "Hades' Underworld of Indefinite and Olympian Fissure (Wrath of Olympus)",
+      "does": "Wisps attack during reeling, taking progress and slowing progress speed for a while (stronger in the Olympian Fissure). In a Soul Scourge, your control and resilience drop to a third.",
+      "look_out": "Random progress losses from wisps. A much smaller bar in a Soul Scourge.",
+      "macro": "Logs the wisp hits and follows the smaller bar."
+    }
+  ]
+}
