@@ -48,6 +48,8 @@ def frame(kind):
         fg.reel(img, 600, 1240, progress=0.1)
     elif kind == "reel_new":                    # a fresh reel right after one ended nearly full
         fg.reel(img, 600, 1240, progress=0.05)
+    elif kind == "reel_misread":                # something over the progress bar: it reads empty mid-reel
+        fg.reel(img, 600, 1240, progress=0.0)
     elif kind == "reel_lost":
         fg.reel(img, 851, 1250, progress=0.1)
     elif kind == "caught_msg":
@@ -583,6 +585,21 @@ def test_a_new_reel_right_after_a_full_one_ends_the_old_reel(monkeypatch):
     assert catches, "the old reel never ended"
     assert catches[0].ok, catches[0]
     assert catches[0].reel_s < 1.2
+
+
+def test_progress_read_empty_mid_reel_is_not_a_new_reel(monkeypatch):
+    # Gabriel's Fischmas session (Dec 19): boss effects over the progress bar made it read empty
+    # with the control bar still off to one side. That was taken for a new reel and the fish counted
+    # as escaped, 125 times. A new reel starts with the bar in the middle: keep playing this one.
+    script = [(0.3, "none"), (1.0, "reel_chase"), (1.5, "reel_misread"), (1.8, "reel_chase"),
+              (2.3, "reel_done"), (3.0, "none")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=4.5)
+    assert catches and catches[0].ok, catches
+    assert len(catches) == 1, catches
+    assert catches[0].reel_s > 1.1, "the reel was cut short at the misread"
+    t = [x - FakeGrabber.started for x in eng.input.times]
+    held = list(zip(t[0::2], t[1::2] + [99.0]))           # (down, up) pairs
+    assert any(a < 1.65 < b for a, b in held), ("it stopped steering during the misread", held)
 
 
 def test_a_caught_reel_sliding_away_is_not_played_again(monkeypatch):

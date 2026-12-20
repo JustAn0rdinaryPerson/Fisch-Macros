@@ -80,10 +80,20 @@ NEW_REEL_FROM = 0.6          # progress read at least this full, then ...
 NEW_REEL_TO = 0.15           # ... this low or less ...
 NEW_REEL_FRAMES = 3          # ... in this many frames in a row: a new reel started, the last one is over
 CLOSE_WAIT_S = 2.0          # after a catch, wait at most this long for the closing reel to slide away
+DROP_BELIEVED_S = 1.0        # a near-empty progress mid-reel (bar off-center) is only believed after this long
+BAR_MID_SHARE = 0.06         # a new reel's control bar starts this close to the track's middle (share of width)
 LEARN_MIN_FRAMES = 25        # a reel read in fewer frames teaches the rod nothing (a reel sliding away)
 SCAN_FRAMES = (12, 24, 36)   # reel frames on which the bar is scanned (colors and width) for this rod
 BOSS_SHOTS = 3               # debug pictures saved per boss fight (one per attack, the first few)
 BOSS_RESIZE_S = 0.3          # while a boss attack is on, the bar's read width is believed this long
+
+
+def _bar_mid_reel(r: vision.ReelReading) -> bool:
+    """The control bar is read and away from the track's middle, where every new reel puts it."""
+    if r.bar_left is None or r.bar_right is None or r.track.width <= 0:
+        return False
+    mid = (r.bar_left + r.bar_right) / 2
+    return abs(mid - (r.track.left + r.track.right) / 2) > BAR_MID_SHARE * r.track.width
 
 
 def _set_smart(ctl: SmartController, params: dict, track_px: float | None) -> None:
@@ -1075,6 +1085,8 @@ class LiveEngine(FishingEngine):
         last_fill: float | None = None              # the last fill read before a run of low readings
         low_run = 0                                 # frames in a row read nearly empty after a high fill
         next_reel: vision.ReelReading | None = None
+        dropped_since: float | None = None          # progress read nearly empty mid-reel since then
+        misreads = 0                                # ... and how many such frames were set aside
         closing = False                             # caught, and the reel is sliding away
         try:
             while True:
@@ -1123,6 +1135,25 @@ class LiveEngine(FishingEngine):
                         if now - last_seen >= REEL_GONE_S:
                             break
                 else:
+                    if r.progress is not None and last_fill is not None and NEW_REEL_FROM <= last_fill < NEAR_FULL \
+                            and r.progress <= NEW_REEL_TO and _bar_mid_reel(r):
+                        # A new reel always starts with the control bar in the middle of the track.
+                        # With the bar still off to one side, the reel on screen is the one being
+                        # played and the near-empty reading is wrong (something drawn over the
+                        # progress bar: Fischmas boss effects, Dec 19, ended 125 reels as "escaped").
+                        # Keep the last fill. Only a drop that holds for a while is believed.
+                        if dropped_since is None:
+                            dropped_since = now
+                        if now - dropped_since < DROP_BELIEVED_S:
+                            misreads += 1
+                            r = replace(r, progress=last_fill)
+                        else:
+                            log.info("Progress stayed at %.0f%% (from %.0f%%) with the reel still mid-play: "
+                                     "taking it as real", r.progress * 100, last_fill * 100)
+                            last_fill = r.progress
+                            dropped_since = None
+                    elif r.progress is not None and r.progress > NEW_REEL_TO:
+                        dropped_since = None
                     if r.progress is not None and last_fill is not None and last_fill >= NEW_REEL_FROM \
                             and r.progress <= NEW_REEL_TO:
                         # The fill can't drop that far in a blink: the reel that was being played is
@@ -1294,6 +1325,9 @@ class LiveEngine(FishingEngine):
                   peak * 100, inside, frames)
         if glitches and glitches.skipped_total:
             log.debug("Skipped %d frames where an effect hid the reel", glitches.skipped_total)
+        if misreads:
+            log.debug("Set aside %d progress readings that dropped to nearly empty while the bar was still "
+                      "mid-reel (something drawn over the progress bar)", misreads)
         if follow.rejected_total or follow.fixed_total or follow.coasted_total:
             log.debug("Tracking: ignored %d readings that jumped, rebuilt the bar %d times, steered %d frames "
                       "on the last known positions", follow.rejected_total, follow.fixed_total, follow.coasted_total)
