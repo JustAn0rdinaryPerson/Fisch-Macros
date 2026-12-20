@@ -62,6 +62,10 @@ if IS_WINDOWS:
     user32.FindWindowW.restype = wintypes.HWND
     user32.GetAsyncKeyState.argtypes = (ctypes.c_int,)
     user32.GetAsyncKeyState.restype = ctypes.c_short
+    user32.WindowFromPoint.argtypes = (wintypes.POINT,)
+    user32.WindowFromPoint.restype = wintypes.HWND
+    user32.GetAncestor.argtypes = (wintypes.HWND, wintypes.UINT)
+    user32.GetAncestor.restype = wintypes.HWND
     kernel32.OpenProcess.restype = wintypes.HANDLE
     kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
     kernel32.QueryFullProcessImageNameW.argtypes = (wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR,
@@ -71,6 +75,9 @@ if IS_WINDOWS:
 INPUT_MOUSE, INPUT_KEYBOARD = 0, 1
 MOUSEEVENTF_MOVE, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP = 0x1, 0x2, 0x4
 MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP = 0x8, 0x10
+MOUSEEVENTF_WHEEL = 0x0800
+WHEEL_DELTA = 120             # one notch of the mouse wheel
+GA_ROOT = 2
 KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x2, 0x8
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
@@ -130,6 +137,15 @@ def find_roblox():
     return hwnd if is_roblox(hwnd) else None
 
 
+def roblox_at(x: int, y: int) -> bool:
+    """True if the window under this screen point is Roblox (not the macro's own window or another one)."""
+    if not IS_WINDOWS:
+        return False
+    hwnd = user32.WindowFromPoint(wintypes.POINT(int(x), int(y)))
+    root = user32.GetAncestor(hwnd, GA_ROOT) if hwnd else None
+    return is_roblox(root or hwnd)
+
+
 def left_button_down() -> bool:
     """True while the left mouse button is held (read only: used to notice you reeling by hand)."""
     if not IS_WINDOWS:
@@ -175,6 +191,11 @@ class Input:
     @staticmethod
     def _mouse(flags: int, dx: int = 0, dy: int = 0):
         return INPUT(INPUT_MOUSE, _INPUTUNION(mi=MOUSEINPUT(dx, dy, 0, flags, 0, 0))) if IS_WINDOWS else None
+
+    @staticmethod
+    def _wheel(notches: int):
+        data = (int(notches) * WHEEL_DELTA) & 0xFFFFFFFF       # mouseData is unsigned: down = negative
+        return INPUT(INPUT_MOUSE, _INPUTUNION(mi=MOUSEINPUT(0, 0, data, MOUSEEVENTF_WHEEL, 0, 0))) if IS_WINDOWS else None
 
     @staticmethod
     def _key(scan: int, up: bool):
@@ -227,6 +248,52 @@ class Input:
         time.sleep(press_ms / 1000)
         self.mouse_up()
         return True
+
+    def point_at(self, x: int, y: int) -> bool:
+        """Puts the cursor on a screen point (the mouse wheel goes to the window under the cursor)."""
+        with self._lock:
+            if not self.guard():
+                return False
+            if IS_WINDOWS:
+                user32.SetCursorPos(int(x), int(y))
+        return True
+
+    def scroll(self, notches: int) -> bool:
+        """Turns the mouse wheel by this many notches: up (zoom in) when positive, down when negative."""
+        with self._lock:
+            if not self.guard():
+                return False
+            self._send(self._wheel(notches))
+        return True
+
+    def right_drag(self, dx: int, dy: int, step: int = 20, gap_s: float = 0.008) -> bool:
+        """Holds the right mouse button and moves the mouse by dx, dy in small steps (turns the Roblox camera).
+
+        Small steps keep Windows mouse acceleration from changing how far the camera turns. The button is
+        always let go at the end, also when the guard stops passing part way.
+        """
+        with self._lock:
+            if self.right_held or not self.guard():
+                return False
+            self._send(self._mouse(MOUSEEVENTF_RIGHTDOWN))
+            self.right_held = True
+        ok = True
+        try:
+            time.sleep(0.03)
+            n = max(1, int(max(abs(dx), abs(dy)) / max(1, step)))
+            sent_x = sent_y = 0
+            for i in range(1, n + 1):
+                tx, ty = round(dx * i / n), round(dy * i / n)
+                with self._lock:
+                    if not self.guard():
+                        ok = False
+                        break
+                    self._send(self._mouse(MOUSEEVENTF_MOVE, tx - sent_x, ty - sent_y))
+                sent_x, sent_y = tx, ty
+                time.sleep(gap_s)
+        finally:
+            self.set_right(False)
+        return ok
 
     def tap_key(self, name: str, press_ms: float = 30) -> bool:
         scan = SCAN[name]
