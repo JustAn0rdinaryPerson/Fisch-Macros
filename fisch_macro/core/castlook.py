@@ -68,6 +68,69 @@ def _bar_column(img: np.ndarray, x: int, y0: int, y1: int, half: int) -> np.ndar
     return img[y0:y1, max(0, x - half):min(w, x + half + 1), :3].astype(np.int16)
 
 
+def _outline_cols(img: np.ndarray, x: int, top: int, bottom: int, scale: float) -> tuple[int, int] | None:
+    """The x of the bar's thin dark outline on its left and right: the darkest column a few pixels
+    out from its middle on each side, over the lower part of the bar (below its zone)."""
+    h, w = img.shape[:2]
+    y0, y1 = max(0, top + int((bottom - top) * 0.3)), min(h, bottom)
+    if y1 - y0 < 10:
+        return None
+    lo, hi = max(2, int(round(3 * scale))), int(round(9 * scale)) + 1
+    out = []
+    for sign in (-1, 1):
+        best, best_v = None, 1e9
+        for d in range(lo, hi):
+            c = x + sign * d
+            if not 0 <= c < w:
+                continue
+            v = float(np.median(img[y0:y1, c, :3].max(axis=1)))
+            if v < best_v:
+                best, best_v = c, v
+        if best is None or best_v > 70:
+            return None
+        out.append(best)
+    return out[0], out[1]
+
+
+def _greenish(px: np.ndarray, lift: int) -> np.ndarray:
+    """px: (..., 3) BGR int16. Green-tinted pixels (g clearly above r and b)."""
+    return (px[..., 1] >= px[..., 2] + lift) & (px[..., 1] >= px[..., 0] + lift)
+
+
+def measure_zone(img: np.ndarray, x: int, top: int, bottom: int, scale: float) -> int | None:
+    """Height of the green Perfect zone at the top of the bar, in rows, or None when there is no
+    clear green at the top.
+
+    Some rods draw the zone as green fading to almost black (Toxinburst Rod: ~19 rows at 1080p, only
+    the top ~6 of them clearly green), with the bar's outline green along the zone and black below
+    it. Counting only the clearly green rows put the zone's end 13 rows too high, so the fill, which
+    stops right under the dark part, never looked as if it touched the zone. The zone runs while the
+    inside is green or the outline beside it is still green-tinted."""
+    h = img.shape[0]
+    s = scale
+    reach = int(round(32 * s))
+    y1 = min(h, top + reach, bottom)
+    if top < 0 or y1 - top < 4:
+        return None
+    half = max(1, int(round(2 * s)))
+    col = _bar_column(img, x, top, y1, half)
+    green = (((col[..., 1] >= 100) & _greenish(col, 35)).mean(axis=1) >= 0.4)
+    head = int(round(4 * s)) + 1
+    if not green[:head].any():
+        return None
+    z = int(np.argmax(green))
+    while z < len(green) and green[z]:
+        z += 1
+    cols = _outline_cols(img, x, top, bottom, s)
+    if cols is not None:
+        rows = img[top:y1, list(cols), :3].astype(np.int16)          # (rows, 2, 3)
+        tinted = (_greenish(rows, 3) & (rows[..., 1] >= 10)).any(axis=1)
+        inside_dark = col.max(axis=2).mean(axis=1) < 100
+        while z < len(tinted) and tinted[z] and (green[z] or inside_dark[z]):
+            z += 1
+    return max(int(round(3 * s)), z)
+
+
 def learn_power(samples: list[tuple[np.ndarray, vision.PowerBar]], scale: float) -> PowerLook | None:
     """samples: (image, power bar the general finder read in it, in that image's coordinates), with
     the fill part of the way up. None when they do not agree on a clear bar."""
@@ -78,12 +141,14 @@ def learn_power(samples: list[tuple[np.ndarray, vision.PowerBar]], scale: float)
         col = _bar_column(img, p.x, p.top, p.bottom, max(1, int(2 * scale)))
         if col.shape[0] != p.bottom - p.top or col.shape[1] == 0:
             continue
-        b, g, r = col[..., 0], col[..., 1], col[..., 2]
-        green = ((g >= 110) & (g >= r + 45) & (g >= b + 40)).mean(axis=1) >= 0.4
-        z = 0
-        while z < len(green) and (green[z] or z < 2):
-            z += 1
-        if z >= 0.3 * len(green):
+        z = measure_zone(img, p.x, p.top, p.bottom, scale)
+        if z is None:
+            b, g, r = col[..., 0], col[..., 1], col[..., 2]
+            green = ((g >= 110) & (g >= r + 45) & (g >= b + 40)).mean(axis=1) >= 0.4
+            z = 0
+            while z < len(green) and (green[z] or z < 2):
+                z += 1
+        if z >= 0.3 * len(col):
             continue
         v = col.max(axis=2).mean(axis=1)
         ftop = p.bottom - p.top - int(round(p.fill * (p.bottom - p.top)))
@@ -184,7 +249,16 @@ class PowerReader:
     clearly lighter than it was and grey. The fill must run up from the bottom of the bar (short
     gaps allowed where something is drawn over it) to within a few pixels of the zone.
 
-    A learned look (calibration) gives the zone's height; without one it is measured from the bar."""
+    The zone's height is measured from the bar on every frame (green inside, or the bar's outline
+    still green-tinted beside it: some rods' zones fade from green to almost black). A learned look
+    (calibration) is the fallback when the zone cannot be measured.
+
+    Words over your head (the catch shout such as "Need a bigger tree!", fish names) often sit right
+    beside the bar without touching it. Only rows where writing actually crosses the bar, which
+    breaks its thin dark outline, are set aside; writing that merely sits next to it no longer hides
+    the top of the fill (Gabriel's Toxinburst Rod picture, Dec 19)."""
+
+    LENGTH_SLACK = 0.25    # the bar's size changes with how far the camera is (249 vs 279 px seen)
 
     def __init__(self, look: PowerLook | None = None, scale: float = 1.0):
         self.look = look
@@ -194,12 +268,14 @@ class PowerReader:
         self.base_q: np.ndarray | None = None         # ... and darkest against the scene beside it
         self.zone_h: int | None = int(round(look.zone_h * scale)) if look is not None else None
         self.fill_top: int | None = None              # last fill top, rows below the zone's top
+        self._zones: list[int] = []                   # zone heights measured on this bar
 
     def _anchor(self, bar: vision.PowerBar | None) -> None:
         s = self.scale
         if bar is None or bar.bottom - bar.top < 100 * s:
             return
-        if self.look is not None and abs((bar.bottom - bar.top) - self.look.length * s) > 0.1 * self.look.length * s:
+        if self.look is not None and \
+                abs((bar.bottom - bar.top) - self.look.length * s) > self.LENGTH_SLACK * self.look.length * s:
             return
         if self.anchor is None:
             self.anchor = [bar.x, bar.top, bar.bottom]
@@ -208,6 +284,7 @@ class PowerReader:
         if abs(bar.top - at) > 3 * s or abs(bar.bottom - ab) > 6 * s:
             self.anchor = [bar.x, bar.top, bar.bottom]    # the bar moved: start the rows over
             self.base = None
+            self._zones = []
         else:
             self.anchor[0] = bar.x
 
@@ -247,7 +324,18 @@ class PowerReader:
         col = _bar_column(img, x, top, bottom, max(1, int(3 * s)))
         if col.shape[0] != bottom - top or col.shape[1] < 3:
             return False
-        if self.zone_h is None:
+        z = measure_zone(img, x, top, bottom, s)
+        if z is not None:
+            self._zones = (self._zones + [z])[-15:]
+        if self._zones:
+            self.zone_h = int(np.median(self._zones))
+            if self.look is not None:
+                # The learned zone, sized to this bar, when it is taller than what is seen now
+                # (the shadow behind the text over your head can hide the zone's dark end).
+                learned = self.look.zone_h * (bottom - top) / self.look.length
+                if learned > self.zone_h and learned <= 0.15 * (bottom - top):
+                    self.zone_h = int(round(learned))
+        elif self.zone_h is None:
             self.zone_h = self._zone(col)
         bright, dark = col.max(axis=2), col.min(axis=2)
         v = np.median(bright, axis=1).astype(np.float32)
@@ -259,7 +347,7 @@ class PowerReader:
         # Rows with white writing beside the bar: the text over your head crosses the bar there
         # too, and white letters on the bar look like fill. Those rows say nothing either way,
         # and are not used for how dark each row has been.
-        hidden = self._writing(img, x, top, bottom)
+        hidden = self._writing(img, x, top, bottom, self.zone_h)
         if self.base is None or self.base.shape != v.shape:
             self.base = np.full(v.shape, np.inf, np.float32)
             self.base_q = np.full(v.shape, np.inf, np.float32)
@@ -289,7 +377,7 @@ class PowerReader:
         return bool(ftop <= zb + 2 * s and below.size and below.mean() >= 0.75
                     and near.size >= 2 and near.mean() >= 0.5)
 
-    def _writing(self, img: np.ndarray, x: int, top: int, bottom: int) -> np.ndarray:
+    def _writing(self, img: np.ndarray, x: int, top: int, bottom: int, zone_h: int = 0) -> np.ndarray:
         s = self.scale
         near, far = int(round(8 * s)), int(round(40 * s))
         w = img.shape[1]
@@ -302,7 +390,36 @@ class PowerReader:
         if hits.any():                            # and the letters' outline just above and below
             k = max(1, int(round(2 * s)))
             hits = np.convolve(hits.astype(np.float32), np.ones(2 * k + 1), "same") > 0
+            hits = self._crossing(img, x, top, bottom, hits, zone_h)
         return hits
+
+    def _crossing(self, img: np.ndarray, x: int, top: int, bottom: int, hits: np.ndarray,
+                  zone_h: int) -> np.ndarray:
+        """Keeps only the stretches of writing that cross the bar. Where writing crosses, its light
+        letters break the bar's thin dark outline on at least one row of the stretch; writing that
+        stops short of the bar leaves the outline whole all the way down, and says nothing about
+        the fill. Without a clear outline, every stretch is kept (as before)."""
+        cols = _outline_cols(img, x, top, bottom, self.scale)
+        if cols is None:
+            return hits
+        px = img[top:bottom, list(cols), :3].astype(np.int16)         # (rows, 2, 3)
+        light = px.max(axis=2) >= 120
+        zone = np.zeros(len(hits), bool)
+        zone[:max(0, zone_h)] = True
+        broken = (light & ~(zone[:, None] & _greenish(px, 25))).any(axis=1)
+        out = hits.copy()
+        i, n = 0, len(hits)
+        while i < n:
+            if not hits[i]:
+                i += 1
+                continue
+            j = i
+            while j < n and hits[j]:
+                j += 1
+            if not broken[i:j].any():
+                out[i:j] = False
+            i = j
+        return out
 
 
 # ------------------------------------------------------------------ shake button

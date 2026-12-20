@@ -293,3 +293,67 @@ def test_calibration_learns_the_perfect_color_from_clean_casts_only():
     assert learner.info()["zone_learned"]
     back = RodState.from_json("k", tuner.state.to_json())
     assert back.zone_color == "#50C85A"
+
+
+def toxin_bar(img, fill, x=1119, top=443, length=249, zone=19):
+    """The Toxinburst Rod's power bar (Gabriel's picture, Dec 19): its Perfect zone fades from green
+    to almost black over ~19 rows, with the outline green along the zone and black below it; the
+    fill stops right under the dark end of the zone, and its top is a dimmer grey."""
+    bottom = top + length
+    cv2.rectangle(img, (x - 1, top - 1), (x + 9, bottom), (0, 0, 0), 1)
+    cv2.rectangle(img, (x, top), (x + 8, bottom - 1), (110, 110, 110), -1)
+    for i in range(zone):
+        k = 1 - i / zone
+        cv2.line(img, (x, top + i), (x + 8, top + i), (int(30 + 40 * k), int(30 + 130 * k), int(25 + 60 * k)), 1)
+        edge = (int(10 + 60 * k), int(20 + 140 * k), int(12 + 80 * k))
+        img[top + i, x - 1] = edge
+        img[top + i, x + 9] = edge
+    h = int((length - zone) * fill)
+    for i in range(h):
+        g = int(230 - 80 * i / (length - zone))
+        cv2.line(img, (x, bottom - 1 - i), (x + 8, bottom - 1 - i), (g, g, g), 1)
+    return img, bottom - h <= top + zone + 2
+
+
+def _shout(img, text_right, y):
+    """White words with a dark outline, like "Need a bigger tree!", ending at x = text_right."""
+    font, size, th = cv2.FONT_HERSHEY_SIMPLEX, 0.9, 2
+    (w, _), _ = cv2.getTextSize("Need a bigger tree!", font, size, th)
+    org = (text_right - w, y)
+    cv2.putText(img, "Need a bigger tree!", org, font, size, (0, 0, 0), th + 3, cv2.LINE_AA)
+    cv2.putText(img, "Need a bigger tree!", org, font, size, (255, 255, 255), th, cv2.LINE_AA)
+
+
+@pytest.mark.parametrize("scene", ["water", "snow", "night"])
+@pytest.mark.parametrize("y", [470, 485, 500])
+def test_words_beside_the_bar_do_not_hide_the_fill(scene, y):
+    """The catch shout right beside the bar, on the rows where the fill meets the zone, must not
+    delay the Perfect cast, and the faded end of the zone counts as the zone."""
+    base = SCENES[scene](0)
+    reader = castlook.PowerReader(None, 1.0)
+    let_go = None
+    for fill in np.linspace(0, 1, 26):
+        img, touching = toxin_bar(base.copy(), fill)
+        _shout(img, 1104, y)
+        if reader.read(img, v.find_power_bar(img)):
+            let_go = touching
+            break
+    assert let_go is True, (reader.fill_top, reader.zone_h)
+
+
+def test_faded_zone_is_measured_to_its_dark_end():
+    img, _ = toxin_bar(fg.scene(), 0.5)
+    bar = v.find_power_bar(img)
+    assert bar is not None
+    z = castlook.measure_zone(img, bar.x, bar.top, bar.bottom, 1.0)
+    assert z is not None and 15 <= z <= 21, z
+
+
+@pytest.mark.parametrize("rest", [0.85, 0.93])
+def test_words_beside_the_bar_never_let_go_early(rest):
+    reader = castlook.PowerReader(None, 1.0)
+    fills = list(np.linspace(0, rest, 15)) + [rest] * 10 + list(np.linspace(rest, 0.3, 6))
+    for f in fills:
+        img, _ = toxin_bar(fg.scene(), f)
+        _shout(img, 1104, 480)
+        assert not reader.read(img, v.find_power_bar(img)), f
