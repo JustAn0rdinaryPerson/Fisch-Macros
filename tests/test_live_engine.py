@@ -666,9 +666,11 @@ def test_a_boss_attack_taking_most_of_the_progress_is_not_a_new_reel(monkeypatch
     from fisch_macro.core import bosses
     book = bosses.BossBook(tmp_path / "bosses.json")
     monkeypatch.setattr(bosses, "_book", book)
-    script = [(0.3, "none"), (1.0, "reel_chase"), (1.6, "reel_hit"), (3.0, "reel_chase"), (3.4, "reel_done"),
-              (4.0, "none")]
-    eng, catches, _ = run_engine(monkeypatch, script, seconds=7.0)
+    # (Each kind shows until its time.) The hit comes 2 s into the reel, well past its first half second
+    # (when no hits are read), even on a slow runner.
+    script = [(0.3, "none"), (2.4, "reel_chase"), (3.0, "reel_hit"), (3.6, "reel_chase"), (4.2, "reel_done"),
+              (4.8, "none")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=8.0)
     assert catches and catches[0].ok, catches
     assert catches[0].reel_s > 2.0, "the reel was cut short at the attack"
     assert book.names() == [bosses.UNKNOWN]
