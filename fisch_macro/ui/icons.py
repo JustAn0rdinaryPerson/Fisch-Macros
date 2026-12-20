@@ -44,9 +44,9 @@ PATHS = {
 
 
 # Bright colors for the sidebar icons: each section gets its own, like stickers on the glass.
-SECTION_COLORS = {"home": "#6FE3FF", "fishing": "#FFC93C", "stats": "#7BEFA8", "calculators": "#FFB347",
-                  "gear": "#C9A0FF",
-                  "alerts": "#FFD84D", "general": "#8FD0FF", "help": "#D6E9FF"}
+SECTION_COLORS = {"home": "#7DF1FF", "fishing": "#9DB4FF", "stats": "#7FF0D8", "calculators": "#C9A0FF",
+                  "gear": "#FF8BDB",
+                  "alerts": "#FFD166", "general": "#B7C2FF", "help": "#DCD5FF"}
 
 
 def icon(name: str, color: str, size: int = 20, filled: bool = False) -> QIcon:

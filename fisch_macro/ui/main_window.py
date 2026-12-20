@@ -18,7 +18,7 @@ from fisch_macro.core import rods
 from fisch_macro.ui import icons, theme
 from fisch_macro.ui.compact import CompactView
 from fisch_macro.ui import decor
-from fisch_macro.ui.decor import BrandMark, GlassPanel, SeaBackground
+from fisch_macro.ui.decor import AlertPanel, BrandMark, GlassPanel, SeaBackground
 from fisch_macro.ui.pages.bosses import BossesPage
 from fisch_macro.ui.pages.calculators import CalculatorsPage
 from fisch_macro.ui.pages.dashboard import DashboardPage
@@ -235,7 +235,7 @@ class Sidebar(GlassPanel):
         self.group.idClicked.connect(on_pick)
         lay.addSpacing(8)
 
-        self.estop_card = GlassPanel(self.pal, radius=18)
+        self.estop_card = AlertPanel(radius=18)
         card = QHBoxLayout(self.estop_card)
         card.setContentsMargins(10, 10, 10, 10)
         card.setSpacing(10)

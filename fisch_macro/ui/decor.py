@@ -1,7 +1,7 @@
 """The background scene behind the app, and the liquid glass panels on top of it.
 
-Everything is painted in code (no image files): bright, rippling ocean water
-seen from above, glints of sunlight and rising bubbles. The still parts are painted once per window size and kept as a
+The deep glow look shows painted art (assets/art, see backgrounds.paint_painted) with glowing motes drifting
+over it, and violet glass with a faint triangle mosaic. The older ocean look painted rippling water in code. The still parts are painted once per window size and kept as a
 picture, plus a blurred copy that glass panels show through. "Reduce
 decorations" leaves only the water gradient; bubbles stop while the macro runs.
 """
@@ -397,6 +397,13 @@ def paint_glass(widget: QWidget, p: QPainter, pal: Palette | None = None, radius
         area = r.toAlignedRect()
         p.drawPixmap(area.topLeft(), _glass_body(widget, sea, area, radius))
     p.fillPath(path, _scaled(pal.glass_shade, opacity))
+    if pal.mosaic:
+        origin = widget.mapTo(sea, QPoint(0, 0)) if sea is not None else QPoint(0, 0)
+        p.save()
+        p.setOpacity(min(1.0, opacity * strength))
+        p.drawTiledPixmap(r.toAlignedRect(), mosaic_tile(), QPoint(origin.x() + r.toAlignedRect().x(),
+                                                                   origin.y() + r.toAlignedRect().y()))
+        p.restore()
     sheen = QLinearGradient(r.topLeft(), r.bottomLeft())
     tint = _scaled(pal.glass_tint, opacity * strength)
     top = QColor(tint)
@@ -475,6 +482,42 @@ def _brackets(p: QPainter, r: QRectF, color: str, strength: float) -> None:
             p.drawLine(c, QPointF(c.x(), c.y() + sy * arm))
 
 
+_MOSAIC: list[QPixmap] = []
+MOSAIC_COLORS = ("#8B5CFF", "#5B7CFF", "#C45CFF", "#4B39C9", "#6E8BFF", "#7DF1FF")
+
+
+def mosaic_tile() -> QPixmap:
+    """A seamless tile of faint glowing triangles that the glass panels show (the deep glow look).
+
+    Panels draw it at their place in the window, so the pattern runs on from one panel to the next."""
+    if not _MOSAIC:
+        side, rows, cols = 36.0, 10, 20          # 20 half-steps across and an even row count: seamless
+        tri_h = 31.0
+        w, h = int(side * cols / 2), int(tri_h * rows)
+        img = QImage(w, h, QImage.Format_ARGB32_Premultiplied)
+        img.fill(Qt.transparent)
+        p = QPainter(img)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        rnd = random.Random(11)
+        for r in range(rows):
+            for c in range(-1, cols + 1):
+                x, y = c * side / 2 - side / 2, r * tri_h
+                if (c + r) % 2 == 0:
+                    pts = [QPointF(x, y + tri_h), QPointF(x + side / 2, y), QPointF(x + side, y + tri_h)]
+                else:
+                    pts = [QPointF(x, y), QPointF(x + side, y), QPointF(x + side / 2, y + tri_h)]
+                a = rnd.uniform(-0.05, 0.15)
+                if a < 0.02:
+                    continue
+                color = rnd.choice(MOSAIC_COLORS[:-1]) if rnd.random() > 0.04 else MOSAIC_COLORS[-1]
+                p.setBrush(_alpha(color, a))
+                p.drawPolygon(QPolygonF(pts))
+        p.end()
+        _MOSAIC.append(QPixmap.fromImage(img))
+    return _MOSAIC[0]
+
+
 class GlassPanel(QWidget):
     """A plain widget painted as frosted glass (used for the sidebar and top bar)."""
 
@@ -486,6 +529,32 @@ class GlassPanel(QWidget):
     def paintEvent(self, _event) -> None:
         p = QPainter(self)
         paint_glass(self, p, self.pal, self.radius)
+
+
+class AlertPanel(QWidget):
+    """A glossy pink-to-violet panel that stands out from the glass (the emergency stop card)."""
+
+    def __init__(self, radius: float = 18.0, colors: tuple[str, str] = ("#C81E86", "#6F2BD6"), parent=None):
+        super().__init__(parent)
+        self.radius = radius
+        self.colors = colors
+
+    def paintEvent(self, _event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        grad = QLinearGradient(r.topLeft(), r.bottomRight())
+        grad.setColorAt(0, QColor(self.colors[0]))
+        grad.setColorAt(1, QColor(self.colors[1]))
+        p.setBrush(QBrush(grad))
+        p.setPen(QPen(_alpha("#FFB3E6", 0.7), 1.2))
+        p.drawRoundedRect(r, self.radius, self.radius)
+        shine = QLinearGradient(r.topLeft(), r.bottomLeft())
+        shine.setColorAt(0, _alpha("#FFFFFF", 0.22))
+        shine.setColorAt(0.5, _alpha("#FFFFFF", 0.0))
+        p.setBrush(QBrush(shine))
+        p.setPen(Qt.NoPen)
+        p.drawRoundedRect(r.adjusted(1, 1, -1, -1), self.radius - 1, self.radius - 1)
 
 
 class BrandMark(QWidget):

@@ -1,4 +1,4 @@
-"""Colors, fonts and the Qt style sheet of the app's ocean look."""
+"""Colors, fonts and the Qt style sheet of the app's look (deep glow: painted bioluminescent art, violet glass)."""
 from __future__ import annotations
 
 import re
@@ -59,21 +59,27 @@ class Palette:
     corner: float = 1.0           # how round the glass corners and buttons are (1 = the usual roundness)
     neon: str = ""                # if set, glass edges glow in this color
     brackets: str = ""            # if set, glowing corner brackets on the glass (a sci-fi HUD look)
+    mosaic: bool = False          # a faint glowing triangle mosaic inside the glass panels
+    accent_to: str = ""           # if set, accent buttons fade from `seafoam` to this color
 
 
-# The app's one look: bright ocean water seen from above, glossy navy glass panels and a sunny yellow accent.
-OCEAN = Palette(
-    abyss="#0B2A5C", deep="#0E3570", deep_low="#0A2752", sidebar="#0E3570", panel="#123E7E",
-    panel_soft="#0F3670", border="#3E7FD0", border_hi="#7CC4FF", seafoam="#FFC93C", seafoam_text="#FFE38A",
-    coral="#FF7A59", coral_text="#FFC2AE", sand="#B8925A", sand_dark="#9C7744", kelp="#3DDC84",
-    kelp_light="#7BEFA8", sunfish="#FFD84D", pink="#FF9FD0", text="#FFFFFF", mist="#D6E9FF",
-    faint="#BCD6F4", on_accent="#1B2A4A", nav_active="#1F5AA8", grid="#3D6FB8", dark=True,
-    water_top="#3DB6F8", water_mid="#2398EE", water_low="#167CDC", water_floor="#1066C8",
-    glass_tint="rgba(60, 120, 210, 0.16)", glass_shade="rgba(9, 36, 96, 0.80)",
-    glass_border="rgba(140, 210, 255, 0.55)", glass_hover="rgba(120, 190, 255, 0.24)",
-    field="rgba(18, 64, 140, 0.62)", glow="#6FE3FF", scene="ocean", particles="bubbles",
+# The app's one look since Dec 2026: painted bioluminescent swirls (assets/art), dark violet glass with a glowing
+# triangle mosaic, a blue-to-violet accent and Lexend headings.
+DEEP_GLOW = Palette(
+    abyss="#0E0A33", deep="#140E44", deep_low="#0B0828", sidebar="#140E44", panel="#1C1458",
+    panel_soft="#181150", border="#5A4BC8", border_hi="#9C8CFF", seafoam="#3F6FF0", seafoam_text="#B3C6FF",
+    coral="#E8418F", coral_text="#FFB3DA", sand="#B8925A", sand_dark="#9C7744", kelp="#3DE0C4",
+    kelp_light="#8EF5E2", sunfish="#FFD166", pink="#FF7AD9", text="#FFFFFF", mist="#DCD5FF",
+    faint="#CBC4F4", on_accent="#FFFFFF", nav_active="#3A2C9E", grid="#4A3CA8", dark=True,
+    water_top="#1A1256", water_mid="#140E44", water_low="#0E0A33", water_floor="#0B0828",
+    glass_tint="rgba(120, 100, 255, 0.08)", glass_shade="rgba(17, 11, 60, 0.82)",
+    glass_border="rgba(178, 156, 255, 0.42)", glass_hover="rgba(140, 120, 255, 0.28)",
+    field="rgba(46, 32, 132, 0.62)", glow="#7DF1FF", scene="painted", particles="motes",
+    mote_colors=("#7DF1FF", "#B79CFF", "#FF7AD9"), heading="Lexend", heading_weight=600, brand_size=18,
+    mosaic=True, accent_to="#7B4DFF",
 )
-DEEP_SEA = OCEAN   # older name, still used by a few painters as the fallback palette
+LOOK_PALETTE = DEEP_GLOW
+DEEP_SEA = DEEP_GLOW   # older name, still used by a few painters as the fallback palette
 
 
 def _mix(a: QColor, b: QColor, t: float) -> QColor:
@@ -83,7 +89,7 @@ def _mix(a: QColor, b: QColor, t: float) -> QColor:
 
 def build_palette(accent: str = "") -> Palette:
     """The app's palette, with its accent color swapped for `accent` ("#RRGGBB") if one is given."""
-    pal = OCEAN
+    pal = LOOK_PALETTE
     c = QColor(accent) if accent else QColor()
     if not c.isValid():
         return pal
@@ -91,7 +97,7 @@ def build_palette(accent: str = "") -> Palette:
     light = (0.299 * c.red() + 0.587 * c.green() + 0.114 * c.blue()) > 140
     text = _mix(c, white, 0.45) if pal.dark else _mix(c, black, 0.25)
     return replace(
-        pal, seafoam=c.name().upper(), seafoam_text=text.name().upper(),
+        pal, seafoam=c.name().upper(), seafoam_text=text.name().upper(), accent_to="",
         glow=_mix(c, white, 0.25).name().upper(),
         on_accent=_mix(c, black, 0.78).name().upper() if light else "#FFFFFF",
     )
@@ -101,7 +107,8 @@ BODY_FAMILY = "Inter"
 
 HEADING_WEIGHT = 600
 # The heading font (SIL Open Font License, see assets/fonts/OFL-Fredoka.txt)
-FONT_FILES = {"Fredoka": "Fredoka-SemiBold.ttf"}
+# Lexend headings (SIL Open Font License, see assets/fonts/OFL-Lexend.txt)
+FONT_FILES = {"Fredoka": "Fredoka-SemiBold.ttf", "Lexend": "Lexend-SemiBold.ttf"}
 FONT_FAMILIES: dict[str, str] = {}   # font name -> the family name Qt registered it under
 
 
@@ -117,7 +124,7 @@ def load_fonts() -> None:
         fams = QFontDatabase.applicationFontFamilies(fid) if fid >= 0 else []
         if fams:
             FONT_FAMILIES[name] = fams[0]
-    HEADING_FAMILY = FONT_FAMILIES.get("Fredoka", "Segoe UI")
+    HEADING_FAMILY = FONT_FAMILIES.get(LOOK_PALETTE.heading) or FONT_FAMILIES.get("Fredoka", "Segoe UI")
 
 
 def use_heading(pal: Palette) -> None:
@@ -147,6 +154,10 @@ def _rgba(color: str, factor: float = 1.0, alpha: float | None = None) -> str:
     return f"rgba({r}, {g}, {b}, {max(0.0, min(1.0, a)):.3f})"
 
 
+def _lighter(color: str) -> str:
+    return QColor(color).lighter(118).name()
+
+
 def stylesheet(p: Palette) -> str:
     use_heading(p)
     return _scale_corners(_stylesheet(p), p.corner)
@@ -168,8 +179,17 @@ def _stylesheet(p: Palette) -> str:
     glass = (f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {f_top}, stop:1 {f_bot}); "
              f"border: 1px solid {p.glass_border}; border-top-color: {e_hi}; border-bottom-color: {e_lo};")
     glass_hover = f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {h_top}, stop:1 {h_bot});"
-    accent = (f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.seafoam_text}, stop:0.55 {p.seafoam}, "
-              f"stop:1 {p.seafoam}); border: 1px solid {p.seafoam}; border-top-color: rgba(255, 255, 255, 0.75);")
+    if p.accent_to:
+        accent = (f"background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {p.seafoam}, stop:1 {p.accent_to}); "
+                  f"border: 1px solid {_rgba(p.seafoam_text, alpha=0.7)}; border-top-color: rgba(255, 255, 255, 0.55);")
+    else:
+        accent = (f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.seafoam_text}, stop:0.55 {p.seafoam}, "
+                  f"stop:1 {p.seafoam}); border: 1px solid {p.seafoam}; border-top-color: rgba(255, 255, 255, 0.75);")
+    nav_on = (f"background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {_rgba(p.seafoam, alpha=0.55)}, "
+              f"stop:1 {_rgba(p.accent_to, alpha=0.30)}); border: 1px solid {_rgba(p.border_hi, alpha=0.75)};"
+              if p.accent_to else f"{glass} {glass_hover} border: 2px solid {p.glow};")
+    accent_hover = (f"background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {_lighter(p.seafoam)}, "
+                    f"stop:1 {_lighter(p.accent_to)});" if p.accent_to else f"background: {p.seafoam_text};")
     danger = (f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {p.coral_text}, stop:0.55 {p.coral}, "
               f"stop:1 {p.coral}); border: 1px solid {p.coral}; border-top-color: rgba(255, 255, 255, 0.7);")
     return f"""
@@ -187,6 +207,9 @@ QScrollArea {{ border: none; background: transparent; }}
 QLabel#H1 {{ font-family: "{HEADING_FAMILY}"; font-size: 26px; font-weight: {HEADING_WEIGHT}; }}
 QLabel#H2 {{ font-family: "{HEADING_FAMILY}"; font-size: 15px; font-weight: {HEADING_WEIGHT}; color: {p.seafoam_text}; }}
 QLabel#CardTitle {{ font-family: "{HEADING_FAMILY}"; font-size: 14px; font-weight: {HEADING_WEIGHT}; }}
+QLabel#HeroTitle {{ font-family: "{HEADING_FAMILY}"; font-size: 34px; font-weight: {HEADING_WEIGHT}; }}
+QLabel#HeroLine {{ color: {p.mist}; font-size: 14px; }}
+QLabel#HeroStatus {{ color: #CFFAFF; background: {_rgba(p.glow, alpha=0.14)}; border: 1px solid {_rgba(p.glow, alpha=0.45)}; border-radius: 12px; padding: 3px 4px; font-size: 12px; font-weight: 600; }}
 QLabel#Muted {{ color: {p.mist}; font-size: 12px; }}
 QLabel#Faint {{ color: {p.faint}; font-size: 12px; }}
 QLabel#StatLabel {{ color: {p.mist}; font-size: 12px; }}
@@ -211,7 +234,7 @@ QPushButton:hover {{ {glass_hover} border-color: {p.seafoam}; }}
 QPushButton:pressed {{ background: {f_bot}; }}
 QPushButton:disabled {{ color: {p.faint}; background: transparent; }}
 QPushButton#Primary {{ {accent} color: {p.on_accent}; font-weight: 700; }}
-QPushButton#Primary:hover {{ background: {p.seafoam_text}; }}
+QPushButton#Primary:hover {{ {accent_hover} }}
 QPushButton#Primary:disabled {{ background: {p.field}; color: {p.faint}; border-color: {p.glass_border}; }}
 QPushButton#Segment {{ min-height: 34px; padding: 0 18px; border-radius: 17px; font-weight: 600; color: {p.mist}; }}
 QPushButton#Segment:checked {{ {accent} color: {p.on_accent}; }}
@@ -221,7 +244,7 @@ QPushButton#Tab:checked {{ background: {p.seafoam}; border: 1px solid {p.seafoam
 QPushButton#Outline {{ border: 1px solid {p.seafoam}; color: {p.seafoam_text}; }}
 QPushButton#Danger {{ border: 1px solid {p.coral}; color: {p.coral_text}; }}
 QPushButton#Run {{ {accent} color: {p.on_accent}; border-radius: 21px; font-weight: 700; font-size: 15px; min-height: 42px; max-height: 42px; min-width: 120px; padding: 0 18px; }}
-QPushButton#Run:hover {{ background: {p.seafoam_text}; }}
+QPushButton#Run:hover {{ {accent_hover} }}
 QPushButton#Run[running="true"] {{ {danger} }}
 QPushButton#TopButton {{ min-height: 42px; max-height: 42px; padding: 0 18px; border-radius: 21px; }}
 QComboBox#TopCombo {{ min-height: 30px; max-height: 30px; border-radius: 16px; }}
@@ -229,7 +252,7 @@ QPushButton#Info {{ min-width: 20px; max-width: 20px; min-height: 20px; max-heig
 QPushButton#Link {{ background: transparent; border: none; padding: 0 4px; color: {p.seafoam_text}; text-decoration: underline; font-size: 12px; }}
 QPushButton#Nav {{ text-align: left; background: transparent; border: 1px solid transparent; border-radius: 22px; padding: 0 16px; min-height: 44px; color: {p.text}; font-size: 15px; }}
 QPushButton#Nav:hover {{ background: {p.field}; }}
-QPushButton#Nav:checked {{ {glass} {glass_hover} border: 2px solid {p.glow}; color: {p.text}; font-weight: 600; }}
+QPushButton#Nav:checked {{ {nav_on} color: {p.text}; font-weight: 600; }}
 QPushButton#Hotkey {{ min-width: 90px; min-height: 30px; background: {p.field}; color: {p.seafoam_text}; font-weight: 600; }}
 QPushButton#Hotkey[listening="true"] {{ border: 2px solid {p.sunfish}; color: {p.sunfish}; }}
 

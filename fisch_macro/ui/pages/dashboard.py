@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import time
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
+from PySide6.QtCore import QRectF, Qt
+from PySide6.QtGui import QBrush, QColor, QImage, QLinearGradient, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QPlainTextEdit, QPushButton, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget,
@@ -39,6 +39,104 @@ class LogView(QPlainTextEdit):
         self.verticalScrollBar().setValue(self.verticalScrollBar().maximum())
 
 
+BADGE_COLORS = (("#4F8BFF", "#3B3BD6"), ("#9B5CFF", "#5B2BD6"), ("#2EC9C0", "#1A7FB8"), ("#FF5FD2", "#B24DFF"))
+
+
+class HeroCard(Card):
+    """The top of Home: what the macro is doing, a big Start/Stop button, and the painted art on the right."""
+
+    radius = 22.0
+
+    def __init__(self, ctx, parent=None):
+        super().__init__(parent=parent)
+        from fisch_macro.ui.backgrounds import art
+        self.ctx = ctx
+        self.setFixedHeight(220)
+        picture = art("deep_glow_hero.jpg")
+        self.art = QPixmap.fromImage(picture) if picture is not None else QPixmap()
+        self._art_scaled = QPixmap()
+        self.body.setContentsMargins(28, 22, 28, 22)
+        self.body.setSpacing(8)
+        self.status = label("", "HeroStatus")
+        self.body.addWidget(self.status, 0, Qt.AlignLeft)
+        self.title = label("Cast. Shake. Reel. Repeat.", "HeroTitle")
+        self.body.addWidget(self.title)
+        self.line = label("", "HeroLine", wrap=True)
+        self.line.setMaximumWidth(620)
+        self.body.addWidget(self.line)
+        self.body.addStretch(1)
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        c = ctx.controller
+        self.run = QPushButton("Start fishing")
+        self.run.setObjectName("Primary")
+        self.run.setMinimumHeight(42)
+        self.run.setCursor(Qt.PointingHandCursor)
+        self.run.clicked.connect(c.toggle)
+        setup = QPushButton("Fishing setup")
+        setup.setMinimumHeight(42)
+        setup.setCursor(Qt.PointingHandCursor)
+        setup.clicked.connect(self._open_setup)
+        row.addWidget(self.run)
+        row.addWidget(setup)
+        row.addStretch(1)
+        self.body.addLayout(row)
+        connect_alive(c.running_changed, self, lambda _r: self.refresh())
+        connect_alive(c.paused_changed, self, lambda _p: self.refresh())
+        connect_alive(c.tick, self, lambda _s: self.refresh())
+        connect_alive(ctx.setting_changed, self, lambda p, _v: p.startswith(("rod.", "hotkeys.")) and self.refresh())
+        self.refresh()
+
+    def _open_setup(self) -> None:
+        full = getattr(self.window(), "full", None)
+        if full is not None:
+            full.open_tab("fishing")
+
+    def refresh(self) -> None:
+        from fisch_macro.ui.main_window import fmt_clock
+        c = self.ctx.controller
+        rod = self.ctx.get("rod.name")
+        key = self.ctx.get("hotkeys.emergency_stop") or "the stop key"
+        if c.running:
+            self.status.setText("  Paused  " if getattr(c, "paused", False) else "  Fishing now  ")
+            self.line.setText(f"Running for {fmt_clock(c.stats.elapsed())} on {rod}. Press {key} any time to stop.")
+            self.run.setText("Stop fishing")
+        else:
+            self.status.setText("  Ready  ")
+            self.line.setText(f"{rod} is set up. Open Roblox with Fisch, then press Start. {key} stops everything.")
+            self.run.setText("Start fishing")
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        if self.art.isNull():
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        clip = QPainterPath()
+        clip.addRoundedRect(r, self.radius, self.radius)
+        p.setClipPath(clip)
+        h = int(r.height())
+        if self._art_scaled.height() != h:
+            self._art_scaled = self._faded(self.art.scaledToHeight(h, Qt.SmoothTransformation))
+        pic = self._art_scaled
+        p.drawPixmap(int(r.right() - pic.width()), int(r.top()), pic)
+
+    @staticmethod
+    def _faded(pic: QPixmap) -> QPixmap:
+        """The art with its left part fading out, so it melts into the glass and the words stay readable."""
+        img = pic.toImage().convertToFormat(QImage.Format_ARGB32_Premultiplied)
+        p = QPainter(img)
+        p.setCompositionMode(QPainter.CompositionMode_DestinationIn)
+        fade = QLinearGradient(0, 0, img.width(), 0)
+        fade.setColorAt(0.0, QColor(0, 0, 0, 0))
+        fade.setColorAt(0.25, QColor(0, 0, 0, 0))
+        fade.setColorAt(0.6, QColor(0, 0, 0, 255))
+        p.fillRect(img.rect(), QBrush(fade))
+        p.end()
+        return QPixmap.fromImage(img)
+
 class StatStrip(Card):
     """The bottom strip: a few small stats, each with a round icon badge."""
 
@@ -56,7 +154,7 @@ class StatStrip(Card):
             cell = QHBoxLayout()
             cell.setContentsMargins(14 if i else 0, 2, 14, 2)
             cell.setSpacing(12)
-            cell.addWidget(IconBadge(pal, icon_name))
+            cell.addWidget(IconBadge(pal, icon_name, colors=BADGE_COLORS[i % len(BADGE_COLORS)]))
             texts = QVBoxLayout()
             texts.setSpacing(0)
             texts.addWidget(label(title, "StatLabel"))
@@ -111,6 +209,8 @@ class DashboardPage(Page):
         self.head_extra.addWidget(reset)
         self.content.addWidget(label("Your fishing session, all in one place", "Muted"))
         pal = self.pal
+
+        self.hero = HeroCard(ctx)
 
         # session progress ring
         self.ring_card = Card()
@@ -206,7 +306,7 @@ class DashboardPage(Page):
         if wide == self._wide:
             return
         self._wide = wide
-        cards = [self.ring_card, self.hour_card, self.reel_card, self.bars_card, self.streak_card,
+        cards = [self.hero, self.ring_card, self.hour_card, self.reel_card, self.bars_card, self.streak_card,
                  self.strip, self.table_card, self.log_card]
         for c in cards:
             self.grid.removeWidget(c)
@@ -214,14 +314,15 @@ class DashboardPage(Page):
             self.grid.setColumnStretch(c, 0)
         g = self.grid
         if wide:
-            g.addWidget(self.ring_card, 0, 0, 2, 2)
-            g.addWidget(self.hour_card, 0, 2)
-            g.addWidget(self.reel_card, 1, 2)
-            g.addWidget(self.bars_card, 2, 0, 1, 2)
-            g.addWidget(self.streak_card, 2, 2)
-            g.addWidget(self.strip, 3, 0, 1, 3)
-            g.addWidget(self.table_card, 4, 0, 1, 2)
-            g.addWidget(self.log_card, 4, 2)
+            g.addWidget(self.hero, 0, 0, 1, 3)
+            g.addWidget(self.ring_card, 1, 0, 2, 2)
+            g.addWidget(self.hour_card, 1, 2)
+            g.addWidget(self.reel_card, 2, 2)
+            g.addWidget(self.bars_card, 3, 0, 1, 2)
+            g.addWidget(self.streak_card, 3, 2)
+            g.addWidget(self.strip, 4, 0, 1, 3)
+            g.addWidget(self.table_card, 5, 0, 1, 2)
+            g.addWidget(self.log_card, 5, 2)
             g.setColumnStretch(0, 1)
             g.setColumnStretch(1, 1)
             g.setColumnStretch(2, 1)
