@@ -142,7 +142,7 @@ class AlertsController(QObject):
     def _send_discord(self, found: events.Detected, test: bool) -> bool:
         banner = _plain(found.text)
         if test:
-            text = f"**Test alert from Fischy Macro:** event alerts will show up here.\n> {banner}"
+            text = f"**Test alert from Parallax:** event alerts will show up here.\n> {banner}"
         else:
             text = f"**{_plain(found.name)}** in your server.\n> {banner}"
         # wait=True: an event alert that comes right after another message is sent a moment later, not dropped.

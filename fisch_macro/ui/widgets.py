@@ -6,7 +6,7 @@ import math
 from typing import Any
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QConicalGradient, QFont, QLinearGradient, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QBrush, QColor, QConicalGradient, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QRadialGradient
 from PySide6.QtWidgets import (
     QAbstractButton, QColorDialog, QComboBox, QCompleter, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout,
     QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy, QSlider, QSpinBox, QVBoxLayout, QWidget,
@@ -395,21 +395,40 @@ class GlowProgress(QWidget):
 
 
 class IconBadge(QWidget):
-    """A round glass badge with a line icon, as used in the dashboard's bottom strip."""
+    """A round badge with a line icon, as used in the dashboard's bottom strip.
 
-    def __init__(self, pal: theme.Palette, icon_name: str, size: int = 46, parent=None):
+    With `colors` (two "#RRGGBB") it is a glossy, glowing gradient ball; without, a ring of glass."""
+
+    def __init__(self, pal: theme.Palette, icon_name: str, size: int = 46, colors: tuple[str, str] | None = None,
+                 parent=None):
         super().__init__(parent)
         self.pal = pal
-        self.pix = icons.icon(icon_name, pal.text, 22).pixmap(22, 22)
+        self.colors = colors
+        self.pix = icons.icon(icon_name, "#FFFFFF" if colors else pal.text, 22).pixmap(22, 22)
         self.setFixedSize(size, size)
 
     def paintEvent(self, _event) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        r = QRectF(1, 1, self.width() - 2, self.height() - 2)
-        p.setBrush(_glow_color(self.pal.text, 0.10))
-        p.setPen(QPen(_glow_color(self.pal.glow, 0.6), 1.2))
-        p.drawEllipse(r)
+        r = QRectF(4, 4, self.width() - 8, self.height() - 8) if self.colors else QRectF(1, 1, self.width() - 2,
+                                                                                            self.height() - 2)
+        if self.colors:
+            glow = QRadialGradient(r.center(), self.width() / 2)
+            glow.setColorAt(0.6, _glow_color(self.colors[0], 0.45))
+            glow.setColorAt(1.0, _glow_color(self.colors[0], 0.0))
+            p.setPen(Qt.NoPen)
+            p.setBrush(QBrush(glow))
+            p.drawEllipse(QRectF(self.rect()))
+            fill = QLinearGradient(r.topLeft(), r.bottomRight())
+            fill.setColorAt(0, QColor(self.colors[0]))
+            fill.setColorAt(1, QColor(self.colors[1]))
+            p.setBrush(QBrush(fill))
+            p.setPen(QPen(_glow_color("#FFFFFF", 0.35), 1.0))
+            p.drawEllipse(r)
+        else:
+            p.setBrush(_glow_color(self.pal.text, 0.10))
+            p.setPen(QPen(_glow_color(self.pal.glow, 0.6), 1.2))
+            p.drawEllipse(r)
         p.drawPixmap(int(r.center().x() - 11), int(r.center().y() - 11), self.pix)
 
 
@@ -491,19 +510,19 @@ class ColorPicker(QWidget):
         self.swatch.clicked.connect(self._pick)
         self.edit.editingFinished.connect(lambda: self.changed.emit(self.edit.text().strip()))
 
-        self.edit.setPlaceholderText("Yellow")
+        self.edit.setPlaceholderText("Blue to violet")
 
     def set_value(self, value: str) -> None:
         self.edit.setText(value)
         if value:
             self.swatch.setStyleSheet(f"background: {value}; border-radius: 13px; border: 1px solid #888;")
         else:   # empty = the theme's own color
-            self.swatch.setStyleSheet("background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #5FE3F5, "
-                                      "stop:0.5 #C08BFF, stop:1 #FFC46B); border-radius: 13px; border: 1px solid #888;")
-        self.swatch.setToolTip("Pick a color" if value else "Using the usual yellow. Click to pick your own.")
+            self.swatch.setStyleSheet("background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #3F6FF0, "
+                                      "stop:1 #7B4DFF); border-radius: 13px; border: 1px solid #888;")
+        self.swatch.setToolTip("Pick a color" if value else "Using the usual blue to violet. Click to pick your own.")
 
     def _pick(self) -> None:
-        c = QColorDialog.getColor(QColor(self.edit.text() or "#5FE3F5"), self, "Pick a color")
+        c = QColorDialog.getColor(QColor(self.edit.text() or "#3F6FF0"), self, "Pick a color")
         if c.isValid():
             self.set_value(c.name().upper())
             self.changed.emit(c.name().upper())

@@ -39,7 +39,7 @@ class AboutPage(Page):
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "About", max_width=860, parent=parent)
         src = rods.sources()
-        card = Card(f"Fischy Macro {__version__}")
+        card = Card(f"Parallax {__version__}")
         card.body.addWidget(label(
             "An open source fishing macro for the Roblox game Fisch, with a stats dashboard. "
             "It only looks at the screen and presses inputs: it never reads or changes game memory, "
@@ -96,7 +96,7 @@ class FileLocations(Card):
     def __init__(self, parent=None):
         super().__init__("Where your files are", parent)
         self.body.addWidget(label(
-            "Everything Fischy Macro saves, and where. Nothing is stored anywhere else, and nothing here "
+            "Everything Parallax saves, and where. Nothing is stored anywhere else, and nothing here "
             "is sent online. Updates replace the program's files in place rather than adding new copies.",
             "Muted", wrap=True))
         self.total = label("", "Faint", wrap=True)
@@ -144,7 +144,7 @@ class FileLocations(Card):
             "Removes the program. At the end it asks whether to delete your data folder too: choose No to "
             "keep your settings, profiles and history for if you reinstall later. You can also uninstall from "
             "Windows Settings > Apps.", "Muted", wrap=True))
-        uninstall = QPushButton("Uninstall Fischy Macro...")
+        uninstall = QPushButton("Uninstall Parallax...")
         uninstall.setObjectName("Danger")
         uninstall.setEnabled(paths.uninstaller() is not None)
         if not uninstall.isEnabled():
@@ -160,8 +160,8 @@ class FileLocations(Card):
         if exe is None:
             return
         answer = QMessageBox.question(
-            self, "Uninstall Fischy Macro",
-            "Close Fischy Macro and start the uninstaller?\n\n"
+            self, "Uninstall Parallax",
+            "Close Parallax and start the uninstaller?\n\n"
             "It will ask at the end whether to keep your settings and history.")
         if answer != QMessageBox.Yes:
             return

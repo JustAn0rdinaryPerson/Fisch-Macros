@@ -106,7 +106,7 @@ class DiscordBridge(QObject):
         last = self.hub.config.get("last_version")
         if self.hub.config.ready and last != __version__:
             if last:
-                self._post("updates", f"**Fischy Macro {__version__}** is installed (was {plain(last, 20)}).")
+                self._post("updates", f"**Parallax {__version__}** is installed (was {plain(last, 20)}).")
             self.hub.config.set(last_version=__version__)
         updater = getattr(self.ctx, "updater", None)
         if updater is not None:
@@ -263,5 +263,5 @@ class DiscordBridge(QObject):
         if updater.state == "available" and info is not None:
             if self.hub.config.ready and self.hub.config.get("announced") != info.version:
                 self.hub.config.set(announced=info.version)
-                self._post("updates", f"**Fischy Macro {plain(info.version, 20)}** is ready to install "
+                self._post("updates", f"**Parallax {plain(info.version, 20)}** is ready to install "
                                       f"(you have {__version__}). Update from the app's top bar.")

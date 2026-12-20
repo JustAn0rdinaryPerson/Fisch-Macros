@@ -1,4 +1,4 @@
-"""Finds, checks and installs new versions of Fischy Macro.
+"""Finds, checks and installs new versions of Parallax.
 
 This is the only part of the app that uses the internet. The rules it follows:
 

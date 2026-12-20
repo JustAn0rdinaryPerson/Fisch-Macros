@@ -119,7 +119,7 @@ class FakeRest:
     def call(self, method, path, body=None, auth=True):
         FakeRest.calls.append((method, path))
         if path == "/users/@me":
-            return {"id": "123456789012345678", "username": "Fischy Bot"}
+            return {"id": "123456789012345678", "username": "Parallax Bot"}
         if path == "/users/@me/guilds":
             return [{"id": "555555555555555555", "name": "My server"}]
         if path.endswith("/channels") and method == "GET":
@@ -153,7 +153,7 @@ def test_setup_makes_channels_once_and_adds_commands():
     out = layout.set_up(FakeRest(), "555555555555555555", "123456789012345678")
     assert out["owner_id"] == "777777777777777777" and set(out["channels"]) == set(layout.KEYS)
     names = {c["name"] for c in FakeRest.channels}
-    assert {"ask-the-bot", "event-alerts", "fish-worth", "logs", "catches", "Fischy Macro"} <= names
+    assert {"ask-the-bot", "event-alerts", "fish-worth", "logs", "catches", "Parallax"} <= names
     assert ("PUT", "/applications/123456789012345678/guilds/555555555555555555/commands") in FakeRest.calls
     again = layout.set_up(FakeRest(), "555555555555555555", "123456789012345678")
     assert again["made"] == [] and again["channels"] == out["channels"]       # safe to run again
@@ -321,7 +321,7 @@ def test_gateway_identifies_without_intents_and_passes_commands_on():
         class rcvd:
             code = 4004
     ws = FakeWS([{"op": 10, "d": {"heartbeat_interval": 45000}},
-                 {"op": 0, "s": 1, "t": "READY", "d": {"user": {"username": "Fischy Bot"}}},
+                 {"op": 0, "s": 1, "t": "READY", "d": {"user": {"username": "Parallax Bot"}}},
                  {"op": 0, "s": 2, "t": "INTERACTION_CREATE", "d": {"type": 2, "id": "1"}},
                  Closed()])
     gw = Gateway(TOKEN, got.append, lambda t, ok: status.append((t, ok)), connect=lambda url: ws)
@@ -330,7 +330,7 @@ def test_gateway_identifies_without_intents_and_passes_commands_on():
     ident = ws.sent[0]
     assert ident["op"] == 2 and ident["d"]["intents"] == 0 and ident["d"]["token"] == TOKEN
     assert got == [{"type": 2, "id": "1"}]
-    assert ("Online as Fischy Bot.", True) in status and "token is wrong" in gw.fatal
+    assert ("Online as Parallax Bot.", True) in status and "token is wrong" in gw.fatal
     with pytest.raises(ValueError):
         from fisch_macro.discord.gateway import _check_url
         _check_url("wss://evil.example/")

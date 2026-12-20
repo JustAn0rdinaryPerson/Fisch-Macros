@@ -48,7 +48,7 @@ class LiveOverlay(QWidget):
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.setWindowTitle("Fischy Macro overlay")
+        self.setWindowTitle("Parallax overlay")
         self.controller = controller
         self.sample: ReelSample | None = None
         self.state = getattr(controller, "state", MacroState.IDLE)
@@ -101,7 +101,7 @@ class LiveOverlay(QWidget):
         f.setPointSizeF(10)
         f.setBold(True)
         p.setFont(f)
-        label = f"Fischy Macro: {getattr(self.state, 'label', str(self.state))}"
+        label = f"Parallax: {getattr(self.state, 'label', str(self.state))}"
         s = self.sample
         if s is not None:
             for i, r in enumerate(s.readings[:2]):

@@ -1,4 +1,4 @@
-# Fischy Macro
+# Parallax
 
 An open source Windows desktop app that automates the fishing loop in the Roblox game Fisch (cast, shake, reel) by reading the screen and sending mouse and keyboard input. It comes with a full stats dashboard and settings you can change in the app or by hand in a settings file.
 

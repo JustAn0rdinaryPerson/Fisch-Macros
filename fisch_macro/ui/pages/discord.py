@@ -72,7 +72,7 @@ def discord_page(ctx) -> SettingsPage:
     # ---------------------------------------------------------------- the full way: your own bot
     card = Card("Full way: your own bot")
     card.body.addWidget(label(
-        "Your own bot makes a Fischy Macro section in your server with a channel for everything the macro "
+        "Your own bot makes a Parallax section in your server with a channel for everything the macro "
         "tracks, and answers questions in #ask-the-bot (/stats, /worth, /fish, /price, /ask). It runs inside "
         "this app, so it's only online while the app is open. It takes about 10 minutes the first time.",
         "Muted", wrap=True))
@@ -81,7 +81,7 @@ def discord_page(ctx) -> SettingsPage:
         "Server); and if that server requires 2FA for moderators (Server Settings > Safety Setup), 2FA turned "
         "on for your own account, or Discord won't let the bot make channels.", "Muted", wrap=True))
     card.body.addWidget(label(
-        "1. Open the Developer Portal and sign in. Press New Application, name it (e.g. Fischy Bot), tick the "
+        "1. Open the Developer Portal and sign in. Press New Application, name it (e.g. Parallax Bot), tick the "
         "box to agree to Discord's terms and press Create.\n"
         "2. Open Bot on the left and press Reset Token, then Copy. Discord may ask for your password or 2FA "
         "code, and it only shows the token once: if you lose it, reset it again. Never share it. You don't "
@@ -256,7 +256,7 @@ def discord_page(ctx) -> SettingsPage:
             return
         hook_status.setText("Sending…")
         hook_test.setEnabled(False)
-        run_hook = lambda: hub.hook_sender.send(url, "Test from Fischy Macro: posts for this channel will show up here.")
+        run_hook = lambda: hub.hook_sender.send(url, "Test from Parallax: posts for this channel will show up here.")
         threading.Thread(target=lambda: _try(run_hook, relay), name="discord-hook-test", daemon=True).start()
 
     def clear_hook() -> None:

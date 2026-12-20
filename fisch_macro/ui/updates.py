@@ -111,7 +111,7 @@ class UpdateManager(QObject):
         else:
             self.info = info
             log.info("Update available: %s (you have %s)", info.version, __version__)
-            self._set("available", f"Fischy Macro {info.version} is ready (you have {__version__}).")
+            self._set("available", f"Parallax {info.version} is ready (you have {__version__}).")
 
     # ---------------------------------------------------------- install
     def update_now(self) -> None:
@@ -125,7 +125,7 @@ class UpdateManager(QObject):
         self.percent = 0
         self.manual = True
         self.dismissed = False
-        self._set("downloading", f"Downloading Fischy Macro {self.info.version}...")
+        self._set("downloading", f"Downloading Parallax {self.info.version}...")
         info = self.info
         threading.Thread(target=self._download_worker, args=(info,), name="update-download",
                          daemon=True).start()
@@ -158,8 +158,8 @@ class UpdateManager(QObject):
             self.clear_downloads()
             self._set("error", f"Could not start the installer: {exc}")
             return
-        log.info("Installing Fischy Macro %s. The app restarts by itself.", self.info.version)
-        self._set("installing", "Installing... Fischy Macro will reopen in a moment.")
+        log.info("Installing Parallax %s. The app restarts by itself.", self.info.version)
+        self._set("installing", "Installing... Parallax will reopen in a moment.")
         # Close normally so settings and window position are saved, then the installer takes over.
         QTimer.singleShot(400, QApplication.closeAllWindows)
         QTimer.singleShot(600, QApplication.quit)

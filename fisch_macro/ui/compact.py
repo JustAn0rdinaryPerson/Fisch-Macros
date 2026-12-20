@@ -36,7 +36,7 @@ class CompactView(QWidget):
         lay.setSpacing(10)
 
         head = QHBoxLayout()
-        title = label("Fischy Macro", "CardTitle")
+        title = label("Parallax", "CardTitle")
         head.addWidget(title)
         head.addStretch(1)
         self.demo = label("Demo", "DemoBadge")
