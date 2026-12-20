@@ -1,4 +1,6 @@
 """Detection, reel control and the input guard, tested on drawn pictures (no game, no real input)."""
+from pathlib import Path
+
 import cv2
 import numpy as np
 import pytest
@@ -395,3 +397,22 @@ def test_fish_line_found_with_a_list_of_colors():
     track = vision.Track(909, 941, 572, 1348)
     assert vision.find_fish(img, track, "#7147A7", 25) is None
     assert abs(vision.find_fish(img, track, ["#7147A7", "#434B5B"], 25) - 1140) <= 2
+
+
+# Real reels from Gabriel's Fischmas session (Toxinburst Rod, Dec 19), cut to the reel strip. Each
+# read as ~0% (or 14%) before, so the reel was called over and the fish "escaped" mid-reel.
+FISCHMAS_REELS = {
+    "boss_purple_fill_snow": 0.60,      # boss fish: purple fill, red bar under it, snow around
+    "boss_pink_fill_red_glow": 0.52,    # boss fish: pink-to-purple fill, the red bar lights the empty part
+    "sparkle_on_fill": 0.71,            # a purple sparkle on the left end of a white fill
+    "see_through_over_snow": 0.06,      # the empty part is see-through (~80 over snow), not near black
+    "sprite_over_fill": 0.13,           # a dark fish sprite drawn over the start of the fill
+}
+
+
+@pytest.mark.parametrize("name", sorted(FISCHMAS_REELS))
+def test_fischmas_progress_bars_read_right(name):
+    img = cv2.imread(str(Path(__file__).parent / "fixtures" / "fischmas_reels" / f"{name}.png"))
+    track = vision.Track(10, 41, 12, 788, False)
+    got = vision.find_progress(img, track, 1.0)
+    assert got is not None and abs(got - FISCHMAS_REELS[name]) <= 0.04, (name, got)
