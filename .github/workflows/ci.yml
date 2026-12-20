@@ -125,6 +125,15 @@ jobs:
             > notes.md
           # Same installer under a fixed name, so .../releases/latest/download/FischyMacro-Setup.exe always works.
           cp "release/FischyMacro-Setup-$VERSION.exe" release/FischyMacro-Setup.exe
+          # Two merges close together can finish out of order: never let an older build become "latest"
+          # over a newer one, or the updater and the installer link would hand out the older build.
+          LATEST=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
+          LATEST="${LATEST#v}"
+          MARK=--latest
+          if [ -n "$LATEST" ] && [ "$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -n1)" != "$VERSION" ]; then
+            echo "v$LATEST is newer than v$VERSION: publishing without marking it latest"
+            MARK=--latest=false
+          fi
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Parallax $VERSION" --notes-file notes.md --latest \
+            --title "Parallax $VERSION" --notes-file notes.md "$MARK" \
             "release/FischyMacro-Setup-$VERSION.exe" release/FischyMacro-Setup.exe release/update.json release/update.json.sig
