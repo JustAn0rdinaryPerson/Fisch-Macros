@@ -89,6 +89,11 @@ class BarModel:
         self._run: list[tuple[float, float]] = []     # (time, bar center) while the button stays the same
         self._run_held: bool | None = None
 
+    def forget_run(self) -> None:
+        """Drops the stretch being measured without learning from it (a boss attack moved the bar)."""
+        self._run = []
+        self._run_held = None
+
     def observe(self, t: float, center: float, held: bool, at_wall: bool) -> None:
         """center: bar center in track widths. held: the button state since the last frame."""
         if at_wall or held != self._run_held:
@@ -168,6 +173,7 @@ class SmartController:
         self.dead_zone = dead_zone
         self.latency = latency
         self.held = False
+        self.learn = True         # off while a boss attack has hold of the bar: nothing to learn from it
         self._hist: list[tuple[float, float, float]] = []   # (time, bar center, fish)
 
     def reset(self) -> None:
@@ -194,7 +200,10 @@ class SmartController:
         center = (bar_left + bar_right) / 2
         half = max(0.01, (bar_right - bar_left) / 2)
         at_wall = bar_left <= WALL or bar_right >= 1 - WALL
-        self.model.observe(now, center, self.held, at_wall)
+        if self.learn:
+            self.model.observe(now, center, self.held, at_wall)
+        else:
+            self.model.forget_run()
         self._hist.append((now, center, fish))
         if len(self._hist) > 12:
             self._hist = self._hist[-12:]
