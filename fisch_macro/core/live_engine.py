@@ -1505,20 +1505,66 @@ class LiveEngine(FishingEngine):
         self._go(MacroState.CAUGHT if ok else MacroState.FAILED)
 
     def _save_debug(self, reason: str, img=None) -> None:
-        """Saves a picture for finding problems, when Save debug screenshots is on."""
+        """Saves a picture for finding problems, when Save debug screenshots is on. The PNG is made and
+        written on a helper thread, so a shot taken as a reel starts never delays the first presses."""
         if not self._p("detection", "debug_screenshots", False):
             return
         img = self._last_frame if img is None else img
         if img is None:
             return
+        name = f"{datetime.now():%Y%m%d-%H%M%S}-{reason.replace(' ', '-')}.png"
+        _shot_writer().put(name, img)
+
+
+class _ShotWriter:
+    """Writes debug screenshots one at a time on a helper thread. If the disk falls behind, new shots
+    are skipped (a few waiting at most) rather than piling up in memory."""
+
+    MAX_WAITING = 4
+
+    def __init__(self):
+        import queue
+        self._q: queue.Queue = queue.Queue(self.MAX_WAITING)
+        self._thread = threading.Thread(target=self._run, name="debug-shots", daemon=True)
+        self._thread.start()
+
+    def put(self, name: str, img) -> bool:
+        import queue
         try:
-            import cv2
-            folder = paths.debug_dir()
-            folder.mkdir(parents=True, exist_ok=True)
-            name = f"{datetime.now():%Y%m%d-%H%M%S}-{reason.replace(' ', '-')}.png"
-            ok, data = cv2.imencode(".png", img)
-            if ok:
-                (folder / name).write_bytes(data.tobytes())
-                log.info("Saved a debug screenshot: %s", name)
-        except OSError as exc:
-            log.warning("Could not save a debug screenshot: %s", exc)
+            self._q.put_nowait((name, img.copy()))
+            return True
+        except queue.Full:
+            log.debug("Skipped a debug screenshot (%s): still saving the last ones", name)
+            return False
+
+    def join(self) -> None:
+        """Waits until every waiting shot is written (for tests)."""
+        self._q.join()
+
+    def _run(self) -> None:
+        import cv2
+        while True:
+            name, img = self._q.get()
+            try:
+                folder = paths.debug_dir()
+                folder.mkdir(parents=True, exist_ok=True)
+                ok, data = cv2.imencode(".png", img)
+                if ok:
+                    (folder / name).write_bytes(data.tobytes())
+                    log.info("Saved a debug screenshot: %s", name)
+            except (OSError, cv2.error) as exc:
+                log.warning("Could not save a debug screenshot: %s", exc)
+            finally:
+                self._q.task_done()
+
+
+_writer: _ShotWriter | None = None
+_writer_lock = threading.Lock()
+
+
+def _shot_writer() -> _ShotWriter:
+    global _writer
+    with _writer_lock:
+        if _writer is None:
+            _writer = _ShotWriter()
+        return _writer
