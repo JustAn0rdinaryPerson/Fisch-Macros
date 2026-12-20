@@ -400,13 +400,13 @@
         },
         {
           "key": "fps", "name": "Capture rate", "type": "int", "default": 60, "min": 15, "max": 144, "step": 1, "unit": "fps",
-          "summary": "How many times per second the macro takes a screenshot.",
-          "details": "Higher reacts faster in the reel minigame but uses more CPU. Lower it if the game stutters while the macro runs."
+          "summary": "How many times per second the macro takes a screenshot. 60 is best for most PCs.",
+          "details": "60 matches the frame rate Roblox draws at unless you raised its frame cap, so the macro sees every new frame of the reel minigame without reading the same frame twice. Higher only helps if you raised Roblox's frame cap and your PC keeps up; it uses more CPU. Lower it if the game stutters while the macro runs."
         },
         {
-          "key": "debug_screenshots", "name": "Save debug screenshots on failure", "type": "bool", "default": false,
-          "summary": "Saves a picture of the capture region whenever a catch fails.",
-          "details": "Helps you or others fix detection. Pictures are saved only on your PC, in the app's data folder, and never uploaded."
+          "key": "debug_screenshots", "name": "Save debug screenshots", "type": "bool", "default": true,
+          "summary": "Saves a picture of the capture region when a catch fails, a reel starts or no bite comes. On by default; switch it off here.",
+          "details": "Helps you or others fix detection. Pictures are saved only on your PC, in the app's data folder, and never uploaded. They are saved in the background so fishing is never slowed, and Clean up (Screenshots settings) keeps the folder under its size limit, also during long runs."
         }
       ]
     },

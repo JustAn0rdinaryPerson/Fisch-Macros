@@ -823,17 +823,23 @@ fish_line_color = "#454958"
 # Default 25. Range 0 to 100.
 color_tolerance = 25
 
-# Capture rate: How many times per second the macro takes a screenshot. Higher
-# reacts faster in the reel minigame but uses more CPU. Lower it if the game
-# stutters while the macro runs.
+# Capture rate: How many times per second the macro takes a screenshot. 60 is
+# best for most PCs. 60 matches the frame rate Roblox draws at unless you
+# raised its frame cap, so the macro sees every new frame of the reel minigame
+# without reading the same frame twice. Higher only helps if you raised
+# Roblox's frame cap and your PC keeps up; it uses more CPU. Lower it if the
+# game stutters while the macro runs.
 # Default 60 fps. Range 15 fps to 144 fps.
 fps = 60
 
-# Save debug screenshots on failure: Saves a picture of the capture region
-# whenever a catch fails. Helps you or others fix detection. Pictures are
-# saved only on your PC, in the app's data folder, and never uploaded.
-# Default false. true or false.
-debug_screenshots = false
+# Save debug screenshots: Saves a picture of the capture region when a catch
+# fails, a reel starts or no bite comes. On by default; switch it off here.
+# Helps you or others fix detection. Pictures are saved only on your PC, in
+# the app's data folder, and never uploaded. They are saved in the background
+# so fishing is never slowed, and Clean up (Screenshots settings) keeps the
+# folder under its size limit, also during long runs.
+# Default true. true or false.
+debug_screenshots = true
 
 [profiles.Default.safety]
 # SAFETY: Failsafes and limits that stop the macro on its own.

@@ -102,6 +102,41 @@ def test_old_profiles_move_to_the_smart_controller_once(home, qapp):
     assert AppContext().get("reel.controller") == "pd"
 
 
+def test_debug_screenshots_turn_on_at_60_fps_in_every_profile_once(home, qapp):
+    from fisch_macro.ui.context import AppContext
+
+    ctx = AppContext()
+    assert ctx.get("detection.debug_screenshots") is True and ctx.get("detection.fps") == 60
+    ctx.store.new_profile("Second")
+    for name in ("Default", "Second"):
+        ctx.store.set_active_profile(name)
+        ctx.set("detection.debug_screenshots", False)
+        ctx.set("detection.fps", 120)
+    (home / "migrations.json").unlink()            # settings saved by an older version
+    ctx2 = AppContext()
+    for name in ("Default", "Second"):
+        values = ctx2.store.profile_values(name)["detection"]
+        assert values["debug_screenshots"] is True and values["fps"] == 60
+    ctx2.set("detection.debug_screenshots", False)  # switched off by hand afterwards: stays off
+    assert AppContext().get("detection.debug_screenshots") is False
+
+
+def test_debug_screenshots_are_written_off_the_fishing_thread(home):
+    import numpy as np
+    from fisch_macro import paths
+    from fisch_macro.core import live_engine
+
+    writer = live_engine._shot_writer()
+    img = np.zeros((40, 60, 3), np.uint8)
+    assert writer.put("20261219-120000-reel-start.png", img)
+    img[:] = 255                                   # the frame can be reused right away
+    writer.join()
+    saved = paths.debug_dir() / "20261219-120000-reel-start.png"
+    assert saved.exists()
+    import cv2
+    assert cv2.imread(str(saved)).max() == 0
+
+
 def test_sovereign_enchant_shows_the_affix_pickers(home, qapp):
     from fisch_macro.ui.context import AppContext
     from fisch_macro.ui.pages.fishing import RodPage
