@@ -319,3 +319,39 @@ def test_book_keeps_each_boss_and_its_warnings(tmp_path):
 def test_broken_book_starts_fresh(tmp_path):
     (tmp_path / "bosses.json").write_text("{nope", encoding="utf-8")
     assert bosses.BossBook(tmp_path / "bosses.json").names() == []
+
+
+# ------------------------------------------------------------------ ordinary reels are not boss fights
+def test_a_catch_read_at_80_percent_then_emptying_is_not_an_attack():
+    # Live (Dec 20): the reel often closes before the fill reads full, so the last reading is 75-90%,
+    # then empty as the caught reel slides away. That was saved as a "boss attack" on every catch.
+    w = bosses.BossWatcher()
+    t = feed(w, steady(90, 0.3, rate=0.35))                       # up to ~82%
+    feed(w, [(0.0, 0.5, 0.35, 0.65, False)] * 12, start=t)
+    assert not w.reel.events
+
+
+def test_drops_while_the_reel_slides_in_are_not_attacks():
+    w = bosses.BossWatcher()
+    t = feed(w, [(0.6, 0.5, 0.35, 0.65, i % 2 == 0) for i in range(8)])   # misread while sliding in
+    feed(w, steady(60, 0.1), start=t)
+    w.finish(t + 1.0)
+    assert not w.reel.events
+
+
+def test_progress_that_snaps_back_after_a_few_frames_is_a_misread():
+    # Something drawn over the progress bar (Fischmas effects) reads it low for a few frames.
+    w = bosses.BossWatcher()
+    t = feed(w, steady(60, 0.3))
+    t = feed(w, steady(8, 0.1, rate=0.0), start=t)
+    t = feed(w, steady(60, 0.56), start=t)
+    w.finish(t)
+    assert not w.reel.events
+
+
+def test_a_drop_right_before_the_reel_ends_is_the_reel_ending():
+    w = bosses.BossWatcher()
+    t = feed(w, steady(60, 0.3))
+    t = feed(w, steady(6, 0.2, rate=0.0), start=t)              # then the reel is gone (lost fish)
+    w.finish(t)
+    assert not w.reel.events and not w.reel.is_boss

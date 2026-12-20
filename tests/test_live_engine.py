@@ -45,7 +45,7 @@ def frame(kind):
     elif kind.startswith("reel_closing"):        # caught: the bar empties as the reel slides down
         fg.reel(img, 600, 1240, progress=0.0, top=909 + int(kind[len("reel_closing"):] or 0))
     elif kind == "reel_hit":                    # a boss rampage: most of the progress gone in a blink
-        fg.reel(img, 600, 1240, progress=0.1)
+        fg.reel(img, 851, 1240, progress=0.1)    # (bar near the middle, so not set aside as a misread)
     elif kind == "reel_new":                    # a fresh reel right after one ended nearly full
         fg.reel(img, 600, 1240, progress=0.05)
     elif kind == "reel_misread":                # something over the progress bar: it reads empty mid-reel
@@ -666,11 +666,11 @@ def test_a_boss_attack_taking_most_of_the_progress_is_not_a_new_reel(monkeypatch
     from fisch_macro.core import bosses
     book = bosses.BossBook(tmp_path / "bosses.json")
     monkeypatch.setattr(bosses, "_book", book)
-    script = [(0.3, "none"), (1.0, "reel_chase"), (1.6, "reel_hit"), (2.0, "reel_chase"), (2.5, "reel_done"),
-              (3.2, "none")]
-    eng, catches, _ = run_engine(monkeypatch, script, seconds=5.0)
+    script = [(0.3, "none"), (1.0, "reel_chase"), (1.6, "reel_hit"), (3.0, "reel_chase"), (3.4, "reel_done"),
+              (4.0, "none")]
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=7.0)
     assert catches and catches[0].ok, catches
-    assert catches[0].reel_s > 1.3, "the reel was cut short at the attack"
+    assert catches[0].reel_s > 2.0, "the reel was cut short at the attack"
     assert book.names() == [bosses.UNKNOWN]
     assert book.entry(bosses.UNKNOWN)["events"]["hit"]["count"] == 1
 
