@@ -126,7 +126,12 @@ def measure_zone(img: np.ndarray, x: int, top: int, bottom: int, scale: float) -
         rows = img[top:y1, list(cols), :3].astype(np.int16)          # (rows, 2, 3)
         tinted = (_greenish(rows, 3) & (rows[..., 1] >= 10)).any(axis=1)
         inside_dark = col.max(axis=2).mean(axis=1) < 100
-        while z < len(tinted) and tinted[z] and (green[z] or inside_dark[z]):
+        # Over snow (Fischmas, Dec 19) the see-through zone fades to light grey, not dark: it
+        # stopped at 6 rows where it runs 13, and the fill resting under it was never seen, so casts
+        # held 4 s. The outline still says where the zone ends (green-tinted, black below); only
+        # the white fill itself is never zone.
+        fill_white = col.min(axis=2).mean(axis=1) >= 185
+        while z < len(tinted) and tinted[z] and (green[z] or inside_dark[z] or not fill_white[z]):
             z += 1
     return max(int(round(3 * s)), z)
 
@@ -259,6 +264,7 @@ class PowerReader:
     the top of the fill (Gabriel's Toxinburst Rod picture, Dec 19)."""
 
     LENGTH_SLACK = 0.25    # the bar's size changes with how far the camera is (249 vs 279 px seen)
+    SHORT_OK = 0.55        # ... and catch messages over its lower part cut it short (204 of 279 seen)
 
     def __init__(self, look: PowerLook | None = None, scale: float = 1.0):
         self.look = look
@@ -274,14 +280,19 @@ class PowerReader:
         s = self.scale
         if bar is None or bar.bottom - bar.top < 100 * s:
             return
-        if self.look is not None and \
-                abs((bar.bottom - bar.top) - self.look.length * s) > self.LENGTH_SLACK * self.look.length * s:
-            return
+        if self.look is not None:
+            want, got = self.look.length * s, bar.bottom - bar.top
+            # Shorter is fine down to SHORT_OK: the stacked catch messages (Propagation's extra
+            # catches, a dozen lines) cover the lower part of the bar, and the finder stops there.
+            if got > want * (1 + self.LENGTH_SLACK) or got < want * min(1 - self.LENGTH_SLACK, self.SHORT_OK):
+                return
         if self.anchor is None:
             self.anchor = [bar.x, bar.top, bar.bottom]
             return
         ax, at, ab = self.anchor
-        if abs(bar.top - at) > 3 * s or abs(bar.bottom - ab) > 6 * s:
+        # Only the top says the bar moved: the bottom the finder sees comes and goes with the catch
+        # messages scrolling over it, and starting over each time would forget the rows' darkest.
+        if abs(bar.top - at) > 3 * s or abs(bar.x - ax) > 4 * s:
             self.anchor = [bar.x, bar.top, bar.bottom]    # the bar moved: start the rows over
             self.base = None
             self._zones = []

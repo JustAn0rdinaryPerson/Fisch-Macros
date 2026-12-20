@@ -357,3 +357,38 @@ def test_words_beside_the_bar_never_let_go_early(rest):
         img, _ = toxin_bar(fg.scene(), f)
         _shout(img, 1104, 480)
         assert not reader.read(img, v.find_power_bar(img)), f
+
+
+def _fischmas_cast(fill_top: int):
+    """Gabriel's Fischmas power bar (Toxinburst Rod over snow, Dec 19): a dozen catch lines from
+    Propagation's extra catches cover the lower part of the bar, and the zone fades from green to
+    light grey. The fill is drawn in wherever the bar's outline shows (the lines stay over it)."""
+    from pathlib import Path
+    base = cv2.imread(str(Path(__file__).parent / "fixtures" / "fischmas_casts" / "catch_lines_over_bar_snow.png"))
+    img = base.copy()
+    for y in range(fill_top, 294):
+        if base[y, 98].max() < 60:
+            img[y, 99:106] = 245
+    return img, v.PowerBar(102, 45, 294, 0.0, False)
+
+
+def test_fill_under_catch_lines_is_seen_at_the_zone():
+    """Casts there held the full 4 s, 41 times in one session: the zone was measured 6 rows tall
+    (it runs 13) and the bar, cut short by the lines, was not the learned length."""
+    look = castlook.PowerLook(279, 6, 110, 234.4, 24)     # his calibration learned a 6-row zone
+    reader = castlook.PowerReader(look, 1.0)
+    for top in (290, 230, 180, 120, 80, 65):
+        img, bar = _fischmas_cast(top)
+        found = v.find_power_bar(img, whole=True)
+        assert not reader.read(img, found or bar), top
+    img, bar = _fischmas_cast(59)
+    found = v.find_power_bar(img, whole=True)
+    assert reader.read(img, found or bar), (reader.zone_h, reader.fill_top, found)
+
+
+def test_fill_under_catch_lines_never_lets_go_early():
+    reader = castlook.PowerReader(castlook.PowerLook(279, 6, 110, 234.4, 24), 1.0)
+    for top in (290, 230, 180, 120, 80, 70, 66, 70, 90):
+        img, bar = _fischmas_cast(top)
+        found = v.find_power_bar(img, whole=True)
+        assert not reader.read(img, found or bar), top
