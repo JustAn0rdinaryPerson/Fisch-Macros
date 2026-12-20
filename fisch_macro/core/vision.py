@@ -845,7 +845,11 @@ def find_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | 
     region = img[track.bottom + int(25 * scale): min(h, track.bottom + int(70 * scale)), track.left:track.right, :3]
     if region.size == 0:
         return None
-    # The outline first: a long white fill under a faint outline also looks like a light frame.
+    # The usual bar first, read from where it always sits (any fill color, effects over the fill).
+    centered = _centered_progress(region, scale)
+    if centered is not None:
+        return centered
+    # The outline next: a long white fill under a faint outline also looks like a light frame.
     framed = _outlined_progress(region, scale)
     if framed is None:
         framed = _framed_progress(region, scale)
@@ -904,6 +908,75 @@ def _full_framed(region: np.ndarray, scale: float) -> bool:
         if even(edge_t) and even(edge_b) and apart(edge_t) and apart(edge_b):
             return True
     return False
+
+
+def _centered_progress(region: np.ndarray, scale: float) -> float | None:
+    """The usual progress bar read from where it always is: PROGRESS_W long, centered under the
+    track, its unfilled part near black. The fill is everything left of the near-black stretch that
+    runs to the bar's right end, whatever its color.
+
+    Fischmas reels broke the other readers (Gabriel's Toxinburst session, Dec 19): boss fish turn
+    the fill pink and purple and add a red bar under it, which over snow read as an empty pastel bar
+    (0%), and a purple sparkle on the left end of a white fill read as 14%. Either way the progress
+    seemed to drop from ~70% to nothing, the reel was called over ("a new one is on screen") and the
+    fish counted as escaped, five times in a row, which stopped the session. Things drawn over the
+    fill no longer matter: only the dark stretch is measured, from the right.
+
+    None when no such bar is seen (full bars, other rods' bars, dark scenes): the others judge."""
+    v = np.ascontiguousarray(region).max(axis=2)
+    h, w = v.shape
+    want = PROGRESS_W * scale
+    a = int(round(w / 2 - want / 2))
+    z = int(round(w / 2 + want / 2))
+    if a < 0 or z > w:
+        return None
+    unlit = v < 150         # the unfilled part: near black, or tinted by a glow under it (a boss's red bar)
+    tail = int(12 * scale)
+    end_slack = int(6 * scale)
+    gap_max = max(2, int(4 * scale))
+    reads: list[tuple[int, float]] = []
+    for y in range(h):
+        # The right end of the bar is unfilled: dark (see-through, so over snow only ~80), and
+        # clearly darker than the scene just past it (allowing a few px for the bar's rounded end
+        # and the small slack in where it sits).
+        end = float(np.median(v[y, z - tail - end_slack:z - end_slack]))
+        past = v[y, z + int(3 * scale):z + int(14 * scale)]
+        if end > 110 or past.size == 0 or float(np.median(past)) - end < 40:
+            continue
+        row = unlit[y, a:z]
+        i, gap, start = len(row) - end_slack - 1, 0, None
+        while i >= 0:
+            if row[i]:
+                start, gap = i, 0
+            else:
+                gap += 1
+                if gap > gap_max:
+                    break
+            i -= 1
+        if start is None:
+            continue
+        # The stretch must really be the bar's unfilled part: unlit all the way along it.
+        if row[start:len(row) - end_slack].mean() < 0.85:
+            continue
+        # Left of it, the fill: mostly lit (a dark scene would be dark here too).
+        if start > 4 * scale and row[:start].mean() > 0.4:
+            continue
+        reads.append((y, start / max(1.0, want)))
+    if not reads:
+        return None
+    # The bar is a band a few rows tall; take the topmost band (a boss's red bar sits under it).
+    bands: list[list[tuple[int, float]]] = []
+    for y, f in reads:
+        if bands and y - bands[-1][-1][0] <= 2 and abs(f - bands[-1][-1][1]) <= 0.03:
+            bands[-1].append((y, f))
+        else:
+            bands.append([(y, f)])
+    for band in bands:
+        if not 3 <= len(band) <= 16 * scale:
+            continue
+        fill = float(np.median([f for _, f in band]))
+        return 0.0 if fill < 0.01 else min(1.0, fill)
+    return None
 
 
 def _pastel_progress(region: np.ndarray, scale: float) -> float | None:
