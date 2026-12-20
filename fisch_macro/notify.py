@@ -158,7 +158,7 @@ def _opener() -> urllib.request.OpenerDirector:
 
 def payload(text: str) -> bytes:
     text = text.replace("@", "@​")[:MAX_LEN]          # no pings, even if a name has an @
-    return json.dumps({"content": text, "username": "Fischy Macro",
+    return json.dumps({"content": text, "username": "Parallax",
                        "allowed_mentions": {"parse": []}}).encode()
 
 

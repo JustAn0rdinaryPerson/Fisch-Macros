@@ -656,7 +656,7 @@
         },
         {
           "key": "updates", "name": "App updates", "type": "bool", "default": true,
-          "summary": "Posts in #app-updates when a new version of Fischy Macro is ready or was installed.",
+          "summary": "Posts in #app-updates when a new version of Parallax is ready or was installed.",
           "details": "Only one message per new version."
         },
         {

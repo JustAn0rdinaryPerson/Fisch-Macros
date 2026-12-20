@@ -1,6 +1,6 @@
 # Discord: webhooks or your own bot
 
-Fischy Macro can post everything it tracks to your Discord server: event alerts, every catch, rare catches,
+Parallax can post everything it tracks to your Discord server: event alerts, every catch, rare catches,
 lost fish, a live total of what your fish are worth, hourly reports, session summaries, streaks, logs and
 updates. There are two ways to set it up:
 
@@ -20,8 +20,8 @@ with webhooks and the token encrypted by your Windows account). None of it is in
 
 1. In Discord, make the channel(s) you want. One channel for everything is fine, or one per kind of post.
 2. Open a channel's settings (the gear next to its name) > **Integrations** > **Webhooks** > **New Webhook**,
-   then **Copy Webhook URL**. You can rename the webhook (for example "Fischy Macro") and give it a picture.
-3. In Fischy Macro open the **Discord & alerts** page. Under **Easy way**, pick what goes in that channel
+   then **Copy Webhook URL**. You can rename the webhook (for example "Parallax") and give it a picture.
+3. In Parallax open the **Discord & alerts** page. Under **Easy way**, pick what goes in that channel
    (**Everything**, or one kind like #catches or #fish-worth), paste the link and press **Save**, then
    **Send a test**.
 4. Repeat for other channels if you want posts split up. Anything without its own webhook goes to the
@@ -33,7 +33,7 @@ Discord alert webhook, so if you saved one before, it's already there.
 
 ## Full way: your own bot
 
-The bot runs inside the app, so there's nothing to host, but it's only online while Fischy Macro is open.
+The bot runs inside the app, so there's nothing to host, but it's only online while Parallax is open.
 
 ### What you need
 
@@ -47,7 +47,7 @@ The bot runs inside the app, so there's nothing to host, but it's only online wh
 ### Steps
 
 1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and sign in. Press
-   **New Application**, give it a name (for example "Fischy Bot"), tick the box to agree to Discord's
+   **New Application**, give it a name (for example "Parallax Bot"), tick the box to agree to Discord's
    Developer Terms and Policy, and press **Create**.
 2. Open **Bot** on the left and press **Reset Token**, then **Copy**. Discord may ask for your password or 2FA
    code first, and it only shows the token once: if you lose it, just reset it again. This token is the
@@ -56,7 +56,7 @@ The bot runs inside the app, so there's nothing to host, but it's only online wh
 3. *Recommended*, so nobody else can add your bot to their server: open **Installation**, set **Install Link**
    to **None** and press **Save Changes**. Then go back to **Bot**, turn off **Public Bot** and press **Save
    Changes**. (Discord won't let you turn off Public Bot while an install link is set.)
-4. In Fischy Macro open the **Discord & alerts** page, paste the token under **Full way** and press **Save**. Your
+4. In Parallax open the **Discord & alerts** page, paste the token under **Full way** and press **Save**. Your
    browser opens the invite page.
 5. On the invite page pick your server and press **Authorize**. The bot only asks for three permissions:
    View Channels, Send Messages and Manage Channels (to make its channels). If your server isn't in the list,
@@ -90,7 +90,7 @@ any time: it only adds what's missing and never changes or deletes anything else
 | #session-summary | A full report when a session ends |
 | #goals-and-streaks | Session goals reached and new best streaks |
 | #logs | The log's warnings and errors, a few at a time |
-| #app-updates | New versions of Fischy Macro |
+| #app-updates | New versions of Parallax |
 
 With webhooks you pick the channel for each; the bot makes these for you. Turn any of them off under
 **What gets posted** under Alerts > Discord & events. Demo (test mode) sessions are left out
@@ -131,7 +131,7 @@ How it is locked down:
 
 - Off until you turn it on. Turning it off removes the commands from your server again.
 - Only the **server owner** can use them, even if *Only the server owner can ask* is off, and Discord hides them from everyone but the server's admins.
-- Only in the server the bot was set up in, and only in the Fischy Macro channels.
+- Only in the server the bot was set up in, and only in the Parallax channels.
 - At most one command every 3 seconds (one picture every 10 seconds).
 - Answers and pictures are only shown to you (Discord's "only you can see this").
 - `/screenshot` takes the Roblox window only, never your other windows or screens, sends it straight to Discord and keeps no copy.

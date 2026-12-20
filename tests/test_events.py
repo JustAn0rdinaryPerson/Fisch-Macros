@@ -295,7 +295,7 @@ def test_alerts_page_and_event_dialog(home, qapp):
     ctx.alerts.test()
     qapp.processEvents()
     assert page.recent_list.count() == 1
-    assert ctx.notifier.posted[0][0].startswith("**Test alert from Fischy Macro:**")
+    assert ctx.notifier.posted[0][0].startswith("**Test alert from Parallax:**")
     assert page.sent_label.text() == "Sent to Discord."
     ctx.notifier.url = ""                                   # no webhook saved: says so instead of failing quietly
     assert not ctx.alerts.test()

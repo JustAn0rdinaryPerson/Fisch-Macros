@@ -242,7 +242,7 @@ class DiscordHub:
         self.config.set(guild_id=result["guild_id"], guild_name=result["guild_name"],
                         owner_id=result["owner_id"], channels=result["channels"], boards={},
                         commands_remote=self.remote)
-        rest.send(result["channels"]["ask"], "Hi! I'm your Fischy Macro bot. Ask me things here with /stats, "
+        rest.send(result["channels"]["ask"], "Hi! I'm your Parallax bot. Ask me things here with /stats, "
                                             "/worth, /fish, /price or /ask. Type /help to see everything.")
         self.start()
         return result
@@ -310,7 +310,7 @@ class DiscordHub:
             log.warning("Discord: refused /%s from someone who isn't the server owner", name)
             text = "Only the server owner can control the macro."
         elif str(i.get("channel_id", "")) not in own_channels:
-            text = "Use this in one of the Fischy Macro channels."
+            text = "Use this in one of the Parallax channels."
         elif now - self._last_control < CONTROL_GAP_S or \
                 (name == "screenshot" and now - self._last_picture < SCREENSHOT_GAP_S):
             text = "One moment: too many commands at once. Try again in a few seconds."

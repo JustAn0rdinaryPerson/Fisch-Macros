@@ -1,4 +1,4 @@
-# Fischy Macro settings
+# Parallax settings
 #
 # You can change everything here in the app, or edit this file by hand in
 # any text editor. Lines starting with # are notes and are ignored.
@@ -364,8 +364,8 @@ goals = true
 # Default true. true or false.
 logs = true
 
-# App updates: Posts in #app-updates when a new version of Fischy Macro is
-# ready or was installed. Only one message per new version.
+# App updates: Posts in #app-updates when a new version of Parallax is ready
+# or was installed. Only one message per new version.
 # Default true. true or false.
 updates = true
 

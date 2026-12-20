@@ -1,6 +1,6 @@
 """The channels the bot makes in your server, and the slash commands it adds there.
 
-Setup is safe to run again: channels that already exist (by name, under the Fischy Macro category)
+Setup is safe to run again: channels that already exist (by name, under the Parallax category)
 are reused, missing ones are made, and nothing else in your server is touched or deleted.
 """
 from __future__ import annotations
@@ -9,7 +9,8 @@ from dataclasses import dataclass
 
 from fisch_macro.discord.api import DiscordError, Rest
 
-CATEGORY = "Fischy Macro"
+CATEGORY = "Parallax"
+OLD_CATEGORIES = ("Fischy Macro",)   # the app's name before Dec 2026: servers set up then keep their category
 
 
 @dataclass(frozen=True)
@@ -32,7 +33,7 @@ CHANNELS = (
     Channel("summary", "session-summary", "A full report each time a fishing session ends."),
     Channel("goals", "goals-and-streaks", "Session goals reached and new best catch streaks."),
     Channel("logs", "logs", "Warnings and errors from the macro's log, a few at a time."),
-    Channel("updates", "app-updates", "When a new version of Fischy Macro is available or installed."),
+    Channel("updates", "app-updates", "When a new version of Parallax is available or installed."),
 )
 KEYS = tuple(c.key for c in CHANNELS)
 
@@ -98,7 +99,7 @@ def set_up(rest: Rest, guild_id: str, app_id: str, wanted=KEYS, remote: bool = F
     """
     guild = rest.call("GET", f"/guilds/{guild_id}") or {}
     existing = rest.call("GET", f"/guilds/{guild_id}/channels") or []
-    category = next((c for c in existing if c.get("type") == 4 and c.get("name") == CATEGORY), None)
+    category = next((c for c in existing if c.get("type") == 4 and c.get("name") in (CATEGORY, *OLD_CATEGORIES)), None)
     made = []
     if category is None:
         category = rest.call("POST", f"/guilds/{guild_id}/channels", {"name": CATEGORY, "type": 4})
