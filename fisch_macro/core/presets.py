@@ -98,9 +98,9 @@ def parse(text: str, source: str = "file") -> Preset:
     except ValueError:
         raise PresetError("That file isn't a rod preset (it isn't readable JSON).") from None
     if not isinstance(d, dict) or d.get("format") != FORMAT:
-        raise PresetError("That file isn't a Fischy Macro rod preset.")
+        raise PresetError("That file isn't a Parallax rod preset.")
     if d.get("version") != VERSION:
-        raise PresetError("That preset was made by a different version of Fischy Macro. Update the app and try again.")
+        raise PresetError("That preset was made by a different version of Parallax. Update the app and try again.")
     rod = _text(d.get("rod"))
     if not rod:
         raise PresetError("That preset doesn't say which rod it is for.")

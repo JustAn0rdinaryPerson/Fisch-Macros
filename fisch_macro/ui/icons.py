@@ -44,9 +44,9 @@ PATHS = {
 
 
 # Bright colors for the sidebar icons: each section gets its own, like stickers on the glass.
-SECTION_COLORS = {"home": "#6FE3FF", "fishing": "#FFC93C", "stats": "#7BEFA8", "calculators": "#FFB347",
-                  "gear": "#C9A0FF",
-                  "alerts": "#FFD84D", "general": "#8FD0FF", "help": "#D6E9FF"}
+SECTION_COLORS = {"home": "#7DF1FF", "fishing": "#9DB4FF", "stats": "#7FF0D8", "calculators": "#C9A0FF",
+                  "gear": "#FF8BDB",
+                  "alerts": "#FFD166", "general": "#B7C2FF", "help": "#DCD5FF"}
 
 
 def icon(name: str, color: str, size: int = 20, filled: bool = False) -> QIcon:
@@ -66,7 +66,7 @@ def icon(name: str, color: str, size: int = 20, filled: bool = False) -> QIcon:
 
 
 def app_icon(fill: str = "#4FE3C8", bg: str = "#06243D") -> QIcon:
-    """The app's shark icon (assets/icon.png); falls back to a drawn fish if the picture is missing."""
+    """The app's glass loop icon (assets/icon.png); falls back to a drawn fish if the picture is missing."""
     from fisch_macro.paths import resource_dir
     picture = resource_dir() / "assets" / "icon.png"
     if picture.is_file():

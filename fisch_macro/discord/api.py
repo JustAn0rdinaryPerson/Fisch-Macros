@@ -34,7 +34,7 @@ SNOWFLAKE = re.compile(r"^\d{5,25}$")
 _PATH = re.compile(r"^/[A-Za-z0-9/_\-@.?=&%]*$")
 TIMEOUT = 12
 MAX_LEN = 1990
-# View channels, send messages, manage channels (to make the Fischy Macro channels). Nothing else.
+# View channels, send messages, manage channels (to make the Parallax channels). Nothing else.
 PERMISSIONS = (1 << 10) | (1 << 11) | (1 << 4)
 USER_AGENT = f"DiscordBot ({REPO_URL}, {__version__})"
 

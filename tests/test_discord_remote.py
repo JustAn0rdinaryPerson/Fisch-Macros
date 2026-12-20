@@ -39,7 +39,7 @@ def test_only_the_owner_in_their_server_and_channels(home, monkeypatch):
     hub.owner_only = False                       # "anyone can ask" never opens up control
     assert "owner" in _ask(hub, "stop", user=OTHER)[0]
     assert "server I was set up in" in _ask(hub, "stop", guild="999999999999999999")[0]
-    assert "Fischy Macro channels" in _ask(hub, "stop", channel="123456789012345678")[0]
+    assert "Parallax channels" in _ask(hub, "stop", channel="123456789012345678")[0]
     assert done == []
     text, private, pic = _ask(hub, "pause")
     assert text == "did pause" and private and pic is None and done == ["pause"]

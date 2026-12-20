@@ -1,4 +1,4 @@
-; Inno Setup script for the Fischy Macro installer (FischyMacro-Setup-<version>.exe).
+; Inno Setup script for the Parallax installer (FischyMacro-Setup-<version>.exe).
 ; Built by .github/workflows/ci.yml, or by hand after installer\build.bat:
 ;   "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=0.1.0 installer\FischyMacro.iss
 ; Settings, history and logs live in %APPDATA%\FischyMacro, not in the install folder, so
@@ -11,10 +11,10 @@
 [Setup]
 ; Never change AppId: Windows uses it to recognise updates of the same app.
 AppId={{C9C1B8A0-3659-4145-8462-525852F5FF7B}
-AppName=Fischy Macro
+AppName=Parallax
 AppVersion={#AppVersion}
-AppVerName=Fischy Macro {#AppVersion}
-AppPublisher=Fischy Macro contributors
+AppVerName=Parallax {#AppVersion}
+AppPublisher=Parallax contributors
 AppPublisherURL=https://github.com/JustAn0rdinaryPerson/Fisch-Macros
 AppSupportURL=https://github.com/JustAn0rdinaryPerson/Fisch-Macros/issues
 AppUpdatesURL=https://github.com/JustAn0rdinaryPerson/Fisch-Macros/releases
@@ -23,11 +23,11 @@ VersionInfoVersion={#AppVersion}
 ; install for everyone instead, which asks for admin.
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-DefaultDirName={autopf}\Fischy Macro
+DefaultDirName={autopf}\Parallax
 DisableDirPage=no
 DisableProgramGroupPage=yes
-DefaultGroupName=Fischy Macro
-UninstallDisplayName=Fischy Macro
+DefaultGroupName=Parallax
+UninstallDisplayName=Parallax
 UninstallDisplayIcon={app}\FischyMacro.exe
 SetupIconFile=..\fisch_macro\assets\icon.ico
 ; Tells Windows to refresh its icon cache after installing, so shortcuts show a new app icon
@@ -56,6 +56,9 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 [InstallDelete]
 ; Clear the previous version's program files so nothing old is left behind after an update.
 Type: filesandordirs; Name: "{app}\_internal"
+; The app was called Fischy Macro before Dec 2026: remove the shortcuts under the old name.
+Type: files; Name: "{autoprograms}\Fischy Macro.lnk"
+Type: files; Name: "{autodesktop}\Fischy Macro.lnk"
 
 [Files]
 Source: "..\dist\FischyMacro\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -63,13 +66,13 @@ Source: "..\dist\FischyMacro\*"; DestDir: "{app}"; Flags: ignoreversion recurses
 [Icons]
 ; AppUserModelID matches the one the app sets for itself (app.py), so Windows ties the running
 ; app's taskbar button to these shortcuts and shows their (shark) icon instead of a generic one.
-Name: "{autoprograms}\Fischy Macro"; Filename: "{app}\FischyMacro.exe"; AppUserModelID: "FischyMacro.App"
-Name: "{autodesktop}\Fischy Macro"; Filename: "{app}\FischyMacro.exe"; AppUserModelID: "FischyMacro.App"; Tasks: desktopicon
+Name: "{autoprograms}\Parallax"; Filename: "{app}\FischyMacro.exe"; AppUserModelID: "FischyMacro.App"
+Name: "{autodesktop}\Parallax"; Filename: "{app}\FischyMacro.exe"; AppUserModelID: "FischyMacro.App"; Tasks: desktopicon
 
 [Run]
 ; Windows' own icon cache refresh, for shortcuts that still show the previous icon.
 Filename: "{sys}\ie4uinit.exe"; Parameters: "-show"; Flags: runhidden nowait skipifdoesntexist
-Filename: "{app}\FischyMacro.exe"; Description: "Open Fischy Macro"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\FischyMacro.exe"; Description: "Open Parallax"; Flags: nowait postinstall skipifsilent runasoriginaluser
 ; The in-app updater runs setup silently with /RELAUNCH=1 so the app comes back by itself.
 Filename: "{app}\FischyMacro.exe"; Flags: nowait runasoriginaluser; Check: ShouldRelaunch
 
@@ -95,7 +98,7 @@ begin
   OldData := ExpandConstant('{userappdata}\FischMacro');
   if not DirExists(Data) and not DirExists(OldData) then
     exit;
-  if SuppressibleMsgBox('Fischy Macro has been removed.' + #13#10#13#10 +
+  if SuppressibleMsgBox('Parallax has been removed.' + #13#10#13#10 +
       'Do you also want to delete your settings, profiles, catch history, learned rod data, ' +
       'logs and screenshots?' + #13#10#13#10 +
       'Choose No to keep them in ' + Data + ', so they come back if you reinstall later.',

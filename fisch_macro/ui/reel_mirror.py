@@ -47,7 +47,7 @@ class ReelMirror(LiveOverlay):
 
     def __init__(self, controller, parent=None):
         super().__init__(controller, parent)
-        self.setWindowTitle("Fischy Macro reel mirror")
+        self.setWindowTitle("Parallax reel mirror")
         self.stats = [TrackStats(), TrackStats()]
 
     def showEvent(self, e):

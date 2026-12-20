@@ -24,7 +24,7 @@ def test_app_icon_uses_picture(qapp):
 def test_sidebar_logo_is_the_shark(qapp):
     from fisch_macro.ui import theme
     from fisch_macro.ui.decor import BrandMark
-    mark = BrandMark(theme.OCEAN, 44)
+    mark = BrandMark(theme.LOOK_PALETTE, 44)
     assert not mark.picture.isNull()
 
 

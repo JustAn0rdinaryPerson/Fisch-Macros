@@ -6,7 +6,7 @@ def test_one_ocean_look_that_paints(qapp):
     from fisch_macro.settings import schema
     from fisch_macro.ui import backgrounds, theme
     assert "general.theme" not in {s.path for s in schema.all_settings()}     # no theme picker any more
-    pal = theme.OCEAN
+    pal = theme.LOOK_PALETTE
     img = backgrounds.paint_background(320, 200, pal)
     assert (img.width(), img.height()) == (320, 200)
     assert backgrounds.paint_background(64, 40, pal, decorations=False).width() == 64
@@ -14,12 +14,12 @@ def test_one_ocean_look_that_paints(qapp):
 
 def test_accent_color_replaces_the_theme_color():
     from fisch_macro.ui import theme
-    assert theme.build_palette("") is theme.OCEAN
+    assert theme.build_palette("") is theme.LOOK_PALETTE
     pal = theme.build_palette("#00FF00")
     assert pal.seafoam == "#00FF00"
     assert pal.on_accent != "#FFFFFF"          # bright green gets dark text
     assert theme.build_palette("#202060").on_accent == "#FFFFFF"
-    assert theme.build_palette("nope").scene == "ocean"
+    assert theme.build_palette("nope").scene == "painted"
 
 
 def test_color_and_image_settings_accept_empty_and_reject_junk():
@@ -74,11 +74,11 @@ def test_theme_fonts_and_corners(qapp):
     from fisch_macro.paths import resource_dir
     from fisch_macro.ui import theme
     fonts = resource_dir() / "assets" / "fonts"
-    pal = theme.OCEAN
+    pal = theme.LOOK_PALETTE
     assert pal.heading in theme.FONT_FILES
     assert (fonts / theme.FONT_FILES[pal.heading]).is_file()
     assert 0.1 <= pal.corner <= 1.0     # rounder than 1 would break Qt's pill-shaped buttons
     theme.load_fonts()
     assert set(theme.FONT_FAMILIES) == set(theme.FONT_FILES)
     assert "border-radius: 21px" in theme.stylesheet(pal)
-    assert theme.HEADING_FAMILY == theme.FONT_FAMILIES["Fredoka"]
+    assert theme.HEADING_FAMILY == theme.FONT_FAMILIES[pal.heading]

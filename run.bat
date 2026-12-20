@@ -1,5 +1,5 @@
 @echo off
-rem Runs Fischy Macro from source. First run creates a local Python environment in .venv.
+rem Runs Parallax from source. First run creates a local Python environment in .venv.
 cd /d "%~dp0"
 if not exist .venv\Scripts\python.exe (
     echo Setting up for the first time, this takes a minute...

@@ -1,4 +1,4 @@
-# Fischy Macro settings
+# Parallax settings
 #
 # You can change everything here in the app, or edit this file by hand in
 # any text editor. Lines starting with # are notes and are ignored.
@@ -29,8 +29,8 @@ engine = "live"
 # Outline light text: Draws a thin dark outline around white text so it stays
 # easy to read over the bright water. Turn it off for plain text. It only
 # affects light text.
-# Default true. true or false.
-text_outline = true
+# Default false. true or false.
+text_outline = false
 
 # Reduce decorations: Swaps the painted ocean for a plain color fade and stops
 # the bubbles and lights. Turn this on if the background is distracting or the
@@ -82,9 +82,9 @@ show_advanced = false
 # background picture.
 
 # Accent color: The color of the Start button, highlights and charts. Leave it
-# empty for the usual yellow. Click the swatch to pick any color, or type one
-# like "#FF7AD9". Reset goes back to the usual yellow. Text on the Start
-# button switches between dark and white so it stays readable.
+# empty for the usual blue to violet. Click the swatch to pick any color, or
+# type one like "#FF7AD9". Reset goes back to the usual yellow. Text on the
+# Start button switches between dark and white so it stays readable.
 # Default "" (none).
 accent_color = ""
 
@@ -364,8 +364,8 @@ goals = true
 # Default true. true or false.
 logs = true
 
-# App updates: Posts in #app-updates when a new version of Fischy Macro is
-# ready or was installed. Only one message per new version.
+# App updates: Posts in #app-updates when a new version of Parallax is ready
+# or was installed. Only one message per new version.
 # Default true. true or false.
 updates = true
 
