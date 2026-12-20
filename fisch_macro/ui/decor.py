@@ -558,7 +558,7 @@ class AlertPanel(QWidget):
 
 
 class BrandMark(QWidget):
-    """The app's logo: the shark picture (assets/icon.png), or a drawn bubble with a fish if it is missing."""
+    """The app's logo: the glass loop picture (assets/icon.png), or a drawn bubble with a fish if it is missing."""
 
     def __init__(self, pal: Palette, size: int = 44, parent=None):
         super().__init__(parent)

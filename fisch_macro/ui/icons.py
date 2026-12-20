@@ -66,7 +66,7 @@ def icon(name: str, color: str, size: int = 20, filled: bool = False) -> QIcon:
 
 
 def app_icon(fill: str = "#4FE3C8", bg: str = "#06243D") -> QIcon:
-    """The app's shark icon (assets/icon.png); falls back to a drawn fish if the picture is missing."""
+    """The app's glass loop icon (assets/icon.png); falls back to a drawn fish if the picture is missing."""
     from fisch_macro.paths import resource_dir
     picture = resource_dir() / "assets" / "icon.png"
     if picture.is_file():
