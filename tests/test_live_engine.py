@@ -626,7 +626,10 @@ def test_a_reel_that_comes_up_while_casting_is_let_go_and_played(monkeypatch):
     eng, catches, _ = run_engine(monkeypatch, [(0.5, "none"), (1.6, "reel"), (2.0, "reel_done")], seconds=4)
     assert catches and catches[0].ok
     t_up = eng.input.times[1] - FakeGrabber.started
-    assert t_up < 1.0, t_up                                  # not the 4 s give-up
+    # Not the 4 s give-up, and soon enough to play the reel (it is up until 1.6 s). Checks start at
+    # 0.6 s; finding the reel on a whole picture took up to 0.7 s more on the Windows CI runner,
+    # which failed the old 1.0 s bound on main as well (1.01-1.27 s).
+    assert t_up < 1.5, t_up
 
 
 def test_no_cast_while_a_shake_button_is_still_up(monkeypatch):
