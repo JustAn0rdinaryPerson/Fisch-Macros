@@ -656,6 +656,7 @@ def boss_for_fish(name: str) -> Boss | None:
     return best[1] if best else None
 
 
+BOOK_VERSION = 2               # bosses.json format; older files are dropped (see BossBook.load)
 UNKNOWN = "Unknown boss"      # a boss fight whose fish got away (or whose name couldn't be read)
 
 
@@ -669,7 +670,10 @@ class BossBook:
         self.path = Path(path)
         self.lock = threading.RLock()
         self.data: dict[str, dict] = {}
+        self._wiped = False
         self.load()
+        if self._wiped:
+            self.save()
 
     def load(self) -> None:
         with self.lock:
@@ -679,11 +683,17 @@ class BossBook:
                 log.warning("Could not read bosses.json (%s); starting fresh.", exc)
                 raw = {}
             bosses = raw.get("bosses") if isinstance(raw, dict) else None
+            if bosses and int(raw.get("version", 1)) < BOOK_VERSION:
+                # Learned by version 1, which took every catch's closing reel and effects over the
+                # progress bar for attacks, and learned (and dodged) "warnings" from them. Start over.
+                log.info("Forgetting the boss fights learned before Dec 20: most were ordinary catches")
+                bosses = {}
+                self._wiped = True
             self.data = {str(k): v for k, v in (bosses or {}).items() if isinstance(v, dict)}
 
     def save(self) -> None:
         with self.lock:
-            text = json.dumps({"version": 1, "bosses": self.data}, indent=1, sort_keys=True)
+            text = json.dumps({"version": BOOK_VERSION, "bosses": self.data}, indent=1, sort_keys=True)
         tmp = self.path.with_suffix(".json.tmp")
         try:
             tmp.write_text(text, encoding="utf-8")

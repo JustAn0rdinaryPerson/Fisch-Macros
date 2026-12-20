@@ -1364,6 +1364,8 @@ class LiveEngine(FishingEngine):
         if pending is None:
             return
         reel, spotter = pending
+        if fish and not catchinfo.known(fish):
+            fish = None                 # a misread name would add a "boss" that doesn't exist
         try:
             book = bosses.book()
             if reel.is_boss:

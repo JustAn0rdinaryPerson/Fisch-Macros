@@ -115,3 +115,13 @@ def test_namer_can_be_stopped_early():
     t = time.monotonic()
     res = n.finish(wait_s=2)
     assert n.done and res.name == "" and time.monotonic() - t < 1.5
+
+
+def test_stacked_extra_catch_lines_read_the_real_catch():
+    # Dec 20 (rods that catch extras): several lines stack, the real catch at the bottom. The name
+    # ran on across lines: "Noxious Mistletoe Mullet at 1.8 (125). just caught a Noxious".
+    from fisch_macro.core.catchinfo import parse
+    text = ("Extra! You just caught a Noxious Marshmallow Mahi at 2.4kg! (1/25) Duplicate! You just caught a "
+            "Noxious Snowball Pufferfish at 1.1 (1/32). You just caught a Noxious Snowmackerel at 2kg! (1/225)")
+    info = parse(text)
+    assert info.name == "Noxious Snowmackerel" and info.kg == 2.0

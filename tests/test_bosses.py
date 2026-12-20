@@ -311,7 +311,7 @@ def test_book_keeps_each_boss_and_its_warnings(tmp_path):
     again.note_known(spot)
     assert not bosses.BossBook(tmp_path / "bosses.json").warnings()[0].trusted
     raw = json.loads((tmp_path / "bosses.json").read_text())
-    assert set(raw) == {"version", "bosses"}
+    assert set(raw) == {"version", "bosses"} and raw["version"] == bosses.BOOK_VERSION
     again.reset()
     assert bosses.BossBook(tmp_path / "bosses.json").names() == []
 
@@ -355,3 +355,13 @@ def test_a_drop_right_before_the_reel_ends_is_the_reel_ending():
     t = feed(w, steady(6, 0.2, rate=0.0), start=t)              # then the reel is gone (lost fish)
     w.finish(t)
     assert not w.reel.events and not w.reel.is_boss
+
+
+def test_fights_learned_by_the_first_version_are_forgotten(tmp_path):
+    # Version 1 counted every catch's closing reel as an attack and learned "warnings" from them.
+    path = tmp_path / "bosses.json"
+    path.write_text(json.dumps({"version": 1, "bosses": {"Noxious Coral Cod": {
+        "reels": 9, "warnings": [{"zone": "above", "hue": 130, "sat": 200, "val": 200, "hits": 5, "seen": 5}]}}}))
+    book = bosses.BossBook(path)
+    assert book.names() == [] and book.warnings() == []
+    assert json.loads(path.read_text())["version"] == bosses.BOOK_VERSION

@@ -107,7 +107,15 @@ def parse_loose(text: str) -> CatchInfo | None:
 def parse(text: str) -> CatchInfo | None:
     """Finds the fish in the catch message text. Tolerates line breaks and spacing from OCR."""
     text = _SPACES.sub(" ", text or "")
-    m = _CAUGHT.search(text)
+    # Rods that catch extra fish stack several lines ("Extra! You just caught a ...", "Duplicate! ...")
+    # with the real catch at the bottom. Read each line on its own, the last first: matched across
+    # lines, a name ran on into the next one ("Mistletoe Mullet at 1.8 (1/25). just caught a Noxious").
+    m = None
+    for seg in reversed(re.split(r"(?i)(?=\bcaught\s+an?\s)", text)):
+        m = _CAUGHT.search(seg)
+        if m and not re.search(r"(?i)\bcaught\b|\bat\s+\d", m.group("name")):
+            break
+        m = None
     if not m:
         return parse_loose(text)
     name = m.group("name").strip(" .,!:;\"'")
