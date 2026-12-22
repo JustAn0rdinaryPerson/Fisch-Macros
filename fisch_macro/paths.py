@@ -54,6 +54,11 @@ def learned_file() -> Path:
     return data_dir() / "learned.json"
 
 
+def bestiary_shots_dir() -> Path:
+    """One picture of each Bestiary page the last scan read (core/bookscan.py)."""
+    return debug_dir() / "bestiary_scan"
+
+
 def debug_dir() -> Path:
     return data_dir() / "debug_screenshots"
 

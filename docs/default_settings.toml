@@ -193,6 +193,26 @@ max_tries = 50
 # Default 10000 C$. Range 0 C$ to 1000000000 C$.
 max_coins = 10000
 
+[progress]
+# BESTIARY SCAN: How the macro opens and reads your Bestiary and Rod Journal.
+
+# Bestiary key: The key that opens your Bestiary in Fisch. Fisch opens the
+# Bestiary with H. If you keep the Bestiary on your hotbar and would rather it
+# press that slot, pick the slot's number. The scan checks that the Bestiary
+# really opened (it reads the word Bestiary) before it clicks anything.
+# Default "h". Options: "h" (H (the game's own key)), "1" (Hotbar slot 1), "2"
+# (Hotbar slot 2), "3" (Hotbar slot 3), "4" (Hotbar slot 4), "5" (Hotbar slot
+# 5), "6" (Hotbar slot 6), "7" (Hotbar slot 7), "8" (Hotbar slot 8), "9"
+# (Hotbar slot 9).
+bestiary_key = "h"
+
+# Save a picture of each page: Keeps one picture of each Bestiary page the
+# scan read, so a wrong tick can be looked into. Saved only on your PC, in the
+# bestiary_scan folder inside debug_screenshots. Each new scan replaces the
+# old pictures.
+# Default true. true or false.
+save_pages = true
+
 [screenshots]
 # SCREENSHOTS: Debug screenshots and each rod's reference shots, kept only on
 # your PC.

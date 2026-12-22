@@ -288,6 +288,8 @@ QListWidget::item:selected {{ background: {p.glass_hover}; color: {p.seafoam_tex
 QTreeWidget {{ background: {p.field}; border: 1px solid {p.glass_border}; border-radius: 14px; padding: 4px; }}
 QTreeWidget::item {{ padding: 3px; }}
 QTreeWidget::item:selected {{ background: {p.glass_hover}; color: {p.seafoam_text}; }}
+QTreeView::indicator {{ width: 15px; height: 15px; border-radius: 4px; background: {p.field}; border: 1px solid {p.mist}; }}
+QTreeView::indicator:checked {{ background: {p.seafoam}; border-color: {p.seafoam}; }}
 
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px; }}
 QScrollBar::handle:vertical {{ background: {p.glass_border}; border-radius: 4px; min-height: 30px; }}

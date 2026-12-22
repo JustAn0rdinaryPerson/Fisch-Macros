@@ -6,6 +6,8 @@ from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
 PATHS = {
+    "progress": '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'
+                '<path d="M9 8.5l1.6 1.6L14 6.8"/>',
     "home": '<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',
     "stats": '<path d="M3 21h18"/><path d="M6 17v-6M11 17V5M16 17v-9M21 17v-4"/>',
     "dashboard": '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/>'
@@ -45,7 +47,7 @@ PATHS = {
 
 # Bright colors for the sidebar icons: each section gets its own, like stickers on the glass.
 SECTION_COLORS = {"home": "#7DF1FF", "fishing": "#9DB4FF", "stats": "#7FF0D8", "calculators": "#C9A0FF",
-                  "gear": "#FF8BDB",
+                  "gear": "#FF8BDB", "progress": "#9CF5A8",
                   "alerts": "#FFD166", "general": "#B7C2FF", "help": "#DCD5FF"}
 
 

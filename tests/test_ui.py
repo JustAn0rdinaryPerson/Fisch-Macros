@@ -21,7 +21,7 @@ def test_window_smoke(home, qapp):
     assert ctx.controller.engine.demo
     w = MainWindow(ctx)
     w.start()
-    assert len(SECTIONS) <= 8                     # a short sidebar; pages sit as tabs inside
+    assert len(SECTIONS) <= 9                     # a short sidebar; pages sit as tabs inside
     for i, section in enumerate(w.full.sections):
         for tab in range(len(section.tab_names())):
             w.full.show_page(i, tab)
