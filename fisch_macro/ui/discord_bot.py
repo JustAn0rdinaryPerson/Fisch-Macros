@@ -82,6 +82,8 @@ class DiscordBridge(QObject):
         c.paused_changed.connect(self._paused_changed)
         c.catch_recorded.connect(self._catch)
         c.session_ended.connect(self._ended)
+        self._power_warned = False
+        ctx.power_changed.connect(self._power)
         ctx.bus.line.connect(self._log_line)
         ctx.setting_changed.connect(lambda path, _v: path.startswith("discord.") and self.apply_settings())
         ctx.values_reloaded.connect(self.apply_settings)
@@ -165,6 +167,7 @@ class DiscordBridge(QObject):
         if running:
             self._best = 0
             self._hour_mark = 0
+            self._power_warned = False
             self.hub.new_board("worth")
             rod = self.ctx.get("rod.name")
             self._post("status", f"**Started fishing**{self._tag()}" + (f" with {plain(rod, 60)}." if rod else "."))
@@ -198,6 +201,19 @@ class DiscordBridge(QObject):
         else:
             what = plain(rec.fish, 60) if rec.fish else "A fish"
             self._post("lost", f"💨 {what} got away: {plain(rec.reason or 'escaped', 80)}")
+
+    def _power(self, info: dict) -> None:
+        """A Sovereign-enchanted rod's power level: one message when it gets low, one when refills stop."""
+        rod, level = plain(info["rod"], 60), info["power"]
+        profile = self.ctx.controller.profile.get("power", {})
+        if info.get("problem"):
+            self._post("status", f"⚡ **Power refills stopped:** {plain(info['problem'], 120)}. {rod} is at {level:g}%.")
+        warn = float(profile.get("warn_below", 0) or 0)
+        if level >= warn:
+            self._power_warned = False
+        elif not self._power_warned:
+            self._power_warned = True
+            self._post("status", f"⚡ **Low power:** {rod} is down to {level:g}%. Enchant relics refill it.")
 
     def _update_board(self) -> None:
         if self._counts():

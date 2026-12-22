@@ -228,7 +228,7 @@
         {
           "key": "rod_slot", "basic": true, "name": "Rod hotbar slot", "type": "int", "default": 0, "min": 0, "max": 9, "step": 1,
           "summary": "The hotbar key (1 to 9) that takes out your rod, so the macro can take it out again. 0 = off.",
-          "details": "If two casts in a row show no power bar, or nothing bites for the whole wait, the rod may have been put away (after dying, a menu or a teleport). The macro then presses this key once. The key also puts the rod away, so it presses it at most 3 times until the rod works again, then leaves it to the failsafes."
+          "details": "If two casts in a row show no power bar, or nothing bites for the whole wait, the rod may have been put away (after dying, a menu or a teleport). The macro then presses this key once. The key also puts the rod away, so it presses it at most 3 times until the rod works again, then leaves it to the failsafes. A power refill (Home > Rod power) also takes the rod out with this key, or with 1 if this is off."
         }
       ]
     },
@@ -549,6 +549,38 @@
           "min": 0, "max": 1000000000, "step": 1000, "unit": "C$",
           "summary": "Stops before an appraisal would take the total spent over this. 0 is no limit.",
           "details": "The price is read from the Appraise for ...C$ box before Confirm is pressed. If the next try would go over the limit, Cancel is pressed instead."
+        }
+      ]
+    },
+    {
+      "key": "power",
+      "title": "Rod power",
+      "scope": "profile",
+      "page": "power",
+      "intro": "For rods with a Sovereign enchant: when to warn you about low power, and whether the macro refills it by itself.",
+      "settings": [
+        {
+          "key": "refill", "basic": true, "name": "Refill the power by itself", "type": "bool", "default": false,
+          "summary": "Uses plain Enchant Relics from your inventory between catches when the power gets low.",
+          "details": "Needs the gamepass that puts the Enchant Rod button in your inventory. The macro opens the inventory, searches for Enchant Relic, holds one from the plain stack, presses Enchant Rod and Confirm, then takes your rod out again (with the key set in Rod hotbar slot, or 1). It reads every button before clicking it, never uses relics with a mutation or a star, and only does this right after reading the power bar on your rod, because on a rod without a Sovereign enchant a relic would replace the enchant. If anything looks wrong it stops refilling until the next start and keeps fishing. It also needs the text reader built into Windows."
+        },
+        {
+          "key": "refill_below", "basic": true, "name": "Refill below", "type": "int", "default": 80,
+          "min": 5, "max": 95, "step": 5, "unit": "%",
+          "summary": "The power level that starts a refill. It then fills up as far as it can without wasting part of a relic.",
+          "details": "One Enchant Relic adds 5% and the bar stops at 100%. At 80% a refill uses 4 relics."
+        },
+        {
+          "key": "max_relics", "basic": true, "name": "Most relics per session", "type": "int", "default": 20,
+          "min": 0, "max": 1000, "step": 5,
+          "summary": "Stops refilling once this many relics were used since you pressed Start. 0 is no limit.",
+          "details": "A safety limit so a long run never uses up more relics than you want."
+        },
+        {
+          "key": "warn_below", "basic": true, "name": "Warn me below", "type": "int", "default": 50,
+          "min": 0, "max": 100, "step": 5, "unit": "%",
+          "summary": "Sends one Discord message when the power drops under this. 0 is off.",
+          "details": "Goes to the macro-status channel or webhook set up under Alerts > Discord & events, and needs Macro status to be on there. You also get a message when a refill stops working."
         }
       ]
     },

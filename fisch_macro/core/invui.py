@@ -27,6 +27,11 @@ AREAS = {
     "buttons": ((590, 605, 720, 70), "center"),     # Appraise Fish, Enchant Rod, Sell All, X
     "confirm": ((740, 770, 440, 110), "center"),    # "Appraise for 23C$", Cancel, Confirm
     "result": ((1480, 750, 435, 80), "right"),      # "Appraised <fish>" and what changed
+    "search": ((890, 668, 340, 40), "center"),      # the search box: "Search", or what was typed
+    "grid": ((645, 712, 632, 284), "center"),       # the item tiles
+    "held": ((560, 562, 800, 63), "center"),        # the held item's name, just above the inventory
+    "refilled": ((460, 518, 1000, 46), "center"),   # "Successfully refilled the Power Level for ... by 5%!"
+    "power": ((700, 965, 520, 45), "center"),       # a Sovereign-enchanted rod's power bar (inventory closed)
 }
 
 TOGGLE_KEY = "grave"            # the ` key opens and closes the inventory
@@ -95,7 +100,7 @@ class Inventory:
         return None
 
     def is_open(self) -> bool:
-        return any(norm(w.text) in ("appraise", "sell", "enchant") for w in self.words("buttons"))
+        return any(norm(w.text) in ("appraise", "sell", "rod") for w in self.words("buttons"))
 
     def open(self) -> bool:
         if self.is_open():

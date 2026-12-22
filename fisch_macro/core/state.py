@@ -12,6 +12,7 @@ class MacroState(Enum):
     REELING = "Reeling"
     CAUGHT = "Caught"
     FAILED = "Failed"
+    REFILLING = "Refilling power"
     PAUSED = "Paused"
     BREAK = "On a break"
 

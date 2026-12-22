@@ -11,6 +11,7 @@ from fisch_macro.core import logbus, rods
 from fisch_macro.core.tuning import LearningStore, RodTuner
 from fisch_macro.core.engine import DemoEngine, FishingEngine, SessionController
 from fisch_macro.core.history import History
+from fisch_macro.core.power import PowerBook
 from fisch_macro.core.hotkeys import GlobalHotkeys
 from fisch_macro.settings import schema
 from fisch_macro.settings.store import SettingsStore
@@ -29,6 +30,7 @@ class AppContext(QObject):
     settings_problem = Signal(str)          # empty string clears the banner
     history_changed = Signal()
     learned_changed = Signal()              # the self-tuning values changed (a catch, reset, calibration)
+    power_changed = Signal(object)          # dict: a rod's power level was read or refilled
     calibration_progress = Signal(object)   # dict, see SessionController.calibration_info
 
     def __init__(self, parent=None):
@@ -42,6 +44,7 @@ class AppContext(QObject):
         self._migrate()
         self.history = History(paths.history_file())
         self.learning = LearningStore(paths.learned_file())
+        self.power = PowerBook(paths.power_file())
         self.controller = SessionController(self._make_engine(), self.active_profile, self)
         self.controller.make_tuner = self._make_tuner
         self.controller.make_watch = self._make_watch
@@ -49,6 +52,7 @@ class AppContext(QObject):
         self.controller.catch_recorded.connect(self._catch_recorded)
         self.controller.calibration_ended.connect(self._calibration_ended)
         self.controller.calibration_progress.connect(self.calibration_progress)
+        self.controller.power_read.connect(self._power_read)
         self._pending_engine = False
         self.controller.session_ended.connect(self._session_ended)
         self.controller.running_changed.connect(self._running_changed)
@@ -250,6 +254,14 @@ class AppContext(QObject):
         self.history.add_catch(rec, name, r.get("name", ""), enchants, self.controller.engine.demo)
         self.history_changed.emit()
         self.learned_changed.emit()
+
+    def _power_read(self, info: dict) -> None:
+        """The engine read (or refilled) the power of the rod in hand: kept under the session's rod."""
+        rod = self.controller.profile.get("rod", {}).get("name", "")
+        if not rod:
+            return
+        self.power.record(rod, info["power"], info.get("catches"))
+        self.power_changed.emit(dict(info, rod=rod))
 
     def _calibration_ended(self, tuner, complete: bool) -> None:
         if complete and tuner.state.preset:

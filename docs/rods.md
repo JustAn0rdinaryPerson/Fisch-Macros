@@ -48,7 +48,7 @@ The Statue of Sovereignty's affix pillars (Keeper Level 4) each hold one relic, 
 - `quest`: Sanctified, Sifting or Unshakeable (Song of the Deep, Dune or Invincible Relic)
 - `limited`: one event affix, such as Spooky, Festive or Valentine's
 
-Fishing setup > Rod shows the secondary picker for a normal rod and the three affix pickers for a Keeperbound one, so every valid setup can be picked and nothing else. If the settings file names an impossible setup, `combine()` leaves out what doesn't fit and says why. The Sovereign Power Level is not modelled: the macro assumes the enchant works at full power.
+Fishing setup > Rod shows the secondary picker for a normal rod and the three affix pickers for a Keeperbound one, so every valid setup can be picked and nothing else. If the settings file names an impossible setup, `combine()` leaves out what doesn't fit and says why. The stats assume the Sovereign enchant works at full power. Home > Rod power tracks the real power level (see `fisch_macro/core/power.py`).
 
 ## Adding a new rod
 

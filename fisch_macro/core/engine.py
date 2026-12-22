@@ -37,6 +37,8 @@ class FishingEngine(QObject):
     reel_sample = Signal(object)        # trackview.ReelSample, only while view_on (Reel tracking window)
     calibration_progress = Signal(object)   # dict: what calibration has learned so far (live engine)
 
+    power_read = Signal(object)         # dict: a Sovereign-enchanted rod's power level (see LiveEngine._power)
+
     demo = False
     tuner = None                        # RodTuner with this rod's learned values, or None
 
@@ -167,6 +169,7 @@ class SessionController(QObject):
     calibration_ended = Signal(object, bool)   # RodTuner, reached its catches in a row
     calibration_progress = Signal(object)      # dict: how calibration is going (see calibration_info)
     reel_sample = Signal(object)        # the engine's reel frames, for the Reel tracking window
+    power_read = Signal(object)         # the engine's power level readings and refills (dict)
     start_blocked = Signal(object)      # list of health.Finding: why Start didn't start
 
     def __init__(self, engine: FishingEngine, get_profile, parent=None):
@@ -203,7 +206,7 @@ class SessionController(QObject):
         old = self.engine
         if old is not None:
             for sig in (old.state_changed, old.catch_finished, old.activity, old.focus_lost, old.reel_sample,
-                        old.calibration_progress):
+                        old.calibration_progress, old.power_read):
                 try:
                     sig.disconnect()
                 except (RuntimeError, TypeError):
@@ -217,6 +220,7 @@ class SessionController(QObject):
         engine.focus_lost.connect(self._on_focus_lost)
         engine.reel_sample.connect(self.reel_sample)
         engine.calibration_progress.connect(self._on_calibration_progress)
+        engine.power_read.connect(self.power_read)
         engine.view_on = self._view_on
 
     def set_view(self, on: bool) -> None:

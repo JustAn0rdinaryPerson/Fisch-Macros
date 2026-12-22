@@ -212,6 +212,9 @@ class DashboardPage(Page):
 
         self.hero = HeroCard(ctx)
 
+        from fisch_macro.ui.pages.power import PowerCard
+        self.power_card = PowerCard(ctx)     # only shows for a rod with a Sovereign enchant
+
         # session progress ring
         self.ring_card = Card()
         head = QHBoxLayout()
@@ -306,7 +309,7 @@ class DashboardPage(Page):
         if wide == self._wide:
             return
         self._wide = wide
-        cards = [self.hero, self.ring_card, self.hour_card, self.reel_card, self.bars_card, self.streak_card,
+        cards = [self.hero, self.power_card, self.ring_card, self.hour_card, self.reel_card, self.bars_card, self.streak_card,
                  self.strip, self.table_card, self.log_card]
         for c in cards:
             self.grid.removeWidget(c)
@@ -315,14 +318,15 @@ class DashboardPage(Page):
         g = self.grid
         if wide:
             g.addWidget(self.hero, 0, 0, 1, 3)
-            g.addWidget(self.ring_card, 1, 0, 2, 2)
-            g.addWidget(self.hour_card, 1, 2)
-            g.addWidget(self.reel_card, 2, 2)
-            g.addWidget(self.bars_card, 3, 0, 1, 2)
-            g.addWidget(self.streak_card, 3, 2)
-            g.addWidget(self.strip, 4, 0, 1, 3)
-            g.addWidget(self.table_card, 5, 0, 1, 2)
-            g.addWidget(self.log_card, 5, 2)
+            g.addWidget(self.power_card, 1, 0, 1, 3)
+            g.addWidget(self.ring_card, 2, 0, 2, 2)
+            g.addWidget(self.hour_card, 2, 2)
+            g.addWidget(self.reel_card, 3, 2)
+            g.addWidget(self.bars_card, 4, 0, 1, 2)
+            g.addWidget(self.streak_card, 4, 2)
+            g.addWidget(self.strip, 5, 0, 1, 3)
+            g.addWidget(self.table_card, 6, 0, 1, 2)
+            g.addWidget(self.log_card, 6, 2)
             g.setColumnStretch(0, 1)
             g.setColumnStretch(1, 1)
             g.setColumnStretch(2, 1)
