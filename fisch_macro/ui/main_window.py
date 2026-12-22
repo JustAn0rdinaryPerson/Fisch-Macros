@@ -32,6 +32,7 @@ from fisch_macro.ui.pages.history import HistoryPage
 from fisch_macro.ui.pages.appraise import appraise_page
 from fisch_macro.ui.pages.info import AboutPage, general_page, hotkeys_page, look_page, safety_page
 from fisch_macro.ui.pages.profiles import ProfilesPage
+from fisch_macro.ui.pages.progress import BestiaryProgressPage, MasteryProgressPage, RodsProgressPage
 from fisch_macro.ui.pages.screenshots import screenshots_page
 from fisch_macro.ui.pages.section import Section
 from fisch_macro.ui.widgets import StateChip, connect_alive, label, repolish
@@ -47,6 +48,8 @@ SECTIONS = [
     ("stats", "Stats", [("History", HistoryPage)]),
     ("calculators", "Calculators", [("Calculators", CalculatorsPage)]),
     ("gear", "Gear guide", [("Enchant finder", EnchantFinderPage), ("Accessories", AccessoriesPage)]),
+    ("progress", "Progress", [("Bestiary", BestiaryProgressPage), ("Rods", RodsProgressPage),
+                              ("Mastery", MasteryProgressPage)]),
     ("alerts", "Alerts", [("Discord & events", discord_page), ("Safety & goals", safety_page)]),
     ("general", "Settings", [("Look", look_page), ("App & window", general_page), ("Hotkeys", hotkeys_page),
                              ("Profiles", ProfilesPage), ("Screenshots", screenshots_page), ("About", AboutPage)]),
@@ -384,8 +387,9 @@ class MainWindow(QMainWindow):
             ctx.settings_problem.emit("Hotkeys: " + "; ".join(problems))
 
     def emergency_stop(self) -> None:
-        """F8: stops fishing and Auto Appraise at once."""
+        """F8: stops fishing, Auto Appraise and the Bestiary scan at once."""
         self.ctx.appraise.stop()
+        self.ctx.bookscan.stop()
         self.ctx.controller.emergency_stop()
 
     def freeze_screen(self) -> None:

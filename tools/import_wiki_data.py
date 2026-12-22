@@ -6,6 +6,7 @@ Usage:
     python tools/import_wiki_data.py fish     (only fish.json and mutations.json, for fish prices)
     python tools/import_wiki_data.py chances  (only catch_chances.json, for the Catch chance calculator)
     python tools/import_wiki_data.py accessories  (only accessories.json, for Gear guide > Accessories)
+    python tools/import_wiki_data.py progress  (only progress.json, for the Progress section)
 
 tools/wiki-data/wiki_fish.psv and wiki_locations.txt hold the wiki's current fish, catch chances, preferences,
 pictures and spots (read from the wiki's Bucket:Fish and Bucket:Fish_availability). The older
@@ -19,6 +20,11 @@ tools/wiki-data/fish.psv columns (the wiki's fish data: FishInfobox base_weight 
     name | rarity | base weight kg | value in C$ at the base weight
 tools/wiki-data/accessories.psv columns (Accessories page; first line is the source):
     name | type | rarity | available now (1/0) | event | how to get | effect (parts split by "; ")
+tools/wiki-data/bestiary.txt, rod_journal.txt and mastery.json (Progress section) come from the wiki's
+Bucket:Fish (bestiary), Bucket:Rods (journal, entryxp) and the {{Rod Mastery}} template on each rod page, read
+through the wiki's API in a browser. bestiary.txt: first line = rarity names; then one line per bestiary group:
+    group | how many of its fish belong to an event | name~rarity index[u=unobtainable r=removed n=not a fish], ...
+rod_journal.txt: journal page | name[~m = has a mastery]~XP for unlocking it, ...
 tools/wiki-data/mutations.psv columns (Mutations page):
     name | kind (m = mutation, a = attribute) | value multiplier
 
@@ -385,6 +391,103 @@ def write_accessories(today: str) -> None:
     print(f"{len(items)} accessories")
 
 
+# Progress section (Bestiary, Rod Journal, Rod Mastery).
+# Bestiary groups the wiki files under a bigger in-game page (the wiki redirects them to that page).
+BESTIARY_PARENT = {
+    "Ethereal Abyss": "Atlantis", "Kraken Lair": "Atlantis", "Poseidon Temple": "Atlantis",
+    "Sunken Depths": "Atlantis", "Zeus's Sanctuary": "Atlantis",
+    "Lower Deep": "The Deep", "Outer Deep": "The Deep", "Gloomy Crevice": "The Deep",
+}
+# Not bestiary pages in the game: admin-only items and the old Second Sea fish.
+BESTIARY_SKIP = {"Admin-Exclusive", "Second Sea", "(none)"}
+# The Bestiary page: Secret, Apex, Divine Secret and Limited fish don't count toward completion. Extinct fish can't
+# be caught any more and Special ones are admin-only, so they don't count either.
+NOT_COUNTED = {"Secret", "Apex", "Divine Secret", "Limited", "Limited+", "Extinct", "Special"}
+# Bestiary page rewards (Bestiary page, "Bestiary Rewards" table).
+BESTIARY_REWARDS_FILE = "bestiary_rewards.txt"
+
+
+def _clean_wiki_text(text: str) -> str:
+    return (text.replace("&rarr;", "→").replace("&times;", "×").replace("&nbsp;", " ")
+            .replace("Enchancement", "Enhancement").strip())
+
+
+def progress() -> dict:
+    lines = (ROOT / "bestiary.txt").read_text(encoding="utf-8").splitlines()
+    rarities = lines[0].split(",")
+    rewards = {}
+    rf = ROOT / BESTIARY_REWARDS_FILE
+    if rf.exists():
+        for row in rf.read_text(encoding="utf-8").splitlines():
+            if "|" in row and not row.startswith("#"):
+                name, reward = row.split("|", 1)
+                rewards[name.strip()] = reward.strip()
+    pages: dict[str, dict] = {}
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        group, _events, items = line.split("|", 2)
+        if group in BESTIARY_SKIP:
+            continue
+        page = BESTIARY_PARENT.get(group, group)
+        entry = pages.setdefault(page, {"name": page, "fish": []})
+        for item in items.split(","):
+            name, _, code = item.rpartition("~")
+            flags = code.lstrip("0123456789")
+            rarity = rarities[int(code[:len(code) - len(flags)])]
+            if "u" in flags or "r" in flags:
+                continue
+            entry["fish"].append({"name": name, "rarity": rarity, "counts": rarity not in NOT_COUNTED})
+    out_pages = []
+    for page in pages.values():
+        counted = sum(f["counts"] for f in page["fish"])
+        page["limited"] = counted == 0          # only event fish: it sits under the Limited Fish tab
+        page["reward"] = rewards.get(page["name"], "")
+        out_pages.append(page)
+    out_pages.sort(key=lambda p: (p["limited"], p["name"].casefold()))
+
+    journal = []
+    for line in (ROOT / "rod_journal.txt").read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        page, items = line.split("|", 1)
+        if page == "Removed":
+            continue
+        rods_here = []
+        for item in items.split(","):
+            parts = item.split("~")
+            rods_here.append({"name": parts[0], "xp": int(parts[-1]), "mastery": "m" in parts[1:-1]})
+        journal.append({"name": page, "limited": page == "Limited", "rods": sorted(rods_here, key=lambda r: r["name"].casefold())})
+    journal.sort(key=lambda p: (p["limited"], p["name"].casefold()))
+
+    mastery = []
+    for rod in json.loads((ROOT / "mastery.json").read_text(encoding="utf-8")):
+        mastery.append({
+            "rod": rod["rod"], "level": int(rod["level"]) if str(rod["level"]).isdigit() else 0,
+            "grand": _clean_wiki_text(rod["grand"]),
+            "quests": [{"name": _clean_wiki_text(n), "task": _clean_wiki_text(t), "reward": _clean_wiki_text(r)}
+                       for n, t, r in rod["quests"]],
+        })
+    mastery.sort(key=lambda r: r["rod"].casefold())
+    return {"bestiary": out_pages, "journal": journal, "mastery": mastery, "not_counted": sorted(NOT_COUNTED)}
+
+
+def write_progress(today: str) -> None:
+    data = progress()
+    (DATA / "progress.json").write_text(json.dumps({
+        "_source": "Official Fisch Wiki (fischipedia.org): Bucket:Fish (bestiary), Bucket:Rods (journal), the Rod "
+                   "Mastery template on each rod page and the Bestiary page. CC BY-SA.",
+        "_retrieved": today,
+        "_notes": "bestiary: in-game Bestiary pages; counts = the fish counts toward completion. limited: the page "
+                  "only has event fish (Limited Fish tab). journal: Rod Journal pages; limited rods don't count "
+                  "toward 100%. mastery: each rod's Rod Mastery quests (task and reward as the wiki words them).",
+        **data,
+    }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    fish = sum(len(p["fish"]) for p in data["bestiary"])
+    print(f"{len(data['bestiary'])} bestiary pages ({fish} fish), {len(data['journal'])} journal pages, "
+          f"{len(data['mastery'])} mastery rods")
+
+
 def main() -> None:
     import sys
     today = date.today().isoformat()
@@ -394,11 +497,15 @@ def main() -> None:
     if sys.argv[1:] == ["chances"]:
         write_chances(today)
         return
+    if sys.argv[1:] == ["progress"]:
+        write_progress(today)
+        return
     write_fish(today)
     if sys.argv[1:] == ["fish"]:
         return
     write_chances(today)
     write_accessories(today)
+    write_progress(today)
     r, e = rods(), enchants()
     (DATA / "rods.json").write_text(json.dumps({
         "_source": "Official Fisch Wiki (fischipedia.org), each rod page's infobox. CC BY-SA.",
