@@ -1,0 +1,62 @@
+Moosewood|Flimsy Rod~m~100,Training Rod~100,Plastic Rod~100,Carbon Rod~100,Fast Rod~100,Lucky Rod~100,Long Rod~100,Friendly Rod~2500
+Keepers Altar|Kings Rod~m~500
+Ocean|Destiny Rod~m~1000,Midas Rod~m~500,Mythical Rod~m~500,Sunken Rod~m~2500,Auric Rod~2500,Great Rod of Oscar~9000,Cinder Block Rod~500,Dead Man's Rod~5000,Hammyshork~0
+Limited|Haunted Rod~0,Buddy Bond Rod~0,Relic Rod~0,Fischer's Rod~0,Antler Rod~0,North-Star Rod~0,Candy Cane Rod~0,Astral Rod~0,Krampus's Rod~0,Frost Warden Rod~0,Event Horizon Rod~0,Fischmas Rod~0,Frostfire Rod~0,Sovereign Doombringer~0,Firework Rod~0,Clickbait Caster~0,Shamrock Rod~0,Rod Of Time~0,Adventurer's Rod~0,View Smasher~0,Fish Photographer~0,Egg Rod~0,Brother's Rod~0,Brick Built Rod~0,Fang of the Eclipse~0,Astralhook Rod~0,Lobster Rod~0,Merchant Rod~0,Superstar Rod~0,Paintbrush~0,nilCaster~0,Fixer's Rod~0,Mission Specialist's Rod~0,Paleontologist's Rod~0,Fallen Snowblade~0,Polaris Serenade~0,Chrysalis~0,Patriot Rod~0,Wingripper~0,Eardrum~0,Cinderstring~0,Smurf Rod~0,Test Rod~0,Pen Rod~0,Demon-Slayer~0,Frostbane Rod~0,Rose Rend~0,Scarlet Ravager~0,Paper Fan Rod~0,Tidal Wave Rod~0,Popsicle Rod~0,Rod of the Cosmos~0,Experimental Rod~0,Sanguine Spire~0,Vinefang Rod~0,Katana Rod~0,Original No-Life Rod~0,Sword of Darkness~0,Electric Guitar~0,Necrotic Rod~0,Dusekkar Rod~0,Spooky Rod~0,Jack-o-Blazer~0,Upside-Down Rod~0,Bat Whisperer Rod~0,Bone Blade~0,Cornucopia Rod~0,Noctone~0,Silly Fun Happy Rod~0,Jinglestar Rod~0,Christmas Tree Rod~0,Gingerbread Rod~0,Maelstrom~0,Santa's Miracle Rod~0,Peppermint Rod~0,North Pole~0,Astraeus Serenade~m~0,New Years Rod~0,Rose Rod~0,Cupid's Embrace~0,Cupid's Bow~0,Cerebra~0,Microphone Rod~0,Stone Hammer~0,Bloomspire: Slumbering Elegance~2000,Clover Rod~0,Leprechaun Line~0,MiguRod~m~0,Bunnybloom Caster~0,Part~m~0,Acidgrinder~0,Wingkeeper~0,Castbound~m~0,Steampunk Rod~0,SOULREAPER~0,Remembrance~m~0,Lullaby~m~0,Crimsonwrath~0,Noiseform~m~5000,Lemonade Serenade~m~0,Pool Noodle Rod~0,Floatie Rod~0,Sand Castle Caster~0,Creamsicle Rod~0,Starshell Rod~0,Beach Ball Rod~0,Tiki Rod~0,Liberty-Line~0,Cheeto Rod~0,Sword of Light~0,Darkheart~0,Fruitline~3000,Birthday Candle Rod~0,Doomsekkar Rod~5000,Eldritch Rod~5000,Boglin Branch~5000,Webweaver Rod~5000,Dutchman's Rod~5000,Omniscient Spinecaster~5000,Turkey-Leg Line~0,Nutcracker Caster~0,Snowman Rod~0,Cookie Caster~0,Northstar Line~0,Krampus-Kutter~0,Milk Rod~0,Santa's Wishkeeper~0,Candy Cane-Clobber~0,Gift Rod~0,Fallen Divinity~0
+Roslit Volcano|Magma Rod~2500,Blazebringer Rod~500,Tryhard Rod~m~5000
+Mushgrove Swamp|Fungal Rod~2500,Frog Rod~250
+Roslit Bay|Steady Rod~m~250,Fortune Rod~250,Rapid Rod~250,Blade Of Glorp~m~5000,Crowbar~0
+Terrapin Island|Magnet Rod~m~250,Wildflower Rod~500
+Vertigo|Nocturnal Rod~250,Aurora Rod~m~500
+Desolate Deep|Reinforced Rod~250,Trident Rod~m~1000,The Boom Ball~m~1500
+Regionless|No-Life Rod~m~5000,Rod Of The Exalted One~m~2500,Seraphic Rod~m~15000,Brick Rod~250,Random Rod~m~10000,Dave Rod~0,Masterline Rod~m~100000,Tranquility Rod~0,Crew Rod~m~0
+Forsaken Shores|Scurvy Rod~500
+The Depths|Rod Of The Depths~m~8000,Onirifalx~m~5000
+Ancient Isle|Stone Rod~100,Phoenix Rod~500
+Ancient Archives|Voyager Rod~2500,The Lost Rod~2500,Celestial Rod~m~2500,Precision Rod~2500,Resourceful Rod~2500,Wisdom Rod~m~2500,Seasons Rod~2500,Riptide Rod~2500,Rod Of The Eternal King~2500,Rod Of The Forgotten Fang~m~2500,Spiritbinder~m~2500
+Frigid Cavern|Avalanche Rod~500,Ice Warpers Rod~500
+Glacial Grotto|Heaven's Rod~m~2000,Wind Elemental~m~5000
+Northern Summit|Arctic Rod~500
+Cryogenic Canal|Summit Rod~m~1000
+Overgrowth Caves|Crystalized Rod~500
+Atlantis|Champions Rod~500,Depthseeker Rod~m~500,Zeus Rod~m~4000,Tempest Rod~m~4000,Abyssal Specter Rod~m~1000,Kraken Rod~5000,Poseidon Rod~m~7000
+Volcanic Vents|Volcanic Rod~2000
+Veil of the Forsaken|Leviathan's Fang Rod~5000
+Challenger's Deep|Challenger's Rod~3000
+Abyssal Zenith|Rod Of The Zenith~m~5000
+Calm Zone|Ethereal Prism Rod~m~7500,Fabulous Rod~m~5000
+Castaway Cliffs|Firefly Rod~250,Rainbow Cluster Rod~1000
+Lost Jungle|Verdant Shear Rod~500,Azure Of Lagoon~500,Elder Mossripper~m~9500,Toxic Spire Rod~2500,Vineweaver Rod~2500
+Mineshaft|Free Spirit Rod~1000
+Cursed Isle|Great Dreamer Rod~1000
+Carrot Garden|Carrot Rod~900
+Treasure Island|Treasure Rod~500
+Crystal Cove|Duskwire~m~5000,Nico's Yarncaster~m~5000,Pinion's Aria~m~2000
+Removed|Axe of Rhoads~0
+Luminescent Cavern|Luminescent Oath~2000,Cerulean Fang Rod~1000
+Crimson Cavern|Evil Pitchfork~m~2500,Ruinous Oath~m~2000,Scarlet Spincaster Rod~1000,Wicked Fang Rod~1000
+Sunstone Island|Nates Blade~5000,Merlin's Staff~6500
+Cultist Lair|Lucid Rod~4500,Eidolon Rod~5500,Dreambreaker~m~8500
+Boreal Pines|Boreal Rod~500,Cryolash~7500
+Tidefall|Tidemourner~5000,Anchor n' Chain~5000,Fallen Rod~1000,Thalassar's Ruin~25000
+Coral Bastion|Coral Rod~800
+Sunken Reliquary|Requiem~m~20000
+Brine Pool|Brine-Infused Rod~1000
+Scoria Reach|Daybreaker Rod~2000,Igneous Rupturer~20000
+Living Garden|Verdant Oath~3000,Bloomspire~2000,Gardenkeeper Rod~1500,Bloomspire: Twisted Toxins~2000,Bloomspire: Blooming Splendor~2000
+Toxic Grove|Decayed Rod~500,Plaguereaver~m~5000,Toxinburst Rod~2000
+Nectar Den|Sweet-Stinger~2000
+Everturn Forest|Splitbranch Twig~2500,Spirit of the Forest~2500
+Bellona's Frenzy of War|Bellona's Waraxe~7500
+Apollo's Song of Light|Apollo's Sunshot~7500
+Hades' Underworld of Indefinite|Hades' Soul-Scythe~7500
+Zeus's Thunder of Chaos|Zeus's Thundermaul~7500
+Olympian Fissure|Olympian Godbreaker~m~10000
+Poseidon's Storm of Floods|Poseidon's Lance~7500
+The Shady Bazaar|Moonlit Rod~0,Shady Rod~0
+Drylands|Marrow Rod~0,Terrotrapper~0
+The Deep|Luminous Rod~2000,Titanium Rod~5000,Scalding Hook~6000,Cusk Purger~7500,Halibut Harpoon~m~2000
+Astral Observatory|Scavenger Rod~0,Meteoric Rod~0,Rod of the Singularity~m~0,Stellarwave Melody~m~0
+Skycrest|Breeze Caster~2000,Abaia's Spite~8000,Artisan Rod~1000,Ancient Idol Rod~3000
+Obsidian Trench|Chasm-Stalker~0
+Underground Music Venue|Black Fairy~m~5000,xorcist~0,Oppressor~5000,D.R.E.D.~0,Record Breaker~m~0,Fangsplitter~0,Soulseamed Felina~5000
+Frozen Furnace|Gemstone Rod~5000,Nevermoor~0

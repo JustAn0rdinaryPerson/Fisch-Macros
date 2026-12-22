@@ -85,7 +85,7 @@ PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 SCAN = {"enter": 0x1C, "backslash": 0x2B, **{str(n): 0x01 + n for n in range(1, 10)}}   # "1".."9" = 0x02..0x0A
 SCAN["grave"] = 0x29          # the ` key: opens and closes Fisch's inventory
 SCAN |= {"space": 0x39, "backspace": 0x0E}
-for _first, _row in ((0x10, "qwertyuiop"), (0x1E, "asdfghjkl"), (0x2C, "zxcvbnm")):     # for the inventory's search
+for _first, _row in ((0x10, "qwertyuiop"), (0x1E, "asdfghjkl"), (0x2C, "zxcvbnm")):     # for the inventory's search, H: Bestiary
     SCAN |= {ch: _first + i for i, ch in enumerate(_row)}
 
 

@@ -75,6 +75,10 @@ class AppContext(QObject):
         self.notifier = self.discord.hub       # the bot's channels when set up, else the webhook
         from fisch_macro.ui.appraise import AppraiseRunner
         self.appraise = AppraiseRunner(self, self)
+        from fisch_macro.core.progress import ProgressBook
+        from fisch_macro.ui.bookscan import BookScanRunner
+        self.progress_book = ProgressBook()
+        self.bookscan = BookScanRunner(self, self.progress_book, self)
         from fisch_macro.ui.alerts import AlertsController
         self.alerts = AlertsController(self, self)
         self.alerts.sync()

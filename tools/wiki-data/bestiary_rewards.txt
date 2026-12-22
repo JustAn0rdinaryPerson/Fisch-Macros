@@ -1,0 +1,61 @@
+# Bestiary page rewards for 100% (wiki Bestiary page, "Bestiary Rewards" table). page | reward
+Above The Clouds|5,000 C$, 3,500 XP
+Abyssal Zenith|Baby Anglerfish Bobber, 15,000 C$, 12,500 XP
+Ancient Archives|Ancient Book Bobber, 5,000 C$, 12,500 XP
+Ancient Isle|Amber Bobber, 50,000 C$, 10,000 XP
+Apollo's Song of Light|Harp of Light Bobber, 20,000 C$, 60,000 XP
+Atlantean Storm|Tornado Bobber, 5,000 C$, 3,500 XP
+Atlantis|Atlantis Guardian Bobber, 35,000 C$, 50,000 XP
+Bellona's Frenzy of War|Stone Claymore Bobber, 10,000 C$, 50,000 XP
+Blue Moon|Blue Moon Bobber, 4,500 C$, 10,000 XP
+Boreal Pines|Frozen Bobber, 6,000 C$, 6,000 XP
+Brine Pool|Brine Bobber, 2,000 C$, 2,000 XP
+Calm Zone|Quiet Crystal Bobber, 20,000 C$, 15,000 XP
+Carrot Garden|Carrot Friend Bobber, 5,000 C$, 15,000 XP
+Castaway Cliffs|Cliff Peak Bobber, 2,000 C$, 2,000 XP
+Challenger's Deep|Chilled Spikes Bobber, 10,000 C$, 7,500 XP
+Collapsed Ruins|Brazier Bobber, 50,000 C$, 175,000 XP
+Coral Bastion|Starfish Bobber, 50,000 C$, 175,000 XP
+Crimson Cavern|Crimson Flower Bobber, 50,000 C$, 175,000 XP
+Crowned Ruins|Golden Diver Bobber, 80,000 C$, 175,000 XP
+Cryogenic Canal|Cryogenic Icicle Bobber, 7,000 C$, 15,000 XP
+Crystal Cove|Bloxy Cola Bobber, 30,000 C$, 50,000 XP
+Cultist Lair|50,000 C$, 175,000 XP
+Cursed Isle|Cursed Dreamer Bobber, 8,000 C$, 15,000 XP
+Desolate Deep|Infested Bobber, 2,000 C$, 2,000 XP
+Everturn Forest|Oakling Bobber, 5,000 C$, 2,500 XP
+Forsaken Shores|Pirate Wheel Bobber, 2,000 C$, 2,000 XP
+Frigid Cavern|Frigid Crystal Bobber, 5,000 C$, 2,500 XP
+Glacial Grotto|Crystal Cluster Bobber, 8,000 C$, 20,000 XP
+Grand Reef|Coral Reef Bobber, 5,000 C$, 2,500 XP
+Hades' Underworld of Indefinite|Cursed Tombstone Bobber, 50,000 C$, 90,000 XP
+Keepers Altar|Skeleton Bobber, 1,750 C$, 1,750 XP
+Living Garden|Large Leaf Bobber, 50,000 C$, 150,000 XP
+Lost Jungle|Jungle Flower Bobber, 50,000 C$, 175,000 XP
+Luminescent Cavern|Luminescent Flower Bobber, 50,000 C$, 175,000 XP
+Mineshaft|Pickaxe Bobber, 50,000 C$, 175,000 XP
+Moosewood|Rubber Ducky Bobber, 2,000 C$, 2,000 XP
+Mushgrove Swamp|Mushroom Bobber, 2,000 C$, 2,000 XP
+Nectar Den|Honey Comb Bobber, 20,000 C$, 80,000 XP
+Regionless|5,000 C$, 12,500 XP
+Ocean|Anchor Bobber, 2,000 C$, 2,000 XP
+Olympian Fissure|Olympian Core Bobber, 75,000 C$, 150,000 XP
+Overgrowth Caves|Frozen Rubber Ducky Bobber, 5,000 C$, 10,000 XP
+Poseidon's Storm of Floods|Poseidon's Pillar Bobber, 30,000 C$, 70,000 XP
+Roslit Bay|Fake Pufferfish Bobber, 2,000 C$, 2,000 XP
+Roslit Volcano|Lava Bobber, 2,000 C$, 2,000 XP
+Scoria Reach|Crag-Crabobber Bobber, 65,000 C$, 180,000 XP
+Snowburrow|Frozen Bobber, 2,000 C$, 2,000 XP
+Snowcap Island|Frozen Bobber, 2,000 C$, 2,000 XP
+Sunken Reliquary|Bookshelf Bobber, 50,000 C$, 175,000 XP
+Sunstone Island|Sun Bobber, 2,000 C$, 2,000 XP
+Terrapin Island|Mini Terrapin Bobber, 2,000 C$, 2,000 XP
+The Deep|Master Relay Bobber, 50,000 C$, 150,000 XP
+The Depths|Nautilis Shell Bobber, 2,000 C$, 2,000 XP
+Tidefall|Obelisk Bobber, 80,000 C$, 215,000 XP
+Toxic Grove|Toxic Lily Pad Bobber, 50,000 C$, 150,000 XP
+Treasure Island|Treasure Chest Bobber, 20,000 C$, 12,000 XP
+Veil of the Forsaken|Harpoon Bobber, 25,000 C$, 25,000 XP
+Vertigo|Vertigo Rock Bobber, 2,000 C$, 2,000 XP
+Volcanic Vents|Lava Spout Bobber, 5,000 C$, 5,500 XP
+Zeus's Thunder of Chaos|Supercharged Battery Bobber, 40,000 C$, 80,000 XP

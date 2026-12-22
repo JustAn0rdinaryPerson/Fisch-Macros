@@ -585,6 +585,26 @@
       ]
     },
     {
+      "key": "progress",
+      "title": "Bestiary scan",
+      "scope": "global",
+      "page": "progress",
+      "intro": "How the macro opens and reads your Bestiary and Rod Journal.",
+      "settings": [
+        {
+          "key": "bestiary_key", "basic": true, "name": "Bestiary key", "type": "choice", "default": "h",
+          "options": [["h", "H (the game's own key)"], ["1", "Hotbar slot 1"], ["2", "Hotbar slot 2"], ["3", "Hotbar slot 3"], ["4", "Hotbar slot 4"], ["5", "Hotbar slot 5"], ["6", "Hotbar slot 6"], ["7", "Hotbar slot 7"], ["8", "Hotbar slot 8"], ["9", "Hotbar slot 9"]],
+          "summary": "The key that opens your Bestiary in Fisch.",
+          "details": "Fisch opens the Bestiary with H. If you keep the Bestiary on your hotbar and would rather it press that slot, pick the slot's number. The scan checks that the Bestiary really opened (it reads the word Bestiary) before it clicks anything."
+        },
+        {
+          "key": "save_pages", "name": "Save a picture of each page", "type": "bool", "default": true,
+          "summary": "Keeps one picture of each Bestiary page the scan read, so a wrong tick can be looked into.",
+          "details": "Saved only on your PC, in the bestiary_scan folder inside debug_screenshots. Each new scan replaces the old pictures."
+        }
+      ]
+    },
+    {
       "key": "screenshots",
       "title": "Screenshots",
       "scope": "global",
