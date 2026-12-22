@@ -316,7 +316,8 @@ def test_reel_is_watched_and_learned_from(monkeypatch, tmp_path):
         self.tuner = tuner
 
     monkeypatch.setattr(live_engine.LiveEngine, "configure", configure)
-    _eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.6, "reel"), (2.0, "reel_done")], seconds=4)
+    # Learning needs LEARN_MIN_FRAMES frames of the reel: a slow CI runner read only 20 in 1.3 s, so it stays longer.
+    _eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (4.0, "reel"), (4.4, "reel_done")], seconds=9)
     assert catches and catches[0].ok
     assert seen["caught"] and seen["rep"].frames > 10
     assert catches[0].kind == "calm" and catches[0].mistakes == {"overshoot": 0, "too slow": 0}
@@ -375,15 +376,16 @@ def test_reel_lost_for_a_moment_is_picked_back_up_not_counted_as_escaped(monkeyp
 
 def test_bellona_waraxe_plays_both_reels(monkeypatch):
     monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Bellona's Waraxe"}))
-    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.0, "wx_a"), (1.7, "wx_b"), (2.1, "wx_full")],
-                                 seconds=5)
+    # A slow CI runner starts playing about 0.7 s after the reels show, so each stage gets well over a second.
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.8, "wx_a"), (3.3, "wx_b"), (3.7, "wx_full")],
+                                 seconds=8)
     assert catches and catches[0].ok
     t0, inp = FakeGrabber.started, eng.input
     left = [t - t0 for t in inp.down_times]
     right = [t - t0 for t in inp.right_downs]
-    assert any(0.35 <= t < 1.0 for t in left)          # left reel: hold the left button to go right
-    assert not any(0.35 <= t < 1.0 for t in right)     # right reel: let go of the right button to go left
-    assert any(1.0 <= t < 1.7 for t in right)          # then the right reel needs pushing right
+    assert any(0.35 <= t < 1.8 for t in left)          # left reel: hold the left button to go right
+    assert not any(0.35 <= t < 1.8 for t in right)     # right reel: let go of the right button to go left
+    assert any(1.8 <= t < 3.3 for t in right)          # then the right reel needs pushing right
     assert not inp.mouse_held and not inp.right_held   # both let go at the end
 
 
