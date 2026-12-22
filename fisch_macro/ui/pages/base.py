@@ -65,9 +65,11 @@ class Page(QScrollArea):
 
 
 class SettingsBlock(QWidget):
-    """Rows for one or more settings groups, kept in sync with the store."""
+    """Rows for one or more settings groups, kept in sync with the store. `extra`: single settings of other
+    groups to show under the last one too; both places change the same value."""
 
-    def __init__(self, ctx, group_keys: list[str], show_titles: bool = True, parent=None):
+    def __init__(self, ctx, group_keys: list[str], show_titles: bool = True, parent=None,
+                 extra: tuple[str, ...] = ()):
         super().__init__(parent)
         self.ctx = ctx
         self.setObjectName("Transparent")
@@ -86,12 +88,15 @@ class SettingsBlock(QWidget):
                     heads.append(label(g.intro, "Faint", wrap=True))
                 for w in heads:
                     lay.addWidget(w)
-            for s in g.settings:
+            settings = list(g.settings)
+            if key == group_keys[-1]:
+                settings += [schema.setting(path) for path in extra]
+            for s in settings:
                 row = SettingRow(s, ctx.palette)
                 row.changed.connect(ctx.set)
                 self.rows[s.path] = row
                 lay.addWidget(row)
-            self.headers.append((heads, [s.path for s in g.settings]))
+            self.headers.append((heads, [s.path for s in settings]))
         self.hidden_note = label("Some settings are hidden because they tune themselves or rarely need "
                                  "changing. Turn on Advanced (top right) to see them all.", "Faint", wrap=True)
         lay.addWidget(self.hidden_note)
@@ -130,11 +135,11 @@ class SettingsBlock(QWidget):
 
 class SettingsPage(Page):
     def __init__(self, ctx, title: str, intro: str, group_keys: list[str], top: QWidget | None = None,
-                 parent=None):
+                 parent=None, extra: tuple[str, ...] = ()):
         super().__init__(ctx, title, intro, max_width=920, parent=parent)
         if top is not None:
             self.content.addWidget(top)
-        self.block = SettingsBlock(ctx, group_keys)
+        self.block = SettingsBlock(ctx, group_keys, extra=extra)
         self.content.addWidget(self.block)
         self.content.addStretch(1)
         if self.block.has_advanced:

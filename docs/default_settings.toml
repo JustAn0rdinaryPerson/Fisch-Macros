@@ -608,7 +608,8 @@ max_wait_s = 60
 # bar, or nothing bites for the whole wait, the rod may have been put away
 # (after dying, a menu or a teleport). The macro then presses this key once.
 # The key also puts the rod away, so it presses it at most 3 times until the
-# rod works again, then leaves it to the failsafes.
+# rod works again, then leaves it to the failsafes. A power refill (Home > Rod
+# power) also takes the rod out with this key, or with 1 if this is off.
 # Default 0. Range 0 to 9.
 rod_slot = 0
 

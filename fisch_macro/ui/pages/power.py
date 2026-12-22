@@ -12,8 +12,8 @@ from fisch_macro.ui.widgets import Card, GlowProgress, connect_alive, label
 HOW = ("A rod enchanted with a Sovereign Relic has a power level: the purple bar above your hotbar. Fishing "
        "drains it and each Enchant Relic adds 5%. The macro reads the bar between catches while it fishes.\n"
        "To let it refill by itself you need the gamepass that puts the Enchant Rod button in your inventory. "
-       "Keep some plain Enchant Relics (no mutation, no star) and set Rod hotbar slot if your rod isn't in "
-       "slot 1. Without the gamepass, refill at the altar; the macro can warn you on Discord when it's time.")
+       "Keep some plain Enchant Relics (no mutation, no star) and set Rod hotbar slot below to the "
+       "key (1 to 9) your rod is on. Without the gamepass, refill at the altar; the macro can warn you on Discord when it's time.")
 
 
 def ago(at: float, now: float | None = None) -> str:
@@ -136,6 +136,7 @@ def power_page(ctx) -> SettingsPage:
     levels = RodLevels(ctx)
     lay.addWidget(levels)
     lay.addWidget(how)
-    page = SettingsPage(ctx, "Rod power", "The power level of your rods with a Sovereign enchant.", ["power"], top=top)
+    page = SettingsPage(ctx, "Rod power", "The power level of your rods with a Sovereign enchant.", ["power"], top=top,
+                        extra=("casting.rod_slot",))
     page.levels = levels
     return page

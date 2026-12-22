@@ -114,6 +114,8 @@ def tile(col, row, *lines, count="", kg="21Kg"):
 class Game:
     """A fake Fisch with an inventory search, relic tiles, the Enchant Rod box and a power bar."""
 
+    slot = "1"                  # the hotbar key the rod is on
+
     def __init__(self, level=80.0, relics=50, answer=True, plain=True, typing=True, gamepass=True, title=None):
         self.level, self.relics, self.answer, self.typing, self.gamepass = level, relics, answer, typing, gamepass
         self.plain, self.title = plain, title
@@ -173,7 +175,7 @@ class Game:
             self.search = self.search[:-1] if key == "backspace" else self.search + {"space": " "}.get(key, key)
         elif key == "grave":
             self.open, self.search = not self.open, ""
-        elif key == "1":
+        elif key == self.slot:
             self.hand = "none" if self.hand == "rod" else "rod"
         else:
             self.wrong += 1                              # typed at the game instead of the search box
@@ -294,6 +296,15 @@ def test_engine_refills_and_takes_the_rod_out_again(monkeypatch, qapp):
     assert sent[0]["power"] == 80 and sent[-1] == {"power": 100, "catches": None, "relics": 4}
 
 
+def test_engine_uses_the_chosen_hotbar_key(monkeypatch, qapp):
+    game = Game(level=80)
+    game.slot = "4"
+    eng, _sent = engine(monkeypatch, game)
+    eng.profile["casting"]["rod_slot"] = 4
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100 and game.hand == "rod" and "4" in game.taps and "1" not in game.taps
+
+
 def test_engine_leaves_the_rod_alone_when_it_should(monkeypatch, qapp):
     for level, settings in ((90, {}), (80, {"refill": False})):
         game = Game(level=level)
@@ -353,6 +364,11 @@ def test_app_shows_and_warns(home, qapp):
     posts = []
     ctx.discord._post = lambda channel, text: posts.append((channel, text))
     card, page = PowerCard(ctx), power_page(ctx)
+    slot = page.block.rows["casting.rod_slot"]               # the rod's hotbar key can be set here too
+    slot._emit(4, update_controls=True)
+    assert ctx.get("casting.rod_slot") == 4
+    ctx.set("casting.rod_slot", 7)                           # changed under Fishing setup: shown here
+    assert slot.spin.value() == 7
     assert card.isHidden()                                   # the default rod has no power bar
     rod = ctx.get("rod.name")
     ctx.controller.profile = {"rod": {"name": rod}, "power": {"warn_below": 50}}
