@@ -22,7 +22,7 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import bosses, camera, catchinfo, reellook, rods, trackview, vision, win32, worth
+from fisch_macro.core import bosses, camera, catchinfo, invui, power, reellook, refill, rods, trackview, vision, win32, worth
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -173,6 +173,13 @@ class LiveEngine(FishingEngine):
         self._equip_presses = 0                 # hotbar key presses since the rod last worked
         self._equip_said = False
         self._camera_due = False                # put the camera in its usual spot before the next cast
+        self._power: power.Watcher | None = None   # reads a Sovereign-enchanted rod's power bar
+        self._inv: invui.Inventory | None = None
+        self._power_catches: int | None = None  # fish caught since the last power reading (None: no reading yet)
+        self._relics_used = 0                   # this session
+        self._refill_off = ""                   # why refilling is off for the rest of the session
+        self._power_unread = False              # said that the writing on the power bar can't be read
+        self._refilling = False                 # part way: the inventory may be open and the rod put away
 
     # ------------------------------------------------------------ controls
     def start(self) -> None:
@@ -184,6 +191,9 @@ class LiveEngine(FishingEngine):
         self._rod_misses = self._equip_presses = 0
         self._equip_said = False
         self._camera_due = True
+        self._power = self._inv = self._power_catches = None
+        self._relics_used, self._refill_off, self._refilling = 0, "", False
+        self._power_unread = False
         self._thread = threading.Thread(target=self._run, name="fishing", daemon=True)
         self._thread.start()
 
@@ -598,6 +608,8 @@ class LiveEngine(FishingEngine):
 
     def _cycle_once(self, grabber: Grabber, first: bool) -> None:
         tol, shake_color, fish_color = self._colors()
+        if self._refilling:                     # a pause or a lost focus came in the middle of a refill
+            self._rod_back(grabber)
 
         # If a reel is already on screen (for example after a resume), pick it up there.
         img, region, scale = self._frame(grabber)
@@ -614,6 +626,7 @@ class LiveEngine(FishingEngine):
         if not first:
             # Part of the wait already went by watching for the catch message.
             wait = self._jitter(self._p("casting", "delay_before_ms", 800)) / 1000
+            powered = self._read_power(grabber)
             self._sleep(max(0.0, wait - (time.monotonic() - self._ended_at)))
             # Never cast into a reel that is still going.
             img, region, scale = self._frame(grabber)
@@ -625,6 +638,9 @@ class LiveEngine(FishingEngine):
             biting = self._still_biting(grabber, img, shake_color, tol, scale)
         else:
             biting = False
+            powered = None
+        if not biting:
+            self._refill_if_low(grabber, powered or self._read_power(grabber))
         self._check()
         self.tracker.set_phase("casting")
         if biting:
@@ -698,6 +714,124 @@ class LiveEngine(FishingEngine):
 
         # ---- reel
         self._reel(grabber, shake_s, reel, region, scale)
+
+    # ------------------------------------------------------------ Sovereign power
+    def _inventory(self, grabber: Grabber) -> invui.Inventory:
+        if self._inv is None:
+            if self._msg_reader is None:
+                self._msg_reader = catchinfo.Reader()
+
+            def window():
+                hwnd = win32.foreground_roblox()
+                return win32.client_rect(hwnd) if hwnd else None
+            self._inv = invui.Inventory(grabber.grab, lambda img: self._msg_reader.words(img), window, self.input.tap_key,
+                                        self.input.click_at, self._sleep)
+        return self._inv
+
+    def _read_power(self, grabber: Grabber) -> power.Reading | None:
+        """The power level of the rod in hand, sent on to the app. None for rods without a power bar."""
+        if self.calibration and self.calibration.get("watch"):
+            return None
+        if self._power is None:
+            inv = self._inventory(grabber)
+
+            def text(img):
+                return " ".join(w[0] for w in inv.read(img)) if self._msg_reader.available else None
+            self._power = power.Watcher(grabber.grab, text, inv.window)
+        try:
+            r = self._power.read()
+        except (_Stopped, _Interrupted):
+            raise
+        except Exception:  # noqa: BLE001 - reading the bar must never stop fishing
+            log.debug("Could not read the power bar", exc_info=True)
+            return None
+        if r is not None:
+            self.power_read.emit({"power": r.power, "catches": self._power_catches})
+            self._power_catches = 0
+        return r
+
+    def _refill_if_low(self, grabber: Grabber, r: power.Reading | None) -> None:
+        """Between two catches: refills the rod with plain Enchant Relics when its power is under your
+        level. Only right after the word Power was read on its bar: on a rod without a Sovereign
+        enchant the same buttons would replace the enchant."""
+        if r is None or self.calibration or not self._p("power", "refill", False):
+            return
+        if self._refill_off or r.power >= float(self._p("power", "refill_below", 80)):
+            return
+        if not r.named:
+            if not self._power_unread:
+                self._power_unread = True
+                log.warning("Power looks like %g%%, but the word Power on the bar couldn't be read, so nothing is "
+                            "refilled yet", r.power)
+            return
+        relics = power.relics_for(r.power)
+        limit = int(self._p("power", "max_relics", 20) or 0)
+        if limit:
+            relics = min(relics, limit - self._relics_used)
+            if relics <= 0:
+                self._stop_refills(r.power, f"your limit of {limit} relics per session is used up")
+                return
+        log.info("Power is at %g%%: refilling with %d Enchant Relic%s", r.power, relics, "" if relics == 1 else "s")
+        self._go(MacroState.REFILLING)
+        self.activity.emit()
+        self._refilling = True
+        job = refill.Refiller(self._inventory(grabber), relics)
+        try:
+            out = job.run()
+        finally:
+            self._relics_used += job.out.used     # also when a pause or Stop came part way
+        self.activity.emit()
+        back = self._rod_back(grabber)
+        level = back.power if back else min(100.0, r.power + out.gained)
+        if out.used:
+            log.info("Used %d Enchant Relic%s: power went from %g%% to %g%%", out.used, "" if out.used == 1 else "s",
+                     r.power, level)
+        self.power_read.emit({"power": level, "catches": None, "relics": out.used})
+        self._power_catches = 0
+        if out.problem:
+            self._stop_refills(level, out.problem)
+        elif back is None:
+            self._stop_refills(level, "the rod's power bar didn't come back after the refill")
+        self._go(MacroState.CASTING)
+
+    def _stop_refills(self, level: float, why: str) -> None:
+        self._refill_off = why
+        log.warning("Power refills are off until the next start: %s", why)
+        self.power_read.emit({"power": level, "catches": None, "problem": why})
+
+    def _rod_back(self, grabber: Grabber) -> power.Reading | None:
+        """Closes the inventory and takes the rod out again. Its hotbar key also puts it away, so it is
+        only pressed while the power bar (which shows with the rod in hand) isn't there."""
+        inv = self._inventory(grabber)
+        inv.press("confirm", "Cancel")          # a box still up hides the inventory's buttons
+        inv.close()
+        slot = int(self._p("casting", "rod_slot", 0) or 0)
+        key = str(slot if 1 <= slot <= 9 else 1)
+        self._power.last = None                 # the level jumped, so read the word Power again
+        out = self._bar_shows()
+        for _ in range(2):
+            if out:
+                break
+            self._check()
+            self.input.tap_key(key)
+            self._sleep(REEQUIP_SETTLE_S)
+            out = self._bar_shows()
+        r = None
+        if out:
+            r = self._power.read() or self._power.read() or power.Reading(round(100 * out, 1), False)
+        if r is None:
+            log.warning("The rod's power bar wasn't seen after the refill. Is the rod in hotbar slot %s?", key)
+        self._refilling = False
+        return r
+
+    def _bar_shows(self) -> float | None:
+        """How full the power bar is once it shows, or None if it doesn't within a second."""
+        for _ in range(4):
+            length = self._power.length()
+            if length is not None:
+                return length
+            self._sleep(0.25)
+        return None
 
     def _reset_camera(self) -> None:
         """Zooms and tilts the camera to the same spot each start, so the power bar is the size it was learned at."""
@@ -1631,6 +1765,8 @@ class LiveEngine(FishingEngine):
                 boss: tuple[bosses.BossReel, bosses.WarningSpotter | None] | None = None) -> None:
         self._settle(force=True)              # the catch before this one goes first
         self._rod_ok()                        # a bite came, so the rod is in hand
+        if ok and self._power_catches is not None:
+            self._power_catches += 1
         if ok:
             log.info("Reel complete, fish caught (%.1f s)", reel_s)
         else:

@@ -973,3 +973,40 @@ stop_over_kg = 0
 # Default "off". Options: "off" (Off), "goals" (When a goal is reached), "any"
 # (Whenever the macro stops).
 discord = "off"
+
+[profiles.Default.power]
+# ROD POWER: For rods with a Sovereign enchant: when to warn you about low
+# power, and whether the macro refills it by itself.
+
+# Refill the power by itself: Uses plain Enchant Relics from your inventory
+# between catches when the power gets low. Needs the gamepass that puts the
+# Enchant Rod button in your inventory. The macro opens the inventory,
+# searches for Enchant Relic, holds one from the plain stack, presses Enchant
+# Rod and Confirm, then takes your rod out again (with the key set in Rod
+# hotbar slot, or 1). It reads every button before clicking it, never uses
+# relics with a mutation or a star, and only does this right after reading the
+# power bar on your rod, because on a rod without a Sovereign enchant a relic
+# would replace the enchant. If anything looks wrong it stops refilling until
+# the next start and keeps fishing. It also needs the text reader built into
+# Windows.
+# Default false. true or false.
+refill = false
+
+# Refill below: The power level that starts a refill. It then fills up as far
+# as it can without wasting part of a relic. One Enchant Relic adds 5% and the
+# bar stops at 100%. At 80% a refill uses 4 relics.
+# Default 80 %. Range 5 % to 95 %.
+refill_below = 80
+
+# Most relics per session: Stops refilling once this many relics were used
+# since you pressed Start. 0 is no limit. A safety limit so a long run never
+# uses up more relics than you want.
+# Default 20. Range 0 to 1000.
+max_relics = 20
+
+# Warn me below: Sends one Discord message when the power drops under this. 0
+# is off. Goes to the macro-status channel or webhook set up under Alerts >
+# Discord & events, and needs Macro status to be on there. You also get a
+# message when a refill stops working.
+# Default 50 %. Range 0 % to 100 %.
+warn_below = 50

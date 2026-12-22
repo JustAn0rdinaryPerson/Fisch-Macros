@@ -105,6 +105,8 @@ def locations() -> list[tuple[str, Path, str]]:
         ("Learned rod data", learned_file(), "What the macro has learned about each profile's rod."),
         ("Learned boss fights", bosses_file(),
          "What the macro has learned about boss fish that attack while you reel: their attacks and warnings."),
+        ("Rod power levels", power_file(),
+         "The last power level seen on each rod with a Sovereign enchant, and what a catch costs it."),
         ("Window position", window_state_file(), "Where the window was and which mode it was in."),
         ("Upgrade notes", data / "migrations.json", "Which one-time setting upgrades have already run."),
         ("Discord bot", data / "discord_bot.json",
@@ -138,6 +140,11 @@ def size_of(path: Path) -> int | None:
         return total
     except OSError:
         return None
+
+
+def power_file() -> Path:
+    """The last known power level of each rod with a Sovereign enchant (core/power.py)."""
+    return data_dir() / "power.json"
 
 
 def bosses_file() -> Path:
