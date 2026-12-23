@@ -50,6 +50,7 @@ REEL_TRACK_Y = (0.78, 0.92)
 BITS = 3                  # colors are grouped in cubes of 8 x 8 x 8 (B, G, R)
 SIDE = 256 >> BITS
 MAX_BINS = 6000
+EDGE_FISH_W = 4.0         # px at 1080p: thinner than this, a "fish" can be the bar's own border
 
 
 # ---------------------------------------------------------------------- colors
@@ -57,6 +58,17 @@ def _index(px: np.ndarray) -> np.ndarray:
     """The color cube of each pixel (..., 3 BGR)."""
     p = px[..., :3].astype(np.int32) >> BITS
     return (p[..., 0] * SIDE + p[..., 1]) * SIDE + p[..., 2]
+
+
+def fish_is_an_edge(fish_w: float, fish: Palette, bar: Palette) -> bool:
+    """Whether what was learned as the fish is really a thin line of the bar's own frame: far thinner than
+    any fish line (7 px and up at 1080p) and with a main color of the bar. It happened on Nate's Blade, whose
+    bar has a dark border next to a red glow: the "fish" stayed at the bar's edge and never moved off it."""
+    if fish_w >= EDGE_FISH_W or not fish.colors or not bar.colors:
+        return False
+    rgb = [[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in fish.colors + bar.colors]
+    mine, bars = np.array(rgb[:len(fish.colors)]), np.array(rgb[len(fish.colors):])
+    return bool((np.abs(mine[:, None] - bars[None]).max(axis=-1) <= 16).any())
 
 
 def _is_hex(c: str) -> bool:
@@ -309,6 +321,12 @@ class ReelLook:
             log.warning("This rod's learned reel look was learned on something that is not the reel (the "
                         "hotbar?), so it is dropped. Run Calibrate again to learn the reel.")
             return None
+        fish_w = float(num(d.get("fish_w"), 2.0, 60.0, 8.0))
+        fish = Palette.from_json(d.get("fish"))
+        if fish_is_an_edge(fish_w, fish, Palette.from_json(d.get("bar"))):
+            log.warning("This rod's learned reel look took the thin border of your bar for the fish, so it is "
+                        "dropped. The macro learns the reel again.")
+            return None
         widths = d.get("widths") if isinstance(d.get("widths"), list) else []
         # A bar as wide as the whole track was the track itself read as the bar.
         widths = [float(num(w, 0.03, 1.0, 0.0)) for w in widths[:MAX_WIDTHS]]
@@ -316,10 +334,10 @@ class ReelLook:
         if not widths:
             return None
         return cls(track=tr, solid=d.get("solid") is True, widths=[w for w in widths if w > 0],
-                   bar=Palette.from_json(d.get("bar")), fish=Palette.from_json(d.get("fish")),
+                   bar=Palette.from_json(d.get("bar")), fish=fish,
                    bar_on=Palette.from_json(d.get("bar_on")), bar_off=Palette.from_json(d.get("bar_off")),
                    fish_out=Palette.from_json(d.get("fish_out")),
-                   fish_w=float(num(d.get("fish_w"), 2.0, 60.0, 8.0)),
+                   fish_w=fish_w,
                    bar_symbol=Symbol.from_json(d.get("bar_symbol")),
                    fish_symbol=Symbol.from_json(d.get("fish_symbol")),
                    reels=int(num(d.get("reels"), 0, 1e6, 0)), frames=int(num(d.get("frames"), 0, 1e9, 0)),
@@ -370,6 +388,12 @@ class ReelLook:
         H, W = img.shape[:2]
         if t.top < 0 or t.bottom > H or t.left < 0 or t.right > W or t.width < 50:
             return None
+        if t.solid:
+            # Nate's Blade is read by its own fixed colors: its bar grows with every slash, through more
+            # sizes than a look keeps.
+            blade = vision.find_blade_reel(img, t, scale)
+            if blade is not None and blade.bar_found:
+                return blade
         q = max(1, (t.bottom - t.top) // 4)
         band = img[t.top + q: t.bottom - q, t.left:t.right, :3]
         fish_x = self._fish(img, t, band, scale, last_fish)
@@ -516,6 +540,8 @@ class Frame:
     fish: float | None = None
     reel: int = 0          # which reel it is from (the scene behind can change between reels)
     known: Track | None = None   # where the macro saw the track while reeling (picture coordinates)
+    exact: bool = False    # read by the rod's own fixed colors (vision.find_blade_reel): trusted as it is
+    effect: bool = False   # an effect covers part of the bar or fish: not used to learn colors from
 
 
 def label(img: np.ndarray, origin: tuple[int, int], scale: float, fish_color: str = "#454958",
@@ -530,7 +556,7 @@ def label(img: np.ndarray, origin: tuple[int, int], scale: float, fish_color: st
     if r is not None and not box_in_place(_base_box(r.track, origin, scale)):
         r = None            # the hotbar or another strip read as a track: not the reel
     if r is not None:
-        f.track, f.fish = r.track, r.fish_x
+        f.track, f.fish, f.exact, f.effect = r.track, r.fish_x, r.exact, r.effect
         if r.bar_found:
             f.bar = (int(r.bar_left), int(r.bar_right))
     return f
@@ -781,7 +807,7 @@ def learn(frames: list[Frame], scale: float = 1.0, old: ReelLook | None = None,
     def at(f: Frame) -> Track:
         return base.track_at(scale, f.origin)
 
-    labeled = [Frame(f.img, f.origin, at(f), f.bar, f.fish, f.reel) for f in frames
+    labeled = [Frame(f.img, f.origin, at(f), f.bar, f.fish, f.reel, exact=f.exact, effect=f.effect) for f in frames
                if f.bar is not None and f.fish is not None]
     if old is not None and old.ready:
         for f in frames:
@@ -789,7 +815,12 @@ def learn(frames: list[Frame], scale: float = 1.0, old: ReelLook | None = None,
                 r = old.read(f.img, at(f), scale)
                 if r is not None and r.bar_found:
                     labeled.append(Frame(f.img, f.origin, r.track, (r.bar_left, r.bar_right), r.fish_x, f.reel))
-    by_shape = structure_labels(frames, base, scale)
+    # Exact readings need no second opinion: the shape reader would take the spiked wheel that turns
+    # around Nate's Blade's bar for a part of it.
+    exact = bool(labeled) and sum(f.exact for f in labeled) >= 0.5 * len(labeled)
+    if exact:
+        labeled = [f for f in labeled if f.exact]
+    by_shape = [] if exact else structure_labels(frames, base, scale)
     labeled = _pick_labels(labeled, by_shape, scale, expected)
     look = _learn_from(base, labeled, frames, scale, rng, expected)
     # Poor readings: also try the shape readings alone and with the others, and keep whichever
@@ -842,21 +873,24 @@ def _learn_from(base: ReelLook, labeled: list[Frame], frames: list[Frame], scale
         return None
     look.widths = widths
     _palettes(look, good, scale, rng)
-    if not look.bar:
+    if not look.bar or fish_is_an_edge(look.fish_w, look.fish, look.bar):
         return None
     # Second pass: the learned reader labels the frames that were not labeled yet, and the palettes
     # are learned again from everything. This is how it catches shades the first readers missed.
     have = {id(f.img) for f in good}
+    exact = all(f.exact for f in good)
     more = []
     for f in frames:
         if id(f.img) not in have:
             r = look.read(f.img, look.track_at(scale, f.origin), scale)
             if r is not None and r.bar_found:
-                more.append(Frame(f.img, f.origin, r.track, (r.bar_left, r.bar_right), r.fish_x, f.reel))
+                more.append(Frame(f.img, f.origin, r.track, (r.bar_left, r.bar_right), r.fish_x, f.reel,
+                                  exact=r.exact, effect=r.effect))
     if more:
         _palettes(look, good + more, scale, rng)
     look.frames = len(good) + len(more)
-    _symbols(look, good + more, scale)
+    if not exact:             # nothing to find by a symbol, and the wheel would be taken for one
+        _symbols(look, good + more, scale)
     look.score, look.centered = check(look, frames, scale)
     return look
 
@@ -927,6 +961,7 @@ def _palettes(look: ReelLook, good: list[Frame], scale: float, rng: np.random.Ge
     bar_px, bg_px, fish_px, out_px, scene_px = [], [], [], [], []
     on_px, off_px = [], []      # the bar with the fish inside it / outside it
     a_out, b_out = (max(1, int(v * scale)) for v in OUT_ROWS)
+    good = [f for f in good if not f.effect] or good      # a slash's red is no color of the bar or fish
     per = max(40, 12000 // max(1, len(good)))
     for f in good:
         t = f.track
