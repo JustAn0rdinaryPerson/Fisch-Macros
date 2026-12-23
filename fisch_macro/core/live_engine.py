@@ -1205,7 +1205,7 @@ class LiveEngine(FishingEngine):
         follow = ReelTracker()
         boss = self._boss_watcher()
         dodge = boss is not None and bool(self._p("bosses", "dodge", True))
-        boss_shots = 0
+        boss_shots: list = []                       # pictures of attacks, saved only if it was a boss fight
         if style:
             log.info("Reading the %s reel", style.capitalize())
         flip_at = flip_point(self._p("rod", "name", ""))
@@ -1309,9 +1309,8 @@ class LiveEngine(FishingEngine):
                                                              (r.bar_right - r.track.left) / tw0)
                         before = len(boss.reel.events)
                         boss.note_progress(now, r.progress, span)
-                        if len(boss.reel.events) > before and boss_shots < BOSS_SHOTS:
-                            boss_shots += 1
-                            self._save_debug("boss attack", img)
+                        if len(boss.reel.events) > before and len(boss_shots) < BOSS_SHOTS:
+                            boss_shots.append(img.copy())
                     if r.progress is not None and last_fill is not None and last_fill >= NEW_REEL_FROM \
                             and r.progress <= NEW_REEL_TO:
                         # The fill can't drop that far in a blink: the reel that was being played is
@@ -1436,8 +1435,15 @@ class LiveEngine(FishingEngine):
         ok, peak = reel_outcome(progress, last_seen)
         boss_reel = boss.finish(time.monotonic()) if boss is not None else None
         fought = boss_reel is not None and boss_reel.is_boss
+        if boss_reel is not None:
+            log.debug("Reel: %s", boss_reel.speed_text())
         if fought:
-            log.info("Boss fight: %s", boss_reel.summary())
+            log.info("Boss fight (%s): %s", boss_reel.speed_text(), boss_reel.summary())
+            for shot in boss_shots:
+                self._save_debug("boss attack", shot)
+        elif boss_reel is not None and boss_reel.events and boss_reel.verdict == "normal":
+            log.info("Effects on the reel (%s) on a fish filling at an ordinary speed (%s): the rod's own "
+                     "effects, not a boss", boss_reel.summary(), boss_reel.speed_text())
         if centered:
             how = sum(centered) / len(centered)
             if learner is not None:
@@ -1508,7 +1514,15 @@ class LiveEngine(FishingEngine):
             return None
         try:
             book = bosses.book()
-            return bosses.BossWatcher(bosses.WarningSpotter(book.warnings()))
+            rod = self._p("rod", "name", "") or "?"
+            try:
+                speed = rods.combine_profile(self.profile.get("rod", {})).progress_speed / 100.0
+            except Exception:  # noqa: BLE001 - an unknown rod is +0%
+                speed = 0.0
+            # What this rod draws around its own reel: seen on its ordinary reels, and its wiki bar picture.
+            own = book.rod_looks(rod) + bosses.wiki_rod_looks(rod)
+            return bosses.BossWatcher(bosses.WarningSpotter(book.warnings(), own),
+                                      rod_speed=speed, fill_k=book.rod_rate(rod))
         except Exception:  # noqa: BLE001 - boss learning must never stop fishing
             log.exception("Could not start watching for boss attacks")
             return None
@@ -1524,11 +1538,24 @@ class LiveEngine(FishingEngine):
             fish = None                 # a misread name would add a "boss" that doesn't exist
         try:
             book = bosses.book()
-            if reel.is_boss:
+            listed = bool(fish) and bosses.boss_for_fish(fish) is not None
+            if reel.verdict == "normal":
+                fight = False         # filled at an ordinary fish's speed: never a boss
+            elif fish:
+                # The name is sure: a boss on the wiki's list (any reel too short to measure, too),
+                # and any other fish is not one, however slow (a Manatee is slow, not a boss).
+                fight = listed
+                if not listed and reel.slow:
+                    log.info("%s filled slowly (%s) but is no boss: not a boss fight", fish, reel.speed_text())
+            else:
+                fight = reel.is_boss  # no name: a boss's speed and its attacks
+            if fight:
                 name = book.record(fish, reel, caught, spotter)
                 log.info("Learned from the boss fight with %s: %s", name, reel.summary())
-            elif spotter is not None and spotter.known:
-                book.note_known(spotter)
+            else:
+                if spotter is not None and spotter.known:
+                    book.note_known(spotter)
+                book.note_rod(self._p("rod", "name", "") or "?", reel)
         except Exception:  # noqa: BLE001 - boss learning must never stop fishing
             log.exception("Could not save what was learned from the boss fight")
 

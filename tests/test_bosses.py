@@ -57,19 +57,20 @@ def feed(w, frames, start=0.0):
     return t
 
 
-def steady(n, p0, rate=0.25, fish=0.5, left=0.35, right=0.65):
-    """Hovering on the fish (tapping), progress changing at rate per second."""
+def steady(n, p0, rate=0.015, fish=0.5, left=0.35, right=0.65):
+    """Hovering on the fish (tapping), progress changing at rate per second (0.015: a boss at -90%)."""
     return [(min(1.0, p0 + rate * i * DT), fish, left, right, i % 2 == 0) for i in range(n)]
 
 
 def test_a_rampage_is_seen_as_one_attack_that_took_progress():
     w = bosses.BossWatcher()
-    t = feed(w, steady(60, 0.3))
-    t = feed(w, steady(40, 0.3), start=t)          # 55% -> 30% in a blink
+    t = feed(w, steady(60, 0.55))
+    t = feed(w, steady(60, 0.3), start=t)          # 55% -> 30% in a blink
     kinds = [e.kind for e in w.reel.events]
     assert kinds == ["hit"], kinds
     assert w.reel.events[0].amount == pytest.approx(0.25, abs=0.03)
-    assert w.reel.is_boss
+    t = feed(w, steady(60, 0.31), start=t)
+    assert w.finish(t).is_boss                     # filling at a boss's -90%
 
 
 def test_one_misread_frame_is_not_an_attack():
@@ -311,7 +312,7 @@ def test_book_keeps_each_boss_and_its_warnings(tmp_path):
     again.note_known(spot)
     assert not bosses.BossBook(tmp_path / "bosses.json").warnings()[0].trusted
     raw = json.loads((tmp_path / "bosses.json").read_text())
-    assert set(raw) == {"version", "bosses"} and raw["version"] == bosses.BOOK_VERSION
+    assert set(raw) == {"version", "bosses", "rods"} and raw["version"] == bosses.BOOK_VERSION
     again.reset()
     assert bosses.BossBook(tmp_path / "bosses.json").names() == []
 
@@ -365,3 +366,97 @@ def test_fights_learned_by_the_first_version_are_forgotten(tmp_path):
     book = bosses.BossBook(path)
     assert book.names() == [] and book.warnings() == []
     assert json.loads(path.read_text())["version"] == bosses.BOOK_VERSION
+
+
+# ------------------------------------------------------------------ the progress speed decides
+def test_a_fish_filling_at_an_ordinary_speed_is_never_a_boss_whatever_the_reel_shows():
+    # Dec 23: rods draw their own effects over the bars, and those were taken for boss attacks.
+    w = bosses.BossWatcher()
+    t = feed(w, steady(90, 0.2, rate=0.2))                     # +36%: an ordinary fish
+    assert w.verdict() == "normal" and w.fish_speed() == pytest.approx(0.36, abs=0.05)
+    t = feed(w, steady(60, 0.1, rate=0.2), start=t)            # a big drop in a blink, then on as before
+    t = feed(w, [(0.2, 0.5, 0.40, 0.55, False)] * 30, start=t)  # and the bar "shrinks"
+    assert not w.effect_on(t) and not w.squeezed and not w.recent_hit(t)
+    reel = w.finish(t)
+    assert not reel.is_boss and reel.verdict == "normal"
+
+
+@pytest.mark.parametrize("fish_speed", [-0.7, -0.9, -1.0])
+def test_a_reel_filling_at_a_boss_speed_is_slow(fish_speed):
+    w = bosses.BossWatcher()
+    rate = (1 + fish_speed) / bosses.BASE_FILL_S
+    t = feed(w, steady(120, 0.3, rate=rate))
+    reel = w.finish(t)
+    assert reel.slow and reel.fish_speed == pytest.approx(fish_speed, abs=0.06)
+    # Some ordinary fish are that slow too: with nothing attacking it is no boss fight.
+    assert not reel.is_boss
+
+
+def test_the_rods_own_progress_speed_counts():
+    # Rod +100% with a -90% boss fills at (1 + 1 - 0.9) / 6.8: faster than an ordinary fish on a
+    # plain rod, still a boss for this rod.
+    rate = 1.1 / bosses.BASE_FILL_S
+    plain, fast = bosses.BossWatcher(), bosses.BossWatcher(rod_speed=1.0)
+    for w in (plain, fast):
+        feed(w, steady(120, 0.1, rate=rate))
+    assert plain.verdict() == "normal" and fast.verdict() == "boss"     # "boss": a boss's speed
+
+
+def test_too_little_reel_says_nothing_yet():
+    w = bosses.BossWatcher()
+    feed(w, steady(40, 0.3))
+    assert w.verdict() == "unsure" and w.fish_speed() is None
+
+
+def test_the_fish_outside_the_bar_is_not_measured():
+    w = bosses.BossWatcher()
+    feed(w, [(0.5, 0.9, 0.1, 0.4, True)] * 120)
+    assert w.fish_speed() is None
+
+
+def test_each_rods_fill_rate_and_own_effects_are_learned(tmp_path):
+    book = bosses.BossBook(tmp_path / "bosses.json")
+    assert book.rod_rate("Toxinburst") is None
+    look = bosses.Warning("above", 60, 200, 220, 0, 1)
+    for k in (0.16, 0.17, 0.15, 0.01):                  # the last one a boss reel that slipped through
+        book.note_rod("Toxinburst", bosses.BossReel(fill_k=k, verdict="normal", seen=[look]))
+    book.note_rod("Toxinburst", bosses.BossReel(fill_k=0.02, verdict="boss", seen=[look]))
+    again = bosses.BossBook(tmp_path / "bosses.json")
+    assert again.rod_rate("Toxinburst") == pytest.approx(0.16, abs=0.011)
+    looks = again.rod_looks("Toxinburst")
+    assert len(looks) == 1 and looks[0].seen == 4
+    assert again.names() == []
+
+
+def test_the_rods_own_effect_is_never_a_warning():
+    img = np.full((300, 900, 3), 40, np.uint8)
+    rows, xs = (140, 160), (100, 800)
+    own = bosses.Warning("above", 60, 255, 255, 0, 5)
+    spot = bosses.WarningSpotter(rod_looks=[own])
+    spot.look(img, rows, xs, 1.0, 0.0)
+    shown = img.copy()
+    shown[60:100, 300:400] = (0, 255, 0)                  # bright green above the reel (hue 60)
+    for i in range(1, 6):
+        spot.look(shown, rows, xs, 1.0, i * DT)
+    assert spot._seen == []
+    assert [w.hue for w in spot.all_seen()] == [pytest.approx(60, abs=2)]
+
+
+def test_wiki_progress_speeds_are_all_boss_level():
+    speeds = [v for b in bosses.catalog() for _f, v in b.speed]
+    assert len(speeds) >= 40
+    assert all(v <= -70 for v in speeds), speeds           # the official wiki: -80% or lower, every one
+    for b in bosses.catalog():
+        if b.group != "area":
+            assert b.speed, b.name
+    names = {f for b in bosses.catalog() for f in b.fish}
+    for fish in ("Krampus Kraken", "Hollyfrost Serpent", "Northstar Shark"):
+        assert fish in names, fish
+
+
+def test_a_rods_wiki_bar_colors_are_its_own_looks():
+    looks = bosses.wiki_rod_looks("Acidgrinder")         # its charge meter under the reel: red to green
+    assert looks and {w.zone for w in looks} == {"above", "below", "left", "right"}
+    assert all(w.seen >= bosses.ROD_LOOK_MIN for w in looks)
+    assert bosses.wiki_rod_looks("acidgrinder") and not bosses.wiki_rod_looks("Flimsy Rod")
+    assert bosses.wiki_rod_looks("") == []

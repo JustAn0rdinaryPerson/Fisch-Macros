@@ -771,11 +771,14 @@ preset_check_streak = 3
 # them. Some fish fight back while you reel them in: a Megalodon's rampage
 # takes progress and shrinks your bar, the Kraken throws your bar to one side,
 # and the Wrath of Olympus bosses drop swords, spears and lasers on it. With
-# this on, the macro notices each attack from what the reel does, follows your
-# bar when it shrinks, and keeps a boss's attacks out of what it learns about
-# your rod, so one boss fight can't throw your rod's settings off. What it
-# learns about each boss is listed in Fishing setup > Boss fights and kept in
-# bosses.json in the app's folder, on your PC only.
+# this on, the macro first checks how fast the progress fills with the fish in
+# your bar: every boss locks the progress speed at -70% or lower, so a fish
+# filling at an ordinary speed is never a boss fight, whatever your rod's
+# effects do to the bars. In a boss fight it notices each attack from what the
+# reel does, follows your bar when it shrinks, and keeps a boss's attacks out
+# of what it learns about your rod, so one boss fight can't throw your rod's
+# settings off. What it learns about each boss is listed in Fishing setup >
+# Boss fights and kept in bosses.json in the app's folder, on your PC only.
 # Default true. true or false.
 learn = true
 
