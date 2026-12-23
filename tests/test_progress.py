@@ -1,8 +1,6 @@
 """Progress section: the wiki lists, the player's ticks, and the Bestiary scan against a drawn fake book."""
-import json
 
 import numpy as np
-import pytest
 
 from fisch_macro.core import bookscan as B
 from fisch_macro.core import progress as P
@@ -97,116 +95,112 @@ def test_phrases_and_matching():
     assert B.footer_percent("43.8% Shiny") is None
 
 
-def test_found_look():
-    img = np.full((200, 200, 3), 4, np.uint8)
-    img[20:80, 20:120] = (60, 70, 80)          # a dull grey fish, like the Eel
-    assert B.found_look(img, (10, 10, 120, 80))[0]
-    img2 = np.full((200, 200, 3), 4, np.uint8)
-    img2[20:80, 20:120] = (1, 1, 2)             # a black silhouette
-    img2[30, 30] = (255, 255, 255)              # a sparkle
-    assert not B.found_look(img2, (10, 10, 120, 80))[0]
-
-
 class FakeBook:
-    """A drawn stand-in for Fisch's Bestiary window at 1920 x 1080, read through fake OCR."""
+    """A drawn stand-in for Fisch's Bestiary as it looked live on Dec 23 2026 (1920 x 1080): title
+    "Bestiary [All]" with [Base Fish]/[Limited Fish], Fish/Rods/Companions tabs, a page list under
+    "Search Locations..", and a 4-column grid under "Search Fish.." where things not found show "???"."""
 
-    LIST_X, LIST_Y, LIST_STEP, LIST_SHOWN = 30, 140, 60, 8
-    COLS = (380, 522, 663, 805)
-    ROW = 141
-    GRID_TOP, GRID_BOTTOM = 110, 555
+    COLS = (747, 863, 980, 1097)
+    ROW = 116
+    GRID_TOP, GRID_BOTTOM = 335, 745
+    NOTCH = 40
 
-    def __init__(self, pages: dict[str, list[str]], caught: set[str], rods: dict[str, list[str]], owned: set[str]):
-        self.books = {"fish": pages, "rods": rods}
+    def __init__(self, fish: list[str], caught: set[str], rods: list[str], owned: set[str]):
+        self.books = {"fish": sorted(fish, key=str.casefold), "rods": sorted(rods, key=str.casefold)}
         self.have = {"fish": caught, "rods": owned}
         self.open = False
         self.tab = "fish"
-        self.page = None
-        self.list_top = 0
+        self.page = "Moosewood"
+        self.base = False
+        self.list_top = 2           # the list starts scrolled down, hiding All
         self.grid_top = 0
-        self.clicks = []
-        self.keys = []
+        self.clicks, self.cursor = [], (0, 0)
+        self.catch_message = True
 
-    # what's on screen
-    def names(self):
-        return ["All"] + list(self.books[self.tab])
+    def pages(self):
+        return ["All", "Current Location", "Regionless", "Above the Clouds", "Ancient Isle", "Ancient Archives",
+                "Atlantis", "Ethereal Abyss", "Moosewood"]
 
     def words(self):
         out = []
 
         def put(text, x, y, h=16):
             for part in text.split():
-                w = 5 * len(part)
+                w = 6 * len(part)
                 out.append((part, x, y, w, h))
                 x += w + 6
+        put("Bestiary", 1140, 1045)                          # the hotbar slot's label
+        if self.catch_message:
+            put("Bestiary: New Highest Weight! Anchovy", 700, 980)
         if not self.open:
-            put("Fish caught 12", 1500, 900)
             return out
-        put("Permanent Fish", 320, 20, 22)
-        put("Limited Fish", 520, 20, 22)
-        put("Fish", 975, 20, 22)
-        put("Rods", 1110, 20, 22)
-        head = "Bestiary" if self.tab == "fish" else "Rod Journal"
-        put(f"{head} [{self.page or 'All'}]", 306, 66, 26)
-        names = self.names()[self.list_top:self.list_top + self.LIST_SHOWN]
-        for i, n in enumerate(names):
-            put(n, self.LIST_X, self.LIST_Y + i * self.LIST_STEP, 26)
-        put("Search", 336, 108, 12)
-        if self.page:
+        title = "Bestiary" if self.tab == "fish" else "Rod Journal"
+        put(f"{title} [{self.page}]", 462, 255, 30)
+        kind = "Fish" if self.tab == "fish" else "Rods"
+        put(f"[Base {kind}]", 666, 258)
+        put(f"[Limited {kind}]", 785, 258)
+        put("Fish", 1177, 258)
+        put("Rods", 1257, 258)
+        put("Companions", 1337, 258)
+        put("Search Locations..", 473, 304)
+        put(f"Search {kind}..", 702, 304)
+        for i, name in enumerate(self.pages()[self.list_top:self.list_top + 11]):
+            put(name, 500, 343 + i * 37, 18)
+        if self.page == "All":
             for name, (cx, ly) in self.cells():
-                if self.GRID_TOP < ly < self.GRID_BOTTOM:
-                    put(name, cx - 3 * len(name), ly)
-            items = self.books[self.tab][self.page]
-            pct = 100 * sum(n in self.have[self.tab] for n in items) / len(items)
-            put(f"{pct:.0f}% Completed [{self.page}]", 318, 563)
-            put("Location: here" if self.tab == "fish" else "From: here", 925, 470)
+                if self.GRID_TOP < ly < self.GRID_BOTTOM - 20:
+                    # The game shrinks long names to fit their cell, as with "Communication Circuit".
+                    shown = name if name in self.have[self.tab] else "???"
+                    char = min(6.0, 100 / len(shown))
+                    x = cx - int(char * len(shown) / 2)
+                    for part in shown.split():
+                        w = int(char * len(part))
+                        out.append((part, x, ly, w, 12))
+                        x += w + 4
+        items = self.books[self.tab]
+        pct = 100 * sum(n in self.have[self.tab] for n in items) / len(items)
+        put(f"{pct:.1f}% Completed [{self.page}]", 693, 719)
         return out
 
     def cells(self):
-        items = self.books[self.tab][self.page]
-        for i, name in enumerate(items):
+        for i, name in enumerate(self.books[self.tab]):
             r, c = divmod(i, 4)
-            ly = self.GRID_TOP + 150 + r * self.ROW - self.grid_top
-            yield name, (self.COLS[c], ly)
+            yield name, (self.COLS[c], 426 + r * self.ROW - self.grid_top)
 
-    def picture(self):
-        img = np.full((1080, 1920, 3), 4, np.uint8)
-        if self.open and self.page:
-            for name, (cx, ly) in self.cells():
-                top, bottom = ly - 85, ly - 20
-                if bottom < self.GRID_TOP or top > self.GRID_BOTTOM:
-                    continue
-                color = (70, 110, 150) if name in self.have[self.tab] else (1, 1, 1)
-                img[max(self.GRID_TOP, top):min(self.GRID_BOTTOM, bottom), cx - 45:cx + 45] = color
-        return img
-
-    # input
     def grab(self):
-        return self.picture(), (0, 0, 1920, 1080)
+        img = np.full((1080, 1920, 3), 40, np.uint8)
+        if self.open and self.page == "All":
+            # Something that moves with the grid, so a scroll changes the picture.
+            for _name, (cx, ly) in self.cells():
+                if self.GRID_TOP < ly - 60 < self.GRID_BOTTOM:
+                    img[max(self.GRID_TOP, ly - 80):min(self.GRID_BOTTOM, ly - 20), cx - 45:cx + 45] = (90, 120, 160)
+        return img, (0, 0, 1920, 1080)
 
     def read(self, img):
         return self.words()
 
     def tap(self, key):
-        self.keys.append(key)
         if key == "h":
             self.open = not self.open
-            self.page = None
         return True
 
     def click(self, x, y):
         self.clicks.append((x, y))
-        if y < 50:
-            text = next((t for t, wx, wy, w, h in self.words() if wx <= x <= wx + w and wy <= y <= wy + h), "")
+        if 250 <= y < 290 and 660 <= x <= 770:
+            self.base = True                                # the [Base ...] button
+            return True
+        hit = [t for t, wx, wy, w, h in self.words() if wx <= x <= wx + w and wy <= y <= wy + h]
+        if not hit:
+            return True
+        text = hit[0]
+        if y < 290:
             if text in ("Fish", "Rods"):
                 self.tab = text.lower()
-                self.page = None
-                self.list_top = 0
             return True
-        if x < 290:
-            i = (y - self.LIST_Y) // self.LIST_STEP + self.list_top
-            names = self.names()
-            if 0 <= i < len(names) and names[i] != "All":
-                self.page = names[i]
+        if x < 680 and y > 330:
+            i = (y - 343) // 37 + self.list_top
+            if 0 <= i < len(self.pages()):
+                self.page = self.pages()[i]
                 self.grid_top = 0
         return True
 
@@ -216,131 +210,92 @@ class FakeBook:
 
     def scroll(self, notches):
         x, y = self.cursor
-        if x < 290:
-            most = max(0, len(self.names()) - self.LIST_SHOWN)
-            self.list_top = max(0, min(most, self.list_top - notches))
-        elif self.page:
-            rows = (len(self.books[self.tab][self.page]) + 3) // 4
-            most = max(0, rows * self.ROW - 300)
-            self.grid_top = max(0, min(most, self.grid_top - notches * 60))
+        if x < 680:
+            self.list_top = max(0, min(len(self.pages()) - 5, self.list_top - notches))
+        elif self.page == "All":
+            rows = (len(self.books[self.tab]) + 3) // 4
+            most = max(0, rows * self.ROW - (self.GRID_BOTTOM - self.GRID_TOP) + 60)
+            self.grid_top = max(0, min(most, self.grid_top - notches * self.NOTCH))
         return True
 
 
-def _scan(fake, kind, pages):
+def _scan(fake, kind, **kw):
     ui = B.BookUI(fake.grab, fake.read, fake.tap, fake.click, fake.point, fake.scroll, sleep=lambda s: None)
     done = {}
-    s = B.BookScanner(ui, kind, on_done=lambda reason, results: done.update(reason=reason, results=results))
-    s.pages = {name: None for name in pages}                 # the fake book's own pages
-    s.entries = {name: list(items) for name, items in pages.items()}
-    s.counted = dict(s.entries)
-    s.all_names = sorted({n for v in pages.values() for n in v})
+    s = B.BookScanner(ui, kind, on_done=lambda reason, results: done.update(reason=reason, results=results), **kw)
     s._run_safely()
     return done
 
 
-def _fake_pages():
-    fish_pages = {}
-    for p in P.bestiary():
-        if not p.limited and (len(fish_pages) < 10 or p.name == "Ocean"):
-            fish_pages[p.name] = [f.name for f in p.fish]
-    return fish_pages
+def _fish():
+    # Names the text reader can read (a few wiki names are only an emoji).
+    return sorted({f.name for p in P.bestiary() if not p.limited for f in p.fish if any(c.isalpha() for c in f.name)})
 
 
-def test_scan_reads_every_page_and_picture():
-    pages = _fake_pages()
-    every = [n for v in pages.values() for n in v]
-    caught = set(every[::3]) | set(pages["Ocean"][:5])
-    fake = FakeBook(pages, caught, {"Moosewood": ["Flimsy Rod"]}, set())
-    done = _scan(fake, "bestiary", pages)
+def test_scan_reads_the_all_page():
+    fish = _fish()
+    caught = set(fish[::3]) | {"Anchovy"}
+    fake = FakeBook(fish, caught, ["Flimsy Rod"], set())
+    done = _scan(fake, "bestiary")
     assert done["reason"].startswith("done"), done["reason"]
     seen = done["results"]["seen"]
-    assert set(done["results"]["pages"]) == set(pages)       # needed the page list to scroll
-    assert set(seen) == set(every)                            # needed the grid to scroll on big pages
-    assert {n for n, on in seen.items() if on} == caught
+    assert set(seen) == caught and all(seen.values())
+    assert fake.page == "All" and fake.base
     assert not fake.open                                      # closed the book again
+    assert done["results"]["percents"]["All"] > 0
 
 
 def test_scan_rods_tab():
-    rods = {"Moosewood": ["Carbon Rod", "Fast Rod", "Flimsy Rod", "Training Rod"], "Ocean": ["Midas Rod", "Destiny Rod"]}
-    fake = FakeBook({"Moosewood": ["Anchovy"]}, set(), rods, {"Fast Rod", "Midas Rod"})
-    done = _scan(fake, "rods", rods)
+    rods = sorted({r.name for p in P.journal() for r in p.rods})
+    owned = {"Fast Rod", "Midas Rod", "Flimsy Rod"}
+    fake = FakeBook(_fish()[:20], set(), rods, owned)
+    done = _scan(fake, "rods")
     assert done["reason"].startswith("done"), done["reason"]
-    seen = done["results"]["seen"]
-    assert {n for n, on in seen.items() if on} == {"Fast Rod", "Midas Rod"}
-    assert set(seen) == {n for v in rods.values() for n in v}
+    assert set(done["results"]["seen"]) == owned
+    assert fake.tab == "rods"
+
+
+def test_scan_slows_down_if_it_scrolls_past_rows():
+    fish = _fish()
+    fake = FakeBook(fish, set(fish), [], set())
+    fake.NOTCH = 160                                           # one notch jumps more than a whole screen
+    done = _scan(fake, "bestiary")
+    assert set(done["results"]["seen"]) == set(fish)
 
 
 def test_scan_does_nothing_when_the_book_never_opens():
-    pages = _fake_pages()
-    fake = FakeBook(pages, set(), {}, set())
+    fake = FakeBook(_fish(), set(), [], set())
+    fake.catch_message = False
     fake.tap = lambda key: True                                # the key does nothing
-    done = _scan(fake, "bestiary", pages)
+    done = _scan(fake, "bestiary")
     assert "didn't open" in done["reason"]
     assert fake.clicks == []
 
 
+def test_nothing_read_says_so_and_saves_a_picture():
+    fake = FakeBook(_fish(), set(), [], set())
+    fake.pages = lambda: ["Moosewood"]                         # no All in the list
+    shots = []
+    done = _scan(fake, "bestiary", on_page_shot=lambda name, img: shots.append(name))
+    assert "nothing could be read" in done["reason"]
+    assert shots == ["nothing read"]
+    assert not fake.open
+
+
 def test_scan_stops_when_roblox_loses_focus():
-    pages = _fake_pages()
-    fake = FakeBook(pages, set(), {}, set())
-    ui = B.BookUI(fake.grab, fake.read, fake.tap, fake.click, fake.point, fake.scroll, sleep=lambda s: None)
+    fake = FakeBook(_fish(), set(), [], set())
     calls = {"n": 0}
 
     def focused():
         calls["n"] += 1
-        return calls["n"] < 4
-    done = {}
-    s = B.BookScanner(ui, "bestiary", focused=focused, on_done=lambda r, res: done.update(reason=r))
-    s._run_safely()
+        return calls["n"] < 6
+    done = _scan(fake, "bestiary", focused=focused)
     assert "focused" in done["reason"]
-
-
-class MovedBook(FakeBook):
-    """The real book may draw its title elsewhere and the page has no name in it, with a catch message on screen."""
-
-    def words(self):
-        out = []
-        for text, x, y, w, h in super().words():
-            if y == 66:                       # the title: centred over the grid, no page name
-                if text in ("Bestiary", "Rod", "Journal"):
-                    out.append((text, x + 400, 40, w, h))
-                continue
-            out.append((text, x, y, w, h))
-        if self.open:
-            x = 700
-            for part in "Bestiary: New Highest Weight! Anchovy".split():
-                out.append((part, x, 1000, 5 * len(part), 16))
-                x += 5 * len(part) + 6
-        return out
-
-
-def test_scan_finds_the_list_wherever_the_title_is():
-    pages = _fake_pages()
-    every = [n for v in pages.values() for n in v]
-    caught = set(every[::4])
-    fake = MovedBook(pages, caught, {}, set())
-    done = _scan(fake, "bestiary", pages)
-    assert done["reason"].startswith("done"), done["reason"]
-    assert set(done["results"]["pages"]) == set(pages)
-    assert {n for n, on in done["results"]["seen"].items() if on} == caught
-
-
-def test_no_pages_says_so_and_saves_a_picture():
-    pages = _fake_pages()
-    fake = FakeBook(pages, set(), {}, set())
-    fake.names = lambda: ["All"]                # a list the scan can't read
-    shots = []
-    ui = B.BookUI(fake.grab, fake.read, fake.tap, fake.click, fake.point, fake.scroll, sleep=lambda s: None)
-    done = {}
-    s = B.BookScanner(ui, "bestiary", on_done=lambda r, res: done.update(reason=r),
-                      on_page_shot=lambda name, img: shots.append(name))
-    s._run_safely()
-    assert "no Bestiary pages" in done["reason"]
-    assert shots == ["no pages found"]
-    assert not fake.open
 
 
 def test_catch_message_is_not_the_title():
     words = [B.Word("Bestiary:", 700, 1000, 60, 16), B.Word("New", 766, 1000, 30, 16),
-             B.Word("Bestiary", 306, 66, 90, 26), B.Word("[Ocean]", 402, 66, 70, 26)]
+             B.Word("Bestiary", 1140, 1045, 48, 16),
+             B.Word("Bestiary", 462, 255, 120, 30), B.Word("[All]", 590, 255, 40, 30)]
     screen = B.Screen(np.zeros((1080, 1920, 3), np.uint8), words)
-    assert B.find_title(screen).text == "Bestiary [Ocean]"
+    assert B.find_title(screen).text == "Bestiary [All]"
