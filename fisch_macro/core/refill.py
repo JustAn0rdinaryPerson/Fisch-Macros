@@ -41,6 +41,9 @@ MESSAGE_GONE_S = 12.0
 POLL_S = 0.25
 
 _COUNT = re.compile(r"^[x×]?\d[\d.,]*(kg)?$", re.IGNORECASE)
+# The small count and weight are often misread, "x1101" as "xli01": letters that look like digits.
+_LOOKS = str.maketrans("lIi|oOsSbBzZ", "111100558822")
+_SMALL = re.compile(r"^([x×X][\dlIi|oOsSbBzZ.,]{1,7}|[\dlIi|oOsSbBzZ.,]{1,7}[kK][gG])$")
 _BY = re.compile(r"by\s*(\d{1,3}(?:[.,]\d)?)")
 
 
@@ -98,15 +101,17 @@ class Tile:
         relic = [y for t, y in self.words if like(t, "relic")]
         if len(first) != 1 or len(relic) != 1:
             return False
-        for t, _y in self.words:
-            if not (like(t, kind) or like(t, "relic") or _COUNT.match(t.strip()) or len(norm(t)) < 3):
+        for t, y in self.words:
+            corner = (y < 0.3 or y > 0.7) and _SMALL.match(t.strip())
+            if not (like(t, kind) or like(t, "relic") or _COUNT.match(t.strip()) or corner or len(norm(t)) < 3):
                 return False
         return PLAIN_MID[0] <= (first[0] + relic[0]) / 2 <= PLAIN_MID[1]
 
     @property
     def count(self) -> int:
         counts = [int(m.group(1)) for t, y in self.words
-                  if y < 0.35 and (m := re.match(r"^[x×](\d+)$", t.strip(), re.IGNORECASE))]
+                  if y < 0.35 and _SMALL.match(t.strip())
+                  and (m := re.match(r"^[x×](\d+)$", t.strip().translate(_LOOKS), re.IGNORECASE))]
         return max(counts, default=1)
 
 

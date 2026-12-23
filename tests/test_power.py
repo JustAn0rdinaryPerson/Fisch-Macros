@@ -261,6 +261,14 @@ def test_only_the_plain_tile_counts():
     assert not tiles[(7, 2)].plain()
 
 
+def test_a_misread_count_is_still_a_count():
+    def words(*extra):
+        return refill.Tile(4, 0, [*extra, ("Enchant", 0.41), ("Relic", 0.62), ("2lKg", 0.85)])
+    assert words(("xli01", 0.12)).plain() and words(("xli01", 0.12)).count == 1101
+    assert not words(("Noxious", 0.12)).plain() and not words(("Big", 0.12)).plain()
+    assert not words(("xli01", 0.2), ("Lucky", 0.12)).plain()
+
+
 def test_a_favourites_star_is_seen():
     img = np.full((69, 69, 3), 20, np.uint8)
     assert not refill.star(img)
@@ -581,9 +589,13 @@ def test_windows_reads_the_word_power(qapp, windows_reader, level):
     power_bar(img, level, writing=False)
     img = painted(1920, 1080, [(f"{level:g}% Power", 959, 987, 14)], img)
     x, y, w, h = invui.area("power", WINDOW)
-    w = power.Watcher(lambda _r: img[y:y + h, x:x + w], lambda p: " ".join(t[0] for t in windows_reader.words(p)), lambda: WINDOW)
-    r = w.read()
-    assert r is not None and r.named and abs(r.power - level) <= 1.5
+    part, read = img[y:y + h, x:x + w], []
+
+    def text(pic):
+        read.append(" ".join(t[0] for t in windows_reader.words(pic)))
+        return read[-1]
+    r = power.Watcher(lambda _r: part, text, lambda: WINDOW).read()
+    assert r is not None and r.named and abs(r.power - level) <= 1.5, (r, read)
 
 
 def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
@@ -598,5 +610,5 @@ def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
     assert all(any(refill.like(t, word) for t in asks) for word in ("enchant", "holding", "relic")), asks
     assert inv.press("confirm", "Confirm") and abs(clicks[0][0] - 1034) < 25 and abs(clicks[0][1] - 848) < 12
     job = refill.Refiller(inv, 1, slot=5)
-    assert [t.col for t, _at in job.tiles("hotbar", refill.HOTBAR_Y, 1) if t.plain()] == [4], job.tiles("hotbar", refill.HOTBAR_Y, 1)
-    assert job._holding(), inv.words("held")
+    tiles = job.tiles("hotbar", refill.HOTBAR_Y, 1)
+    assert [t.col for t, _at in tiles if t.plain()] == [4] and job._holding(), (tiles, inv.words("held"))
