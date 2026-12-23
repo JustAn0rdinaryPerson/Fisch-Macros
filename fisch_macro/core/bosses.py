@@ -594,6 +594,8 @@ HUE_MATCH = 14            # warnings with hues this close (OpenCV 0-180 scale) a
 CONFIRM_HITS = 2          # a warning kind must come before a hit this often before the bar dodges it
 TRUST_SHARE = 0.3         # ... and at least this share of the times it showed
 MAX_BLOBS = 24            # the biggest this many new things in a frame are looked at
+HUD_W = 345               # the level and money corner reaches this far in from the right (px at 1080p) ...
+HUD_ABOVE = 60            # ... and this far above the track's top row (the "+10 C$" note over the icons)
 TRACK_PAD = 4             # rows this close to the track belong to the reel itself
 
 
@@ -685,6 +687,10 @@ class WarningSpotter:
         # The progress bar sits just under the track and fills as you reel: not a warning.
         pb_top, pb_bottom = bottom, min(mask.shape[0], bottom + max(1, int(52 * scale) // WARN_DOWN))
         mask[pb_top:pb_bottom, :] = 0
+        # The weather icons, level and money in the bottom right corner go away for the reel and come
+        # back at its end: not a warning either. Only that corner, past the reel's right end.
+        hud_x = max(int(track_x[1] / WARN_DOWN) + 1, mask.shape[1] - int(HUD_W * scale) // WARN_DOWN)
+        mask[max(0, (track_rows[0] - int(HUD_ABOVE * scale)) // WARN_DOWN):, hud_x:] = 0
         n, labels, stats, _c = cv2.connectedComponentsWithStats(mask, connectivity=8)
         min_area = WARN_MIN_AREA * scale * scale / (WARN_DOWN * WARN_DOWN)
         order = sorted(range(1, n), key=lambda i: -stats[i][4])[:MAX_BLOBS]
