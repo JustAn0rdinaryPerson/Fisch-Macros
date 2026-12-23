@@ -14,6 +14,7 @@ import hardscenes as hs
 import pytest
 from fisch_macro.core import live_engine, win32
 from fisch_macro.core.state import MacroState
+from fisch_macro.core.trackview import VIEW_FPS
 
 
 STRETCH = float(os.environ.get("TEST_CLOCK_STRETCH") or (2 if os.environ.get("CI") else 1))
@@ -457,7 +458,8 @@ def test_reel_frames_go_to_the_tracking_window_only_while_it_is_open(monkeypatch
     monkeypatch.setattr(live_engine.LiveEngine, "configure", configure_on)
     run_engine(monkeypatch, [(0.3, "none"), (1.0, "reel_chase"), (1.4, "reel_done")], seconds=4)
     frames = [s for s in samples if not s.ended]
-    assert 5 <= len(frames) <= 40 and samples[-1].ended  # throttled, then a "reel over"
+    most = VIEW_FPS * STRETCH * (frames[-1].t - frames[0].t) + 2       # (the limit goes by the real clock)
+    assert 5 <= len(frames) <= most and samples[-1].ended  # throttled, then a "reel over"
     assert frames[0].image.shape[1] <= 960 and frames[0].readings[0] is not None
 
 

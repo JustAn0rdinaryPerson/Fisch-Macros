@@ -28,7 +28,7 @@ log = logging.getLogger("fisch_macro")
 # At 1920 x 1080, counted from the area's own left edge (invui.AREAS["power"]).
 BAR_X, BAR_W = 719, 481
 TEXT = (0.38, 0.62)             # the writing covers this part of the bar
-RELIC_GAIN = 5.0                # what one enchant relic adds, in percent
+RELIC_GAINS = {"enchant": 5.0, "exalted": 10.0}      # what one relic adds, in percent
 STEADY_DROP = 3.0               # a bigger change than this since the last reading needs the word Power
 
 _NUMBER = re.compile(r"(\d{1,3}(?:[.,]\d)?)")
@@ -161,9 +161,9 @@ class Watcher:
         return None
 
 
-def relics_for(power: float) -> int:
+def relics_for(power: float, gain: float = 5.0) -> int:
     """How many relics fit without wasting any of one (at least one)."""
-    return max(1, int((100 - power + 0.05) // RELIC_GAIN))
+    return max(1, int((100 - power + 0.05) // gain))
 
 
 class PowerBook:

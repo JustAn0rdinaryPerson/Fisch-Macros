@@ -561,14 +561,20 @@
       "settings": [
         {
           "key": "refill", "basic": true, "name": "Refill the power by itself", "type": "bool", "default": false,
-          "summary": "Uses plain Enchant Relics from your inventory between catches when the power gets low.",
-          "details": "Needs the gamepass that puts the Enchant Rod button in your inventory. The macro opens the inventory, searches for Enchant Relic, holds one from the plain stack, presses Enchant Rod and Confirm, then takes your rod out again (with the key set in Rod hotbar slot, or 1). It reads every button before clicking it, never uses relics with a mutation or a star, and only does this right after reading the power bar on your rod, because on a rod without a Sovereign enchant a relic would replace the enchant. If anything looks wrong it stops refilling until the next start and keeps fishing. It also needs the text reader built into Windows."
+          "summary": "Uses plain Enchant or Exalted Relics from your inventory between catches when the power gets low.",
+          "details": "Needs the gamepass that puts the Enchant Rod button in your inventory. The macro opens the inventory, searches for the relic you picked below, holds one from the plain stack, presses Enchant Rod and Confirm, then takes your rod out again (with the key set in Rod hotbar slot, or 1). It reads every button before clicking it, never uses relics with a mutation or a star, and only does this right after reading the power bar on your rod, because on a rod without a Sovereign enchant a relic would replace the enchant. If anything looks wrong it stops refilling until the next start and keeps fishing. It also needs the text reader built into Windows."
+        },
+        {
+          "key": "relic", "basic": true, "name": "Relic to use", "type": "choice", "default": "enchant",
+          "options": [["enchant", "Enchant Relic (+5%)"], ["exalted", "Exalted Relic (+10%)"]],
+          "summary": "The relic a refill uses up. It only ever uses the one picked here.",
+          "details": "An Enchant Relic adds 5% power and an Exalted Relic adds 10%. When you run out of the one you picked, refills stop; the macro never switches to the other kind by itself."
         },
         {
           "key": "refill_below", "basic": true, "name": "Refill below", "type": "int", "default": 80,
           "min": 5, "max": 95, "step": 5, "unit": "%",
           "summary": "The power level that starts a refill. It then fills up as far as it can without wasting part of a relic.",
-          "details": "One Enchant Relic adds 5% and the bar stops at 100%. At 80% a refill uses 4 relics."
+          "details": "The bar stops at 100%. At 80% a refill uses 4 Enchant Relics (5% each) or 2 Exalted Relics (10% each). With Exalted Relics it never starts above 90%, because part of the relic would be wasted."
         },
         {
           "key": "max_relics", "basic": true, "name": "Most relics per session", "type": "int", "default": 20,
