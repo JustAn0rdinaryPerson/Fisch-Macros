@@ -416,3 +416,18 @@ def test_fischmas_progress_bars_read_right(name):
     track = vision.Track(10, 41, 12, 788, False)
     got = vision.find_progress(img, track, 1.0)
     assert got is not None and abs(got - FISCHMAS_REELS[name]) <= 0.04, (name, got)
+
+
+def test_requiem_progress_bar_is_read():
+    # The wiki's picture of its reel: a dim green fill, darkest at the top, with a sharp right end.
+    column = [(6, 5, 5), (26, 32, 13), (47, 58, 22), (70, 87, 31), (96, 120, 41), (114, 142, 48),
+              (126, 157, 53), (136, 170, 57)]
+    for scene in (fg.scene(), fg.dark_scene()):
+        for share in (0.2, 0.55, 0.9, 1.0):
+            img = fg.reel(scene.copy(), 793, 960, bar_w=334, bar_color=(130, 160, 55), progress=0)
+            cv2.rectangle(img, (750, 976), (1170, 985), (95, 117, 41), -1)          # outline
+            cv2.rectangle(img, (751, 977), (1169, 984), (6, 5, 5), -1)              # unfilled
+            for i, c in enumerate(column):
+                img[977 + i, 750:750 + int(420 * share)] = c
+            r = vision.find_reel(img, "#454958", 25, style="requiem")
+            assert r is not None and r.bar_found and abs(r.progress - share) <= 0.02, (share, r)

@@ -30,8 +30,8 @@ from fisch_macro.core.capture import Grabber, region_is_window, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
 from fisch_macro.core.reeltrack import ReelTracker
-from fisch_macro.core.reel import (NEAR_FULL, BarModel, FinishLine, GlitchFilter, Pwm, ReelController, SmartController,
-                                    flip_point)
+from fisch_macro.core.reel import (NEAR_FULL, BarModel, FinishLine, GlitchFilter, Pwm, ReelController, RhythmController,
+                                    SmartController, flip_point, rhythm_rod, RHYTHM_BEAT_S, RHYTHM_SLOW_S)
 from fisch_macro.core.state import MacroState
 from fisch_macro.core.stats import CatchRecord
 from fisch_macro.core.tuning import ReelReport, ReelWatcher, RodTuner
@@ -346,6 +346,9 @@ class LiveEngine(FishingEngine):
         if look is not None and not self._dual():
             t = known if known is not None else look.track_at(scale, origin)
             r = look.read(img, t, scale, last_fish, last_bar)
+            if r is not None and self._style() == "requiem":
+                green = vision.requiem_progress(img, r.track, scale)
+                r = r if green is None else replace(r, progress=green)
             if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
                 return r, True
         r = generic()
@@ -482,6 +485,8 @@ class LiveEngine(FishingEngine):
         name = str(self._p("rod", "name", "") or "").lower()
         if "castbound" in name:
             return "castbound"
+        if rhythm_rod(name):
+            return "requiem"                             # the usual reel, but its progress bar is dim green
         return "solid" if "serenade" in name else ""     # Astraeus Serenade: a solid, framed track
 
     def _dual(self) -> bool:
@@ -1192,9 +1197,10 @@ class LiveEngine(FishingEngine):
             "sensitivity": self._p("reel", "sensitivity", 0.5), "prediction": self._p("reel", "prediction", 0.2),
             "dead_zone_px": self._p("reel", "dead_zone_px", 8)}
         kind = self._p("reel", "controller", "smart")
-        smart = kind == "smart"
+        rhythm = rhythm_rod(self._p("rod", "name", ""))
+        smart = kind == "smart" or rhythm           # the rhythm has its own controller, whatever is chosen
         if smart:
-            ctl = SmartController(self.tuner.bar_model() if self.tuner else BarModel())
+            ctl = (RhythmController if rhythm else SmartController)(self.tuner.bar_model() if self.tuner else BarModel())
             _set_smart(ctl, params, first.track.width)
         else:
             ctl = ReelController(kind, params["sensitivity"], params["prediction"], params["dead_zone_px"], scale)
@@ -1216,6 +1222,10 @@ class LiveEngine(FishingEngine):
         fill = 0.0                                  # last progress actually read
         if flip_at is not None:
             log.info("This rod reverses the controls past %.0f%% progress; the macro will too", flip_at * 100)
+        if rhythm:
+            log.info("This rod is played in a rhythm: never pressing or letting go sooner than %.2f s after the "
+                     "last time (%.2f s once it is clear the fish doesn't lock the progress speed)",
+                     RHYTHM_SLOW_S, RHYTHM_BEAT_S)
         hint = self.tuner.bar_colors() if self.tuner else []
         scans: list[tuple[list[str], float]] = []
         caught_msg = False
@@ -1230,7 +1240,7 @@ class LiveEngine(FishingEngine):
         roi = [region[0], region[1] + max(0, t.top - above), region[2], t.bottom - t.top + above + below]
         known = vision.Track(t.top - (roi[1] - region[1]), t.bottom - (roi[1] - region[1]),
                              t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]), t.solid)
-        background = None if resumed or style or known.solid else self._background(region, roi, scale)
+        background = None if resumed or style not in ("", "requiem") or known.solid else self._background(region, roi, scale)
         start = last_seen = last_t = time.monotonic()
         frames = inside = by_look = 0
         centered: list[float] = []
@@ -1248,6 +1258,9 @@ class LiveEngine(FishingEngine):
         dropped_since: float | None = None          # progress read nearly empty mid-reel since then
         misreads = 0                                # ... and how many such frames were set aside
         closing = False                             # caught, and the reel is sliding away
+        # From here on the button is let go with set_held(False), which keeps to the rhythm; only a
+        # stop, a pause, the timeout or the end of the reel lets go at once.
+        self.input.min_gap = ctl.beat if rhythm else 0.0
         try:
             while True:
                 self._check()
@@ -1282,7 +1295,7 @@ class LiveEngine(FishingEngine):
                     # moment (a flash or effect), then let go.
                     est = follow.update(now, None, None, None)
                     if est is None:
-                        self.input.mouse_up()
+                        self.input.set_held(False)
                         if now - last_seen >= REEL_GONE_S:
                             break
                 else:
@@ -1321,7 +1334,7 @@ class LiveEngine(FishingEngine):
                         # over and this is a new one. Stop here and let the next step start from
                         # what is on screen, instead of playing it as part of the last one.
                         low_run += 1
-                        self.input.mouse_up()
+                        self.input.set_held(False)
                         if low_run >= NEW_REEL_FRAMES:
                             if last_fill >= NEAR_FULL:
                                 # Caught: the game empties the bar as the reel slides away. That is
@@ -1368,7 +1381,7 @@ class LiveEngine(FishingEngine):
                     was_done = finish.done
                     if finish.update(r.progress):
                         # All but caught: stop pressing and let the reel close by itself.
-                        self.input.mouse_up()
+                        self.input.set_held(False)
                         if not was_done:
                             log.debug("Progress is full, letting go until the reel closes")
                     else:
@@ -1412,7 +1425,14 @@ class LiveEngine(FishingEngine):
                             # aim the bar just clear of it instead of at the fish, until it is gone.
                             aim = boss.steer_target(now, est.fish, est.bar_left, est.bar_right)
                     aim_px = t_.left + aim * tw
-                    if smart:
+                    if rhythm:
+                        if ctl.note_progress(now, r.progress if r is not None else None,
+                                             left_px <= fish_px <= right_px and not effect):
+                            self.input.min_gap = ctl.beat
+                            log.debug("Not a progress locked fish: a beat every %.2f s from here", ctl.beat)
+                        held = ctl.beat_step(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
+                                             now - self.input.changed_at)
+                    elif smart:
                         held = ctl.update(now, aim, est.bar_left, est.bar_right)
                     else:
                         held = pwm.step(ctl.update(aim_px - last_bar, right_px - left_px, now - last_t, last_bar))
@@ -1433,6 +1453,7 @@ class LiveEngine(FishingEngine):
                 last_t = now
                 time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
         finally:
+            self.input.min_gap = 0.0
             self.input.mouse_up()
             self._view(None, [], [], ended=True)
         reel_s = last_seen - start

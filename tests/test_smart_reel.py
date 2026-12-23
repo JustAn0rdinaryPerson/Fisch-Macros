@@ -5,6 +5,7 @@ import fakegame as fg
 from fisch_macro.core import vision
 from fisch_macro.core.minigame import MinigameTracker
 from fisch_macro.core.reel import BarModel, FinishLine, Pwm, ReelController, SmartController, flip_point
+from fisch_macro.core.reel import RHYTHM_BEAT_S, RHYTHM_LIMIT_S, RHYTHM_SLOW_S, RhythmController, rhythm_rod
 
 
 def simulate(kind, push=3.0, fall=2.0, fish_kind="fast", secs=15, fps=60, seed=1):
@@ -146,3 +147,57 @@ def test_glitch_filter_skips_one_off_jumps_only():
     assert g.ok(0.53, 0.0, 0.1)                          # still there after 2 frames: it is real
     assert g.skipped_total == 3
     assert g.ok(0.55, 0.0, 0.3)                          # the bar growing is fine
+
+
+def play_requiem(push=2.2, fall=2.2, fish_speed=0.0, fast_fish=False, fps=60, seed=1, bar=0.4, secs=None):
+    """The Requiem's reel: progress from the fish being in the bar plus every press and release there.
+    Returns (times the button changed, share of time on the fish, the controller, seconds to fill)."""
+    rnd = random.Random(seed)
+    dt, half = 1 / fps, bar / 2
+    x, v, fish, target, change = 0.5, 0.0, 0.5, 0.5, 0.0
+    swim = 0.45 if fast_fish else 0.15
+    ctl, held, changed, fill, on, i = RhythmController(BarModel()), False, -9.0, 0.2, 0, 0
+    changes, queue = [], [False] * 3        # a press shows in the game about 50 ms later
+    while (fill < 1 if secs is None else i * dt < secs) and i * dt < 60:
+        t = i * dt
+        i += 1
+        if t >= change:
+            target, change = rnd.uniform(0.05, 0.95), t + rnd.uniform(0.8, 2.0)
+        fish += max(-swim * dt, min(swim * dt, target - fish))
+        queue.append(held)
+        v += (push if queue.pop(0) else -fall) * dt
+        x += v * dt
+        if not half <= x <= 1 - half:
+            x, v = min(1 - half, max(half, x)), -0.2 * v
+        inside = abs(fish - x) <= half
+        on += inside
+        fill += (1 + fish_speed) / 6.8 * dt * (1 if inside else -1)
+        ctl.note_progress(t, fill if secs is None else None, inside)
+        new = ctl.beat_step(t, fish, x - half, x + half, held, t - changed)
+        if new != held:
+            changes.append(t)
+            held, changed = new, t
+            fill += (0.02 if fish_speed <= -0.5 else 0.05) * inside
+    return changes, on / i, ctl, i * dt
+
+
+def test_requiem_rhythm_is_steady_and_never_too_fast():
+    assert rhythm_rod("Requiem") and not rhythm_rod("Remembrance") and not rhythm_rod("")
+    assert RHYTHM_LIMIT_S + 0.04 <= RHYTHM_BEAT_S < RHYTHM_SLOW_S
+    for push, fall in ((1.0, 1.0), (1.3, 1.3), (2.2, 2.2)):       # what real rods measure, and the default
+        for fast, least in ((False, 0.95), (True, 0.8)):
+            for seed in range(4):
+                changes, on, ctl, _ = play_requiem(push, fall, fast_fish=fast, seed=seed, secs=15)
+                gaps = [b - a for a, b in zip(changes, changes[1:])]
+                assert min(gaps) >= ctl.beat - 1e-6
+                assert sum(gaps) / len(gaps) <= ctl.beat + 0.35, (push, fall, fast)    # and it keeps going
+                assert on >= least, (push, fall, fast, seed, on)
+
+
+def test_requiem_speeds_up_only_when_the_fish_does_not_lock_the_progress():
+    changes, _on, ctl, secs = play_requiem(fish_speed=0.0)
+    assert ctl.beat == RHYTHM_BEAT_S and secs < 5
+    for speed in (-0.5, -0.9):
+        changes, _on, ctl, _ = play_requiem(fish_speed=speed)
+        assert ctl.beat == RHYTHM_SLOW_S
+        assert min(b - a for a, b in zip(changes, changes[1:])) >= RHYTHM_SLOW_S - 1e-6
