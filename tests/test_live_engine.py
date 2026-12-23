@@ -5,6 +5,7 @@ of a reel to do what a test expects. There (or with TEST_CLOCK_STRETCH set) ever
 takes longer in real time, for the script and the engine alike, so a slow machine keeps up.
 """
 import functools
+import math
 import os
 import time
 
@@ -45,8 +46,6 @@ def frame(kind):
         fg.reel(img, 851, 960, progress=1.0)
     elif kind == "reel_chase":                  # fish far right of the bar: the macro must push right
         fg.reel(img, 600, 1240, progress=0.6)
-    elif kind == "reel_chase_left":             # ... and far left of it
-        fg.reel(img, 1100, 700, progress=0.6)
     elif kind == "reel_chase_95":
         fg.reel(img, 600, 1240, progress=0.95)
     elif kind == "reel_chase_full":
@@ -399,21 +398,44 @@ class RealInput(win32.Input):
         self.mouse_up()
 
 
+class PlayedReel(FakeGrabber):
+    """A reel whose bar really moves with the mouse, and that is lost from view for a moment."""
+    inp = None
+
+    def grab(self, region):
+        t = time.monotonic() - self.t0
+        if t < 0.3 or 2.0 < t < 2.45 or t > 5.2:
+            img = frame("none")
+        else:
+            last, self.last = getattr(self, "last", t), t
+            x, v = getattr(self, "bar", (0.5, 0.0))
+            v += (1.3 if self.inp.mouse_held else -1.3) * (t - last)
+            x += v * (t - last)
+            if not 0.2 <= x <= 0.8:
+                x, v = min(0.8, max(0.2, x)), 0.0
+            self.bar = x, v
+            fish = 0.5 + 0.2 * math.sin(2 * t)
+            img = fg.reel(fg.scene(), int(571 + 778 * (x - 0.2)), int(571 + 778 * fish), bar_w=311,
+                          progress=1.0 if t > 4.6 else 0.2 + 0.15 * t)
+        x, y, w, h = region
+        return img[y:y + h, x:x + w].copy()
+
+
 def test_requiem_keeps_a_rhythm_and_never_changes_the_button_too_soon(monkeypatch):
-    # The fish jumps from side to side faster than the rod allows, the reel is lost for a moment and
-    # the fill jumps to full: none of that may cut a press or a release short.
-    script = [(0.3, "none")]
-    script += [(0.5 + 0.17 * i, "reel_chase_left" if i % 2 else "reel_chase") for i in range(10)]
-    script += [(script[-1][0] + 0.45, "none"), (script[-1][0] + 1.0, "reel_chase"), (script[-1][0] + 1.8, "reel_chase_full")]
-    end = script[-1][0]
-    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Requiem"}))
-    monkeypatch.setitem(globals(), "FakeInput", RealInput)
-    eng, catches, _ = run_engine(monkeypatch, script, seconds=8)
+    # Losing the reel for a moment and the progress filling up must not cut a press or a release short.
+    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Requiem"}, reel=dict(PROFILE["reel"], timeout_s=20)))
+    monkeypatch.setitem(globals(), "FakeGrabber", PlayedReel)
+
+    def make_input(guard):
+        PlayedReel.inp = RealInput(guard)
+        return PlayedReel.inp
+
+    monkeypatch.setitem(globals(), "FakeInput", make_input)
+    eng, catches, _ = run_engine(monkeypatch, [], seconds=9)
     assert catches and catches[0].ok
-    t = [c - FakeGrabber.started for c in eng.input.changes]
-    reel = [c for c in t if 0.35 <= c < end]
+    reel = [c for c in (c - FakeGrabber.started for c in eng.input.changes) if 0.4 <= c < 5.2]
     gaps = [b - a for a, b in zip(reel, reel[1:])]
-    assert len(reel) >= 5                                       # it does keep pressing
+    assert len(reel) >= 6, reel                                 # it does keep pressing
     assert min(gaps) >= 0.29, gaps
     assert not eng.input.mouse_held and eng.input.min_gap == 0  # back to normal for the next cast
 
