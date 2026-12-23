@@ -1,12 +1,13 @@
 """Rod power: reading the bar, what is kept per rod, and refilling only with plain relics, step by step."""
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 import fakegame as fg
-from fisch_macro.core import invui, live_engine, power, refill, win32
+from fisch_macro.core import invui, live_engine, power, refill, relics, win32
 
 WINDOW = (0, 0, 1920, 1080)
 P = 68.9
@@ -150,7 +151,8 @@ class Game:
     slot = "1"                  # the hotbar key the rod is on
 
     def __init__(self, level=80.0, relics=50, answer=True, plain=True, typing=True, gamepass=True, title=None,
-                 kind="Enchant", gain=5, hotbar=None, starred=False, cooldown=0):
+                 kind="Enchant", gain=5, hotbar=None, starred=False, cooldown=0, prompt=""):
+        self.prompt, self.altar = prompt, False      # "early"/"late": the recharging box comes instead of the question / after Confirm
         self.clock, self.cooldown, self.ready, self.silent = 0.0, cooldown, 0.0, 0
         self.level, self.relics, self.answer, self.typing, self.gamepass = level, relics, answer, typing, gamepass
         self.plain, self.title, self.relic, self.gain = plain, title, f"{kind} Relic", gain
@@ -180,7 +182,10 @@ class Game:
         if self.hand == "relic":
             title = self.title or self.relic
             words += [(t, 850 + 130 * i, 594, 110, 24) for i, t in enumerate(title.split())]
-        if self.open and self.box:
+        if self.open and self.altar:
+            words += [("The", 857, 796, 28, 16), ("Altar", 890, 796, 38, 16), ("is", 932, 796, 12, 16), ("still", 948, 796, 28, 16),
+                      ("recharging...", 980, 796, 84, 16), ("Okay", 942, 840, 37, 18)]
+        elif self.open and self.box:
             words += [("Enchant", 803, 796, 60, 16), ("your", 870, 796, 30, 16), ("Rod?", 905, 796, 30, 16),
                       ("holding", 990, 796, 50, 16),
                       ("Relic)", 1070, 796, 40, 16), ("Cancel", 862, 840, 50, 18), ("Confirm", 1005, 840, 55, 18)]
@@ -232,8 +237,11 @@ class Game:
         self.focus = False
         if not self.open:
             return True
-        if self.box:
+        if self.altar:
+            self.altar = not (930 <= x <= 990 and 835 <= y <= 862)
+        elif self.box:
             self.box = False
+            self.altar = self.prompt == "late" and 1000 <= x <= 1070 and self.clock < self.ready
             if 1000 <= x <= 1070 and self.hand == "relic" and self.clock < self.ready:
                 self.silent += 1                         # still cooling down: nothing happens
             elif 1000 <= x <= 1070 and self.hand == "relic":
@@ -245,7 +253,8 @@ class Game:
                 if not self.relics:
                     self.hand = "none"
         elif 850 <= x <= 890 and 620 <= y <= 660:
-            self.box = True
+            self.altar = self.prompt == "early" and self.clock < self.ready
+            self.box = not self.altar
         elif 960 <= x <= 1040 and 670 <= y <= 705:
             self.focus = self.typing
         elif x > 651 + 7 * P and x < 651 + 8 * P and y > 716 + 2 * P:
@@ -270,17 +279,92 @@ def test_only_the_plain_tile_counts():
     game = Game()
     game.open, game.search = True, "enchant relic"
     tiles = {(t.col, t.row): t for t, _at in refill.Refiller(game.inventory(), 1).tiles()}
-    assert [at for at, t in tiles.items() if t.plain()] == [(7, 2)] and tiles[(7, 2)].count == 50
+    assert [at for at, t in tiles.items() if t.usable()] == [(7, 2)] and tiles[(7, 2)].count == 50
     tiles[(7, 2)].starred = True
-    assert not tiles[(7, 2)].plain()
+    assert not tiles[(7, 2)].usable()
 
 
 def test_a_misread_count_is_still_a_count():
     def words(*extra):
         return refill.Tile(4, 0, [*extra, ("Enchant", 0.41), ("Relic", 0.62), ("2lKg", 0.85)])
-    assert words(("xli01", 0.12)).plain() and words(("xli01", 0.12)).count == 1101
-    assert not words(("Noxious", 0.12)).plain() and not words(("Big", 0.12)).plain()
-    assert not words(("xli01", 0.2), ("Lucky", 0.12)).plain()
+    assert words(("xli01", 0.12)).usable() and words(("xli01", 0.12)).count == 1101
+    assert not words(("Noxious", 0.12)).usable() and not words(("Big", 0.12)).usable()
+    assert not words(("xli01", 0.2), ("Lucky", 0.12)).usable()
+
+
+def spread(*lines, starred=False, missed=()):
+    """A tile with several words to a line, laid out like the game's; `missed` words the reader didn't see."""
+    words, top = [("x2", 0.13, 0.85, 0.12), ("25.2Kg", 0.85, 0.75, 0.35)], 0.485 - 0.19 * (len(lines) - 1) / 2
+    for i, line in enumerate(lines):
+        parts, at = line.split(), 0.0
+        wide = [0.075 * len(p) for p in parts]
+        at = 0.5 - (sum(wide) + 0.04 * (len(parts) - 1)) / 2
+        for part, w in zip(parts, wide):
+            if part not in missed:
+                words.append((part, top + 0.19 * i, at + w / 2, w))
+            at += w + 0.04
+    return refill.Tile(4, 0, words, starred)
+
+
+USUAL, ANY = relics.Rule(), relics.Rule(every=True)
+
+
+def test_glitched_relics_are_used_and_other_mutations_only_when_allowed():
+    glitched = [("Glitched Big", "Exalted Relic"), ("Glitched", "Exalted Relic"), ("Big Exalted", "Relic"), ("Exalted", "Relic")]
+    others = [("Glitched", "Shiny Big", "Sovereign", "Exalted Relic"), ("Sparkling Big", "Exalted Relic"),
+              ("Big Gravitas", "Exalted Relic"), ("Noxious", "Exalted", "Relic")]
+    for lines in glitched:
+        assert spread(*lines).usable("exalted", USUAL) and not spread(*lines).usable("enchant", ANY), lines
+    for lines in others:
+        assert not spread(*lines).usable("exalted", USUAL) and spread(*lines).usable("exalted", ANY), lines
+    rule = relics.Rule.from_settings("any", ["sovereign", "Noxious"])
+    assert [spread(*lines).usable("exalted", rule) for lines in others] == [False, True, True, False]
+    no_glitched = relics.Rule.from_settings("usual", ["Glitched"])
+    assert not spread(*glitched[0]).usable("exalted", no_glitched) and spread(*glitched[3]).usable("exalted", no_glitched)
+
+
+def test_starred_relics_are_never_used_whatever_is_set():
+    for rule in (USUAL, ANY, relics.Rule.from_settings("any", ["Shiny"])):
+        assert not spread("Exalted", "Relic", starred=True).usable("exalted", rule)
+        assert not spread("Glitched Big", "Exalted Relic", starred=True).usable("exalted", rule)
+    img = np.full((69, 69, 3), 20, np.uint8)
+    img[2:8, 31:38] = (255, 200, 0)                        # Fisch has a blue star too
+    assert refill.star(img)
+
+
+def test_a_mutation_the_reader_missed_is_noticed():
+    careful = relics.Rule.from_settings("any", ["Noxious"])
+    for rule in (USUAL, careful):
+        for lines, word in ((("Noxious", "Exalted", "Relic"), "Noxious"), (("Big Noxious", "Exalted Relic"), "Noxious"),
+                            (("Glitched", "Noxious", "Exalted Relic"), "Noxious"), (("Noxious", "Exalted Relic"), "Noxious")):
+            assert not spread(*lines, missed=(word,)).usable("exalted", rule), lines
+    assert not spread("Nqxiqus", "Exalted Relic").usable("exalted", careful)       # misread, but close enough
+    assert not spread("Wqzzkf", "Exalted Relic").usable("exalted", careful)        # not readable: kept to be safe
+
+
+def test_a_starred_relic_in_the_hotbar_slot_is_left_alone(monkeypatch, qapp):
+    game = Game(level=80, hotbar={5: ("Enchant Relic",)}, starred=True)
+    eng, _sent = engine(monkeypatch, game, relic_slot=5, relics="any")
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert "5" not in game.taps
+
+
+def test_a_glitched_stack_in_the_hotbar_slot_is_used_up_then_the_next(monkeypatch, qapp):
+    game = Game(level=60, hotbar={5: ("Glitched", "Enchant Relic")}, title="Glitched Enchant Relic")
+    eng, sent = engine(monkeypatch, game, relic_slot=5)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100 and game.used == 8 and "5" in game.taps and game.hand == "rod"
+    game = Game(level=60)
+    game.relics = 3                                        # the stack ends part way: the next search finds another
+
+    def refilled_stack():
+        if not game.relics:
+            game.relics = 30
+        return Game.grid(game)
+    game.grid = refilled_stack
+    eng, sent = engine(monkeypatch, game)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100 and game.used == 8 and not any("problem" in i for i in sent)
 
 
 def test_a_favourites_star_is_seen():
@@ -291,8 +375,8 @@ def test_a_favourites_star_is_seen():
 
 
 def test_stops_without_using_anything_when_a_step_looks_wrong():
-    for game, why in ((Game(plain=False), "no plain"), (Game(typing=False), "typing"), (Game(gamepass=False), "gamepass"),
-                      (Game(title="Noxious Enchant Relic"), "wasn't a plain")):
+    for game, why in ((Game(plain=False), "no Enchant Relic that may be used"), (Game(typing=False), "typing"), (Game(gamepass=False), "gamepass"),
+                      (Game(title="Noxious Relic"), "wasn't an Enchant Relic")):
         out = run(game)
         assert why in out.problem and out.used == 0 and game.used == 0
     game = Game(typing=False)
@@ -305,7 +389,7 @@ def test_stops_when_the_game_does_not_confirm_or_relics_run_out():
     out = run(game)
     assert out.used == 0 and out.unsure == 1 == game.used and out.rejected
     out = run(Game(relics=2))
-    assert out.used == 2 and "no longer in hand" in out.problem
+    assert out.used == 2 and out.empty and not out.problem
 
 
 def test_other_boxes_are_never_confirmed():
@@ -371,10 +455,10 @@ def test_only_the_picked_relic_is_ever_used():
         game.search = f"{picked} relic"
         game.grid = lambda g=game: tile(7, 2, g.relic, count="x50")          # the search shows the other kind
         out = run(game, kind=picked)
-        assert f"no plain {picked.capitalize()} Relic" in out.problem and game.used == 0
+        assert f"no {picked.capitalize()} Relic that may be used" in out.problem and game.used == 0
         game = Game(kind=picked.capitalize(), title=f"{other} Relic")          # picked up the other kind
         out = run(game, kind=picked)
-        assert "wasn't a plain" in out.problem and game.used == 0 and not game.box
+        assert "that may be used" in out.problem and game.used == 0 and not game.box
 
 
 def test_names_floating_in_the_world_are_not_the_held_item():
@@ -478,6 +562,33 @@ def test_waits_out_a_cooldown_it_does_not_know(monkeypatch, qapp, cooldown):
     assert game.level == 100 and game.silent == refused
 
 
+@pytest.mark.parametrize("prompt", ("early", "late"))
+def test_presses_okay_and_waits_while_the_altar_recharges(monkeypatch, qapp, prompt):
+    game = Game(level=80, cooldown=40, prompt=prompt)
+    eng, sent = engine(monkeypatch, game)
+    timed(monkeypatch, eng, game)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100 and game.used == 4 == eng._relics_used
+    assert game.hand == "rod" and not game.open and not game.altar and not any("problem" in i for i in sent)
+    assert 40 <= eng._enchant_gap <= 55 and game.clock < 200
+
+
+@pytest.mark.parametrize("prompt", ("early", "late"))
+def test_an_altar_that_takes_too_long_is_not_a_failure(monkeypatch, qapp, prompt):
+    game = Game(level=80, prompt=prompt)
+    game.ready = 3000                                      # you enchanted something yourself just before
+    eng, sent = engine(monkeypatch, game)
+    timed(monkeypatch, eng, game)
+    for _ in range(4):
+        eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+        assert game.hand == "rod" and not game.open and not game.altar
+        game.clock += live_engine.REFILL_AGAIN_S + 1
+    assert game.used == 0 == eng._relics_used and not eng._refill_off and not any("problem" in i for i in sent)
+    game.clock = 3000
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100
+
+
 def test_a_very_long_cooldown_goes_back_to_fishing_and_tries_later(monkeypatch, qapp):
     game = Game(level=80, cooldown=400)
     eng, sent = engine(monkeypatch, game)
@@ -516,7 +627,7 @@ def test_a_failed_refill_is_tried_again_later_then_stops(monkeypatch, qapp):
         assert not any("problem" in i for i in sent)
         eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
         game.clock += live_engine.REFILL_AGAIN_S + 1
-    assert "no plain" in sent[-1]["problem"] and game.hand == "rod" and not game.open
+    assert "no Enchant Relic that may be used" in sent[-1]["problem"] and game.hand == "rod" and not game.open
     taps = len(game.taps)
     eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
     assert len(game.taps) == taps
@@ -542,6 +653,24 @@ def test_a_pause_part_way_is_put_right_before_the_next_cast(monkeypatch, qapp):
 
 
 # ------------------------------------------------------------ in the app
+def test_the_tab_says_starred_relics_are_kept_and_saves_what_to_avoid(home, qapp):
+    from PySide6.QtWidgets import QLabel
+
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.mutation_picker import MutationDialog
+    from fisch_macro.ui.pages.power import power_page
+    ctx = AppContext()
+    page = power_page(ctx)
+    assert sum("Starred relics are never used" in w.text() for w in page.findChildren(QLabel)) >= 2
+    row = page.block.rows["power.avoid"]
+    dlg = MutationDialog(["Glitched"], kind="relic_mutations")
+    dlg.search.setText("noxious")
+    dlg._tick_only_match()
+    row.mutations.changed.emit(dlg.picked())
+    assert ctx.get("power.avoid") == ["Glitched", "Noxious"] and ctx.get("power.relics") == "usual"
+    ctx.shutdown()
+
+
 def test_app_shows_and_warns(home, qapp):
     from fisch_macro.ui.context import AppContext
     from fisch_macro.ui.pages.power import PowerCard, power_page
@@ -612,11 +741,38 @@ def test_windows_reads_the_word_power(qapp, windows_reader, level):
     assert r is not None and r.named and abs(r.power - level) <= 2.5, (r, read)
 
 
+def test_the_held_relics_own_words_are_not_a_mutation_above_it():
+    """Windows read "Relic" a pixel higher than "Enchant" beside it."""
+    def holding(*more):
+        words = [invui.Word("Enchant", 882, 597, 95, 18), invui.Word("Relic", 984, 596, 52, 19), *more]
+        screen = SimpleNamespace(window=lambda: WINDOW, words=lambda area: words)
+        return refill.Refiller(screen, 1, slot=5)._holding()
+
+    assert holding()
+    assert holding(invui.Word("Glitched", 900, 570, 100, 18))
+    assert not holding(invui.Word("Noxious", 900, 570, 100, 18))
+
+
+def test_big_is_known_when_a_letter_is_misread():
+    usual, no_big = relics.Rule(), relics.Rule(True, ("Big",))
+    for text in ("Big", "Biq", "8ig", "Blg"):
+        assert usual.allows(text), text
+        assert not no_big.allows(text), text
+
+
 def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
     img = painted(1920, 1080, [("Enchant your Rod? (Must be holding a Relic)", 960, 804, 16), ("Cancel", 886, 848, 17),
                                ("Confirm", 1034, 848, 17), ("Enchant", 960, 1038, 13), ("Relic", 960, 1053, 13),
-                               ("x1101", 977, 1020, 11), ("21Kg", 980, 1069, 11), ("Enchant Relic", 960, 606, 24)],
+                               ("x1101", 977, 1020, 11), ("21Kg", 980, 1069, 11),
+                               ("Glitched Big", 1029, 1038, 12), ("Enchant Relic", 1029, 1051, 12), ("x2", 1053, 1020, 11), ("Enchant Relic", 960, 606, 24)],
                   np.full((1080, 1920, 3), 25, np.uint8))
+    altar = painted(1920, 1080, [("The Altar is still recharging...", 960, 804, 16), ("Okay", 960, 848, 17)],
+                    np.full((1080, 1920, 3), 25, np.uint8))
+    pressed = []
+    box = invui.Inventory(lambda r: altar[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], windows_reader.words, lambda: WINDOW,
+                          lambda key: True, lambda x, y: pressed.append((x, y)) or True, sleep=lambda s: None)
+    asks = [w.text for w in box.words("confirm")]
+    assert refill.recharging(asks) and refill.dismiss(box) and abs(pressed[0][0] - 960) < 25, asks
     clicks = []
     inv = invui.Inventory(lambda r: img[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], windows_reader.words, lambda: WINDOW,
                           lambda key: True, lambda x, y: clicks.append((x, y)) or True, sleep=lambda s: None)
@@ -625,4 +781,4 @@ def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
     assert inv.press("confirm", "Confirm") and abs(clicks[0][0] - 1034) < 25 and abs(clicks[0][1] - 848) < 12
     job = refill.Refiller(inv, 1, slot=5)
     tiles = job.tiles("hotbar", refill.HOTBAR_Y, 1)
-    assert [t.col for t, _at in tiles if t.plain()] == [4] and job._holding(), (tiles, inv.words("held"))
+    assert [t.col for t, _at in tiles if t.usable()] == [4, 5] and job._holding(), (tiles, inv.words("holding"))
