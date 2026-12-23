@@ -72,6 +72,11 @@ READ_NAME_S = 9.0            # after a catch, watch this long (in the background
 ROD_MISSES = 2               # casts in a row with no power bar / no bite before the rod's hotbar key is pressed
 ROD_PRESSES = 3              # presses of the hotbar key without the rod coming back before giving up
 REEQUIP_SETTLE_S = 0.8       # time for the rod to come out after its hotbar key
+COOLDOWN_WAITS = (3, 5, 8, 12, 15, 20, 30)   # seconds before trying a relic the game didn't take again
+COOLDOWN_MOST_S = 120.0      # no cooldown between relics is taken to be longer than this
+REFILL_AGAIN_S = 120         # a refill that didn't work out is tried again after this long ...
+REFILL_FAILS = 3             # ... until this many in a row got nothing done
+POWER_UNREAD = 5             # low on power this many times without reading the word Power: say so
 RISING_FILL = 0.9           # Perfect cast: a fill below this shows the bar belongs to this cast
 CAST_REEL_CHECK_S = 0.6      # Perfect cast with no power bar this long: check for a reel ...
 CAST_REEL_EVERY_S = 0.25     # ... this often
@@ -183,7 +188,11 @@ class LiveEngine(FishingEngine):
         self._power_catches: int | None = None  # fish caught since the last power reading (None: no reading yet)
         self._relics_used = 0                   # this session
         self._refill_off = ""                   # why refilling is off for the rest of the session
-        self._power_unread = False              # said that the writing on the power bar can't be read
+        self._power_unread = 0                  # times in a row the writing on a low power bar couldn't be read
+        self._refill_fails = 0                  # refills in a row that got nothing done
+        self._refill_again = 0.0                # not before this time (time.monotonic)
+        self._enchant_at = 0.0                  # when the last relic was taken
+        self._enchant_gap = 0.0                 # the game's cooldown between relics, once seen
         self._refilling = False                 # part way: the inventory may be open and the rod put away
 
     # ------------------------------------------------------------ controls
@@ -198,7 +207,8 @@ class LiveEngine(FishingEngine):
         self._camera_due = True
         self._power = self._inv = self._power_catches = None
         self._relics_used, self._refill_off, self._refilling = 0, "", False
-        self._power_unread = False
+        self._power_unread = self._refill_fails = 0
+        self._refill_again = self._enchant_at = self._enchant_gap = 0.0
         self._thread = threading.Thread(target=self._run, name="fishing", daemon=True)
         self._thread.start()
 
@@ -772,12 +782,21 @@ class LiveEngine(FishingEngine):
         # (Never so early that part of a relic would be wasted.)
         if self._refill_off or r.power >= min(float(self._p("power", "refill_below", 80)), 100 - gain + 0.05):
             return
+        if time.monotonic() < self._refill_again:
+            return                              # the last try didn't work out: a little later
+        for _ in range(2):
+            if r.named:
+                break
+            self._sleep(0.3)                    # something may have crossed the writing just then
+            r = self._read_power(grabber) or r
         if not r.named:
-            if not self._power_unread:
-                self._power_unread = True
-                log.warning("Power looks like %g%%, but the word Power on the bar couldn't be read, so nothing is "
-                            "refilled yet", r.power)
+            self._power_unread += 1
+            if self._power_unread == POWER_UNREAD:
+                why = "the word Power on the rod's bar can't be read, so nothing is refilled"
+                log.warning("Power looks like %g%%, but %s", r.power, why)
+                self.power_read.emit({"power": r.power, "catches": None, "problem": why})
             return
+        self._power_unread = 0
         relics = power.relics_for(r.power, gain)
         limit = int(self._p("power", "max_relics", 20) or 0)
         if limit:
@@ -785,33 +804,84 @@ class LiveEngine(FishingEngine):
             if relics <= 0:
                 self._stop_refills(r.power, f"your limit of {limit} relics per session is used up")
                 return
+        slot = int(self._p("power", "relic_slot", 0) or 0)
+        if slot and str(slot) == self._rod_key():
+            self._stop_refills(r.power, f"Relic hotbar slot and Rod hotbar slot are both {slot}")
+            return
         log.info("Power is at %g%%: refilling with %d %s Relic%s", r.power, relics, kind.capitalize(), "" if relics == 1 else "s")
         self._go(MacroState.REFILLING)
         self.activity.emit()
-        self._refilling = True
-        job = refill.Refiller(self._inventory(grabber), relics, kind)
-        try:
-            out = job.run()
-        finally:
-            self._relics_used += job.out.used     # also when a pause or Stop came part way
-        self.activity.emit()
-        back = self._rod_back(grabber)
-        level = back.power if back else min(100.0, r.power + out.gained)
-        if out.used:
-            log.info("Used %d %s Relic%s: power went from %g%% to %g%%", out.used, kind.capitalize(), "" if out.used == 1 else "s",
+        used, level, problem, tries, lost = 0, r.power, "", 0, False
+        while True:
+            out = self._refill_round(grabber, relics - used, kind, slot)
+            self.activity.emit()
+            back = self._rod_back(grabber)
+            took = out.used
+            if back is None:
+                level, lost = min(100.0, level + out.gained), True
+            else:
+                # The bar has the last word on a relic the game didn't answer about.
+                if out.unsure and back.power - (level + out.gained) >= gain / 2:
+                    took += 1
+                    out.last_at = time.monotonic()
+                    out.first_at = out.first_at or out.last_at
+                elif out.unsure:
+                    self._relics_used -= 1
+                level = back.power
+            used += took
+            if took:
+                if tries and self._enchant_at:      # it was refused until now: that is how long the cooldown is
+                    self._enchant_gap = min(COOLDOWN_MOST_S, out.first_at - self._enchant_at)
+                    log.info("The game needs about %.0f s between two relics", self._enchant_gap)
+                self._enchant_at, tries = out.last_at, 0
+            problem = out.problem
+            if lost or problem or used >= relics or level > 100 - gain + 0.05:
+                break
+            if tries >= len(COOLDOWN_WAITS):
+                problem = "the game didn't take the relic, even after waiting for its cooldown"
+                break
+            log.info("The game didn't take the next relic yet (cooldown): trying again in %d s", COOLDOWN_WAITS[tries])
+            self._sleep(COOLDOWN_WAITS[tries])
+            tries += 1
+        if used:
+            log.info("Used %d %s Relic%s: power went from %g%% to %g%%", used, kind.capitalize(), "" if used == 1 else "s",
                      r.power, level)
-        self.power_read.emit({"power": level, "catches": None, "relics": out.used})
+        self.power_read.emit({"power": level, "catches": None, "relics": used})
         self._power_catches = 0
-        if out.problem:
-            self._stop_refills(level, out.problem)
-        elif back is None:
+        if lost:
             self._stop_refills(level, "the rod's power bar didn't come back after the refill")
+        elif problem:
+            self._refill_fails = 1 if used else self._refill_fails + 1
+            if self._refill_fails >= REFILL_FAILS:
+                self._stop_refills(level, problem)
+            else:
+                self._refill_again = time.monotonic() + REFILL_AGAIN_S
+                log.warning("The refill stopped early: %s. Fishing goes on, and it tries again in %d minutes.",
+                            problem, REFILL_AGAIN_S // 60)
+        else:
+            self._refill_fails = 0
         self._go(MacroState.CASTING)
+
+    def _refill_round(self, grabber: Grabber, relics: int, kind: str, slot: int) -> refill.Outcome:
+        """Holds a relic and uses up to `relics` of them, until the game doesn't take one."""
+        if self._enchant_at:
+            self._sleep(self._enchant_at + self._enchant_gap - time.monotonic())
+        self._refilling = True
+        job = refill.Refiller(self._inventory(grabber), relics, kind, slot, self._enchant_gap)
+        try:
+            return job.run()
+        finally:
+            self._relics_used += job.out.used + job.out.unsure     # also when a pause or Stop came part way
 
     def _stop_refills(self, level: float, why: str) -> None:
         self._refill_off = why
         log.warning("Power refills are off until the next start: %s", why)
         self.power_read.emit({"power": level, "catches": None, "problem": why})
+
+    def _rod_key(self) -> str:
+        """The hotbar key of the rod: the one set, or 1."""
+        slot = int(self._p("casting", "rod_slot", 0) or 0)
+        return str(slot if 1 <= slot <= 9 else 1)
 
     def _rod_back(self, grabber: Grabber) -> power.Reading | None:
         """Closes the inventory and takes the rod out again. Its hotbar key also puts it away, so it is
@@ -819,8 +889,7 @@ class LiveEngine(FishingEngine):
         inv = self._inventory(grabber)
         inv.press("confirm", "Cancel")          # a box still up hides the inventory's buttons
         inv.close()
-        slot = int(self._p("casting", "rod_slot", 0) or 0)
-        key = str(slot if 1 <= slot <= 9 else 1)
+        key = self._rod_key()
         self._power.last = None                 # the level jumped, so read the word Power again
         out = self._bar_shows()
         for _ in range(2):

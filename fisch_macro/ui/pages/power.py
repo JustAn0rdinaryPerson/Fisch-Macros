@@ -1,9 +1,10 @@
-"""Rod power: how much power each rod with a Sovereign enchant has left, and the refill settings."""
+"""Auto Relic: how much power each rod with a Sovereign enchant has left, and the refill settings."""
 from __future__ import annotations
 
 import time
 
-from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
 from fisch_macro.core import rods
 from fisch_macro.ui.pages.base import SettingsPage
@@ -12,7 +13,7 @@ from fisch_macro.ui.widgets import Card, GlowProgress, connect_alive, label
 HOW = ("A rod enchanted with a Sovereign Relic has a power level: the purple bar above your hotbar. Fishing "
        "drains it and each Enchant Relic adds 5% or each Exalted Relic 10%. The macro reads the bar between catches while it fishes.\n"
        "To let it refill by itself you need the gamepass that puts the Enchant Rod button in your inventory. "
-       "Keep some plain relics (no mutation, no star) and set Rod hotbar slot below to the "
+       "Keep some plain relics (no mutation, no star) and set Rod hotbar slot above to the "
        "key (1 to 9) your rod is on. Without the gamepass, refill at the altar; the macro can warn you on Discord when it's time.")
 
 
@@ -54,14 +55,29 @@ class PowerCard(Card):
         self.bar = GlowProgress(ctx.palette)
         self.body.addWidget(self.bar)
         self.note = label("", "StatSub", wrap=True)
-        self.body.addWidget(self.note)
+        foot = QHBoxLayout()
+        foot.addWidget(self.note, 1)
+        self.open = QPushButton("Auto Relic")
+        self.open.setObjectName("Outline")
+        self.open.setCursor(Qt.PointingHandCursor)
+        self.open.setToolTip("Refill this rod's power with relics by itself")
+        self.open.clicked.connect(self._open)
+        foot.addWidget(self.open)
+        self.body.addLayout(foot)
         connect_alive(ctx.power_changed, self, lambda _i: self.refresh())
-        connect_alive(ctx.setting_changed, self, lambda p, _v: p.startswith("rod.") and self.refresh())
+        connect_alive(ctx.setting_changed, self,
+                      lambda p, _v: p.startswith(("rod.", "power.")) and self.refresh())
         connect_alive(ctx.values_reloaded, self, lambda: self.refresh())
         connect_alive(ctx.controller.running_changed, self, lambda _r: self.refresh())
         self.refresh()
 
+    def _open(self) -> None:
+        full = getattr(self.window(), "full", None)
+        if full is not None:
+            full.open_tab("home", "Auto Relic")
+
     def refresh(self) -> None:
+        self.open.setText(f"Auto Relic: {'on' if self.ctx.get('power.refill') else 'off'}")
         rod = self.ctx.get("rod.name")
         e = self.ctx.power.get(rod)
         first = rods.find_enchant(self.ctx.get("rod.enchant") or "")
@@ -135,8 +151,8 @@ def power_page(ctx) -> SettingsPage:
     how.body.addWidget(label(HOW, "Muted", wrap=True))
     levels = RodLevels(ctx)
     lay.addWidget(levels)
-    lay.addWidget(how)
-    page = SettingsPage(ctx, "Rod power", "The power level of your rods with a Sovereign enchant.", ["power"], top=top,
-                        extra=("casting.rod_slot",))
+    page = SettingsPage(ctx, "Auto Relic", "Refills the power of rods with a Sovereign enchant, using your relics.",
+                        ["power"], top=top, extra=("casting.rod_slot",))
+    page.content.insertWidget(page.content.indexOf(page.block) + 1, how)       # the switch first, then the reading
     page.levels = levels
     return page

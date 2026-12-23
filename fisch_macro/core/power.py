@@ -2,7 +2,7 @@
 
 A rod enchanted with a Sovereign Relic shows a purple bar just above the hotbar while it is in your
 hand, with "96.7% Power" written in the middle. The bar is filled from the left and the empty part
-is nearly black. Fishing drains it and enchant relics refill it (see core/refill.py).
+is nearly black, with a thin purple outline all round. Fishing drains it and enchant relics refill it (see core/refill.py).
 
 The bar's own length gives the number, made exact by the writing when the Windows text reader (on your
 PC) can read it. At first and whenever the bar jumps, the word Power must be read there or the same bar
@@ -29,6 +29,7 @@ log = logging.getLogger("fisch_macro")
 BAR_X, BAR_W = 719, 481
 TEXT = (0.38, 0.62)             # the writing covers this part of the bar
 RELIC_GAINS = {"enchant": 5.0, "exalted": 10.0}      # what one relic adds, in percent
+RIGHT_LINE = 0.995              # past this is the bar's own outline, purple even when that end is empty
 STEADY_DROP = 3.0               # a bigger change than this since the last reading needs the word Power
 
 _NUMBER = re.compile(r"(\d{1,3}(?:[.,]\d)?)")
@@ -64,7 +65,9 @@ def fill(img: np.ndarray, scale: float = 1.0) -> float | None:
             if best is None or y - start > best[1] - best[0]:
                 best = (start, y)
             start = None
-    if best is None or not 4 * scale <= best[1] - best[0] <= 16 * scale:
+    if best is None or best[1] - best[0] < 4 * scale:
+        return 0.0 if _empty(purple, dark, at, inside, scale) else None
+    if best[1] - best[0] > 16 * scale:
         return None                                          # a purple scene is not a thin line
     y0, y1 = best
     left = (at >= -0.02) & (at <= -0.012)
@@ -74,17 +77,33 @@ def fill(img: np.ndarray, scale: float = 1.0) -> float | None:
     trim = 1 if y1 - y0 > 5 else 0
     col_p = purple[y0 + trim:y1 - trim].mean(axis=0) >= 0.6
     col_d = dark[y0 + trim:y1 - trim].mean(axis=0) >= 0.6
-    full = np.flatnonzero(col_p & (at >= 0) & (at <= 1.0))
+    full = np.flatnonzero(col_p & (at >= 0) & (at <= RIGHT_LINE))
     if not len(full):
         return None
     end = float(at[full[-1]])
+    if TEXT[0] - 0.02 <= end <= TEXT[1]:
+        # Under the writing only specks of the bar show, between the letters: the last of them is nearest its end.
+        inner = purple[y0 + 2 * trim:y1 - 2 * trim]
+        specks = np.flatnonzero((inner.sum(axis=0) >= 2 * scale) & (at > end) & (at <= TEXT[1] + 0.01))
+        if len(specks):
+            end = float(at[specks[-1]])
     text = (at > TEXT[0]) & (at < TEXT[1])
     before, after = inside & ~text & (at < end - 0.008), inside & ~text & (at > end + 0.012)
     if before.any() and col_p[before].mean() < 0.9:
         return None
     if after.any() and col_d[after].mean() < 0.85:
         return None
-    return 1.0 if end >= 0.99 else max(0.0, end)
+    return 1.0 if end >= RIGHT_LINE - 0.003 else max(0.0, end)
+
+
+def _empty(purple, dark, at, inside, scale: float) -> bool:
+    """A drained bar: only its outline is left, two thin purple lines with nearly black between them."""
+    look = inside & ((at < TEXT[0]) | (at > TEXT[1]))
+    lines = np.flatnonzero(purple[:, look].mean(axis=1) >= 0.9)
+    if len(lines) < 2 or not 5 * scale <= lines[-1] - lines[0] <= 16 * scale:
+        return False
+    middle = dark[lines[0] + 1:lines[-1]][:, look].mean(axis=1) >= 0.85
+    return bool(middle.sum() >= 4 * scale)
 
 
 def parse(text: str) -> tuple[bool, list[float]]:
@@ -96,16 +115,22 @@ def parse(text: str) -> tuple[bool, list[float]]:
     return True, [n for n in numbers if 0 <= n <= 100]
 
 
+def agreeing(length: float, text: str | None) -> list[float]:
+    """The numbers written on the bar that fit how long it looks."""
+    seen = 100 * length
+    # Where the writing covers the bar its end can't be seen well: it can look up to 9% shorter than it is.
+    more = 10 if TEXT[0] - 0.02 <= length <= TEXT[1] + 0.02 else 2.5
+    return [n for n in parse(text or "")[1] if -2.5 <= n - seen <= more]
+
+
 def combine(length: float | None, text: str | None) -> Reading | None:
     """One reading from the bar's length and the writing on it. The writing is exact but can be
     misread, so its number only counts when the bar agrees. text None: the writing wasn't read."""
-    named, numbers = parse(text or "")
+    named = parse(text or "")[0]
     if length is None:
         return None
     seen = 100 * length
-    # Where the writing covers the bar its end can't be seen well, so allow more there.
-    slack = 100 * (TEXT[1] - TEXT[0]) if TEXT[0] - 0.02 <= length <= TEXT[1] + 0.02 else 2.5
-    near = [n for n in numbers if abs(n - seen) <= slack]
+    near = agreeing(length, text)
     value = min(near, key=lambda n: abs(n - seen)) if near else seen
     return Reading(round(value, 1), named)
 
@@ -118,6 +143,19 @@ def writing(img: np.ndarray, scale: float) -> np.ndarray:
     part = img[round((977 - ay) * scale):round((998 - ay) * scale), round(x0 * scale):round(x1 * scale), :3]
     part = cv2.resize(np.ascontiguousarray(part), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
     return cv2.copyMakeBorder(part, 20, 20, 20, 20, cv2.BORDER_REPLICATE)
+
+
+def clear_writing(img: np.ndarray, scale: float) -> np.ndarray:
+    """The same writing as black on white. The letters are nearly white and the bar purple, so they differ
+    most in green; what shows above and below the bar is left out."""
+    import cv2
+    ax, ay = invui.AREAS["power"][0][:2]
+    x0, x1 = BAR_X + BAR_W * 0.38 - ax, BAR_X + BAR_W * 0.62 - ax
+    part = img[round((982 - ay) * scale):round((993 - ay) * scale), round(x0 * scale):round(x1 * scale), 1]
+    part = cv2.resize(np.ascontiguousarray(part), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    gray = (255 - np.clip((part - 135) * (255 / 40), 0, 255)).astype(np.uint8)
+    gray = cv2.copyMakeBorder(gray, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255)
+    return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
 
 
 class Watcher:
@@ -146,6 +184,10 @@ class Watcher:
             self._maybe = None
             return None
         text = self.text(writing(img, scale))
+        if text is not None and not agreeing(length, text):
+            clear = self.text(clear_writing(img, scale))
+            if agreeing(length, clear) or not parse(text)[0]:
+                text = clear or text
         r = combine(length, text)
         log.debug("Power bar: %.1f%% long, the writing reads %r", 100 * length, text)
         steady = self.last is not None and self.last - STEADY_DROP <= r.power <= self.last + 0.6
