@@ -40,6 +40,8 @@ class AlertsController(QObject):
         self._watcher_factory = watcher_factory or events.EventWatcher
         self.status = ""
         self._found.connect(self._on_found)
+        self.last_result: tuple[bool, str] | None = None    # for a Discord tab opened after the send
+        self.discord_result.connect(self._keep_result)
         self._sent.connect(self._on_sent)      # bound method of this UI-thread object, so it's queued
         ctx.setting_changed.connect(lambda path, _v: path.startswith("alerts.") and self.sync())
         ctx.values_reloaded.connect(self.sync)
@@ -113,6 +115,9 @@ class AlertsController(QObject):
 
     def _on_sent(self, ok: bool, msg: str) -> None:
         self.discord_result.emit(ok, msg)
+
+    def _keep_result(self, ok: bool, msg: str) -> None:
+        self.last_result = (ok, msg)
 
     def notify(self, found: events.Detected, test: bool = False) -> bool:
         """Records the alert and sends it to Discord. False if it could not be sent (no webhook set)."""
