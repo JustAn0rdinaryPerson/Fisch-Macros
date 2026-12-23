@@ -30,7 +30,7 @@ from fisch_macro.core.capture import Grabber, region_is_window, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
 from fisch_macro.core.reeltrack import ReelTracker
-from fisch_macro.core.reel import (NEAR_FULL, BarModel, FinishLine, GlitchFilter, Pwm, ReelController, RhythmController,
+from fisch_macro.core.reel import (NEAR_FULL, BarModel, FinishLine, GlitchFilter, ProgressTrail, Pwm, ReelController, RhythmController,
                                     SmartController, flip_point, rhythm_rod, RHYTHM_BEAT_S, RHYTHM_SLOW_S)
 from fisch_macro.core.state import MacroState
 from fisch_macro.core.stats import CatchRecord
@@ -47,6 +47,11 @@ FOCUS_POLL_S = 0.25
 
 # The progress bar fills to the end on a catch; an escape drains it first.
 CAUGHT_PROGRESS = 0.75
+
+
+def _pct(share: float | None) -> str:
+    """A track share for the log."""
+    return "?" if share is None else f"{share * 100:.0f}%"
 
 
 def reel_outcome(progress: list[tuple[float, float]], end: float, window_s: float = 1.5) -> tuple[bool, float]:
@@ -1206,6 +1211,7 @@ class LiveEngine(FishingEngine):
             ctl = ReelController(kind, params["sensitivity"], params["prediction"], params["dead_zone_px"], scale)
         pwm = Pwm()
         finish = FinishLine()
+        trail = ProgressTrail()
         style = self._style()
         # Single frames where Castbound's slash makes the fish or bar jump further than they can
         # move: skip them. For every rod, the tracker then checks each reading against where the
@@ -1378,16 +1384,28 @@ class LiveEngine(FishingEngine):
                     progress.append((now, 1.0 if r.progress is None else r.progress))
                     if r.progress is not None:
                         fill = r.progress
+                    trail.add(now - start, r.progress)
+                    tw = max(1.0, r.track.width)
+                    share = (lambda v: None if v is None else (v - r.track.left) / tw)
+                    fish_s, left_s, right_s = share(r.fish_x), share(r.bar_left), share(r.bar_right)
                     was_done = finish.done
-                    if finish.update(r.progress):
+                    if finish.update(r.progress, now):
                         # All but caught: stop pressing and let the reel close by itself.
                         self.input.set_held(False)
                         if not was_done:
-                            log.debug("Progress is full, letting go until the reel closes")
+                            log.debug("Progress is full, letting go until the reel closes (%.1f s in, last readings "
+                                      "%s, fish at %s, bar %s-%s)", now - start, trail.recent(), _pct(fish_s),
+                                      _pct(left_s), _pct(right_s))
+                        # Keep following the fish and the bar, to steer on at once if this is wrong.
+                        follow.update(now, fish_s, left_s, right_s)
                     else:
-                        tw = max(1.0, r.track.width)
-                        share = (lambda v: None if v is None else (v - r.track.left) / tw)
-                        fish_s, left_s, right_s = share(r.fish_x), share(r.bar_left), share(r.bar_right)
+                        if was_done:
+                            log.debug("Steering again %.1f s in: %s (last readings %s, fish at %s, bar %s-%s)",
+                                      now - start, finish.false_alarm or "the progress slipped back", trail.recent(),
+                                      _pct(fish_s), _pct(left_s), _pct(right_s))
+                            if smart:           # the button was let go without it: nothing to measure from that
+                                ctl.reset()
+                                ctl.model.forget_run()
                         if r.bar_found and glitches and not glitches.ok(fish_s, left_s, right_s):
                             fish_s = left_s = right_s = None   # Castbound's slash: an effect over the reel
                         raw = (fish_s, left_s, right_s) if r.bar_found else (fish_s, None, None)
@@ -1469,6 +1487,7 @@ class LiveEngine(FishingEngine):
         elif boss_reel is not None and boss_reel.events and boss_reel.verdict == "normal":
             log.info("Effects on the reel (%s) on a fish filling at an ordinary speed (%s): the rod's own "
                      "effects, not a boss", boss_reel.summary(), boss_reel.speed_text())
+        log.debug("Progress readings (seconds:percent, ? = not readable): %s", trail.summary())
         if centered:
             how = sum(centered) / len(centered)
             if learner is not None:
@@ -1632,7 +1651,7 @@ class LiveEngine(FishingEngine):
                         # That reel is over (each closes on its own): whatever is read in its
                         # spot now is the scene, such as the "+20% Lure" note behind it.
                         readings[i] = None
-                    elif readings[i] is None and finish[i].done and seen[i] is not None \
+                    elif readings[i] is None and finish[i].full and seen[i] is not None \
                             and now - seen[i] >= REEL_GONE_S:
                         closed[i] = True                # reeled in, then gone: that one is caught
                 if readings[0] is None and readings[1] is None:
@@ -1649,7 +1668,7 @@ class LiveEngine(FishingEngine):
                     seen[i] = now
                     known[i] = r.track
                     progress[i].append((now, 1.0 if r.progress is None else r.progress))
-                    if finish[i].update(r.progress) or not r.bar_found:
+                    if finish[i].update(r.progress, now) or not r.bar_found:
                         presses[i](False)
                         continue
                     tw = max(1.0, r.track.width)

@@ -317,6 +317,17 @@ def _is_hex(c: str) -> bool:
     return len(c) == 7 and c[0] == "#" and all(ch in "0123456789abcdefABCDEF" for ch in c[1:])
 
 
+def _rgb(v) -> tuple[int, int, int] | None:
+    """A color given as "#RRGGBB" or three numbers from 0 to 255, as (r, g, b). None: not a color."""
+    if isinstance(v, str):
+        return (int(v[1:3], 16), int(v[3:5], 16), int(v[5:7], 16)) if _is_hex(v) else None
+    try:
+        r, g, b = (int(c) for c in v)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return (r, g, b) if all(0 <= c <= 255 for c in (r, g, b)) else None
+
+
 def _num(v, default: float) -> float:
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else default
 
@@ -573,8 +584,14 @@ class RodTuner:
 
     # -------------------------------------------------------------- calibration
     def sample(self, what: str, value) -> None:
-        """Calibration: collects measured colors and sizes."""
+        """Calibration: collects measured colors, as (r, g, b) or "#RRGGBB". They are all kept as
+        (r, g, b): the two mixed could not be compared, which crashed the end of a calibration and
+        lost its colors. Anything that is not a color is left out."""
         if self.calibrating:
+            value = _rgb(value)
+            if value is None:
+                log.debug("Calibration: left out a measurement of %s that is not a color", what)
+                return
             with self.lock:
                 self.samples.setdefault(what, []).append(value)
 
