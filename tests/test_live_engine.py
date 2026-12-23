@@ -69,6 +69,9 @@ def frame(kind):
         fg.reel(img, 600, 1240, progress=0.0, top=909 + int(kind[len("reel_closing"):] or 0))
     elif kind == "reel_hit":                    # a boss rampage: most of the progress gone in a blink
         fg.reel(img, 851, 1240, progress=0.1)    # (bar near the middle, so not set aside as a misread)
+    elif kind.startswith("rf:"):                # rf:<bar left>:<fish x>:<progress>
+        _, bl, fx, pr = kind.split(":")
+        fg.reel(img, int(bl), int(fx), progress=float(pr))
     elif kind == "reel_new":                    # a fresh reel right after one ended nearly full
         fg.reel(img, 600, 1240, progress=0.05)
     elif kind == "reel_misread":                # something over the progress bar: it reads empty mid-reel
@@ -693,14 +696,33 @@ def test_a_boss_attack_taking_most_of_the_progress_is_not_a_new_reel(monkeypatch
     book = bosses.BossBook(tmp_path / "bosses.json")
     monkeypatch.setattr(bosses, "_book", book)
     # (Each kind shows until its time.) The hit comes 2 s into the reel, well past its first half second
-    # (when no hits are read), even on a slow runner.
-    script = [(0.3, "none"), (2.4, "reel_chase"), (3.0, "reel_hit"), (3.6, "reel_chase"), (4.2, "reel_done"),
+    # (when no hits are read), even on a slow runner. The progress doesn't move with the fish in the
+    # bar: a boss's locked progress speed.
+    script = [(0.3, "none"), (2.4, "reel"), (3.0, "rf:851:960:0.1"), (3.6, "rf:851:960:0.1"), (4.2, "reel_done"),
               (4.8, "none")]
     eng, catches, _ = run_engine(monkeypatch, script, seconds=8.0)
     assert catches and catches[0].ok, catches
     assert catches[0].reel_s > 2.0, "the reel was cut short at the attack"
     assert book.names() == [bosses.UNKNOWN]
     assert book.entry(bosses.UNKNOWN)["events"]["hit"]["count"] == 1
+
+
+def test_a_big_drop_on_a_fish_filling_at_an_ordinary_speed_is_no_boss(monkeypatch, tmp_path):
+    # Rods draw their own effects over the bars, and a drop or a bar changing size on a fish that
+    # fills at an ordinary speed is one of them (Dec 23: false boss fights with ordinary fish).
+    from fisch_macro.core import bosses
+    book = bosses.BossBook(tmp_path / "bosses.json")
+    monkeypatch.setattr(bosses, "_book", book)
+    script = [(0.3, "none")]
+    t, p = 0.3, 0.2
+    for drop in (False, True):
+        while p < 0.7:                              # +25% a second with the fish in the bar (+70% speed)
+            t, p = t + 0.1, p + 0.025
+            script.append((round(t, 2), f"rf:851:960:{p:.3f}"))
+        p = 0.1                                     # then most of it gone in a blink (a rod's effect)
+    script += [(t + 0.6, "reel_done"), (t + 1.2, "none")]
+    run_engine(monkeypatch, script, seconds=t + 1.5)
+    assert book.names() == []
 
 
 def test_an_ordinary_reel_is_no_boss_fight(monkeypatch, tmp_path):
@@ -711,3 +733,28 @@ def test_an_ordinary_reel_is_no_boss_fight(monkeypatch, tmp_path):
     eng, catches, _ = run_engine(monkeypatch, script, seconds=5.0)
     assert catches and catches[0].ok, catches
     assert book.names() == []
+
+
+def _slow_reel_with_a_hit():
+    from fisch_macro.core import bosses
+    return bosses.BossReel(events=[bosses.BossEvent("hit", 2.0, 0.5, 0.3)], fish_speed=-0.85, measured_s=4.0,
+                           verdict="boss")
+
+
+def test_a_slow_ordinary_fish_is_no_boss_fight_and_a_listed_boss_is(monkeypatch, tmp_path):
+    # Some ordinary fish are as slow as a boss (a Manatee): with its name read, only fish on the
+    # wiki's boss list go in the book.
+    from fisch_macro.core import bosses
+    book = bosses.BossBook(tmp_path / "bosses.json")
+    monkeypatch.setattr(bosses, "_book", book)
+    eng = live_engine.LiveEngine()
+    eng.configure(PROFILE)
+    eng._pending_boss = (_slow_reel_with_a_hit(), None)
+    eng._record_boss("Manatee", True)
+    assert book.names() == []
+    eng._pending_boss = (_slow_reel_with_a_hit(), None)
+    eng._record_boss("Krampus Kraken", True)
+    assert book.names() == ["Krampus Kraken"]
+    eng._pending_boss = (_slow_reel_with_a_hit(), None)
+    eng._record_boss(None, False)                    # name not read: its speed and attack say boss
+    assert sorted(book.names()) == ["Krampus Kraken", bosses.UNKNOWN]
