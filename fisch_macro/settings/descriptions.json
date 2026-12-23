@@ -227,8 +227,8 @@
         },
         {
           "key": "rod_slot", "basic": true, "name": "Rod hotbar slot", "type": "int", "default": 0, "min": 0, "max": 9, "step": 1,
-          "summary": "The hotbar key (1 to 9) that takes out your rod, so the macro can take it out again. 0 = off.",
-          "details": "If two casts in a row show no power bar, or nothing bites for the whole wait, the rod may have been put away (after dying, a menu or a teleport). The macro then presses this key once. The key also puts the rod away, so it presses it at most 3 times until the rod works again, then leaves it to the failsafes. A power refill (Home > Rod power) also takes the rod out with this key, or with 1 if this is off."
+          "summary": "The hotbar key (1 to 9) your rod is on (not your relics), so the macro can take it out again. 0 = off.",
+          "details": "If two casts in a row show no power bar, or nothing bites for the whole wait, the rod may have been put away (after dying, a menu or a teleport). The macro then presses this key once. The key also puts the rod away, so it presses it at most 3 times until the rod works again, then leaves it to the failsafes. A power refill (Home > Auto Relic) also takes the rod out with this key, or with 1 if this is off."
         }
       ]
     },
@@ -554,21 +554,26 @@
     },
     {
       "key": "power",
-      "title": "Rod power",
+      "title": "Auto Relic",
       "scope": "profile",
       "page": "power",
       "intro": "For rods with a Sovereign enchant: when to warn you about low power, and whether the macro refills it by itself.",
       "settings": [
         {
-          "key": "refill", "basic": true, "name": "Refill the power by itself", "type": "bool", "default": false,
-          "summary": "Uses plain Enchant or Exalted Relics from your inventory between catches when the power gets low.",
-          "details": "Needs the gamepass that puts the Enchant Rod button in your inventory. The macro opens the inventory, searches for the relic you picked below, holds one from the plain stack, presses Enchant Rod and Confirm, then takes your rod out again (with the key set in Rod hotbar slot, or 1). It reads every button before clicking it, never uses relics with a mutation or a star, and only does this right after reading the power bar on your rod, because on a rod without a Sovereign enchant a relic would replace the enchant. If anything looks wrong it stops refilling until the next start and keeps fishing. It also needs the text reader built into Windows."
+          "key": "refill", "basic": true, "name": "Use relics by itself", "type": "bool", "default": false,
+          "summary": "Refills your rod's power with Enchant or Exalted Relics between catches when it gets low.",
+          "details": "Needs the gamepass that puts the Enchant Rod button in your inventory. The macro opens the inventory, searches for the relic you picked below, holds one from the plain stack (or takes it from the hotbar slot you set), presses Enchant Rod and Confirm, then takes your rod out again (with the key set in Rod hotbar slot, or 1). It reads every button before clicking it, never uses relics with a mutation or a star, and only does this right after reading the power bar on your rod, because on a rod without a Sovereign enchant a relic would replace the enchant. If anything looks wrong it stops refilling until the next start and keeps fishing. It also needs the text reader built into Windows."
         },
         {
           "key": "relic", "basic": true, "name": "Relic to use", "type": "choice", "default": "enchant",
           "options": [["enchant", "Enchant Relic (+5%)"], ["exalted", "Exalted Relic (+10%)"]],
           "summary": "The relic a refill uses up. It only ever uses the one picked here.",
           "details": "An Enchant Relic adds 5% power and an Exalted Relic adds 10%. When you run out of the one you picked, refills stop; the macro never switches to the other kind by itself."
+        },
+        {
+          "key": "relic_slot", "basic": true, "name": "Relic hotbar slot", "type": "int", "default": 0, "min": 0, "max": 9, "step": 1,
+          "summary": "The hotbar key (1 to 9) your relics are on. 0 = find them in the inventory.",
+          "details": "With a slot set, a refill presses that key to hold a relic instead of searching the inventory for one. It first checks that the slot holds a plain relic of the kind you picked (no mutation, no star), and looks in the inventory if it doesn't. This is not your rod's slot: that is Rod hotbar slot."
         },
         {
           "key": "refill_below", "basic": true, "name": "Refill below", "type": "int", "default": 80,

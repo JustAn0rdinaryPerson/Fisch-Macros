@@ -18,6 +18,13 @@ def power_bar(img, level, scale=1.0):
         at = (x - x0) / wide
         color = (252, 104 + 20 * at, 110 + 87 * at) if at < level / 100 else (25, 30, 40)
         img[round(y0):round(y1), x] = color
+    # The outline goes all round, also where the bar is empty.
+    line = max(1, round(scale))
+    for x in range(round(x0), round(x0 + wide)):
+        at = (x - x0) / wide
+        color = (252, 104 + 20 * at, 110 + 87 * at)
+        img[round(y0):round(y0) + line, x] = img[round(y1) - line:round(y1), x] = color
+    img[round(y0):round(y1), round(x0 + wide):round(x0 + wide) + line] = (252, 124, 197)
     img[round(y0 + 2):round(y1 - 2), round(x0 + wide * 0.42):round(x0 + wide * 0.58)][:, ::3] = 245   # writing
     return img
 
@@ -29,7 +36,7 @@ def bar_picture(level, window=WINDOW, base=fg.scene):
 
 
 # ------------------------------------------------------------ the bar
-@pytest.mark.parametrize("level", [100, 99.1, 96.7, 80, 65, 35, 12])
+@pytest.mark.parametrize("level", [100, 99.1, 96.7, 88, 80, 65, 35, 12, 0])
 @pytest.mark.parametrize("base", [fg.scene, fg.dark_scene])
 def test_bar_length_is_the_power(level, base):
     assert abs(100 * power.fill(bar_picture(level, base=base)) - level) < 1.2
@@ -120,9 +127,10 @@ class Game:
     slot = "1"                  # the hotbar key the rod is on
 
     def __init__(self, level=80.0, relics=50, answer=True, plain=True, typing=True, gamepass=True, title=None,
-                 kind="Enchant", gain=5):
+                 kind="Enchant", gain=5, hotbar=None, starred=False):
         self.level, self.relics, self.answer, self.typing, self.gamepass = level, relics, answer, typing, gamepass
         self.plain, self.title, self.relic, self.gain = plain, title, f"{kind} Relic", gain
+        self.hotbar, self.starred = hotbar, starred         # {slot: the lines on it}, a star on them
         self.open = self.box = self.focus = False
         self.hand, self.search, self.message = "rod", "", 0
         self.taps, self.clicks, self.used, self.wrong = [], [], 0, 0
@@ -142,6 +150,9 @@ class Game:
             self.message -= 1
             words += [(t, 600 + 70 * i, 534, 60, 18) for i, t in enumerate(
                 f"Successfully refilled the Power Level for Olympian Godbreaker by {self.gain}%!".split())]
+        if not self.open:
+            for slot, lines in (self.hotbar or {}).items():
+                words += [(t, x, y - 716 + 1010, w, h) for t, x, y, w, h in tile(slot - 1, 0, *lines, count="x9")]
         if self.hand == "relic":
             title = self.title or self.relic
             words += [(t, 850 + 130 * i, 594, 110, 24) for i, t in enumerate(title.split())]
@@ -160,6 +171,10 @@ class Game:
         img = fg.dark_scene()
         if self.hand == "rod" and not self.open:
             power_bar(img, self.level)
+        if self.starred:
+            for slot in self.hotbar:
+                cx = round(651.5 + (slot - 0.5) * P)
+                img[1011:1018, cx - 4:cx + 5] = (150, 240, 250)
         x, y, w, h = rect
         self.rect = rect
         return img[y:y + h, x:x + w]
@@ -181,6 +196,8 @@ class Game:
             self.open, self.search = not self.open, ""
         elif key == self.slot:
             self.hand = "none" if self.hand == "rod" else "rod"
+        elif self.hotbar and key.isdigit() and int(key) in self.hotbar:
+            self.hand = "relic"
         else:
             self.wrong += 1                              # typed at the game instead of the search box
         return True
@@ -322,6 +339,31 @@ def test_only_the_picked_relic_is_ever_used():
         game = Game(kind=picked.capitalize(), title=f"{other} Relic")          # picked up the other kind
         out = run(game, kind=picked)
         assert "wasn't a plain" in out.problem and game.used == 0 and not game.box
+
+
+def test_a_plain_relic_on_the_hotbar_is_used_without_searching(monkeypatch, qapp):
+    game = Game(level=80, hotbar={5: ["Enchant Relic"], 2: ["Stable", "Biter"]})
+    eng, _sent = engine(monkeypatch, game, relic_slot=5)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100 and game.used == 4 and game.hand == "rod" and not game.open
+    assert "5" in game.taps and "backspace" not in game.taps
+
+
+@pytest.mark.parametrize("hotbar, starred", [({5: ["Big Gravitas", "Enchant Relic"]}, False), ({5: ["Enchant Relic"]}, True),
+                                             ({5: ["Exalted Relic"]}, False), ({4: ["Enchant Relic"]}, False)])
+def test_a_hotbar_relic_gets_the_same_checks(monkeypatch, qapp, hotbar, starred):
+    game = Game(level=80, hotbar=hotbar, starred=starred)
+    eng, _sent = engine(monkeypatch, game, relic_slot=5)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert "5" not in game.taps and game.used == 4 and game.level == 100     # the plain stack in the inventory instead
+
+
+def test_the_rod_and_the_relic_cannot_share_a_slot(monkeypatch, qapp):
+    game = Game(level=80, hotbar={5: ["Enchant Relic"]})
+    eng, sent = engine(monkeypatch, game, relic_slot=5)
+    eng.profile["casting"]["rod_slot"] = 5
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert not game.taps and "both 5" in sent[-1]["problem"]
 
 
 def test_engine_uses_the_chosen_hotbar_key(monkeypatch, qapp):

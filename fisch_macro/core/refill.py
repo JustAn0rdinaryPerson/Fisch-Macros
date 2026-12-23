@@ -10,7 +10,7 @@ Safety, in plain words:
   buttons would replace its enchant.
 - Only the plain stack is used. A relic with a mutation or a size has more words on its tile, which
   push the relic's name down, and a favourite has a star; all of those are left alone. After picking
-  one up, the name shown above the inventory must be exactly the chosen relic's, so the other kind is never used.
+  one up (or taking it from the hotbar slot you set), the name shown above the inventory must be exactly the chosen relic's, so the other kind is never used.
 - Every button is read before it is clicked, and Confirm only when the box asks about a relic.
 - If the game doesn't say the power was refilled, it stops and doesn't try again this session.
 """
@@ -30,6 +30,7 @@ from fisch_macro.core.power import RELIC_GAINS
 log = logging.getLogger("fisch_macro")
 
 TILE_X, TILE_Y, PITCH, COLS, ROWS = 651.5, 716.0, 68.9, 9, 4      # the item tiles at 1920 x 1080
+HOTBAR_Y = 1010.0              # the hotbar's nine slots: tiles of the same size, in the same columns
 PLAIN_MID = (0.42, 0.565)      # the relic's name sits in the middle of a plain tile, lower on any other
 KEY_GAP_S = 0.04
 SETTLE_S = 0.6
@@ -95,10 +96,11 @@ def star(tile: np.ndarray) -> bool:
 
 
 class Refiller:
-    """Uses up to `relics` plain relics of one kind ("enchant" or "exalted"). inv: the inventory reader (its tap also types)."""
+    """Uses up to `relics` plain relics of one kind ("enchant" or "exalted"), from
+    hotbar slot `slot`, or found with the inventory's search when that is 0. inv: the inventory reader (its tap also types)."""
 
-    def __init__(self, inv: Inventory, relics: int, kind: str = "enchant"):
-        self.inv, self.relics, self.kind = inv, relics, kind
+    def __init__(self, inv: Inventory, relics: int, kind: str = "enchant", slot: int = 0):
+        self.inv, self.relics, self.kind, self.slot = inv, relics, kind, slot
         self.name, self.gain = f"{kind.capitalize()} Relic", RELIC_GAINS[kind]
         self.out = Outcome()
 
@@ -126,6 +128,12 @@ class Refiller:
         return norm(self.inv.text("search"))
 
     def _hold_relic(self) -> None:
+        if self.slot and self._slot_is_plain():
+            self._need(self.inv.tap(str(self.slot)), "Roblox stopped being the focused window")
+            self.inv.sleep(SETTLE_S)
+            self._need(self.inv.open(), "the inventory didn't open")
+            self._need(self._holding(), f"hotbar slot {self.slot} didn't hold a plain {self.name}")
+            return
         self._need(self.inv.open(), "the inventory didn't open")
         search = self.name.lower()
         want = norm(search)
@@ -161,27 +169,36 @@ class Refiller:
                if w.h >= 13 * win[3] / invui.BASE_H and len(norm(w.text)) >= 3]
         return len(big) == 2 and like(big[0].text, self.kind) and like(big[1].text, "relic")
 
-    def tiles(self) -> list[tuple[Tile, tuple[int, int]]]:
+    def _slot_is_plain(self) -> bool:
+        """The hotbar slot shows a plain stack of the picked relic. What sits in a slot changes (a mutated relic can
+        take it), and a star shows only there, not in the held item's name. If not, the inventory is searched."""
+        self._need(self.inv.close(), "the inventory didn't close")
+        if any(t.col == self.slot - 1 and t.plain(self.kind) for t, _at in self.tiles("hotbar", HOTBAR_Y, 1)):
+            return True
+        log.info("Hotbar slot %d isn't a plain %s: looking in the inventory instead", self.slot, self.name)
+        return False
+
+    def tiles(self, where: str = "grid", tile_y: float = TILE_Y, rows: int = ROWS) -> list[tuple[Tile, tuple[int, int]]]:
         """Every tile with writing on it, and where its middle is on screen."""
         win = self.inv.window()
         if not win:
             return []
         s = win[3] / invui.BASE_H
-        rect = invui.area("grid", win)
+        rect = invui.area(where, win)
         img = self.inv.grab(rect)
-        (gx, gy, _w, _h), _edge = invui.AREAS["grid"]
+        (gx, gy, _w, _h), _edge = invui.AREAS[where]
         found: dict[tuple[int, int], Tile] = {}
         for t, x, y, w, h in self.inv.read(img):
             bx = (x + w / 2) / s + gx - TILE_X
-            by = (y + h / 2) / s + gy - TILE_Y
+            by = (y + h / 2) / s + gy - tile_y
             col, row = int(bx // PITCH), int(by // PITCH)
-            if 0 <= col < COLS and 0 <= row < ROWS:
+            if 0 <= col < COLS and 0 <= row < rows:
                 found.setdefault((row, col), Tile(col, row, [])).words.append((t, by / PITCH - row))
         out = []
         for (row, col), tile in sorted(found.items()):
-            left, top = (TILE_X - gx + col * PITCH) * s, (TILE_Y - gy + row * PITCH) * s
+            left, top = (TILE_X - gx + col * PITCH) * s, (tile_y - gy + row * PITCH) * s
             if isinstance(img, np.ndarray):
-                tile.starred = star(img[round(top):round(top + PITCH * s), round(left):round(left + PITCH * s)])
+                tile.starred = star(img[max(0, round(top)):round(top + PITCH * s), round(left):round(left + PITCH * s)])
             out.append((tile, (round(rect[0] + left + PITCH * s / 2), round(rect[1] + top + PITCH * s / 2))))
         return out
 

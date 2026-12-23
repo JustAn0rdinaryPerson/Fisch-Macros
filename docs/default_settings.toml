@@ -624,13 +624,13 @@ delay_before_ms = 800
 # Default 60 s. Range 10 s to 300 s.
 max_wait_s = 60
 
-# Rod hotbar slot: The hotbar key (1 to 9) that takes out your rod, so the
-# macro can take it out again. 0 = off. If two casts in a row show no power
-# bar, or nothing bites for the whole wait, the rod may have been put away
-# (after dying, a menu or a teleport). The macro then presses this key once.
-# The key also puts the rod away, so it presses it at most 3 times until the
-# rod works again, then leaves it to the failsafes. A power refill (Home > Rod
-# power) also takes the rod out with this key, or with 1 if this is off.
+# Rod hotbar slot: The hotbar key (1 to 9) your rod is on (not your relics),
+# so the macro can take it out again. 0 = off. If two casts in a row show no
+# power bar, or nothing bites for the whole wait, the rod may have been put
+# away (after dying, a menu or a teleport). The macro then presses this key
+# once. The key also puts the rod away, so it presses it at most 3 times until
+# the rod works again, then leaves it to the failsafes. A power refill (Home >
+# Auto Relic) also takes the rod out with this key, or with 1 if this is off.
 # Default 0. Range 0 to 9.
 rod_slot = 0
 
@@ -1000,20 +1000,20 @@ stop_over_kg = 0
 discord = "off"
 
 [profiles.Default.power]
-# ROD POWER: For rods with a Sovereign enchant: when to warn you about low
+# AUTO RELIC: For rods with a Sovereign enchant: when to warn you about low
 # power, and whether the macro refills it by itself.
 
-# Refill the power by itself: Uses plain Enchant or Exalted Relics from your
-# inventory between catches when the power gets low. Needs the gamepass that
-# puts the Enchant Rod button in your inventory. The macro opens the
-# inventory, searches for the relic you picked below, holds one from the plain
-# stack, presses Enchant Rod and Confirm, then takes your rod out again (with
-# the key set in Rod hotbar slot, or 1). It reads every button before clicking
-# it, never uses relics with a mutation or a star, and only does this right
-# after reading the power bar on your rod, because on a rod without a
-# Sovereign enchant a relic would replace the enchant. If anything looks wrong
-# it stops refilling until the next start and keeps fishing. It also needs the
-# text reader built into Windows.
+# Use relics by itself: Refills your rod's power with Enchant or Exalted
+# Relics between catches when it gets low. Needs the gamepass that puts the
+# Enchant Rod button in your inventory. The macro opens the inventory,
+# searches for the relic you picked below, holds one from the plain stack (or
+# takes it from the hotbar slot you set), presses Enchant Rod and Confirm,
+# then takes your rod out again (with the key set in Rod hotbar slot, or 1).
+# It reads every button before clicking it, never uses relics with a mutation
+# or a star, and only does this right after reading the power bar on your rod,
+# because on a rod without a Sovereign enchant a relic would replace the
+# enchant. If anything looks wrong it stops refilling until the next start and
+# keeps fishing. It also needs the text reader built into Windows.
 # Default false. true or false.
 refill = false
 
@@ -1024,6 +1024,15 @@ refill = false
 # Default "enchant". Options: "enchant" (Enchant Relic (+5%)), "exalted"
 # (Exalted Relic (+10%)).
 relic = "enchant"
+
+# Relic hotbar slot: The hotbar key (1 to 9) your relics are on. 0 = find them
+# in the inventory. With a slot set, a refill presses that key to hold a relic
+# instead of searching the inventory for one. It first checks that the slot
+# holds a plain relic of the kind you picked (no mutation, no star), and looks
+# in the inventory if it doesn't. This is not your rod's slot: that is Rod
+# hotbar slot.
+# Default 0. Range 0 to 9.
+relic_slot = 0
 
 # Refill below: The power level that starts a refill. It then fills up as far
 # as it can without wasting part of a relic. The bar stops at 100%. At 80% a

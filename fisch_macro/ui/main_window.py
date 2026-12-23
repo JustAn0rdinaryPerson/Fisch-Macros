@@ -43,7 +43,7 @@ log = logging.getLogger("fisch_macro")
 # The sidebar: a few sections, each with its pages as tabs. Help sits apart at the bottom.
 SECTIONS = [
     ("home", "Home", [("Dashboard", DashboardPage), ("Auto Appraise", appraise_page),
-                      ("Rod power", power_page)]),
+                      ("Auto Relic", power_page)]),
     ("fishing", "Fishing setup", [("Rod", RodPage), ("Cast, shake & reel", TuningPage),
                                   ("Calibration", CalibrationPage), ("Detection", DetectionPage),
                                   ("Boss fights", BossesPage), ("Health check", HealthPage)]),

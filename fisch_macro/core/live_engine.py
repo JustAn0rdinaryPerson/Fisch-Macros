@@ -780,11 +780,15 @@ class LiveEngine(FishingEngine):
             if relics <= 0:
                 self._stop_refills(r.power, f"your limit of {limit} relics per session is used up")
                 return
+        slot = int(self._p("power", "relic_slot", 0) or 0)
+        if slot and str(slot) == self._rod_key():
+            self._stop_refills(r.power, f"Relic hotbar slot and Rod hotbar slot are both {slot}")
+            return
         log.info("Power is at %g%%: refilling with %d %s Relic%s", r.power, relics, kind.capitalize(), "" if relics == 1 else "s")
         self._go(MacroState.REFILLING)
         self.activity.emit()
         self._refilling = True
-        job = refill.Refiller(self._inventory(grabber), relics, kind)
+        job = refill.Refiller(self._inventory(grabber), relics, kind, slot)
         try:
             out = job.run()
         finally:
@@ -808,14 +812,18 @@ class LiveEngine(FishingEngine):
         log.warning("Power refills are off until the next start: %s", why)
         self.power_read.emit({"power": level, "catches": None, "problem": why})
 
+    def _rod_key(self) -> str:
+        """The hotbar key of the rod: the one set, or 1."""
+        slot = int(self._p("casting", "rod_slot", 0) or 0)
+        return str(slot if 1 <= slot <= 9 else 1)
+
     def _rod_back(self, grabber: Grabber) -> power.Reading | None:
         """Closes the inventory and takes the rod out again. Its hotbar key also puts it away, so it is
         only pressed while the power bar (which shows with the rod in hand) isn't there."""
         inv = self._inventory(grabber)
         inv.press("confirm", "Cancel")          # a box still up hides the inventory's buttons
         inv.close()
-        slot = int(self._p("casting", "rod_slot", 0) or 0)
-        key = str(slot if 1 <= slot <= 9 else 1)
+        key = self._rod_key()
         self._power.last = None                 # the level jumped, so read the word Power again
         out = self._bar_shows()
         for _ in range(2):
