@@ -1,18 +1,20 @@
-"""Picking what Auto Appraise stops on: only the mutations the Appraiser can give, with their chance."""
+"""Picking mutations from a list: what Auto Appraise stops on (only what the Appraiser can give, with its
+chance), and what Auto Relic avoids."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QPushButton, QVBoxLayout, QWidget)
 
-from fisch_macro.core import appraise
+from fisch_macro.core import appraise, relics
 
 
 class MutationPicker(QWidget):
     changed = Signal(list)
 
-    def __init__(self, parent=None):
+    def __init__(self, kind: str = "appraise_mutations", parent=None):
         super().__init__(parent)
+        self.kind = kind
         self._value: list[str] = []
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -30,27 +32,30 @@ class MutationPicker(QWidget):
     def set_value(self, value: list[str]) -> None:
         self._value = list(value)
         names = self._value
-        self.count.setText(", ".join(names) if names else "None picked yet")
+        self.count.setText(", ".join(names) if names else ("None" if self.kind == "relic_mutations" else "None picked yet"))
         self.count.setToolTip("\n".join(names))
 
     def open_dialog(self) -> None:
-        dlg = MutationDialog(self._value, self.window())
+        dlg = MutationDialog(self._value, self.window(), self.kind)
         if dlg.exec() == QDialog.Accepted:
             self.changed.emit(dlg.picked())
 
 
 class MutationDialog(QDialog):
-    def __init__(self, picked: list[str], parent=None):
+    def __init__(self, picked: list[str], parent=None, kind: str = "appraise_mutations"):
         super().__init__(parent)
-        self.setWindowTitle("Mutations to stop on")
+        avoid = kind == "relic_mutations"
+        self.setWindowTitle("Mutations to avoid" if avoid else "Mutations to stop on")
         self.resize(440, 600)
         lay = QVBoxLayout(self)
-        intro = QLabel("Tick what Auto Appraise should stop on. Only what the Appraiser can give is listed. "
+        intro = QLabel("Tick the mutations Auto Relic should never use up. Starred relics are always kept, so they "
+                       "don't need to be picked here." if avoid else
+                       "Tick what Auto Appraise should stop on. Only what the Appraiser can give is listed. "
                        "The chance is per try, before Mutation Surge or Appraiser's Luck.")
         intro.setWordWrap(True)
         lay.addWidget(intro)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search, for example Scorched")
+        self.search.setPlaceholderText("Search, for example Sovereign" if avoid else "Search, for example Scorched")
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self._filter)
         lay.addWidget(self.search)
@@ -61,8 +66,10 @@ class MutationDialog(QDialog):
         self.items: dict[str, QListWidgetItem] = {}
         rows = [(a, "attribute") for a in appraise.attributes()]
         rows += [(name, f"~{chance:g}% per try") for name, chance in appraise.pool()]
+        if avoid:
+            rows = [(name, "") for name in relics.names()]
         for name, note in rows:
-            item = QListWidgetItem(f"{name}   ·   {note}")
+            item = QListWidgetItem(f"{name}   ·   {note}" if note else name)
             item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
             item.setCheckState(Qt.Checked if name.casefold() in chosen else Qt.Unchecked)
             item.setData(Qt.UserRole, name)

@@ -68,6 +68,9 @@ class Setting:
         if self.type == "appraise_mutations":
             from fisch_macro.core import appraise
             return f"Default {default}. Choices: {', '.join(appraise.choices())}."
+        if self.type == "relic_mutations":
+            from fisch_macro.core import relics
+            return f"Default {default}. Choices: {', '.join(relics.names())}."
         return f"Default {default}."
 
     def format_value(self, value: Any) -> str:
@@ -80,7 +83,7 @@ class Setting:
             return f"{text} {self.unit}".strip()
         if self.type in ("rod", "enchant", "enchant2", "affix", "color", "hotkey", "image", "text"):
             return f'"{value}"' if value else '"" (none)'
-        if self.type in ("events", "appraise_mutations"):
+        if self.type in ("events", "appraise_mutations", "relic_mutations"):
             return "[" + ", ".join(f'"{v}"' for v in value) + "]" if value else "[] (none)"
         return str(value)
 
@@ -140,6 +143,11 @@ class Setting:
                 from fisch_macro.core import appraise
                 return appraise.pick(value)   # only what the Appraiser can give; old comma text still works
             raise ValueError(f'{self.name} must be a list of mutation names in quotes, like ["Scorched", "Shiny"]')
+        if t == "relic_mutations":
+            if isinstance(value, str) or (isinstance(value, (list, tuple)) and all(isinstance(v, str) for v in value)):
+                from fisch_macro.core import relics
+                return relics.pick(value)
+            raise ValueError(f'{self.name} must be a list of mutation names in quotes, like ["Sovereign", "Shiny"]')
         if t in ("hotkey", "rod", "enchant", "enchant2", "affix"):
             if isinstance(value, str):
                 return value.strip()

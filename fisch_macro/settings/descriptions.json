@@ -557,12 +557,12 @@
       "title": "Auto Relic",
       "scope": "profile",
       "page": "power",
-      "intro": "For rods with a Sovereign enchant: when to warn you about low power, and whether the macro refills it by itself.",
+      "intro": "For rods with a Sovereign enchant: when to warn you about low power, and whether the macro refills it by itself. Starred relics are never used: star any relic you want to keep.",
       "settings": [
         {
           "key": "refill", "basic": true, "name": "Use relics by itself", "type": "bool", "default": false,
           "summary": "Stops fishing when your rod's power gets low, refills it with your relics, then fishes on.",
-          "details": "Needs the gamepass that puts the Enchant Rod button in your inventory. The macro opens the inventory, searches for the relic you picked below, holds one from the plain stack (or takes it from the hotbar slot you set), presses Enchant Rod and Confirm, then takes your rod out again (with the key set in Rod hotbar slot, or 1). It reads every button before clicking it, never uses relics with a mutation or a star, and only does this right after reading the power bar on your rod, because on a rod without a Sovereign enchant a relic would replace the enchant. Fishing waits while it refills. The game has a cooldown between relics: the macro notices when a relic isn't taken yet, waits and tries again. If a refill still doesn't work it goes on fishing and tries again 2 minutes later, and after 3 failed tries it stops refilling until the next start. It also needs the text reader built into Windows."
+          "details": "Needs the gamepass that puts the Enchant Rod button in your inventory. The macro opens the inventory, searches for the relic you picked below, holds one from the biggest stack it may use (or takes it from the hotbar slot you set), presses Enchant Rod and Confirm, then takes your rod out again (with the key set in Rod hotbar slot, or 1). It reads every button before clicking it, never uses a starred relic or one with a mutation you don't allow, and only does this right after reading the power bar on your rod, because on a rod without a Sovereign enchant a relic would replace the enchant. Fishing waits while it refills. The game has a cooldown between relics: the macro notices when a relic isn't taken yet, waits and tries again. If a refill still doesn't work it goes on fishing and tries again 2 minutes later, and after 3 failed tries it stops refilling until the next start. It also needs the text reader built into Windows."
         },
         {
           "key": "relic", "basic": true, "name": "Relic to use", "type": "choice", "default": "enchant",
@@ -571,9 +571,20 @@
           "details": "An Enchant Relic adds 5% power and an Exalted Relic adds 10%. When you run out of the one you picked, refills stop; the macro never switches to the other kind by itself."
         },
         {
+          "key": "relics", "basic": true, "name": "Which relics to use", "type": "choice", "default": "usual",
+          "options": [["usual", "Plain, Big and Glitched"], ["any", "Any relic"]],
+          "summary": "Which relics a refill may use up. Starred relics are never used, whatever you pick here.",
+          "details": "Plain, Big and Glitched uses only relics with no mutation other than Glitched (from glitch potions), of normal or Big size. Any relic also uses relics with other mutations, except the ones under Mutations to avoid. Star a relic in Fisch to keep it no matter what."
+        },
+        {
+          "key": "avoid", "basic": true, "name": "Mutations to avoid", "type": "relic_mutations", "default": [],
+          "summary": "Relics with any of these are never used. Starred relics are always kept too.",
+          "details": "A relic can carry several words, like Glitched Shiny Big Sovereign: one of them on this list is enough to keep it. With something on this list, a relic is also skipped when a word on it can't be read for sure. With Any relic and an empty list, every relic without a star can be used up."
+        },
+        {
           "key": "relic_slot", "basic": true, "name": "Relic hotbar slot", "type": "int", "default": 0, "min": 0, "max": 9, "step": 1,
           "summary": "The hotbar key (1 to 9) your relics are on. 0 = find them in the inventory.",
-          "details": "With a slot set, a refill presses that key to hold a relic instead of searching the inventory for one. It first checks that the slot holds a plain relic of the kind you picked (no mutation, no star), and looks in the inventory if it doesn't. This is not your rod's slot: that is Rod hotbar slot."
+          "details": "With a slot set, a refill presses that key to hold a relic instead of searching the inventory for one. It first checks that the slot holds a relic of the kind you picked that may be used (never a starred one), and looks in the inventory if it doesn't. This is not your rod's slot: that is Rod hotbar slot."
         },
         {
           "key": "refill_below", "basic": true, "name": "Refill below", "type": "int", "default": 80,

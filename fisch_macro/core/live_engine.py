@@ -22,7 +22,7 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import bosses, camera, catchinfo, invui, power, reellook, refill, rods, trackview, vision, win32, worth
+from fisch_macro.core import bosses, camera, catchinfo, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -771,7 +771,7 @@ class LiveEngine(FishingEngine):
         return r
 
     def _refill_if_low(self, grabber: Grabber, r: power.Reading | None) -> None:
-        """Between two catches: refills the rod with plain Enchant or Exalted Relics when its power is under your
+        """Between two catches: refills the rod with Enchant or Exalted Relics when its power is under your
         level. Only right after the word Power was read on its bar: on a rod without a Sovereign
         enchant the same buttons would replace the enchant."""
         if r is None or self.calibration or not self._p("power", "refill", False):
@@ -797,23 +797,23 @@ class LiveEngine(FishingEngine):
                 self.power_read.emit({"power": r.power, "catches": None, "problem": why})
             return
         self._power_unread = 0
-        relics = power.relics_for(r.power, gain)
+        todo = power.relics_for(r.power, gain)
         limit = int(self._p("power", "max_relics", 20) or 0)
         if limit:
-            relics = min(relics, limit - self._relics_used)
-            if relics <= 0:
+            todo = min(todo, limit - self._relics_used)
+            if todo <= 0:
                 self._stop_refills(r.power, f"your limit of {limit} relics per session is used up")
                 return
         slot = int(self._p("power", "relic_slot", 0) or 0)
         if slot and str(slot) == self._rod_key():
             self._stop_refills(r.power, f"Relic hotbar slot and Rod hotbar slot are both {slot}")
             return
-        log.info("Power is at %g%%: refilling with %d %s Relic%s", r.power, relics, kind.capitalize(), "" if relics == 1 else "s")
+        log.info("Power is at %g%%: refilling with %d %s Relic%s", r.power, todo, kind.capitalize(), "" if todo == 1 else "s")
         self._go(MacroState.REFILLING)
         self.activity.emit()
         used, level, problem, tries, lost, recharging = 0, r.power, "", 0, False, False
         while True:
-            out = self._refill_round(grabber, relics - used, kind, slot)
+            out = self._refill_round(grabber, todo - used, kind, slot)
             self.activity.emit()
             back = self._rod_back(grabber)
             took = out.used
@@ -840,8 +840,10 @@ class LiveEngine(FishingEngine):
             if out.recharging and not lost:
                 recharging = True
                 break
-            if lost or problem or used >= relics or level > 100 - gain + 0.05:
+            if lost or problem or used >= todo or level > 100 - gain + 0.05:
                 break
+            if out.empty:
+                continue                            # that stack is used up: the next one
             if tries >= len(COOLDOWN_WAITS):
                 problem = "the game didn't take the relic, even after waiting for its cooldown"
                 break
@@ -871,12 +873,14 @@ class LiveEngine(FishingEngine):
             self._refill_fails = 0
         self._go(MacroState.CASTING)
 
-    def _refill_round(self, grabber: Grabber, relics: int, kind: str, slot: int) -> refill.Outcome:
-        """Holds a relic and uses up to `relics` of them, until the game doesn't take one."""
+    def _refill_round(self, grabber: Grabber, count: int, kind: str, slot: int) -> refill.Outcome:
+        """Holds a relic and uses up to `count` of them, until the game doesn't take one."""
+        rule = relics.Rule.from_settings(self._p("power", "relics", "usual"), self._p("power", "avoid", []))
         if self._enchant_at:
             self._sleep(self._enchant_at + self._enchant_gap - time.monotonic())
         self._refilling = True
-        job = refill.Refiller(self._inventory(grabber), relics, kind, slot, self._enchant_gap)
+        job = refill.Refiller(self._inventory(grabber), count, kind, slot,
+                              self._enchant_gap, rule)
         try:
             return job.run()
         finally:
