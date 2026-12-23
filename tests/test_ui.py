@@ -177,6 +177,42 @@ def test_about_page_lists_every_file_location(home, qapp):
     page.deleteLater()
 
 
+def test_pages_are_built_when_first_opened(home, qapp):
+    """Only Home is made at launch (building every page up front made the app slow to open)."""
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.main_window import MainWindow
+
+    ctx = AppContext()
+    w = MainWindow(ctx)
+    built = [(s.title, i) for s in w.full.sections for i, p in enumerate(s.pages) if p is not None]
+    assert built == [("Home", 0)]
+    fishing = w.full.sections[1]
+    w.full.sidebar.buttons[1].click()                    # the sidebar opens the section's first tab
+    assert [p is not None for p in fishing.pages] == [True] + [False] * 5
+    fishing.tab_buttons[3].click()
+    detection = fishing.pages[3]
+    assert detection is not None and fishing.stack.currentWidget() is detection
+    assert fishing.stack.count() == len(fishing.pages)   # the blank is gone, so the tabs keep their places
+    w.full.open_tab("fishing", "Rod")
+    w.full.open_tab("fishing", "Detection")
+    assert fishing.pages[3] is detection                 # kept, not built again
+    ctx.set("general.show_advanced", not ctx.get("general.show_advanced"))
+    w.full.open_tab("fishing", "Cast, shake & reel")
+    assert fishing.pages[1].view_toggle.isChecked() == ctx.get("general.show_advanced")
+    w.close()
+
+
+def test_discord_tab_shows_a_send_problem_from_before_it_was_opened(home, qapp):
+    from fisch_macro.ui.context import AppContext
+    from fisch_macro.ui.pages.discord import discord_page
+
+    ctx = AppContext()
+    ctx.alerts.discord_result.emit(False, "Not sent to Discord: no webhook is saved.")
+    page = discord_page(ctx)
+    assert "no webhook" in page.sent_label.text()
+    page.deleteLater()
+
+
 def test_top_bar_profile_list_makes_and_manages_profiles(home, qapp, monkeypatch):
     from fisch_macro.ui.context import AppContext
     from fisch_macro.ui.main_window import MainWindow
