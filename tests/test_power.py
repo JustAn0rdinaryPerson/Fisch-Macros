@@ -150,7 +150,8 @@ class Game:
     slot = "1"                  # the hotbar key the rod is on
 
     def __init__(self, level=80.0, relics=50, answer=True, plain=True, typing=True, gamepass=True, title=None,
-                 kind="Enchant", gain=5, hotbar=None, starred=False, cooldown=0):
+                 kind="Enchant", gain=5, hotbar=None, starred=False, cooldown=0, prompt=""):
+        self.prompt, self.altar = prompt, False      # "early"/"late": the recharging box comes instead of the question / after Confirm
         self.clock, self.cooldown, self.ready, self.silent = 0.0, cooldown, 0.0, 0
         self.level, self.relics, self.answer, self.typing, self.gamepass = level, relics, answer, typing, gamepass
         self.plain, self.title, self.relic, self.gain = plain, title, f"{kind} Relic", gain
@@ -180,7 +181,10 @@ class Game:
         if self.hand == "relic":
             title = self.title or self.relic
             words += [(t, 850 + 130 * i, 594, 110, 24) for i, t in enumerate(title.split())]
-        if self.open and self.box:
+        if self.open and self.altar:
+            words += [("The", 857, 796, 28, 16), ("Altar", 890, 796, 38, 16), ("is", 932, 796, 12, 16), ("still", 948, 796, 28, 16),
+                      ("recharging...", 980, 796, 84, 16), ("Okay", 942, 840, 37, 18)]
+        elif self.open and self.box:
             words += [("Enchant", 803, 796, 60, 16), ("your", 870, 796, 30, 16), ("Rod?", 905, 796, 30, 16),
                       ("holding", 990, 796, 50, 16),
                       ("Relic)", 1070, 796, 40, 16), ("Cancel", 862, 840, 50, 18), ("Confirm", 1005, 840, 55, 18)]
@@ -232,8 +236,11 @@ class Game:
         self.focus = False
         if not self.open:
             return True
-        if self.box:
+        if self.altar:
+            self.altar = not (930 <= x <= 990 and 835 <= y <= 862)
+        elif self.box:
             self.box = False
+            self.altar = self.prompt == "late" and 1000 <= x <= 1070 and self.clock < self.ready
             if 1000 <= x <= 1070 and self.hand == "relic" and self.clock < self.ready:
                 self.silent += 1                         # still cooling down: nothing happens
             elif 1000 <= x <= 1070 and self.hand == "relic":
@@ -245,7 +252,8 @@ class Game:
                 if not self.relics:
                     self.hand = "none"
         elif 850 <= x <= 890 and 620 <= y <= 660:
-            self.box = True
+            self.altar = self.prompt == "early" and self.clock < self.ready
+            self.box = not self.altar
         elif 960 <= x <= 1040 and 670 <= y <= 705:
             self.focus = self.typing
         elif x > 651 + 7 * P and x < 651 + 8 * P and y > 716 + 2 * P:
@@ -478,6 +486,33 @@ def test_waits_out_a_cooldown_it_does_not_know(monkeypatch, qapp, cooldown):
     assert game.level == 100 and game.silent == refused
 
 
+@pytest.mark.parametrize("prompt", ("early", "late"))
+def test_presses_okay_and_waits_while_the_altar_recharges(monkeypatch, qapp, prompt):
+    game = Game(level=80, cooldown=40, prompt=prompt)
+    eng, sent = engine(monkeypatch, game)
+    timed(monkeypatch, eng, game)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100 and game.used == 4 == eng._relics_used
+    assert game.hand == "rod" and not game.open and not game.altar and not any("problem" in i for i in sent)
+    assert 40 <= eng._enchant_gap <= 55 and game.clock < 200
+
+
+@pytest.mark.parametrize("prompt", ("early", "late"))
+def test_an_altar_that_takes_too_long_is_not_a_failure(monkeypatch, qapp, prompt):
+    game = Game(level=80, prompt=prompt)
+    game.ready = 3000                                      # you enchanted something yourself just before
+    eng, sent = engine(monkeypatch, game)
+    timed(monkeypatch, eng, game)
+    for _ in range(4):
+        eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+        assert game.hand == "rod" and not game.open and not game.altar
+        game.clock += live_engine.REFILL_AGAIN_S + 1
+    assert game.used == 0 == eng._relics_used and not eng._refill_off and not any("problem" in i for i in sent)
+    game.clock = 3000
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100
+
+
 def test_a_very_long_cooldown_goes_back_to_fishing_and_tries_later(monkeypatch, qapp):
     game = Game(level=80, cooldown=400)
     eng, sent = engine(monkeypatch, game)
@@ -617,6 +652,13 @@ def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
                                ("Confirm", 1034, 848, 17), ("Enchant", 960, 1038, 13), ("Relic", 960, 1053, 13),
                                ("x1101", 977, 1020, 11), ("21Kg", 980, 1069, 11), ("Enchant Relic", 960, 606, 24)],
                   np.full((1080, 1920, 3), 25, np.uint8))
+    altar = painted(1920, 1080, [("The Altar is still recharging...", 960, 804, 16), ("Okay", 960, 848, 17)],
+                    np.full((1080, 1920, 3), 25, np.uint8))
+    pressed = []
+    box = invui.Inventory(lambda r: altar[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], windows_reader.words, lambda: WINDOW,
+                          lambda key: True, lambda x, y: pressed.append((x, y)) or True, sleep=lambda s: None)
+    asks = [w.text for w in box.words("confirm")]
+    assert refill.recharging(asks) and refill.dismiss(box) and abs(pressed[0][0] - 960) < 25, asks
     clicks = []
     inv = invui.Inventory(lambda r: img[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], windows_reader.words, lambda: WINDOW,
                           lambda key: True, lambda x, y: clicks.append((x, y)) or True, sleep=lambda s: None)

@@ -12,8 +12,9 @@ Safety, in plain words:
   push the relic's name down, and a favourite has a star; all of those are left alone. After picking
   one up (or taking it from the hotbar slot you set), the name shown above the inventory must be exactly the chosen relic's, so the other kind is never used.
 - Every button is read before it is clicked, and Confirm only when the box asks about a relic.
-- The game has a cooldown between enchants. A relic it doesn't take (no box, or no answer) ends the
-  round; the engine then looks at the rod's bar to see if the relic counted before it tries another.
+- The game has a cooldown between enchants: "The Altar is still recharging..." with one button, Okay.
+  The macro presses Okay, waits and tries the same relic again. Any other time a relic isn't taken (no box, or no answer), the
+  round ends; the engine then looks at the rod's bar to see if the relic counted before it tries another.
 """
 from __future__ import annotations
 
@@ -39,6 +40,8 @@ SETTLE_S = 0.6
 MESSAGE_WAIT_S = 4.0
 MESSAGE_GONE_S = 12.0
 POLL_S = 0.25
+RECHARGE_POLL_S = 5.0          # "The Altar is still recharging...": try again this often ...
+RECHARGE_MOST_S = 180.0        # ... for this long, then fishing goes on and the rest is refilled later
 
 _COUNT = re.compile(r"^[x×]?\d[\d.,]*(kg)?$", re.IGNORECASE)
 # The small count and weight are often misread, "x1101" as "xli01": letters that look like digits.
@@ -58,6 +61,8 @@ class Outcome:
     problem: str = ""          # why it stopped early, or ""
     rejected: bool = False     # the game didn't take the last relic: most likely the cooldown
     unsure: int = 0            # 1 if Confirm was pressed on that one, so it might have counted after all
+    recharging: bool = False   # the Altar was still recharging after all that waiting
+    gap: float = 0.0           # how long it took to recharge, when that was seen
     first_at: float = 0.0      # when the first and the last relic were taken (time.monotonic)
     last_at: float = 0.0
 
@@ -65,6 +70,23 @@ class Outcome:
 def like(text: str, word: str) -> bool:
     """The word, allowing for a letter the text reader got wrong."""
     return SequenceMatcher(None, norm(text), word).ratio() >= 0.8
+
+
+def recharging(asks: list[str]) -> bool:
+    """The box says "The Altar is still recharging..."."""
+    return any(like(t, "recharging") for t in asks)
+
+
+def dismiss(inv: Inventory) -> bool:
+    """Closes a box that is up without agreeing to anything: Cancel, or Okay when that is its only button."""
+    words = inv.words("confirm")
+    for want in ("cancel", "okay"):
+        for w in words:
+            if like(w.text, want) and not (want == "okay" and any(like(o.text, "confirm") for o in words)):
+                if inv.click_at(*w.center):
+                    inv.sleep(invui.CLICK_WAIT_S)
+                    return True
+    return False
 
 
 def without_labels(words: list[Word]) -> list[Word]:
@@ -141,13 +163,13 @@ class Refiller:
         try:
             self._hold_relic()
             for i in range(self.relics):
-                if not self._use_one(first=i == 0):
-                    self.out.rejected = True
-                    self.inv.press("confirm", "Cancel")
+                if not self._use_when_ready(first=i == 0):
+                    self.out.rejected = not self.out.recharging
+                    dismiss(self.inv)
                     break
         except Refused as exc:
             self.out.problem = str(exc)
-            self.inv.press("confirm", "Cancel")        # only if a box is still up
+            dismiss(self.inv)                          # only if a box is still up
         return self.out
 
     # ------------------------------------------------------------ steps
@@ -250,8 +272,28 @@ class Refiller:
         text = " ".join(self.inv.text("refilled").lower().split())
         return text if "refill" in text or ("power" in text and "level" in text) else ""
 
+    def _use_when_ready(self, first: bool) -> bool:
+        """Uses one relic, waiting while the Altar recharges. False if it wasn't taken."""
+        before, waited = self.out.last_at, 0.0
+        while not self._use_one(first):
+            if not self._recharging:
+                return False
+            if waited >= RECHARGE_MOST_S:
+                self.out.recharging = True
+                return False
+            if not waited:
+                log.info("The Altar is still recharging: waiting to use the next relic")
+            dismiss(self.inv)
+            self.inv.sleep(RECHARGE_POLL_S)
+            waited += RECHARGE_POLL_S
+        if waited and before:
+            self.gap = self.out.gap = self.out.last_at - before
+            log.info("The Altar needs about %.0f s between two relics", self.gap)
+        return True
+
     def _use_one(self, first: bool) -> bool:
         """Uses one relic. False if the game didn't take it, or didn't say so."""
+        self._recharging = False
         if not first:
             self.inv.sleep(max(0.0, self.out.last_at + self.gap - time.monotonic()))
             for _ in range(int(MESSAGE_GONE_S / POLL_S)):       # the last answer must be gone first
@@ -266,6 +308,9 @@ class Refiller:
         self._need(self.inv.click_at(*button.center), "Enchant Rod couldn't be pressed")
         self.inv.sleep(SETTLE_S)
         asks = [w.text for w in self.inv.words("confirm")]
+        if recharging(asks):
+            self._recharging = True
+            return False
         if not any(like(t, "cancel") or like(t, "confirm") for t in asks):
             log.info("No box came up after Enchant Rod. On screen: %r", self.inv.text("refilled"))
             return False
@@ -287,6 +332,9 @@ class Refiller:
                 self.out.last_at = time.monotonic()
                 self.out.first_at = self.out.first_at or self.out.last_at
                 return True
+            if recharging([w.text for w in self.inv.words("confirm")]):
+                self._recharging, self.out.unsure = True, 0         # the game says itself that it wasn't used
+                return False
             self.inv.sleep(POLL_S)
         log.info("The game didn't say the power was refilled. On screen: %r", self.inv.text("refilled"))
         return False

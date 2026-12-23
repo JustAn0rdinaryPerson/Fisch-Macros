@@ -811,7 +811,7 @@ class LiveEngine(FishingEngine):
         log.info("Power is at %g%%: refilling with %d %s Relic%s", r.power, relics, kind.capitalize(), "" if relics == 1 else "s")
         self._go(MacroState.REFILLING)
         self.activity.emit()
-        used, level, problem, tries, lost = 0, r.power, "", 0, False
+        used, level, problem, tries, lost, recharging = 0, r.power, "", 0, False, False
         while True:
             out = self._refill_round(grabber, relics - used, kind, slot)
             self.activity.emit()
@@ -834,7 +834,12 @@ class LiveEngine(FishingEngine):
                     self._enchant_gap = min(COOLDOWN_MOST_S, out.first_at - self._enchant_at)
                     log.info("The game needs about %.0f s between two relics", self._enchant_gap)
                 self._enchant_at, tries = out.last_at, 0
+            if out.gap:                             # the refill saw how long the Altar takes
+                self._enchant_gap = min(refill.RECHARGE_MOST_S, out.gap)
             problem = out.problem
+            if out.recharging and not lost:
+                recharging = True
+                break
             if lost or problem or used >= relics or level > 100 - gain + 0.05:
                 break
             if tries >= len(COOLDOWN_WAITS):
@@ -850,6 +855,10 @@ class LiveEngine(FishingEngine):
         self._power_catches = 0
         if lost:
             self._stop_refills(level, "the rod's power bar didn't come back after the refill")
+        elif recharging:                            # not a failure: nothing to count
+            self._refill_again = time.monotonic() + REFILL_AGAIN_S
+            log.info("The Altar is still recharging. Fishing goes on, and the refill is tried again in %d minutes.",
+                     REFILL_AGAIN_S // 60)
         elif problem:
             self._refill_fails = 1 if used else self._refill_fails + 1
             if self._refill_fails >= REFILL_FAILS:
@@ -887,7 +896,7 @@ class LiveEngine(FishingEngine):
         """Closes the inventory and takes the rod out again. Its hotbar key also puts it away, so it is
         only pressed while the power bar (which shows with the rod in hand) isn't there."""
         inv = self._inventory(grabber)
-        inv.press("confirm", "Cancel")          # a box still up hides the inventory's buttons
+        refill.dismiss(inv)                     # a box still up hides the inventory's buttons
         inv.close()
         key = self._rod_key()
         self._power.last = None                 # the level jumped, so read the word Power again
