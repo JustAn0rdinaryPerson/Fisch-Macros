@@ -471,6 +471,8 @@ class ShakeLook:
             return None
         if not 0.02 <= mask.mean() <= 0.4:
             return None
+        if not vision.shake_writing(mask > 0):
+            return None     # learned from something else, such as the level and money in the corner
         return cls(side, mask, score, int(d.get("samples", 0)))
 
     def _small(self, scale: float) -> np.ndarray:

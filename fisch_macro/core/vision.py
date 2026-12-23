@@ -25,6 +25,10 @@ import numpy as np
 # Shake button: ~125 px across when fully shown.
 SHAKE_MIN_SIDE = 105
 SHAKE_MAX_SIDE = 150
+# Real buttons in the Dec 13 recordings: 0.83-1.0 of the writing is in the middle, and the ring shows
+# 0.6-1.0 of the way round on 99% of them. The level and money corner: up to 0.87, but only 0.51.
+SHAKE_WORD_SHARE = 0.7
+SHAKE_RING_SHARE = 0.55
 # Reel track: ~778 px long and ~32 px tall.
 TRACK_MIN_LEN = 400
 TRACK_MAX_LEN = 1100
@@ -136,6 +140,40 @@ class Box:
         return self.x + self.w // 2, self.y + self.h // 2
 
 
+def shake_writing(lit: np.ndarray) -> bool:
+    """Whether the thin light strokes in a button-sized picture are laid out like SHAKE: one word
+    across the middle, nothing above or below it. The weather icons, level and money in the bottom
+    right corner are several lines, and passed for a button on the dark silhouette behind them."""
+    h, w = lit.shape
+    rad = (w + h) / 4
+    yy, xx = np.ogrid[:h, :w]
+    up = np.abs(yy + 0.5 - h / 2)
+    inside = lit & (np.hypot(xx + 0.5 - w / 2, up) < 0.72 * rad)          # not the ring
+    total = int(inside.sum())
+    return total > 0 and int((inside & (up < 0.3 * rad)).sum()) >= SHAKE_WORD_SHARE * total
+
+
+def _light_ring(lit: np.ndarray) -> bool:
+    """Whether a thin light ring runs round a button-sized picture, all at one distance from its
+    middle. Writing that crosses the edge of a dark blob touches it in places, never all round."""
+    h, w = lit.shape
+    near = cv2.dilate(lit.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    ang = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+    for k in np.arange(0.72, 1.0, 0.02):
+        x = np.clip(w / 2 * (1 + k * np.cos(ang)), 0, w - 1).astype(int)
+        y = np.clip(h / 2 * (1 + k * np.sin(ang)), 0, h - 1).astype(int)
+        if near[y, x].mean() >= SHAKE_RING_SHARE:
+            return True
+    return False
+
+
+def _strokes(patch: np.ndarray, scale: float) -> np.ndarray:
+    """The thin light strokes (writing, a button's ring) in a picture."""
+    k = max(3, int(5 * scale)) | 1
+    v = np.ascontiguousarray(patch[:, :, :3]).max(axis=2)
+    return cv2.morphologyEx(v, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))) > 35
+
+
 def _filled_disks(img: np.ndarray, color: str, tolerance: int, scale: float) -> list[Box]:
     """Disks of the button color (the look measured from the game over water)."""
     mask = color_mask(img, color, tolerance)
@@ -155,6 +193,9 @@ def _filled_disks(img: np.ndarray, color: str, tolerance: int, scale: float) -> 
             continue
         white = (img[y:y + h, x:x + w, :3].min(axis=2) > 200).mean()
         if not 0.01 <= white <= 0.25:                               # has the white ring and SHAKE text
+            continue
+        lit = _strokes(img[y:y + h, x:x + w], scale)
+        if not (shake_writing(lit) and _light_ring(lit)):           # ... and not just any writing
             continue
         found.append(Box(x, y, w, h))
     return found
