@@ -4,7 +4,7 @@ import random
 import fakegame as fg
 from fisch_macro.core import vision
 from fisch_macro.core.minigame import MinigameTracker
-from fisch_macro.core.reel import BarModel, FinishLine, Pwm, ReelController, SmartController, flip_point
+from fisch_macro.core.reel import BarModel, FinishLine, ProgressTrail, Pwm, ReelController, SmartController, flip_point
 from fisch_macro.core.reel import RHYTHM_BEAT_S, RHYTHM_LIMIT_S, RHYTHM_SLOW_S, RhythmController, rhythm_rod
 
 
@@ -95,18 +95,66 @@ def test_bar_rests_on_the_end_when_the_fish_is_there():
 def test_flip_point_and_finish_line():
     assert flip_point("Dreambreaker") == 0.40 and flip_point("Flimsy Rod") is None and flip_point("") is None
     f = FinishLine()
+    for p in (0.93, 0.95, 0.97):
+        assert not f.update(p)
     assert not f.update(0.995)                           # one full reading is not enough
     assert not f.update(0.5) and not f.update(None)      # unread mid-reel neither counts nor resets
-    assert not f.update(0.999)
+    for p in (0.93, 0.95, 0.97, 0.999):
+        assert not f.update(p)
     assert f.update(0.999) and f.update(0.97)            # two in a row: done, and a wobble keeps it done
     assert not f.update(0.8)                             # slipped back: play on
     g = FinishLine()
     g.update(0.995); g.update(0.7)
     assert not g.update(0.995)
     h = FinishLine()
-    h.update(0.95)
-    h.update(None)
-    assert h.update(None)                                # solid bar right after 95%: full
+    for p in (0.94, 0.95, 0.96, None):
+        assert not h.update(p)
+    assert h.update(None)                                # solid bar right after 96%: full
+
+
+def _play(readings, fps=60):
+    """Feeds one reading per frame. Returns the finish line and, per frame, whether it let go."""
+    f = FinishLine()
+    return f, [f.update(p, i / fps) for i, p in enumerate(readings)]
+
+
+def test_one_wrong_high_reading_does_not_turn_unreadable_frames_into_a_full_bar():
+    # Santa's Wishkeeper (Dec 23): let go three times in one reel, once at about two thirds full.
+    _, let_go = _play([0.93, None, None, None, 0.96, 0.94])
+    assert not any(let_go)
+    _, let_go = _play([0.66, 0.92] + [None] * 60 + [0.67])
+    assert not any(let_go)
+    _, let_go = _play([0.66, 1.0, 1.0, 1.0, 0.66])       # a few full misreads from far below
+    assert not any(let_go)
+
+
+def test_a_reel_that_stays_open_after_it_read_full_is_steered_again():
+    f, let_go = _play([0.66] * 10 + [1.0] * 300)
+    assert 55 <= sum(let_go) <= 65, sum(let_go)          # one second, once
+    assert not let_go[-1] and f.full and "still open" in f.false_alarm
+    f, let_go = _play(([1.0] * 20 + [0.94] * 5) * 20)    # in short bursts: the same second in all
+    assert sum(let_go) <= 65, sum(let_go)
+    f, let_go = _play([0.66] + [1.0] * 10 + [0.66] + [1.0] * 100)      # straight back down: wrong, not trusted again
+    assert sum(let_go) <= 10 and not any(let_go[11:])
+
+
+def test_a_real_catch_lets_go_once_until_the_reel_closes():
+    # As in the Dec 13 recording: fills up, turns solid for 0.2 s, then empties as the reel slides away.
+    f, let_go = _play([i / 400 for i in range(320, 387)] + [None] * 12 + [0.12, 0.03, 0.0])
+    changes = [i for i in range(1, len(let_go)) if let_go[i] != let_go[i - 1]]
+    assert len(changes) == 2 and all(let_go[68:79]), changes
+    assert not f.false_alarm
+    # A rod whose slash jumps straight to full counts too.
+    _, let_go = _play([0.7] * 5 + [1.0] * 12)
+    assert let_go[-1]
+
+
+def test_progress_trail_keeps_the_log_short():
+    trail = ProgressTrail()
+    for i in range(121):
+        trail.add(i / 60, None if i == 60 else i / 200)
+    assert trail.summary() == "0.0s:0 0.5s:15 1.0s:? 1.5s:45 2.0s:60"
+    assert trail.recent().split()[-1] == "60" and len(trail.recent().split()) == 8
 
 
 def test_no_clicking_while_the_fish_sits_at_an_end():
