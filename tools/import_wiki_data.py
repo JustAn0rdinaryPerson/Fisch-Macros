@@ -12,6 +12,9 @@ tools/wiki-data/wiki_fish.psv and wiki_locations.txt hold the wiki's current fis
 pictures and spots (read from the wiki's Bucket:Fish and Bucket:Fish_availability). The older
 tools/chance_*.psv tables (from MediaWiki:FischTools-Data.json) still supply what the buckets don't say.
 
+tools/wiki-data/baits.psv (Bucket:Baits) and admin_events.psv (Bucket:Fish_availability) hold the wiki's current bait
+luck and admin event fish; they replace the calculator's old numbers, as do the rods' luck and max kg in rods.psv.
+
 tools/wiki-data/rods.psv columns:
     name | lure | luck | control | resilience | max_kg | progress_speed | slashes | big_shake_button | removed
 tools/wiki-data/enchants.psv columns:
@@ -53,7 +56,7 @@ AFFIX_PILLARS = {
 # The Enchanting page's "Type" column for limited and quest enchants that are not primary-only.
 SLOT_OVERRIDES = {
     "Peppermint": "secondary", "Ribboned": "secondary", "Vile": "secondary", "Beached": "secondary",
-    "Eerie": "secondary", "Dune": "secondary", "Invincible": "secondary", "Crested": "secondary",
+    "Eerie": "secondary", "Dune": "secondary", "Calor Vitae": "secondary", "Invincible": "secondary", "Crested": "secondary",
     "Northstar": "both", "Eldritch": "both",
 }
 
@@ -348,13 +351,27 @@ def merged_chances() -> tuple[dict[str, dict], list[dict]]:
     return fish, pools
 
 
+def current_extras() -> dict:
+    """The old calculator's rods, bait, enchants and events, with the wiki's current rod luck and max kg, bait luck
+    and admin events in place of its frozen ones. Rod passives are only in the old data."""
+    extra = json.loads((ROOT / "chance_extra.json").read_text(encoding="utf-8"))
+    for rod in rods():
+        old = extra["rods"].get(rod["name"], {})
+        extra["rods"][rod["name"]] = {**old, "l": rod["luck"], "w": rod["max_kg"]}
+    extra["bait"] = {name: [num(universal), num(preferred)] for name, universal, preferred in _rows("baits.psv")}
+    extra["admin"] = {}
+    for event, items in _rows("admin_events.psv"):
+        extra["admin"][event] = {n: num(w) for n, _, w in (i.rpartition(":") for i in items.split(";"))}
+    return extra
+
+
 def write_chances(today: str) -> None:
     fish, pools = merged_chances()
-    extra = json.loads((ROOT / "chance_extra.json").read_text(encoding="utf-8"))
+    extra = current_extras()
     (DATA / "catch_chances.json").write_text(json.dumps({
         "_source": "Official Fisch Wiki (fischipedia.org): fish, catch chances, preferences and spots from the wiki's "
-                   "Bucket:Fish and Bucket:Fish_availability data; luck rules, rods, bait, enchants and admin events "
-                   "from MediaWiki:FischTools-Data.json and MediaWiki:FischTools.js. CC BY-SA.",
+                   "Bucket:Fish and Bucket:Fish_availability data, bait from Bucket:Baits, rod luck from each rod page; luck "
+                   "rules, rod passives and enchants from MediaWiki:FischTools-Data.json and MediaWiki:FischTools.js. CC BY-SA.",
         "_retrieved": today,
         "_notes": "See fisch_macro/core/chance.py for how these turn into catch chances. fish: image = the picture's "
                   "file name on the wiki, pool_chance = a fixed chance per catch at its spots. "
@@ -435,9 +452,11 @@ def progress() -> dict:
             name, _, code = item.rpartition("~")
             flags = code.lstrip("0123456789")
             rarity = rarities[int(code[:len(code) - len(flags)])]
-            if "u" in flags or "r" in flags:
+            if "r" in flags:
                 continue
-            entry["fish"].append({"name": name, "rarity": rarity, "counts": rarity not in NOT_COUNTED})
+            # Past event fish stay listed (you may have caught them), but nothing unobtainable counts toward 100%.
+            counts = rarity not in NOT_COUNTED and "u" not in flags
+            entry["fish"].append({"name": name, "rarity": rarity, "counts": counts})
     out_pages = []
     for page in pages.values():
         counted = sum(f["counts"] for f in page["fish"])

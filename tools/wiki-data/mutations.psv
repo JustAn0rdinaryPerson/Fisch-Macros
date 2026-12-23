@@ -5,6 +5,7 @@ Aether|m|15
 Miraculous|m|12.25
 Ascended|m|12
 Northstarry|m|12
+Nevermoor|m|12
 Darkheart|m|11.8
 Fury|m|11.7
 Seamphonic|m|11.5
@@ -15,6 +16,7 @@ Golden Part|m|11
 Rhythmic|m|11
 Hadal|m|11
 Ocean's Apex|m|11
+Angelic|m|11
 Energy|m|10.85
 Singularity|m|10.618
 Omniscient|m|10.6
@@ -31,6 +33,7 @@ Plagued|m|10
 Snowy|m|10
 Super-Tanned|m|10
 Tryhard|m|10
+Dry Ice|m|10
 Gravitas|m|9.81
 Requies|m|9.8
 Wired|m|9.77
@@ -120,6 +123,7 @@ Spectral|m|8
 Spicy|m|8
 Vitalic|m|8
 Wonderstruck|m|8
+Blue Ice|m|8
 Candied|m|7.8
 Tentacle Surge|m|7.8
 Jackpot|m|7.77
@@ -156,7 +160,7 @@ Tidal|m|7
 Tropical|m|7
 Unstable|m|7
 Veilfallen|m|7
-Experimental|m|7
+xperimental|m|7
 Sunlit|m|6.8
 Fruit-Crowned|m|6.7
 Siren's Spite|m|6.66
@@ -210,6 +214,8 @@ Spooky|m|6
 Squalled|m|6
 Toxic|m|6
 Vile|m|6
+Black Ice|m|6
+Demonic|m|6
 Anomalous|m|5.55
 King's Blessing|m|5.5
 Abyssal|m|5.5
@@ -299,6 +305,7 @@ Lucid|m|3.5
 Poseidon's Infliction|m|3.5
 Solarblaze|m|3.5
 Vined|m|3.5
+Bedazzled|m|3.5
 Fossilized|m|3.3
 Mesmerized|m|3.2
 Minty|m|3.2
@@ -328,7 +335,6 @@ Batty|m|2.5
 Gifted|m|2.5
 Webbed|m|2.5
 Chocolate|m|2.5
-Alpha|a|2.5
 Aureate|m|2.5
 Botanic|m|2.5
 Lunar|m|2.5
@@ -354,8 +360,6 @@ Golden|m|2
 Lightning|m|2
 Mace|m|2
 Shady|m|2
-Shiny|a|1.85
-Sparkling|a|1.85
 Coral|m|1.8
 Silver|m|1.8
 Studded|m|1.8
@@ -391,7 +395,6 @@ Poisoned|m|0.9
 Rotting|m|0.88
 Rusty|m|0.7
 67|m|0.67
-Possessed|a|0.666
 Rooted|m|0.66
 Soulless|m|0.66
 Charred|m|0.5
@@ -402,3 +405,7 @@ Dirty|m|0.3
 Husk|m|0.14
 Exploded|m|0.1
 Part|m|0.01
+Alpha|a|2.5
+Shiny|a|1.85
+Sparkling|a|1.85
+Possessed|a|0.666

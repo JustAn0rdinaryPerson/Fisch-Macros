@@ -283,3 +283,29 @@ def test_pictures_only_from_the_wiki_image_server(home, monkeypatch):
     monkeypatch.setattr(fishpics, "download", lambda url: (_ for _ in ()).throw(fishpics.PictureError("x")))
     with pytest.raises(fishpics.PictureError):
         fishpics.get("Haddock.png")
+
+
+def test_fischmas_3_spot_and_admin_events_show_only_while_it_runs():
+    during, after = time_of("2026-12-23"), time_of("2027-02-01")
+    names = lambda now: {p["name"] for p in chance.everyday_pools(now)}
+    assert "Fischmas 3" in names(during) and "Fischmas 3" not in names(after)
+    assert "Fischmas Miracle" in chance.everyday_admin_events(during)
+    assert "Fischmas Miracle" not in chance.everyday_admin_events(after)
+    assert not any("fischfright" in n.casefold() for n in names(during))
+    assert "Fischmas 3" not in chance.event_switches(during)      # it only has its own spot: nothing to switch
+    got = {f.name: f.chance for f in chance.chances(Conditions(pool="Fischmas 3", rod="Fallen Divinity",
+                                                               bait="Gingerbread Grub", weather="Clear", time="Day",
+                                                               season="Winter", holiday_fish=False))}
+    assert got["Sugar Cookie"] > got["Santa Walrus"] > 0 and abs(sum(got.values()) - 1) < 1e-6
+
+
+def test_past_event_fish_are_not_offered():
+    skycrest = chance.pool("Skycrest")["fish"]
+    assert skycrest and "Banana Eel" not in skycrest               # a Fischfest 2 fish
+    assert "Furred Trout" in chance.pool("Frozen Furnace")["fish"]
+
+
+def test_new_fish_and_mutations_have_a_price():
+    p = worth.price("Black Ice Furred Trout", 5)
+    assert p.fish.name == "Furred Trout" and p.mutations == ["Black Ice"] and p.value == 60000
+    assert worth.price("Dry Ice", 0.5).fish.name == "Dry Ice"        # the item, not only the mutation
