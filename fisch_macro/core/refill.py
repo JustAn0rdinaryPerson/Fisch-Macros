@@ -61,15 +61,19 @@ def like(text: str, word: str) -> bool:
 def without_labels(words: list[Word]) -> list[Word]:
     """Leaves out names that float in the world, like "[Holiday Relic]" over an item on the ground or "[AFK]" over your
     head: they can hang right where the held item's name shows."""
+    def same_line(a: Word, b: Word) -> bool:        # the same size of letters too: another name can cross a big one
+        return (abs(b.center[1] - a.center[1]) <= min(a.h, b.h) / 2
+                and min(a.h, b.h) >= 0.6 * max(a.h, b.h))
+
     drop: set[int] = set()
-    for i, a in enumerate(words):
+    for a in words:
         if "[" not in a.text:
             continue
-        ends = [b for b in words if "]" in b.text and b.x >= a.x and abs(b.center[1] - a.center[1]) <= a.h / 2]
+        ends = [a] if "]" in a.text else [b for b in words if "]" in b.text and "[" not in b.text
+                                          and b.x > a.x and same_line(a, b)]
         if ends:
             last = min(ends, key=lambda b: b.x)
-            drop |= {k for k, w in enumerate(words)
-                     if a.x <= w.x <= last.x and abs(w.center[1] - a.center[1]) <= a.h / 2}
+            drop |= {k for k, w in enumerate(words) if a.x <= w.x <= last.x and same_line(a, w)}
     return [w for k, w in enumerate(words) if k not in drop]
 
 
