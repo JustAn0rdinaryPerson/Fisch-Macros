@@ -158,6 +158,7 @@ class Game:
             words += [(t, 850 + 130 * i, 594, 110, 24) for i, t in enumerate(title.split())]
         if self.open and self.box:
             words += [("Enchant", 803, 796, 60, 16), ("your", 870, 796, 30, 16), ("Rod?", 905, 796, 30, 16),
+                      ("holding", 990, 796, 50, 16),
                       ("Relic)", 1070, 796, 40, 16), ("Cancel", 862, 840, 50, 18), ("Confirm", 1005, 840, 55, 18)]
         elif self.open:
             words += [("Appraise", 655, 632, 50, 18), ("Sell", 965, 632, 25, 18)]
@@ -339,6 +340,21 @@ def test_only_the_picked_relic_is_ever_used():
         game = Game(kind=picked.capitalize(), title=f"{other} Relic")          # picked up the other kind
         out = run(game, kind=picked)
         assert "wasn't a plain" in out.problem and game.used == 0 and not game.box
+
+
+def test_names_floating_in_the_world_are_not_the_held_item():
+    game = Game()
+    screen = game.screen
+    game.screen = lambda: screen() + [("[Holiday", 690, 566, 280, 50), ("Relic]", 985, 566, 170, 50), ("[AFK]", 905, 600, 112, 24)]
+    assert run(game).used == 4 and game.level == 100
+
+
+def test_another_box_over_relic_tiles_is_not_confirmed():
+    game = Game()
+    screen = game.screen
+    game.screen = lambda: [w for w in screen() if w[0] != "holding"] + tile(3, 1, "Enchant Relic")
+    out = run(game)
+    assert "asking about a relic" in out.problem and game.used == 0 and not game.box
 
 
 def test_a_plain_relic_on_the_hotbar_is_used_without_searching(monkeypatch, qapp):

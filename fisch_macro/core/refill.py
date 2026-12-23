@@ -58,6 +58,21 @@ def like(text: str, word: str) -> bool:
     return SequenceMatcher(None, norm(text), word).ratio() >= 0.8
 
 
+def without_labels(words: list[Word]) -> list[Word]:
+    """Leaves out names that float in the world, like "[Holiday Relic]" over an item on the ground or "[AFK]" over your
+    head: they can hang right where the held item's name shows."""
+    drop: set[int] = set()
+    for i, a in enumerate(words):
+        if "[" not in a.text:
+            continue
+        ends = [b for b in words if "]" in b.text and b.x >= a.x and abs(b.center[1] - a.center[1]) <= a.h / 2]
+        if ends:
+            last = min(ends, key=lambda b: b.x)
+            drop |= {k for k, w in enumerate(words)
+                     if a.x <= w.x <= last.x and abs(w.center[1] - a.center[1]) <= a.h / 2}
+    return [w for k, w in enumerate(words) if k not in drop]
+
+
 @dataclass
 class Tile:
     col: int
@@ -165,7 +180,7 @@ class Refiller:
         win = self.inv.window()
         if not win:
             return False
-        big = [w for w in self.inv.words("held")
+        big = [w for w in without_labels(self.inv.words("held"))
                if w.h >= 13 * win[3] / invui.BASE_H and len(norm(w.text)) >= 3]
         return len(big) == 2 and like(big[0].text, self.kind) and like(big[1].text, "relic")
 
@@ -228,7 +243,9 @@ class Refiller:
         self._need(self.inv.click_at(*button.center), "Enchant Rod couldn't be pressed")
         self.inv.sleep(SETTLE_S)
         asks = [w.text for w in self.inv.words("confirm")]
-        self._need(any(like(t, "enchant") for t in asks) and any(like(t, "relic") for t in asks),
+        # "Enchant your Rod? (Must be holding a Relic)". The tiles behind the box can say Enchant Relic too, so
+        # it has to be the question itself.
+        self._need(all(any(like(t, word) for t in asks) for word in ("enchant", "holding", "relic")),
                    "the box after Enchant Rod wasn't the one asking about a relic")
         self._need(self.inv.press("confirm", "Confirm"), "Confirm couldn't be pressed")
         self.out.used += 1
