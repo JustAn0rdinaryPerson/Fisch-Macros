@@ -1,6 +1,6 @@
 {
  "_source": "Official Fisch Wiki (fischipedia.org), each fish page's infobox (base_weight, base_value). CC BY-SA.",
- "_retrieved": "2026-12-17",
+ "_retrieved": "2026-12-23",
  "_notes": "base_value is the sell value in C$ of an unmutated fish at base_kg. Value scales linearly with weight: price per kg = base_value / base_kg. See fisch_macro/core/worth.py. xp is the XP for catching it (wiki Fish data).",
  "fish": [
   {
@@ -12334,7 +12334,7 @@
    "name": "Pinecone",
    "rarity": "Limited",
    "base_kg": 1.5,
-   "base_value": 1,
+   "base_value": 190,
    "xp": 115
   },
   {
@@ -12343,6 +12343,432 @@
    "base_kg": 2.8,
    "base_value": 355,
    "xp": 215
+  },
+  {
+   "name": "Santa Walrus",
+   "rarity": "Limited",
+   "base_kg": 6.5,
+   "base_value": 2150,
+   "xp": 1650
+  },
+  {
+   "name": "Christmas Tree Trout",
+   "rarity": "Limited",
+   "base_kg": 2.6,
+   "base_value": 110,
+   "xp": 65
+  },
+  {
+   "name": "Christmas-Starfish",
+   "rarity": "Limited",
+   "base_kg": 2.2,
+   "base_value": 360,
+   "xp": 220
+  },
+  {
+   "name": "Cinnamon Cod",
+   "rarity": "Limited",
+   "base_kg": 2.4,
+   "base_value": 85,
+   "xp": 50
+  },
+  {
+   "name": "Coal Cod",
+   "rarity": "Limited",
+   "base_kg": 1.8,
+   "base_value": 95,
+   "xp": 55
+  },
+  {
+   "name": "Evergreen Eel",
+   "rarity": "Limited",
+   "base_kg": 2.8,
+   "base_value": 360,
+   "xp": 215
+  },
+  {
+   "name": "Figgy Flounder",
+   "rarity": "Limited",
+   "base_kg": 2.9,
+   "base_value": 220,
+   "xp": 130
+  },
+  {
+   "name": "Fireplace Pacu",
+   "rarity": "Limited",
+   "base_kg": 3.4,
+   "base_value": 355,
+   "xp": 210
+  },
+  {
+   "name": "Sugar Cookie",
+   "rarity": "Limited",
+   "base_kg": 1.5,
+   "base_value": 290,
+   "xp": 175
+  },
+  {
+   "name": "Flying Fruitcake Fish",
+   "rarity": "Limited",
+   "base_kg": 3.2,
+   "base_value": 350,
+   "xp": 210
+  },
+  {
+   "name": "Garland Grouper",
+   "rarity": "Limited",
+   "base_kg": 4.2,
+   "base_value": 365,
+   "xp": 220
+  },
+  {
+   "name": "Ginger Snapper",
+   "rarity": "Limited",
+   "base_kg": 2.3,
+   "base_value": 115,
+   "xp": 65
+  },
+  {
+   "name": "Holiday Present",
+   "rarity": "Limited",
+   "base_kg": 7,
+   "base_value": 225,
+   "xp": 135
+  },
+  {
+   "name": "Holiday Bait Crate",
+   "rarity": "Limited",
+   "base_kg": 8,
+   "base_value": 500,
+   "xp": 135
+  },
+  {
+   "name": "Iceball",
+   "rarity": "Limited",
+   "base_kg": 1.6,
+   "base_value": 330,
+   "xp": 195
+  },
+  {
+   "name": "Holiday Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 5000,
+   "xp": 15000
+  },
+  {
+   "name": "Jackfish in a Box",
+   "rarity": "Limited",
+   "base_kg": 2.4,
+   "base_value": 335,
+   "xp": 200
+  },
+  {
+   "name": "Jingle-Bass",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 335,
+   "xp": 200
+  },
+  {
+   "name": "Marshmallow Mahi",
+   "rarity": "Limited",
+   "base_kg": 2.8,
+   "base_value": 105,
+   "xp": 60
+  },
+  {
+   "name": "Mistletoe Mullet",
+   "rarity": "Limited",
+   "base_kg": 2.2,
+   "base_value": 212,
+   "xp": 125
+  },
+  {
+   "name": "Molasses Cookie",
+   "rarity": "Limited",
+   "base_kg": 1.7,
+   "base_value": 305,
+   "xp": 185
+  },
+  {
+   "name": "Northstar Present",
+   "rarity": "Limited",
+   "base_kg": 10,
+   "base_value": 13000,
+   "xp": 10200
+  },
+  {
+   "name": "Northstar Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 25000,
+   "xp": 15000
+  },
+  {
+   "name": "Peppermint Perch",
+   "rarity": "Limited",
+   "base_kg": 2.2,
+   "base_value": 50,
+   "xp": 30
+  },
+  {
+   "name": "Peppermint Swirl",
+   "rarity": "Limited",
+   "base_kg": 2.1,
+   "base_value": 320,
+   "xp": 190
+  },
+  {
+   "name": "Perchsent",
+   "rarity": "Limited",
+   "base_kg": 2.5,
+   "base_value": 345,
+   "xp": 205
+  },
+  {
+   "name": "Reindory",
+   "rarity": "Limited",
+   "base_kg": 3.5,
+   "base_value": 410,
+   "xp": 245
+  },
+  {
+   "name": "Ribboned Relic",
+   "rarity": "Limited",
+   "base_kg": 21,
+   "base_value": 15000,
+   "xp": 15000
+  },
+  {
+   "name": "Rudolph Redfish",
+   "rarity": "Limited",
+   "base_kg": 3.2,
+   "base_value": 520,
+   "xp": 310
+  },
+  {
+   "name": "Sleigh Bell",
+   "rarity": "Limited",
+   "base_kg": 1.8,
+   "base_value": 330,
+   "xp": 195
+  },
+  {
+   "name": "Snowglobe Sculpin",
+   "rarity": "Limited",
+   "base_kg": 2,
+   "base_value": 215,
+   "xp": 130
+  },
+  {
+   "name": "Snowmackerel",
+   "rarity": "Limited",
+   "base_kg": 2.4,
+   "base_value": 265,
+   "xp": 160
+  },
+  {
+   "name": "Stockingray",
+   "rarity": "Limited",
+   "base_kg": 4.8,
+   "base_value": 340,
+   "xp": 200
+  },
+  {
+   "name": "Workshop Present",
+   "rarity": "Limited",
+   "base_kg": 8.5,
+   "base_value": 360,
+   "xp": 215
+  },
+  {
+   "name": "Wreath Wahoo",
+   "rarity": "Limited",
+   "base_kg": 3.8,
+   "base_value": 350,
+   "xp": 210
+  },
+  {
+   "name": "Christmas Abaia",
+   "rarity": "Special",
+   "base_kg": 150000,
+   "base_value": 44238,
+   "xp": 16240
+  },
+  {
+   "name": "Christmas Baby Oakling",
+   "rarity": "Special",
+   "base_kg": 0.2,
+   "base_value": 44238,
+   "xp": 16240
+  },
+  {
+   "name": "Christmas Baby Pond Emperor",
+   "rarity": "Special",
+   "base_kg": 2,
+   "base_value": 44238,
+   "xp": 16240
+  },
+  {
+   "name": "Christmas Blue Whale",
+   "rarity": "Special",
+   "base_kg": 300000,
+   "base_value": 44238,
+   "xp": 16240
+  },
+  {
+   "name": "Christmas Flower Guardian",
+   "rarity": "Special",
+   "base_kg": 30000,
+   "base_value": 44238,
+   "xp": 16240
+  },
+  {
+   "name": "Christmas Humpback Whale",
+   "rarity": "Special",
+   "base_kg": 45000,
+   "base_value": 44238,
+   "xp": 16240
+  },
+  {
+   "name": "Christmas Reef Titan",
+   "rarity": "Special",
+   "base_kg": 100000,
+   "base_value": 44238,
+   "xp": 16240
+  },
+  {
+   "name": "Christmas Rotbloom",
+   "rarity": "Special",
+   "base_kg": 70000,
+   "base_value": 44238,
+   "xp": 16240
+  },
+  {
+   "name": "Christmas Wyvern",
+   "rarity": "Special",
+   "base_kg": 1000,
+   "base_value": 44238,
+   "xp": 16240
+  },
+  {
+   "name": "Oversized Ice Cube",
+   "rarity": "Special",
+   "base_kg": 5,
+   "base_value": 100,
+   "xp": 25000
+  },
+  {
+   "name": "Arctic Grayling",
+   "rarity": "Common",
+   "base_kg": 10,
+   "base_value": 35,
+   "xp": 35
+  },
+  {
+   "name": "Frigid Barnacles",
+   "rarity": "Trash",
+   "base_kg": 2,
+   "base_value": 25,
+   "xp": 20
+  },
+  {
+   "name": "Packed Ice",
+   "rarity": "Trash",
+   "base_kg": 6,
+   "base_value": 15,
+   "xp": 15
+  },
+  {
+   "name": "Crappie",
+   "rarity": "Common",
+   "base_kg": 8,
+   "base_value": 25,
+   "xp": 30
+  },
+  {
+   "name": "Channel Catfish",
+   "rarity": "Uncommon",
+   "base_kg": 6,
+   "base_value": 60,
+   "xp": 70
+  },
+  {
+   "name": "Brook Trout",
+   "rarity": "Unusual",
+   "base_kg": 3,
+   "base_value": 120,
+   "xp": 140
+  },
+  {
+   "name": "Brown Trout",
+   "rarity": "Unusual",
+   "base_kg": 9,
+   "base_value": 85,
+   "xp": 145
+  },
+  {
+   "name": "Silver Pike",
+   "rarity": "Rare",
+   "base_kg": 12,
+   "base_value": 300,
+   "xp": 200
+  },
+  {
+   "name": "Kokanee Salmon",
+   "rarity": "Legendary",
+   "base_kg": 3,
+   "base_value": 3000,
+   "xp": 3200
+  },
+  {
+   "name": "Glacial Ice",
+   "rarity": "Mythical",
+   "base_kg": 0.9,
+   "base_value": 1650,
+   "xp": 600
+  },
+  {
+   "name": "Dry Ice",
+   "rarity": "Exotic",
+   "base_kg": 0.5,
+   "base_value": 4000,
+   "xp": 1500
+  },
+  {
+   "name": "Nevermoor Chunk",
+   "rarity": "Secret",
+   "base_kg": 0.1,
+   "base_value": 3200,
+   "xp": 5000
+  },
+  {
+   "name": "Furred Salmon",
+   "rarity": "Secret",
+   "base_kg": 5,
+   "base_value": 10000,
+   "xp": 5500
+  },
+  {
+   "name": "Furred Trout",
+   "rarity": "Secret",
+   "base_kg": 5,
+   "base_value": 10000,
+   "xp": 5000
+  },
+  {
+   "name": "Permafrost Hydra",
+   "rarity": "Secret",
+   "base_kg": 1320000,
+   "base_value": 65000
+  },
+  {
+   "name": "Eye of Zero",
+   "rarity": "Gemstone",
+   "base_kg": 2,
+   "base_value": 12000,
+   "xp": 5000
   }
  ]
 }

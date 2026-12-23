@@ -26,7 +26,7 @@ def test_misread_names_are_fixed_against_the_wiki_names():
         assert hit is not None, read
         assert (hit[0], hit[1].name) == (muts, fish), read
     assert worth.identify("Not A Fish") is None
-    assert worth.identify("Christmas Tree Trout") is None       # not a fish on the wiki list: left alone
+    assert worth.identify("Tinfoil Hat Tuna") is None       # not a fish on the wiki list: left alone
 
 
 def test_misread_names_get_a_value():

@@ -52,6 +52,7 @@ Weak|twisted|0|0|0|0|0|0|-10% Max Kg
 Wobbly|twisted|0|0|-0.05|0|0|0|-0.05 Control
 Blessed Song|quest|0|0|0|0|20|0|+20% True Progress Speed; +20% Progress Speed
 Dune|quest|0|0|0|0|0|0|Infinite Max Kg; fish in Drylands sand; +5% chance to duplicate with Dune
+Calor Vitae|quest|0|0|0|-10|0|0|+15 Agility; -10% Resilience; makes the rod Warm (needed to enter Nevermoor)
 Invincible|quest|0|0|0|0|0|0|Infinite Max Kg; +200 Durability
 Restricted|quest|0|0|0|0|0|0|Blocks Shiny, Sparkling and mutations; prevents enchanting; may restrict locations
 Crested|miscellaneous|0|0|0|0|0|1|-30% fish movement speed
@@ -65,6 +66,7 @@ Swift Might|sovereign|55|0|0|0|50|0|+55% Lure Speed; +50% Progress Speed; +10% F
 Menacing Spirit|sovereign|0|0|0|0|20|1|+7 Disturbance; +20% Progress Speed; 30% chance per fish movement to slash for +6% progress
 Starforged Spirit|sovereign|0|0|0|15|0|0|+15% Resilience; +5% Forced Progress Speed; +65% fish weight
 Propensity Spirit|sovereign|0|0|0|0|0|1|+15% chance to freeze a lured fish; +15% Sovereign duplicate chance; slashes every 0.8 s
+Sub-Zero|sovereign|0|0|0|0|0|0|+32% fish weight; x1.1 final weight; 9.6% chance for Black Ice; 8% chance for Blue Ice; 8% chance for Dry Ice; 6.4% chance for Glacial; stronger on the Nevermoor rod
 Frightful (affix)|affix|0|0|0|-10|20|0|+20% Progress Speed; -10% Resilience; 10% chance for Frightful
 Spooky (affix)|affix|0|0|0.05|0|0|0|+0.05 Control; 10% chance for Spooky
 Eerie (affix)|affix|0|0|0|0|5|0|+5% Progress Speed; +5% fish weight; 10% chance for Eerie
@@ -96,6 +98,6 @@ Peppermint|limited|0|25|0|0|0|1|10% chance for Peppermint; slashes for +1% progr
 Frightful|limited|0|0|0|-20|50|0|10% chance for Frightful; +50% Progress Speed; -20% Resilience
 Spooky|limited|0|0|0.1|0|0|1|10% chance for Spooky; +0.1 Control; slashes for +3% progress
 Eerie|limited|0|0|0|0|10|0|10% chance for Eerie; +10% Progress Speed; +10% fish weight
-Holiday|limited|0|0|0|0|0|0|+40% Agility; +40% fish weight; 20% chance for Holiday or Ribboned
+Holiday|limited|0|0|0|0|0|0|+40% Agility; +40% fish weight; 20% chance for Holiday or Holly
 Northstar|limited|0|0|0|0|0|1|+9% Shiny/Sparkling chance; 10% chance to duplicate with Northstar; drops 3-4 stars on the fish for +5% progress each (+2% if the fish is off the bar)
-Ribboned|limited|0|0|0|0|10|0|+10% Progress Speed; +15% chance for Ribboned; 15% chance to share a catch with a nearby player
+Ribboned|limited|0|0|0|0|10|0|+10% Progress Speed; +10% chance for Ribboned; 15% chance to share a catch with a nearby player
