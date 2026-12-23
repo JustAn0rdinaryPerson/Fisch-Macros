@@ -292,3 +292,55 @@ def test_scan_stops_when_roblox_loses_focus():
     s = B.BookScanner(ui, "bestiary", focused=focused, on_done=lambda r, res: done.update(reason=r))
     s._run_safely()
     assert "focused" in done["reason"]
+
+
+class MovedBook(FakeBook):
+    """The real book may draw its title elsewhere and the page has no name in it, with a catch message on screen."""
+
+    def words(self):
+        out = []
+        for text, x, y, w, h in super().words():
+            if y == 66:                       # the title: centred over the grid, no page name
+                if text in ("Bestiary", "Rod", "Journal"):
+                    out.append((text, x + 400, 40, w, h))
+                continue
+            out.append((text, x, y, w, h))
+        if self.open:
+            x = 700
+            for part in "Bestiary: New Highest Weight! Anchovy".split():
+                out.append((part, x, 1000, 5 * len(part), 16))
+                x += 5 * len(part) + 6
+        return out
+
+
+def test_scan_finds_the_list_wherever_the_title_is():
+    pages = _fake_pages()
+    every = [n for v in pages.values() for n in v]
+    caught = set(every[::4])
+    fake = MovedBook(pages, caught, {}, set())
+    done = _scan(fake, "bestiary", pages)
+    assert done["reason"].startswith("done"), done["reason"]
+    assert set(done["results"]["pages"]) == set(pages)
+    assert {n for n, on in done["results"]["seen"].items() if on} == caught
+
+
+def test_no_pages_says_so_and_saves_a_picture():
+    pages = _fake_pages()
+    fake = FakeBook(pages, set(), {}, set())
+    fake.names = lambda: ["All"]                # a list the scan can't read
+    shots = []
+    ui = B.BookUI(fake.grab, fake.read, fake.tap, fake.click, fake.point, fake.scroll, sleep=lambda s: None)
+    done = {}
+    s = B.BookScanner(ui, "bestiary", on_done=lambda r, res: done.update(reason=r),
+                      on_page_shot=lambda name, img: shots.append(name))
+    s._run_safely()
+    assert "no Bestiary pages" in done["reason"]
+    assert shots == ["no pages found"]
+    assert not fake.open
+
+
+def test_catch_message_is_not_the_title():
+    words = [B.Word("Bestiary:", 700, 1000, 60, 16), B.Word("New", 766, 1000, 30, 16),
+             B.Word("Bestiary", 306, 66, 90, 26), B.Word("[Ocean]", 402, 66, 70, 26)]
+    screen = B.Screen(np.zeros((1080, 1920, 3), np.uint8), words)
+    assert B.find_title(screen).text == "Bestiary [Ocean]"

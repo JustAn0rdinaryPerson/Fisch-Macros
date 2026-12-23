@@ -276,38 +276,86 @@ class Layout:
 
 
 def find_title(screen: Screen) -> Phrase | None:
+    """The book's title ("Bestiary [Moosewood]" or "Rod Journal ..."). A catch message such as
+    "Bestiary: New Highest Weight!" is not a title, and a title with a page name in brackets wins."""
+    found = []
     for ph in screen.lines:
         t = norm(ph.text)
+        if ":" in ph.text or "!" in ph.text:
+            continue
         if t.startswith("bestiary") or t.startswith("rodjournal") or ("journal" in t and "[" in ph.text):
-            return ph
-    return None
+            found.append(ph)
+    if not found:
+        return None
+    return max(found, key=lambda ph: ("[" in ph.text, ph.h))
 
 
-def layout(screen: Screen) -> Layout | None:
+def list_column(screen: Screen, names: list[str], title: Phrase | None = None) -> list[tuple[str, Phrase]]:
+    """The page list: page names read on screen, taking the column (by left edge) that holds the most of them,
+    so the list is found wherever the game draws it."""
+    hits = []
+    for ph in screen.lines:
+        if title is not None and ph is title:
+            continue
+        name = page_match(ph.text, names)
+        if name:
+            hits.append((name, ph))
+    if not hits:
+        return []
+    unit = max(12, int(np.median([ph.h for _n, ph in hits])))
+    best: list[tuple[str, Phrase]] = []
+    for _n, anchor in hits:
+        col = [(n, ph) for n, ph in hits if abs(ph.x - anchor.x) <= 2 * unit]
+        if len(col) > len(best):
+            best = col
+    out, seen = [], set()
+    for n, ph in sorted(best, key=lambda h: h[1].y):
+        if n not in seen:
+            seen.add(n)
+            out.append((n, ph))
+    return out if len(out) >= 2 else []
+
+
+def layout(screen: Screen, names: list[str] | None = None) -> Layout | None:
     title = find_title(screen)
     if title is None:
         return None
     H, W = screen.img.shape[:2]
     unit = max(12, title.h)                                   # the title's height sets the scale
     left = max(0, title.x - int(unit * 0.6))
+    column = list_column(screen, names, title) if names else []
+    if column:
+        # The grid starts right of the page list, wherever the title is.
+        col_right = max(ph.right for _n, ph in column)
+        col_left = min(ph.x for _n, ph in column)
+        if col_right < W * 0.6:
+            left = col_right + int(unit * 0.5)
+        else:
+            column = []
     # The details panel starts at the first big gap right of the grid; take "Location:"/"From:"/"Fish Caught"
-    # words if read, else 73% of the way from the list to the window's right edge, like the wiki shots.
+    # words if read, else 62% of the way from the list to the window's right edge, like the wiki shots.
     panel = None
     for ph in screen.lines:
         t = norm(ph.text)
-        if ph.x > title.x + 6 * unit and (t.startswith("location") or t.startswith("from") or
-                                          t.startswith("fishcaught") or t.startswith("datediscovered")):
+        if ph.x > left + 6 * unit and (t.startswith("location") or t.startswith("from") or
+                                       t.startswith("fishcaught") or t.startswith("datediscovered")):
             panel = ph.x if panel is None else min(panel, ph.x)
     right = panel - int(unit * 0.8) if panel else int(left + (W - left) * 0.62)
-    top = title.bottom + int(unit * 0.6)
+    top = title.bottom + int(unit * 0.6) if title.y < H * 0.3 else int(H * 0.1)
     footer_y = H
     for ph in screen.lines:
         if "complet" in ph.text.casefold() and ph.y > top:
             footer_y = min(footer_y, ph.y)
     bottom = min(H, footer_y - 2)
     grid = (left, top, max(1, right - left), max(1, bottom - top))
-    list_box = (0, title.y, max(1, left - 4), max(1, H - title.y))
-    return Layout(title, left, grid, list_box)
+    if column:
+        col_top = min(ph.y for _n, ph in column)
+        list_box = (max(0, col_left - unit), col_top, max(1, left - col_left), max(1, bottom - col_top))
+        list_right = left - int(unit * 0.5)
+    else:
+        list_box = (0, title.y, max(1, left - 4), max(1, H - title.y))
+        list_right = left
+    return Layout(title, list_right, grid, list_box)
 
 
 @dataclass
@@ -348,6 +396,7 @@ class BookScanner:
             self.entries = {p.name: [r.name for r in p.rods] for p in P.journal()}
             self.counted = dict(self.entries)
         self.all_names = sorted({n for names in self.entries.values() for n in names})
+        self.names = list(self.pages)
 
     # -- thread
     def start(self) -> None:
@@ -472,10 +521,12 @@ class BookScanner:
             if why:
                 return why
             screen = self.ui.look()
-            lay = layout(screen) if screen is not None else lay
+            lay = layout(screen, self.names) if screen is not None else lay
             if screen is None or lay is None:
                 return "the Bestiary closed or couldn't be read"
             entries = self._list_entries(screen, lay)
+            if not entries and not visited:
+                return self._nothing_found(screen)
             new = [(name, ph) for name, ph in entries if name not in visited]
             if not new:
                 quiet += 1
@@ -490,7 +541,7 @@ class BookScanner:
                 visited.add(name)
                 # Read the list again: scanning a page may have moved it.
                 again = self.ui.look()
-                again_lay = layout(again) if again is not None else None
+                again_lay = layout(again, self.names) if again is not None else None
                 if again is None or again_lay is None:
                     return "the Bestiary closed or couldn't be read"
                 ph = dict(self._list_entries(again, again_lay)).get(name)
@@ -507,27 +558,28 @@ class BookScanner:
         return ""
 
     def _list_entries(self, screen: Screen, lay: Layout) -> list[tuple[str, Phrase]]:
-        names = list(self.pages)
-        out, seen = [], set()
-        for ph in screen.lines:
-            if ph.right > lay.list_right + 4 or ph.cy < lay.title.y:
-                continue
-            name = page_match(ph.text, names)
-            if name and name not in seen:
-                seen.add(name)
-                out.append((name, ph))
-        return out
+        return list_column(screen, self.names, lay.title)
+
+    def _nothing_found(self, screen: Screen) -> str:
+        """No page names in the list: save what the scan saw so the layout can be fixed."""
+        log.info("Bestiary scan: no pages found in the list. Title %r. Words read: %s",
+                 find_title(screen).text if find_title(screen) else None,
+                 "; ".join(f"{ph.text!r}@{ph.x},{ph.y}" for ph in screen.lines)[:4000])
+        if self.on_page_shot is not None:
+            self.on_page_shot("no pages found", screen.img)
+        return ("no Bestiary pages were read in the list (a picture of what it saw is in the debug "
+                "screenshots folder, bestiary_scan)")
 
     def scan_page(self, name: str, ph: Phrase) -> str:
         if not self.ui.click(ph.cx, ph.cy):
             return self._stopped() or "a click was refused"
         self.ui.sleep(CLICK_WAIT_S)
         screen = self.ui.look()
-        lay = layout(screen) if screen is not None else None
+        lay = layout(screen, self.names) if screen is not None else None
         if screen is None or lay is None:
             return "the Bestiary closed or couldn't be read"
-        shown = page_match(title_page(lay.title.text), list(self.pages))
-        if shown != name:
+        shown = page_match(title_page(lay.title.text), self.names) if title_page(lay.title.text) else None
+        if shown is not None and shown != name:
             log.info("Bestiary scan: clicked %s but the title says %r; skipped", name, lay.title.text)
             return ""
         result = PageResult(name)
