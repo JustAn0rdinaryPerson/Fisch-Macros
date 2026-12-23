@@ -40,7 +40,8 @@ SCROLL_WAIT_S = 0.45
 FOCUS_WAIT_S = 10.0
 POLL_S = 0.2
 GRID_SCROLL_NOTCHES = 3
-TOP_SCROLL_NOTCHES = 60     # up, enough to reach the top of any list
+HOVER_WAIT_S = 0.15         # after moving the cursor, before the wheel: Roblox must see the cursor there
+NOTCH_WAIT_S = 0.03
 MAX_ALL_SCROLLS = 1500
 MATCH = 0.82              # how alike an OCR'd name must be to a known name
 
@@ -240,7 +241,17 @@ class BookUI:
         return self._click(self.window[0] + x, self.window[1] + y)
 
     def scroll_at(self, x: int, y: int, notches: int) -> bool:
-        return self._point(self.window[0] + x, self.window[1] + y) and self._scroll(notches)
+        """Puts the cursor on (x, y), waits for the game to notice it there (else the wheel zooms the
+        camera instead of scrolling the list), then turns the wheel one notch at a time."""
+        if not self._point(self.window[0] + x, self.window[1] + y):
+            return False
+        self.sleep(HOVER_WAIT_S)
+        step = 1 if notches > 0 else -1
+        for _ in range(abs(int(notches))):
+            if not self._scroll(step):
+                return False
+            self.sleep(NOTCH_WAIT_S)
+        return True
 
 
 @dataclass
@@ -268,7 +279,15 @@ def find_title(screen: Screen) -> Phrase | None:
     found = [ph for ph in found if "[" in ph.text or "]" in ph.text or ph.h >= 1.5 * usual]
     if not found:
         return None
-    return max(found, key=lambda ph: ("[" in ph.text, ph.h))
+    title = max(found, key=lambda ph: ("[" in ph.text, ph.h))
+    if "[" not in title.text:
+        # The page ("[All]") is drawn in yellow beside the title and is often read as its own phrase.
+        for ph in screen.lines:
+            if ph is not title and ph.text.strip().startswith("[") and abs(ph.cy - title.cy) <= title.h * 0.6 \
+                    and 0 <= ph.x - title.right <= title.h * 2:
+                title = Phrase(title.words + ph.words)
+                break
+    return title
 
 
 def list_column(screen: Screen, names: list[str], title: Phrase | None = None) -> list[tuple[str, Phrase]]:
@@ -537,14 +556,11 @@ class BookScanner:
             return "the Bestiary closed or couldn't be read"
         gx, gy, gw, gh = grid
         cx, cy = gx + gw // 2, gy + gh // 2
-        # Start at the top of the grid.
-        if not self.ui.scroll_at(cx, cy, TOP_SCROLL_NOTCHES):
-            return self._stopped() or "a scroll was refused"
-        self.ui.sleep(SCROLL_WAIT_S)
         notches = GRID_SCROLL_NOTCHES
         before: set[str] = set()
         last_crop = None
         still = 0
+        moved = False
         for step in range(MAX_ALL_SCROLLS):
             why = self._stopped()
             if why:
@@ -557,18 +573,32 @@ class BookScanner:
             now = self._read_names(screen, grid)
             if self.percent is None:
                 self.percent = screen.footer()
+            crop = screen.img[gy:gy + gh, gx:gx + gw]
+            same = last_crop is not None and crop.shape == last_crop.shape and \
+                float(np.mean(np.abs(crop.astype(np.int16) - last_crop.astype(np.int16)))) < 1.5
+            if same and not moved:
+                # The very first scroll changed nothing in the grid: the wheel went somewhere else (it
+                # may have zoomed the camera). Turn it back and stop rather than keep scrolling blind.
+                self.ui.scroll_at(cx, cy, notches)
+                for name in now:
+                    self.seen[name] = True
+                if self.on_page_shot is not None:
+                    self.on_page_shot("scroll did nothing", screen.img)
+                return ("scrolling didn't move the list (the mouse wheel didn't reach the Bestiary; it was turned "
+                        "back). Only the first screen was read")
+            if last_crop is not None and not same:
+                moved = True
             if before and now and not (before & now) and notches > 1:
                 # Scrolled past some rows: go back a little and scroll less from now on.
                 notches -= 1
                 self.ui.scroll_at(cx, cy, 1)
                 self.ui.sleep(SCROLL_WAIT_S)
+                last_crop = None
                 continue
             for name in now:
                 self.seen[name] = True
             before = now or before
-            crop = screen.img[gy:gy + gh, gx:gx + gw]
-            if last_crop is not None and crop.shape == last_crop.shape and \
-                    float(np.mean(np.abs(crop.astype(np.int16) - last_crop.astype(np.int16)))) < 1.5:
+            if same:
                 still += 1
                 if still >= 2:
                     break                       # the grid stopped moving: this is the bottom
@@ -593,46 +623,77 @@ class BookScanner:
         return ""
 
     def _open_all(self, screen: Screen) -> str:
-        """Clicks All at the top of the page list (scrolling the list up first) and checks the title."""
+        """Clicks the All banner at the top of the page list and checks the title says [All]. The banner's
+        white letters on a picture are often unreadable, so it may be found as the row above "Current
+        Location". The yellow "[All]" beside the title is never clicked."""
         title = find_title(screen)
+        if title is None:
+            return "the Bestiary closed or couldn't be read"
+        if norm(title_page(title.text)) == "all":
+            return ""
+        target = self._all_banner(screen, title)
+        if target is None:
+            return self._nothing_found(screen)
+        if not self.ui.click(*target):
+            return self._stopped() or "a click was refused"
+        self.ui.sleep(CLICK_WAIT_S)
+        screen = self.ui.look()
+        title = find_title(screen) if screen is not None else None
         if title is not None and norm(title_page(title.text)) == "all":
             return ""
-        grid = grid_box(screen)
-        limit = grid[0] if grid else int(screen.img.shape[1] * 0.4)
-        for attempt in range(3):
-            word = None
-            for ph in screen.lines:
-                if norm(ph.text) == "all" and ph.right < limit and ph.y > title.y:
-                    if word is None or ph.y < word.y:
-                        word = ph
-            if word is None:
-                if attempt == 0 and title is not None:
-                    # The list may be scrolled down: scroll it to the top under the title.
-                    self.ui.scroll_at(title.x + title.h * 3, title.bottom + title.h * 6, TOP_SCROLL_NOTCHES)
-                    self.ui.sleep(SCROLL_WAIT_S)
-                    screen = self.ui.look()
-                    if screen is None:
-                        break
-                    continue
-                break
-            if not self.ui.click(word.cx, word.cy):
-                return self._stopped() or "a click was refused"
-            self.ui.sleep(CLICK_WAIT_S)
-            screen = self.ui.look()
-            title = find_title(screen) if screen is not None else None
-            if title is not None and norm(title_page(title.text)) == "all":
-                return ""
         if screen is not None:
             return self._nothing_found(screen)
         return "the Bestiary closed or couldn't be read"
 
-    def _read_names(self, screen: Screen, grid: tuple[int, int, int, int]) -> set[str]:
-        gx, gy, gw, gh = grid
-        out: set[str] = set()
+    @staticmethod
+    def _all_banner(screen: Screen, title: Phrase) -> tuple[int, int] | None:
+        grid = grid_box(screen)
+        limit = grid[0] if grid else int(screen.img.shape[1] * 0.4)
+        top = title.bottom
         for ph in screen.lines:
-            if not (gx <= ph.cx <= gx + gw and gy <= ph.cy <= gy + gh):
+            t = norm(ph.text)
+            if t.startswith("search") and "location" in t:
+                top = max(top, ph.bottom)
+        in_list = [ph for ph in screen.lines if ph.right < limit and ph.y > top and "[" not in ph.text]
+        alls = [ph for ph in in_list if norm(ph.text) == "all"]
+        if alls:
+            ph = min(alls, key=lambda p: p.y)
+            return ph.cx, ph.cy
+        current = next((ph for ph in in_list if norm(ph.text).startswith("current")), None)
+        if current is None:
+            return None
+        # "Current Location" may be read as two pieces ("Current", "Location"): take the row's middle.
+        row = [ph for ph in in_list if abs(ph.cy - current.cy) <= current.h]
+        cx = (min(ph.x for ph in row) + max(ph.right for ph in row)) // 2
+        below = sorted((ph for ph in in_list if ph.cy > current.cy + current.h), key=lambda p: p.cy)
+        gap = (below[0].cy - current.cy) if below else int(current.h * 2.2)
+        y = current.cy - gap
+        return (cx, y) if y > top else None
+
+    def _read_names(self, screen: Screen, grid: tuple[int, int, int, int]) -> set[str]:
+        """Names in the grid. A name can be read in pieces ("Apollo's" "Sunshot"), so a piece that is no
+        name is tried together with the next piece on its row."""
+        gx, gy, gw, gh = grid
+        inside = [ph for ph in screen.lines if gx <= ph.cx <= gx + gw and gy <= ph.cy <= gy + gh]
+        inside.sort(key=lambda ph: (ph.cy // 8, ph.x))
+        out: set[str] = set()
+        used: set[int] = set()
+        for i, ph in enumerate(inside):
+            if i in used:
                 continue
-            for name, _part in split_matches(ph, self.all_names):
+            hits = split_matches(ph, self.all_names)
+            if not hits:
+                for j in range(i + 1, len(inside)):
+                    nxt = inside[j]
+                    if j in used or abs(nxt.cy - ph.cy) > max(ph.h, nxt.h) * 0.6:
+                        continue
+                    if 0 <= nxt.x - ph.right <= max(ph.h, nxt.h) * 2:
+                        joined = split_matches(Phrase(ph.words + nxt.words), self.all_names)
+                        if joined:
+                            hits = joined
+                            used.add(j)
+                        break
+            for name, _part in hits:
                 out.add(name)
         return out
 
