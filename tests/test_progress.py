@@ -112,9 +112,13 @@ class FakeBook:
         self.tab = "fish"
         self.page = "Moosewood"
         self.base = False
-        self.list_top = 2           # the list starts scrolled down, hiding All
+        self.list_top = 0
+        self.all_readable = False   # the All banner's white letters on a picture: the reader misses them
+        self.wheel_works = True
         self.grid_top = 0
         self.clicks, self.cursor = [], (0, 0)
+        self.title_clicks = 0
+        self.wheel = 0                                       # notches that reached the game but not a list
         self.catch_message = True
 
     def pages(self):
@@ -135,7 +139,8 @@ class FakeBook:
         if not self.open:
             return out
         title = "Bestiary" if self.tab == "fish" else "Rod Journal"
-        put(f"{title} [{self.page}]", 462, 255, 30)
+        put(title, 462, 255, 30)
+        put(f"[{self.page}]", 462 + 6 * len(title) + 24, 259, 22)     # yellow, beside the title
         kind = "Fish" if self.tab == "fish" else "Rods"
         put(f"[Base {kind}]", 666, 258)
         put(f"[Limited {kind}]", 785, 258)
@@ -145,6 +150,8 @@ class FakeBook:
         put("Search Locations..", 473, 304)
         put(f"Search {kind}..", 702, 304)
         for i, name in enumerate(self.pages()[self.list_top:self.list_top + 11]):
+            if name == "All" and not self.all_readable:
+                continue
             put(name, 500, 343 + i * 37, 18)
         if self.page == "All":
             for name, (cx, ly) in self.cells():
@@ -189,19 +196,18 @@ class FakeBook:
         if 250 <= y < 290 and 660 <= x <= 770:
             self.base = True                                # the [Base ...] button
             return True
-        hit = [t for t, wx, wy, w, h in self.words() if wx <= x <= wx + w and wy <= y <= wy + h]
-        if not hit:
+        if 250 <= y < 290 and x < 660:
+            self.title_clicks += 1                          # the title or its yellow [page]: does nothing
             return True
-        text = hit[0]
-        if y < 290:
-            if text in ("Fish", "Rods"):
-                self.tab = text.lower()
-            return True
-        if x < 680 and y > 330:
-            i = (y - 343) // 37 + self.list_top
+        if x < 680 and 335 <= y < 750:                        # a banner in the page list (picture and all)
+            i = (y - 335) // 37 + self.list_top
             if 0 <= i < len(self.pages()):
                 self.page = self.pages()[i]
                 self.grid_top = 0
+            return True
+        hit = [t for t, wx, wy, w, h in self.words() if wx <= x <= wx + w and wy <= y <= wy + h]
+        if hit and y < 290 and hit[0] in ("Fish", "Rods"):
+            self.tab = hit[0].lower()
         return True
 
     def point(self, x, y):
@@ -210,6 +216,9 @@ class FakeBook:
 
     def scroll(self, notches):
         x, y = self.cursor
+        if not self.wheel_works:
+            self.wheel += notches                            # zooms the camera instead
+            return True
         if x < 680:
             self.list_top = max(0, min(len(self.pages()) - 5, self.list_top - notches))
         elif self.page == "All":
@@ -241,6 +250,7 @@ def test_scan_reads_the_all_page():
     seen = done["results"]["seen"]
     assert set(seen) == caught and all(seen.values())
     assert fake.page == "All" and fake.base
+    assert fake.title_clicks == 0                             # never the yellow [All] beside the title
     assert not fake.open                                      # closed the book again
     assert done["results"]["percents"]["All"] > 0
 
@@ -270,6 +280,35 @@ def test_scan_does_nothing_when_the_book_never_opens():
     done = _scan(fake, "bestiary")
     assert "didn't open" in done["reason"]
     assert fake.clicks == []
+
+
+def test_scan_stops_and_turns_the_wheel_back_if_scrolling_does_nothing():
+    fish = _fish()
+    fake = FakeBook(fish, set(fish), [], set())
+    fake.wheel_works = False
+    shots = []
+    done = _scan(fake, "bestiary", on_page_shot=lambda name, img: shots.append(name))
+    assert "didn't move" in done["reason"]
+    assert fake.wheel == 0                                    # the camera zoom was undone
+    assert "scroll did nothing" in shots
+    assert done["results"]["seen"]                            # the first screen still counts
+
+
+def test_scan_starts_on_all_when_the_book_is_already_there():
+    fish = _fish()
+    fake = FakeBook(fish, set(fish[:50]), [], set())
+    fake.page = "All"
+    done = _scan(fake, "bestiary")
+    assert done["reason"].startswith("done"), done["reason"]
+    assert fake.title_clicks == 0 and set(done["results"]["seen"]) == set(fish[:50])
+
+
+def test_read_names_joins_pieces():
+    words = [B.Word("Apollo's", 697, 539, 45, 14), B.Word("Sunshot", 748, 539, 44, 14),
+             B.Word("Abyssal Specter", 814, 426, 75, 14), B.Word("Rod", 893, 425, 18, 14)]
+    screen = B.Screen(np.zeros((1080, 1920, 3), np.uint8), words)
+    s = B.BookScanner(B.BookUI(None, None, None, None, None, None), "rods")
+    assert s._read_names(screen, (690, 330, 480, 380)) >= {"Apollo's Sunshot", "Abyssal Specter Rod"}
 
 
 def test_nothing_read_says_so_and_saves_a_picture():
