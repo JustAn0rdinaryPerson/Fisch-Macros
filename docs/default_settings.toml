@@ -1003,8 +1003,8 @@ discord = "off"
 # AUTO RELIC: For rods with a Sovereign enchant: when to warn you about low
 # power, and whether the macro refills it by itself.
 
-# Use relics by itself: Refills your rod's power with Enchant or Exalted
-# Relics between catches when it gets low. Needs the gamepass that puts the
+# Use relics by itself: Stops fishing when your rod's power gets low, refills
+# it with your relics, then fishes on. Needs the gamepass that puts the
 # Enchant Rod button in your inventory. The macro opens the inventory,
 # searches for the relic you picked below, holds one from the plain stack (or
 # takes it from the hotbar slot you set), presses Enchant Rod and Confirm,
@@ -1012,8 +1012,11 @@ discord = "off"
 # It reads every button before clicking it, never uses relics with a mutation
 # or a star, and only does this right after reading the power bar on your rod,
 # because on a rod without a Sovereign enchant a relic would replace the
-# enchant. If anything looks wrong it stops refilling until the next start and
-# keeps fishing. It also needs the text reader built into Windows.
+# enchant. Fishing waits while it refills. The game has a cooldown between
+# relics: the macro notices when a relic isn't taken yet, waits and tries
+# again. If a refill still doesn't work it goes on fishing and tries again 2
+# minutes later, and after 3 failed tries it stops refilling until the next
+# start. It also needs the text reader built into Windows.
 # Default false. true or false.
 refill = false
 

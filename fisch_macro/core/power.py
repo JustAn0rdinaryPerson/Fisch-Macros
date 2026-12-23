@@ -133,6 +133,19 @@ def writing(img: np.ndarray, scale: float) -> np.ndarray:
     return cv2.copyMakeBorder(part, 20, 20, 20, 20, cv2.BORDER_REPLICATE)
 
 
+def clear_writing(img: np.ndarray, scale: float) -> np.ndarray:
+    """The same writing as black on white. The letters are nearly white and the bar purple, so they differ
+    most in green; what shows above and below the bar is left out."""
+    import cv2
+    ax, ay = invui.AREAS["power"][0][:2]
+    x0, x1 = BAR_X + BAR_W * 0.38 - ax, BAR_X + BAR_W * 0.62 - ax
+    part = img[round((982 - ay) * scale):round((993 - ay) * scale), round(x0 * scale):round(x1 * scale), 1]
+    part = cv2.resize(np.ascontiguousarray(part), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    gray = (255 - np.clip((part - 135) * (255 / 40), 0, 255)).astype(np.uint8)
+    gray = cv2.copyMakeBorder(gray, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255)
+    return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+
+
 class Watcher:
     """Reads the bar between catches. grab(rect) -> picture, text(picture) -> what is written on it
     or None when there is no text reader, window() -> the game window or None."""
@@ -159,6 +172,8 @@ class Watcher:
             self._maybe = None
             return None
         text = self.text(writing(img, scale))
+        if text is not None and not parse(text)[0]:
+            text = self.text(clear_writing(img, scale)) or text
         r = combine(length, text)
         log.debug("Power bar: %.1f%% long, the writing reads %r", 100 * length, text)
         steady = self.last is not None and self.last - STEADY_DROP <= r.power <= self.last + 0.6

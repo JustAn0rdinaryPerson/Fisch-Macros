@@ -12,12 +12,14 @@ Safety, in plain words:
   push the relic's name down, and a favourite has a star; all of those are left alone. After picking
   one up (or taking it from the hotbar slot you set), the name shown above the inventory must be exactly the chosen relic's, so the other kind is never used.
 - Every button is read before it is clicked, and Confirm only when the box asks about a relic.
-- If the game doesn't say the power was refilled, it stops and doesn't try again this session.
+- The game has a cooldown between enchants. A relic it doesn't take (no box, or no answer) ends the
+  round; the engine then looks at the rod's bar to see if the relic counted before it tries another.
 """
 from __future__ import annotations
 
 import logging
 import re
+import time
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
@@ -51,6 +53,10 @@ class Outcome:
     used: int = 0
     gained: float = 0.0
     problem: str = ""          # why it stopped early, or ""
+    rejected: bool = False     # the game didn't take the last relic: most likely the cooldown
+    unsure: int = 0            # 1 if Confirm was pressed on that one, so it might have counted after all
+    first_at: float = 0.0      # when the first and the last relic were taken (time.monotonic)
+    last_at: float = 0.0
 
 
 def like(text: str, word: str) -> bool:
@@ -116,9 +122,12 @@ def star(tile: np.ndarray) -> bool:
 
 class Refiller:
     """Uses up to `relics` plain relics of one kind ("enchant" or "exalted"), from
-    hotbar slot `slot`, or found with the inventory's search when that is 0. inv: the inventory reader (its tap also types)."""
+    hotbar slot `slot`, or found with the inventory's search when that is 0. gap: seconds to leave
+    between two relics, once the game's cooldown is known. inv: the inventory reader (its tap also types)."""
 
-    def __init__(self, inv: Inventory, relics: int, kind: str = "enchant", slot: int = 0):
+    def __init__(self, inv: Inventory, relics: int, kind: str = "enchant", slot: int = 0,
+                 gap: float = 0.0):
+        self.gap = gap
         self.inv, self.relics, self.kind, self.slot = inv, relics, kind, slot
         self.name, self.gain = f"{kind.capitalize()} Relic", RELIC_GAINS[kind]
         self.out = Outcome()
@@ -127,7 +136,10 @@ class Refiller:
         try:
             self._hold_relic()
             for i in range(self.relics):
-                self._use_one(first=i == 0)
+                if not self._use_one(first=i == 0):
+                    self.out.rejected = True
+                    self.inv.press("confirm", "Cancel")
+                    break
         except Refused as exc:
             self.out.problem = str(exc)
             self.inv.press("confirm", "Cancel")        # only if a box is still up
@@ -233,8 +245,10 @@ class Refiller:
         text = " ".join(self.inv.text("refilled").lower().split())
         return text if "refill" in text or ("power" in text and "level" in text) else ""
 
-    def _use_one(self, first: bool) -> None:
+    def _use_one(self, first: bool) -> bool:
+        """Uses one relic. False if the game didn't take it, or didn't say so."""
         if not first:
+            self.inv.sleep(max(0.0, self.out.last_at + self.gap - time.monotonic()))
             for _ in range(int(MESSAGE_GONE_S / POLL_S)):       # the last answer must be gone first
                 if not self._refilled():
                     break
@@ -247,18 +261,27 @@ class Refiller:
         self._need(self.inv.click_at(*button.center), "Enchant Rod couldn't be pressed")
         self.inv.sleep(SETTLE_S)
         asks = [w.text for w in self.inv.words("confirm")]
+        if not any(like(t, "cancel") or like(t, "confirm") for t in asks):
+            log.info("No box came up after Enchant Rod. On screen: %r", self.inv.text("refilled"))
+            return False
         # "Enchant your Rod? (Must be holding a Relic)". The tiles behind the box can say Enchant Relic too, so
         # it has to be the question itself.
         self._need(all(any(like(t, word) for t in asks) for word in ("enchant", "holding", "relic")),
                    "the box after Enchant Rod wasn't the one asking about a relic")
-        self._need(self.inv.press("confirm", "Confirm"), "Confirm couldn't be pressed")
-        self.out.used += 1
+        self.out.unsure = 1                            # from here on it may have been used, even if stopped now
+        if not self.inv.press("confirm", "Confirm"):
+            self.out.unsure = 0
+            raise Refused("Confirm couldn't be pressed")
         for _ in range(int(MESSAGE_WAIT_S / POLL_S)):
             text = self._refilled()
             if text:
                 m = _BY.search(text)
                 gain = float(m.group(1).replace(",", ".")) if m else self.gain
                 self.out.gained += gain if 0 < gain <= 100 else self.gain
-                return
+                self.out.used, self.out.unsure = self.out.used + 1, 0
+                self.out.last_at = time.monotonic()
+                self.out.first_at = self.out.first_at or self.out.last_at
+                return True
             self.inv.sleep(POLL_S)
-        raise Refused("the game didn't say the power was refilled")
+        log.info("The game didn't say the power was refilled. On screen: %r", self.inv.text("refilled"))
+        return False

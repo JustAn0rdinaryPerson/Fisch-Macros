@@ -1,4 +1,7 @@
 """Rod power: reading the bar, what is kept per rod, and refilling only with plain relics, step by step."""
+import time
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -7,9 +10,10 @@ from fisch_macro.core import invui, live_engine, power, refill, win32
 
 WINDOW = (0, 0, 1920, 1080)
 P = 68.9
+FONT = Path(live_engine.__file__).parent.parent / "assets" / "fonts" / "Inter.ttf"
 
 
-def power_bar(img, level, scale=1.0):
+def power_bar(img, level, scale=1.0, writing=True):
     """The purple bar above the hotbar, drawn from scratch: blue-violet to pink-violet, then nearly black."""
     h, w = img.shape[:2]
     x0, y0 = w / 2 - 241 * scale, h - 98 * scale
@@ -25,7 +29,8 @@ def power_bar(img, level, scale=1.0):
         color = (252, 104 + 20 * at, 110 + 87 * at)
         img[round(y0):round(y0) + line, x] = img[round(y1) - line:round(y1), x] = color
     img[round(y0):round(y1), round(x0 + wide):round(x0 + wide) + line] = (252, 124, 197)
-    img[round(y0 + 2):round(y1 - 2), round(x0 + wide * 0.42):round(x0 + wide * 0.58)][:, ::3] = 245   # writing
+    if writing:
+        img[round(y0 + 2):round(y1 - 2), round(x0 + wide * 0.42):round(x0 + wide * 0.58)][:, ::3] = 245
     return img
 
 
@@ -64,8 +69,12 @@ def test_writing_is_only_trusted_when_the_bar_agrees():
 
 
 def watcher(levels, texts):
-    levels, texts = iter(levels), iter(texts)
-    return power.Watcher(lambda rect: bar_picture(next(levels)), lambda img: next(texts), lambda: WINDOW)
+    frames, now = iter(zip(levels, texts)), [None]
+
+    def grab(_rect):
+        level, now[0] = next(frames)
+        return bar_picture(level)
+    return power.Watcher(grab, lambda img: now[0], lambda: WINDOW)
 
 
 def test_first_reading_and_jumps_need_the_word_power_or_a_second_look():
@@ -127,7 +136,8 @@ class Game:
     slot = "1"                  # the hotbar key the rod is on
 
     def __init__(self, level=80.0, relics=50, answer=True, plain=True, typing=True, gamepass=True, title=None,
-                 kind="Enchant", gain=5, hotbar=None, starred=False):
+                 kind="Enchant", gain=5, hotbar=None, starred=False, cooldown=0):
+        self.clock, self.cooldown, self.ready, self.silent = 0.0, cooldown, 0.0, 0
         self.level, self.relics, self.answer, self.typing, self.gamepass = level, relics, answer, typing, gamepass
         self.plain, self.title, self.relic, self.gain = plain, title, f"{kind} Relic", gain
         self.hotbar, self.starred = hotbar, starred         # {slot: the lines on it}, a star on them
@@ -210,7 +220,10 @@ class Game:
             return True
         if self.box:
             self.box = False
-            if 1000 <= x <= 1070 and self.hand == "relic":
+            if 1000 <= x <= 1070 and self.hand == "relic" and self.clock < self.ready:
+                self.silent += 1                         # still cooling down: nothing happens
+            elif 1000 <= x <= 1070 and self.hand == "relic":
+                self.ready = self.clock + self.cooldown
                 self.relics -= 1
                 self.used += 1
                 if self.answer:
@@ -236,7 +249,7 @@ def run(game, relics=4, kind="enchant"):
 def test_refills_with_the_plain_stack():
     game = Game()
     out = run(game)
-    assert out == refill.Outcome(4, 20.0, "") and game.level == 100 and game.used == 4 and game.wrong == 0
+    assert (out.used, out.gained, out.problem, out.rejected, out.unsure) == (4, 20.0, "", False, 0) and game.level == 100 and game.used == 4 and game.wrong == 0
 
 
 def test_only_the_plain_tile_counts():
@@ -268,7 +281,7 @@ def test_stops_without_using_anything_when_a_step_looks_wrong():
 def test_stops_when_the_game_does_not_confirm_or_relics_run_out():
     game = Game(answer=False)
     out = run(game)
-    assert out.used == 1 == game.used and "didn't say" in out.problem
+    assert out.used == 0 and out.unsure == 1 == game.used and out.rejected
     out = run(Game(relics=2))
     assert out.used == 2 and "no longer in hand" in out.problem
 
@@ -413,10 +426,74 @@ def test_engine_keeps_to_the_relic_limit(monkeypatch, qapp):
     assert game.used == 3 and game.level == 65 and any("limit" in i.get("problem", "") for i in sent)
 
 
-def test_a_failed_refill_is_not_tried_again(monkeypatch, qapp):
+def timed(monkeypatch, eng, game):
+    """Sleeping moves the fake game's clock on, and time.monotonic follows it."""
+    class Clock:
+        def __getattr__(self, name):
+            return getattr(time, name)
+
+        def monotonic(self):
+            return 1000 + game.clock
+
+    def sleep(s):
+        game.clock += max(0.0, s)
+    monkeypatch.setattr(live_engine, "time", Clock())
+    monkeypatch.setattr(refill, "time", Clock())
+    eng._sleep = sleep
+
+
+@pytest.mark.parametrize("cooldown", (6, 30))
+def test_waits_out_a_cooldown_it_does_not_know(monkeypatch, qapp, cooldown):
+    game = Game(level=60, cooldown=cooldown)
+    eng, sent = engine(monkeypatch, game)
+    timed(monkeypatch, eng, game)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100 and game.used == 8 == eng._relics_used and game.hand == "rod" and not game.open
+    assert cooldown <= eng._enchant_gap <= cooldown + 40 and not any("problem" in i for i in sent)
+    refused = game.silent
+    game.level = 80                                        # the next refill knows the cooldown already
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100 and game.silent == refused
+
+
+def test_a_very_long_cooldown_goes_back_to_fishing_and_tries_later(monkeypatch, qapp):
+    game = Game(level=80, cooldown=400)
+    eng, sent = engine(monkeypatch, game)
+    timed(monkeypatch, eng, game)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.used == 1 == eng._relics_used and game.level == 85 and game.hand == "rod" and not game.open
+    game.level, taps = 80, len(game.taps)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert len(game.taps) == taps                          # not straight away
+    game.clock += 400
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.used == 2 and not eng._refill_off
+
+
+def test_the_bar_tells_when_the_answer_was_not_read(monkeypatch, qapp):
+    game = Game(level=80, answer=False)
+    click = game.click
+
+    def quiet(x, y):                                       # the relic counts, but the message can't be read
+        before = game.used
+        ok = click(x, y)
+        game.level += 5 * (game.used - before)
+        return ok
+    game.click = quiet
+    eng, _sent = engine(monkeypatch, game)
+    timed(monkeypatch, eng, game)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.used == 4 == eng._relics_used and game.level == 100
+
+
+def test_a_failed_refill_is_tried_again_later_then_stops(monkeypatch, qapp):
     game = Game(level=80, plain=False)
     eng, sent = engine(monkeypatch, game)
-    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    timed(monkeypatch, eng, game)
+    for _ in range(3):
+        assert not any("problem" in i for i in sent)
+        eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+        game.clock += live_engine.REFILL_AGAIN_S + 1
     assert "no plain" in sent[-1]["problem"] and game.hand == "rod" and not game.open
     taps = len(game.taps)
     eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
@@ -465,3 +542,61 @@ def test_app_shows_and_warns(home, qapp):
     ctx.controller.power_read.emit({"power": 48, "catches": None, "problem": "no plain Enchant Relic was found"})
     assert "refills stopped" in posts[-1][1]
     ctx.shutdown()
+
+
+# ------------------------------------------------------------ with the real Windows text reader
+def painted(w, h, lines, back):
+    """White writing with a dark outline, the way the game draws it. lines: (text, middle x, middle y, size)."""
+    from PySide6.QtCore import QPointF
+    from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetricsF, QImage, QPainter, QPainterPath, QPen
+    family = QFontDatabase.applicationFontFamilies(QFontDatabase.addApplicationFont(str(FONT)))[0]
+    pic = QImage(back.tobytes(), w, h, 3 * w, QImage.Format_BGR888).copy()
+    p = QPainter(pic)
+    p.setRenderHint(QPainter.Antialiasing)
+    for text, x, y, size in lines:
+        font = QFont(family)
+        font.setPixelSize(size)
+        font.setWeight(QFont.DemiBold)
+        m, path = QFontMetricsF(font), QPainterPath()
+        path.addText(QPointF(x - m.horizontalAdvance(text) / 2, y + m.capHeight() / 2), font, text)
+        p.strokePath(path, QPen(QColor(20, 10, 40), 3))
+        p.fillPath(path, QColor(235, 225, 255))
+    p.end()
+    return np.frombuffer(pic.constBits(), np.uint8).reshape(h, pic.bytesPerLine())[:, :3 * w].reshape(h, w, 3).copy()
+
+
+@pytest.fixture
+def windows_reader():
+    from fisch_macro.core import catchinfo
+    reader = catchinfo.Reader()
+    if not reader.available:
+        pytest.skip("needs the text reader built into Windows")
+    return reader
+
+
+@pytest.mark.parametrize("level", (100, 99.8, 88, 47.5, 19.6))
+def test_windows_reads_the_word_power(qapp, windows_reader, level):
+    img = fg.dark_scene()
+    img[960:1010, ::7] = img[960:1010, 1::7] = 225        # bright snow or petals behind it
+    power_bar(img, level, writing=False)
+    img = painted(1920, 1080, [(f"{level:g}% Power", 959, 987, 14)], img)
+    x, y, w, h = invui.area("power", WINDOW)
+    w = power.Watcher(lambda _r: img[y:y + h, x:x + w], lambda p: " ".join(t[0] for t in windows_reader.words(p)), lambda: WINDOW)
+    r = w.read()
+    assert r is not None and r.named and abs(r.power - level) <= 1.5
+
+
+def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
+    img = painted(1920, 1080, [("Enchant your Rod? (Must be holding a Relic)", 960, 804, 16), ("Cancel", 886, 848, 17),
+                               ("Confirm", 1034, 848, 17), ("Enchant", 960, 1038, 13), ("Relic", 960, 1053, 13),
+                               ("x1101", 977, 1020, 11), ("21Kg", 980, 1069, 11), ("Enchant Relic", 960, 606, 24)],
+                  np.full((1080, 1920, 3), 25, np.uint8))
+    clicks = []
+    inv = invui.Inventory(lambda r: img[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], windows_reader.words, lambda: WINDOW,
+                          lambda key: True, lambda x, y: clicks.append((x, y)) or True, sleep=lambda s: None)
+    asks = [w.text for w in inv.words("confirm")]
+    assert all(any(refill.like(t, word) for t in asks) for word in ("enchant", "holding", "relic")), asks
+    assert inv.press("confirm", "Confirm") and abs(clicks[0][0] - 1034) < 25 and abs(clicks[0][1] - 848) < 12
+    job = refill.Refiller(inv, 1, slot=5)
+    assert [t.col for t, _at in job.tiles("hotbar", refill.HOTBAR_Y, 1) if t.plain()] == [4], job.tiles("hotbar", refill.HOTBAR_Y, 1)
+    assert job._holding(), inv.words("held")
