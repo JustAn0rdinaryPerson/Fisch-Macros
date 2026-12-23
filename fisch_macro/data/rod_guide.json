@@ -1,0 +1,1097 @@
+{
+ "_source": "Official Fisch Wiki (fischipedia.org), Bucket:Rods (source, price, price_type, level, quest, hint, image) for every Rod Journal rod. CC BY-SA.",
+ "_retrieved": "2026-12-23",
+ "_notes": "source: how it's obtained (Purchasing, Crafting, a % Bestiary needed, ...); price in currency (C$ unless said); level: level needed; npc: the character whose quest gives it; hint: the wiki's short tip; image: its picture on the wiki's image server.",
+ "rods": {
+  "Abaia's Spite": {
+   "source": "Crafting",
+   "price": 750000,
+   "currency": "C$",
+   "level": 850,
+   "hint": "Crafted from what Abaia leaves behind.",
+   "image": "Abaia's Spite.png"
+  },
+  "Abyssal Specter Rod": {
+   "source": "Purchasing",
+   "price": 300000,
+   "currency": "C$",
+   "level": 170,
+   "hint": "Purchasable at the Ethereal Abyss after reaching Level 170 .",
+   "image": "Abyssal Specter Rod.png"
+  },
+  "Anchor n' Chain": {
+   "source": "Crafting",
+   "price": 5000,
+   "currency": "C$",
+   "level": 25,
+   "hint": "Craftable at Level 25 at the Ancient Archives using an anchor and some scraps.",
+   "image": "Anchor n' Chain.png"
+  },
+  "Ancient Idol Rod": {
+   "npc": "Forgemaster Torin",
+   "hint": "Forged by Forgemaster Torin at Skycrest.",
+   "image": "Ancient Idol Rod.png"
+  },
+  "Apollo's Sunshot": {
+   "source": "100% Bestiary",
+   "price": 17500000,
+   "currency": "C$",
+   "level": 350,
+   "hint": "Obtained by solving Apollo's instrument puzzle and completing a Solar Eclipse trial.",
+   "image": "Apollo's Sunshot.png"
+  },
+  "Arctic Rod": {
+   "source": "Purchasing",
+   "price": 25000,
+   "currency": "C$",
+   "hint": "Purchasable at the bottom of the Northern Expedition.",
+   "image": "Arctic Rod.png"
+  },
+  "Artisan Rod": {
+   "source": "Kaito's Weekly Shop",
+   "price": 80000,
+   "currency": "C$",
+   "hint": "Purchasable from Kaito at Skycrest.",
+   "image": "Artisan Rod.png"
+  },
+  "Auric Rod": {
+   "source": "Sunken Chest",
+   "hint": "Rarely obtained from Sunken Chests.",
+   "image": "Auric Rod.png"
+  },
+  "Aurora Rod": {
+   "source": "Purchasing",
+   "price": 70000,
+   "currency": "C$",
+   "hint": "Purchasable at Vertigo during an Aurora Borealis.",
+   "image": "Aurora Rod.png"
+  },
+  "Avalanche Rod": {
+   "source": "Purchasing",
+   "price": 35000,
+   "currency": "C$",
+   "hint": "Purchasable at the Frigid Cavern.",
+   "image": "Avalanche Rod.png"
+  },
+  "Azure Of Lagoon": {
+   "source": "85% Bestiary",
+   "price": 80000,
+   "currency": "C$",
+   "hint": "Purchasable at the Lost Jungle after completing 85% of the bestiary.",
+   "image": "Azure Of Lagoon.png"
+  },
+  "Bellona's Waraxe": {
+   "source": "100% Bestiary",
+   "price": 5000000,
+   "currency": "C$",
+   "level": 200,
+   "hint": "Obtained from Bellona's Royal Guards.",
+   "image": "Bellona's Waraxe.png"
+  },
+  "Black Fairy": {
+   "price": 53000000,
+   "currency": "C$",
+   "npc": "Draven",
+   "hint": "Obtained from Draven.",
+   "image": "Black Fairy.png"
+  },
+  "Blade Of Glorp": {
+   "level": 888,
+   "npc": "Sophisticated Glorp",
+   "hint": "Obtained from Glorp.",
+   "image": "Blade Of Glorp.png"
+  },
+  "Blazebringer Rod": {
+   "source": "80% Bestiary",
+   "price": 70000,
+   "currency": "C$",
+   "hint": "Purchasable at Roslit Volcano after completing 80% of the bestiary.",
+   "image": "Blazebringer Rod.png"
+  },
+  "Bloomspire: Blooming Splendor": {
+   "source": "Living Lotus",
+   "level": 350,
+   "hint": "Obtained by harnessing the power of a Living Lotus.",
+   "image": "Bloomspire - Blooming Splendor.png"
+  },
+  "Bloomspire: Twisted Toxins": {
+   "source": "Toxic Lotus",
+   "level": 150,
+   "hint": "Obtained by harnessing the power of a Toxic Lotus.",
+   "image": "Bloomspire - Twisted Toxins.png"
+  },
+  "Bloomspire": {
+   "source": "Purchasing",
+   "price": 1250000,
+   "currency": "C$",
+   "hint": "Reap from a seed blessed by a Flower Guardian.",
+   "image": "Bloomspire.png"
+  },
+  "Boreal Rod": {
+   "source": "Purchasing",
+   "price": 42000,
+   "currency": "C$",
+   "hint": "Purchasable at Boreal Pines.",
+   "image": "Boreal Rod.png"
+  },
+  "Breeze Caster": {
+   "npc": "Aero",
+   "hint": "Obtained from Aero at Skycrest",
+   "image": "Breeze Caster.png"
+  },
+  "Brick Rod": {
+   "source": "Purchasable",
+   "price": 13337,
+   "currency": "C$",
+   "hint": "A series of bricks...",
+   "image": "Brick Rod.png"
+  },
+  "Brine-Infused Rod": {
+   "source": "Purchasing",
+   "price": 75000,
+   "currency": "C$",
+   "hint": "Purchasable near the heights of the Brine Pool; a very difficult reach.",
+   "image": "Brine-Infused Rod.png"
+  },
+  "Carbon Rod": {
+   "source": "Purchasing",
+   "price": 2000,
+   "currency": "C$",
+   "hint": "Purchasable at Moosewood.",
+   "image": "Carbon Rod.png"
+  },
+  "Carrot Rod": {
+   "source": "100% Bestiary",
+   "price": 45000,
+   "currency": "C$",
+   "hint": "Purchasable at the Carrot Garden.",
+   "image": "Carrot Rod.png"
+  },
+  "Celestial Rod": {
+   "source": "Crafting",
+   "level": 250,
+   "hint": "Craftable at the Ancient Archives at Level 350.",
+   "image": "Celestial Rod.png"
+  },
+  "Cerulean Fang Rod": {
+   "source": "Purchasing",
+   "price": 800000,
+   "currency": "C$",
+   "level": 400,
+   "hint": "Purchasable at Level 400 within the Luminescent Cavern during Starfall weather.",
+   "image": "Cerulean Fang Rod.png"
+  },
+  "Challenger's Rod": {
+   "source": "Purchasing",
+   "price": 400000,
+   "currency": "C$",
+   "level": 110,
+   "hint": "Purchasable at Challenger's Deep after reaching Level 110.",
+   "image": "Challenger's Rod.png"
+  },
+  "Champions Rod": {
+   "source": "Purchasing",
+   "price": 90000,
+   "currency": "C$",
+   "hint": "Purchasable at central Atlantis.",
+   "image": "Champions Rod.png"
+  },
+  "Chasm-Stalker": {
+   "source": "100% Obsidian Trench Bestiary",
+   "price": 5000000,
+   "currency": "C$",
+   "image": "Chasm-Stalker.png"
+  },
+  "Cinder Block Rod": {
+   "source": "Purchasing",
+   "price": 50000,
+   "currency": "C$",
+   "hint": "Purchasable at the Oil Rig.",
+   "image": "Cinder Block Rod.png"
+  },
+  "Coral Rod": {
+   "source": "50% Bestiary",
+   "price": 30000,
+   "currency": "C$",
+   "hint": "Purchasable at the Coral Bastion after completing 50% of the bestiary.",
+   "image": "Coral Rod.png"
+  },
+  "Crew Rod": {
+   "source": "5,000 Crew Reputation",
+   "price": 70000,
+   "currency": "C$",
+   "level": 500,
+   "hint": "Obtained by purchasing it at The Crew House.",
+   "image": "Crew Rod.png"
+  },
+  "Crowbar": {
+   "npc": "Doug",
+   "hint": "Obtained at The Laboratory.",
+   "image": "Crowbar.png"
+  },
+  "Cryolash": {
+   "source": "100% Bestiary",
+   "price": 3500000,
+   "currency": "C$",
+   "level": 650,
+   "hint": "Purchasable at the Boreal Pines after completing the bestiary and reaching Level 650.",
+   "image": "Cryolash.png"
+  },
+  "Crystalized Rod": {
+   "source": "Purchasing",
+   "price": 35000,
+   "currency": "C$",
+   "hint": "Purchasable after completing the Ice Puzzle.",
+   "image": "Crystalized Rod.png"
+  },
+  "Cusk Purger": {
+   "source": "Crafting",
+   "price": 750000,
+   "currency": "C$",
+   "level": 400,
+   "hint": "Crafted from materials dropped by the Monstrous Cusk, in addition to other materials.",
+   "image": "Cusk Purger.png"
+  },
+  "D.R.E.D.": {
+   "npc": "Dr. Anton",
+   "hint": "Obtained from Glorp.",
+   "image": "D.R.E.D..png"
+  },
+  "Dave Rod": {
+   "level": 250,
+   "npc": "Dave",
+   "hint": "BOULDER BOULDER BOULDER.",
+   "image": "Dave Rod.png"
+  },
+  "Daybreaker Rod": {
+   "source": "50% Bestiary",
+   "price": 750000,
+   "currency": "C$",
+   "level": 50,
+   "hint": "Purchasable at the town located near the center of Scoria Reach.",
+   "image": "Daybreaker Rod.png"
+  },
+  "Dead Man's Rod": {
+   "source": "Crafting",
+   "price": 5000000,
+   "currency": "C$",
+   "level": 1000,
+   "hint": "Craftable at the Ancient Archives at Level 1000 using parts mostly found in chests.",
+   "image": "Dead Man's Rod.png"
+  },
+  "Decayed Rod": {
+   "source": "Purchasing",
+   "price": 2000,
+   "currency": "C$",
+   "hint": "Purchasable at the Toxic Grove.",
+   "image": "Decayed Rod.png"
+  },
+  "Depthseeker Rod": {
+   "source": "Purchasing",
+   "price": 40000,
+   "currency": "C$",
+   "hint": "Purchasable at central Atlantis.",
+   "image": "Depthseeker Rod.png"
+  },
+  "Destiny Rod": {
+   "source": "Caleia",
+   "price": 190000,
+   "currency": "C$",
+   "hint": "Obtained from Caleia under The Arch.",
+   "image": "Destiny Rod.png"
+  },
+  "Dreambreaker": {
+   "price": 5000000,
+   "currency": "C$",
+   "level": 750,
+   "npc": "The Restless One",
+   "hint": "Obtained from The Restless One.",
+   "image": "Dreambreaker.png"
+  },
+  "Duskwire": {
+   "price": 1750001,
+   "currency": "C$",
+   "level": 275,
+   "npc": "Hollow",
+   "hint": "Obtained from Hollow.",
+   "image": "Duskwire.png"
+  },
+  "Eidolon Rod": {
+   "source": "Purchasing",
+   "price": 2000000,
+   "currency": "C$",
+   "level": 350,
+   "hint": "Purchasable at The Sanctum after reaching Level 350.",
+   "image": "Eidolon Rod.png"
+  },
+  "Elder Mossripper": {
+   "source": "Crafting",
+   "price": 2500000,
+   "currency": "C$",
+   "level": 350,
+   "hint": "Craftable at Level 350 after catching the beasts of the temple.",
+   "image": "Elder Mossripper.png"
+  },
+  "Ethereal Prism Rod": {
+   "source": "100% Bestiary",
+   "price": 3500000,
+   "currency": "C$",
+   "level": 250,
+   "hint": "Purchasable at Calm Zone after completing the Veil of the Forsaken bestiary and reaching Level 250.",
+   "image": "Ethereal Prism Rod.png"
+  },
+  "Evil Pitchfork": {
+   "source": "Crafting",
+   "price": 1666000,
+   "currency": "C$",
+   "level": 666,
+   "hint": "Craftable at Level 666 after receiving a reward from the Crimson King.",
+   "image": "Evil Pitchfork.png"
+  },
+  "Fabulous Rod": {
+   "level": 1000,
+   "npc": "Fabulous Deity",
+   "hint": "Obtained from Fabulous Deity.",
+   "image": "Fabulous Rod.png"
+  },
+  "Fallen Rod": {
+   "source": "Purchasing",
+   "price": 175000,
+   "currency": "C$",
+   "hint": "Purchasable at Tidefall.",
+   "image": "Fallen Rod.png"
+  },
+  "Fangsplitter": {
+   "npc": "Echo",
+   "image": "Fangsplitter.png"
+  },
+  "Fast Rod": {
+   "source": "Purchasing",
+   "price": 4000,
+   "currency": "C$",
+   "hint": "Purchasable at Moosewood.",
+   "image": "Fast Rod.png"
+  },
+  "Firefly Rod": {
+   "source": "40% Bestiary",
+   "price": 9500,
+   "currency": "C$",
+   "hint": "Purchasable at Castaway Cliffs after completing 40% of the bestiary.",
+   "image": "Firefly Rod.png"
+  },
+  "Flimsy Rod": {
+   "source": "Joining the game",
+   "price": 0,
+   "currency": "C$",
+   "hint": "Every Fischer's starting point.",
+   "image": "Flimsy Rod.png"
+  },
+  "Fortune Rod": {
+   "source": "Purchasing",
+   "price": 11000,
+   "currency": "C$",
+   "hint": "Purchasable at Roslit Bay.",
+   "image": "Fortune Rod.png"
+  },
+  "Free Spirit Rod": {
+   "source": "100% Bestiary",
+   "price": 200000,
+   "currency": "C$",
+   "hint": "Purchasable at the Mineshaft after completing the bestiary.",
+   "image": "Free Spirit Rod.png"
+  },
+  "Friendly Rod": {
+   "npc": "Friend Quests",
+   "hint": "Obtainable from Marlon Friend.",
+   "image": "Friendly Rod.png"
+  },
+  "Frog Rod": {
+   "source": "50% Bestiary",
+   "price": 12000,
+   "currency": "C$",
+   "hint": "Purchasable at Mushgrove Swamp after completing 50% of the bestiary.",
+   "image": "Frog Rod.png"
+  },
+  "Fungal Rod": {
+   "npc": "Agaric",
+   "hint": "Obtained from Agaric.",
+   "image": "Fungal Rod.png"
+  },
+  "Gardenkeeper Rod": {
+   "source": "Crafting",
+   "price": 150000,
+   "currency": "C$",
+   "level": 150,
+   "hint": "Craftable at Level 150 at the Ancient Archives using flowers obtained from the Living Garden.",
+   "image": "Gardenkeeper Rod.png"
+  },
+  "Gemstone Rod": {
+   "source": "Crafting",
+   "price": 1500000,
+   "currency": "C$",
+   "hint": "Crafted at Ancient Archives after helping the Frost-Born Smith.",
+   "image": "Gemstone Rod.png"
+  },
+  "Great Dreamer Rod": {
+   "source": "50% Bestiary",
+   "price": 275000,
+   "currency": "C$",
+   "hint": "Purchasable at Cursed Isle after completing 50% of the bestiary.",
+   "image": "Great Dreamer Rod.png"
+  },
+  "Great Rod of Oscar": {
+   "source": "Purchasing",
+   "price": 2500000,
+   "currency": "C$",
+   "level": 250,
+   "hint": "A secret of the Dead Mans Tale.",
+   "image": "Great Rod of Oscar.png"
+  },
+  "Hades' Soul-Scythe": {
+   "source": "100% Bestiary",
+   "price": 25000000,
+   "currency": "C$",
+   "level": 750,
+   "hint": "Obtained by offering Wisps and navigating the Underworld's hidden path.",
+   "image": "Hades' Soul-Scythe.png"
+  },
+  "Halibut Harpoon": {
+   "price": 50000000,
+   "currency": "C$",
+   "level": 1000,
+   "npc": "Dr. Monty",
+   "image": "Halibut Harpoon.png"
+  },
+  "Hammyshork": {
+   "level": 250,
+   "npc": "Hammi",
+   "hint": "Obtained from Hammi.",
+   "image": "Hammyshork.png"
+  },
+  "Heaven's Rod": {
+   "source": "Purchasing",
+   "price": 800000,
+   "currency": "C$",
+   "level": 220,
+   "hint": "Purchasable after returning all crystals to the peak.",
+   "image": "Heaven's Rod.png"
+  },
+  "Ice Warpers Rod": {
+   "source": "Purchasing",
+   "price": 65000,
+   "currency": "C$",
+   "hint": "Purchasable after flipping all frozen levers.",
+   "image": "Ice Warpers Rod.png"
+  },
+  "Igneous Rupturer": {
+   "source": "100% Bestiary",
+   "price": 5000000,
+   "currency": "C$",
+   "level": 500,
+   "hint": "Purchasable within the Volcanic Depths after completing the bestiary and reaching Level 500.",
+   "image": "Igneous_Rupturer.png"
+  },
+  "Kings Rod": {
+   "source": "Purchasing",
+   "price": 100000,
+   "currency": "C$",
+   "hint": "Purchasable at the Keepers Altar.",
+   "image": "Kings Rod.png"
+  },
+  "Kraken Rod": {
+   "source": "Purchasing",
+   "price": 950000,
+   "currency": "C$",
+   "level": 180,
+   "hint": "Purchasable at the Kraken Lair after reaching Level 180.",
+   "image": "Kraken Rod.png"
+  },
+  "Leviathan's Fang Rod": {
+   "source": "Purchasing",
+   "price": 350000,
+   "currency": "C$",
+   "hint": "Purchasable at Veil of the Forsaken.",
+   "image": "Leviathan's Fang Rod.png"
+  },
+  "Long Rod": {
+   "source": "Purchasing",
+   "price": 3000,
+   "currency": "C$",
+   "hint": "Purchasable at Moosewood.",
+   "image": "Long Rod.png"
+  },
+  "Lucid Rod": {
+   "source": "Crafting",
+   "price": 80000,
+   "currency": "C$",
+   "level": 50,
+   "hint": "Craftable at Level 50 after fulfilling Tessael's request.",
+   "image": "Lucid Rod.png"
+  },
+  "Lucky Rod": {
+   "source": "Purchasing",
+   "price": 4500,
+   "currency": "C$",
+   "hint": "Purchasable at Moosewood.",
+   "image": "Lucky Rod.png"
+  },
+  "Luminescent Oath": {
+   "source": "100% Bestiary",
+   "price": 1000000,
+   "currency": "C$",
+   "level": 500,
+   "hint": "Purchasable at the Luminescent Cavern after completing the bestiary and reaching Level 500.",
+   "image": "Luminescent Oath.png"
+  },
+  "Luminous Rod": {
+   "npc": "Dr. Vane",
+   "hint": "A late reward from Dr. Vane.",
+   "image": "Luminous Rod.png"
+  },
+  "Magma Rod": {
+   "npc": "Orc",
+   "hint": "Obtained from the Orc.",
+   "image": "Magma Rod.png"
+  },
+  "Magnet Rod": {
+   "source": "Purchasing",
+   "price": 15000,
+   "currency": "C$",
+   "hint": "Purchasable at Terrapin Island.",
+   "image": "Magnet Rod.png"
+  },
+  "Marrow Rod": {
+   "source": "Crafting",
+   "price": 100000,
+   "currency": "C$",
+   "level": 200,
+   "hint": "Crafted at Ancient Isle using ingredients from the Drylands.",
+   "image": "Marrow Rod.png"
+  },
+  "Masterline Rod": {
+   "source": "100% Rod Journal & Bestiary",
+   "hint": "Obtained by completing the entire Fisch Bestiary and Rod Journal",
+   "image": "Masterline Rod.png"
+  },
+  "Merlin's Staff": {
+   "source": "Merlin",
+   "price": 800000,
+   "currency": "C$",
+   "hint": "Obtained from Merlin himself.",
+   "image": "Merlin's Staff.png"
+  },
+  "Meteoric Rod": {
+   "npc": "Meteor Maniac Matthew",
+   "image": "Meteoric Rod.png"
+  },
+  "Midas Rod": {
+   "source": "Purchasing",
+   "price": 55000,
+   "currency": "C$",
+   "hint": "Purchasable from the Travelling Merchant.",
+   "image": "Midas Rod.png"
+  },
+  "Moonlit Rod": {
+   "source": "Purchasing",
+   "price": 75,
+   "currency": "S$",
+   "hint": "Purchased from the Rod Dealer.",
+   "image": "Moonlit Rod.png"
+  },
+  "Mythical Rod": {
+   "source": "Purchasing",
+   "price": 90000,
+   "currency": "C$",
+   "hint": "Purchasable from the Travelling Merchant.",
+   "image": "Mythical Rod.png"
+  },
+  "Nates Blade": {
+   "npc": "Miso",
+   "hint": "Obtained from Nate's Quest.",
+   "image": "Nates Blade.png"
+  },
+  "Nevermoor": {
+   "source": "Crafting",
+   "hint": "Crafted after helping Yorick, from the Nevermoor Cloak, Skull of Nevermoor and FrostFormed Spinal-cord.",
+   "image": "Nevermoor.png"
+  },
+  "Nico's Yarncaster": {
+   "npc": "Crazy Cat Lady",
+   "hint": "Obtainable from the Underground Music Venue.",
+   "image": "Nico's Yarncaster.png"
+  },
+  "No-Life Rod": {
+   "source": "Leveling Up",
+   "level": 500,
+   "hint": "Obtainable from reaching Level 500.",
+   "image": "No-Life Rod.png"
+  },
+  "Nocturnal Rod": {
+   "source": "Purchasing",
+   "price": 15000,
+   "currency": "C$",
+   "hint": "Purchasable at Vertigo.",
+   "image": "Nocturnal Rod.png"
+  },
+  "Olympian Godbreaker": {
+   "source": "100% Bellona's Frenzy of War, Apollo's Song of Light, Poseidon's Storm of Floods, Zeus's Thunder of Chaos, Hades' Underworld of Indefinite & Olympian Fissure Bestiary",
+   "price": 50000000,
+   "currency": "C$",
+   "level": 981,
+   "image": "Olympian Godbreaker.png"
+  },
+  "Onirifalx": {
+   "level": 1000,
+   "npc": "Nick",
+   "hint": "Obtained from Nick.",
+   "image": "Onirifalx.png"
+  },
+  "Oppressor": {
+   "price": 70000000,
+   "currency": "C$",
+   "npc": "Tormentor",
+   "hint": "Obtained from Tormentor.",
+   "image": "Oppressor.png"
+  },
+  "Phoenix Rod": {
+   "source": "Purchasing",
+   "price": 50000,
+   "currency": "C$",
+   "hint": "Purchasable at Ancient Isle.",
+   "image": "Phoenix Rod.png"
+  },
+  "Pinion's Aria": {
+   "level": 424,
+   "npc": "Mysterious Songstress",
+   "hint": "Obtainable from the Underground Music Venue.",
+   "image": "Pinion's Aria.png"
+  },
+  "Plaguereaver": {
+   "price": 13750000,
+   "currency": "C$",
+   "level": 650,
+   "npc": "Plagued Reaper",
+   "hint": "Obtained from the Plagued Reaper.",
+   "image": "Plaguereaver.png"
+  },
+  "Plastic Rod": {
+   "source": "Purchasing",
+   "price": 750,
+   "currency": "C$",
+   "hint": "Purchasable at Moosewood.",
+   "image": "Plastic Rod.png"
+  },
+  "Poseidon Rod": {
+   "source": "Purchasing",
+   "price": 450000,
+   "currency": "C$",
+   "level": 200,
+   "hint": "Purchasable at the Poseidon Temple after reaching Level 100.",
+   "image": "Poseidon Rod.png"
+  },
+  "Poseidon's Lance": {
+   "source": "100% Bestiary",
+   "price": 13000000,
+   "currency": "C$",
+   "level": 500,
+   "hint": "Obtained through offerings during a Storm Flood.",
+   "image": "Poseidon's Lance.png"
+  },
+  "Precision Rod": {
+   "source": "Crafting",
+   "level": 25,
+   "hint": "Craftable at the Ancient Archives at Level 25.",
+   "image": "Precision Rod.png"
+  },
+  "Rainbow Cluster Rod": {
+   "source": "Purchasing",
+   "price": 250000,
+   "currency": "C$",
+   "hint": "Purchasable at a hidden mineshaft during Rainbow weather.",
+   "image": "Rainbow Cluster Rod.png"
+  },
+  "Random Rod": {
+   "source": "Purchasing",
+   "price": "1-9999999",
+   "currency": "C$",
+   "level": 100,
+   "hint": "Purchasable from the Daily Shopkeeper or randomly around the sea.",
+   "image": "Random Rod.png"
+  },
+  "Rapid Rod": {
+   "source": "Purchasing",
+   "price": 12000,
+   "currency": "C$",
+   "hint": "Purchasable at Roslit Bay.",
+   "image": "Rapid Rod.png"
+  },
+  "Record Breaker": {
+   "npc": "Tryce",
+   "hint": "Obtained from Tryce.",
+   "image": "Record Breaker.png"
+  },
+  "Reinforced Rod": {
+   "source": "Purchasing",
+   "price": 20000,
+   "currency": "C$",
+   "hint": "Purchasable at a small pocket nearby the Desolate Deep.",
+   "image": "Reinforced Rod.png"
+  },
+  "Requiem": {
+   "source": "Crafting",
+   "price": 15000000,
+   "currency": "C$",
+   "level": 1000,
+   "hint": "Craftable at Level 1000 at the Ancient Archives using essences and a core earned from the Magical Diver.",
+   "image": "Requiem.png"
+  },
+  "Resourceful Rod": {
+   "source": "Crafting",
+   "level": 50,
+   "hint": "Craftable at the Ancient Archives at Level 50.",
+   "image": "Resourceful Rod.png"
+  },
+  "Riptide Rod": {
+   "source": "Crafting",
+   "level": 30,
+   "hint": "Craftable at the Ancient Archives at Level 30.",
+   "image": "Riptide Rod.png"
+  },
+  "Rod Of The Depths": {
+   "source": "Purchasing",
+   "price": 750000,
+   "currency": "C$",
+   "hint": "Obtainable from a maze hidden within The Depths.",
+   "image": "Rod Of The Depths.png"
+  },
+  "Rod Of The Eternal King": {
+   "source": "Crafting",
+   "level": 400,
+   "hint": "Craftable at the Ancient Archives at Level 400.",
+   "image": "Rod Of The Eternal King.png"
+  },
+  "Rod Of The Exalted One": {
+   "source": "The Keeper's Secret",
+   "level": 150,
+   "hint": "Obtainable by collecting a series of relics and returning them to a hidden area under Mushgrove Swamp.",
+   "image": "Rod Of The Exalted One.png"
+  },
+  "Rod Of The Forgotten Fang": {
+   "source": "Crafting",
+   "price": 500000,
+   "currency": "C$",
+   "level": 450,
+   "hint": "Craftable at the Ancient Archives at Level 700.",
+   "image": "Rod Of The Forgotten Fang.png"
+  },
+  "Rod Of The Zenith": {
+   "source": "Purchasing",
+   "price": 700000,
+   "currency": "C$",
+   "level": 150,
+   "hint": "Purchasable at Abyssal Zenith after reaching Level 150.",
+   "image": "Rod Of The Zenith.png"
+  },
+  "Rod of the Singularity": {
+   "npc": "Merlin",
+   "image": "Rod of the Singularity.png"
+  },
+  "Ruinous Oath": {
+   "source": "100% Sparkling/Shiny Bestiary",
+   "price": 5000000,
+   "currency": "C$",
+   "level": 750,
+   "hint": "Purchasable at the Crimson Cavern after completing the shiny sparkling bestiary and reaching Level 750.",
+   "image": "Ruinous Oath.png"
+  },
+  "Scalding Hook": {
+   "npc": "Vesper of the Deep",
+   "hint": "A final reward from the Vesper of the Deep.",
+   "image": "Scalding Hook.png"
+  },
+  "Scarlet Spincaster Rod": {
+   "source": "Crafting",
+   "price": 15000,
+   "currency": "C$",
+   "level": 100,
+   "hint": "Purchasable at the Crimson Cavern.",
+   "image": "Scarlet Spincaster Rod.png"
+  },
+  "Scavenger Rod": {
+   "npc": "Dr. Crookspine",
+   "image": "Scavenger Rod.png"
+  },
+  "Scurvy Rod": {
+   "source": "Purchasing",
+   "price": 40000,
+   "currency": "C$",
+   "hint": "Purchasable at Forsaken Shores.",
+   "image": "Scurvy Rod.png"
+  },
+  "Seasons Rod": {
+   "source": "Crafting",
+   "level": 40,
+   "hint": "Craftable at the Ancient Archives at Level 40.",
+   "image": "Seasons Rod.png"
+  },
+  "Seraphic Rod": {
+   "source": "Leveling Up",
+   "level": 1000,
+   "hint": "Obtainable from reaching Level 1000.",
+   "image": "Seraphic Rod.png"
+  },
+  "Shady Rod": {
+   "source": "Purchasing",
+   "price": 4000,
+   "currency": "S$",
+   "hint": "Purchased from the Rod Dealer.",
+   "image": "Shady Rod.png"
+  },
+  "Soulseamed Felina": {
+   "level": 1000,
+   "npc": "Felina",
+   "hint": "Obtained from Felina.",
+   "image": "Soulseamed Felina.png"
+  },
+  "Spirit of the Forest": {
+   "npc": "Thalor Virewood",
+   "hint": "Obtainable from Thalor Virewood.",
+   "image": "Spirit of the Forest.png"
+  },
+  "Spiritbinder": {
+   "source": "Crafting",
+   "price": 500000,
+   "currency": "C$",
+   "level": 500,
+   "hint": "Craftable at the Ancient Archives at Level 500.",
+   "image": "Spiritbinder.png"
+  },
+  "Splitbranch Twig": {
+   "source": "Purchasing",
+   "price": 25000,
+   "currency": "C$",
+   "hint": "Purchasable below a tree after perfectly catching 5 fish at Night.",
+   "image": "Splitbranch Twig.png"
+  },
+  "Steady Rod": {
+   "source": "Purchasing",
+   "price": 7000,
+   "currency": "C$",
+   "hint": "Purchasable at Roslit Bay.",
+   "image": "Steady Rod.png"
+  },
+  "Stellarwave Melody": {
+   "npc": "Lyren",
+   "image": "Stellarwave Melody.png"
+  },
+  "Stone Rod": {
+   "source": "Purchasing",
+   "price": 2000,
+   "currency": "C$",
+   "hint": "Purchasable at Ancient Isle.",
+   "image": "Stone Rod.png"
+  },
+  "Summit Rod": {
+   "source": "Purchasing",
+   "price": 500000,
+   "currency": "C$",
+   "hint": "Purchasable at the Cryogenic Canal.",
+   "image": "Summit Rod.png"
+  },
+  "Sunken Rod": {
+   "source": "Treasure Hunting",
+   "hint": "Rarely obtained from Treasure Chests.",
+   "image": "Sunken Rod.png"
+  },
+  "Sweet-Stinger": {
+   "source": "100% Bestiary",
+   "price": 150000,
+   "currency": "C$",
+   "hint": "Purchasable at the Nectar Den after completing the bestiary.",
+   "image": "Sweet-Stinger.png"
+  },
+  "Tempest Rod": {
+   "source": "Purchasing",
+   "price": 100000,
+   "currency": "C$",
+   "level": 120,
+   "hint": "Purchasable at the Sunken Depths after reaching Level 120.",
+   "image": "Tempest Rod.png"
+  },
+  "Terrotrapper": {
+   "source": "Crafting",
+   "price": 100000,
+   "currency": "C$",
+   "level": 200,
+   "hint": "Crafted at Ancient Isle using ingredients from the Drylands.",
+   "image": "Terrotrapper.png"
+  },
+  "Thalassar's Ruin": {
+   "source": "Purchasing",
+   "price": 14500000,
+   "currency": "C$",
+   "hint": "Purchasable somewhere near the underwater cave of Tidefall; a part of Thalassar's Secret.",
+   "image": "Thalassar's Ruin.png"
+  },
+  "The Boom Ball": {
+   "source": "Purchasing",
+   "price": 50000,
+   "currency": "C$",
+   "hint": "Purchasable after an absurd amount of explosion related deaths.",
+   "image": "The Boom Ball.png"
+  },
+  "The Lost Rod": {
+   "source": "Crafting",
+   "level": 100,
+   "hint": "Craftable at the Ancient Archives at Level 100.",
+   "image": "The Lost Rod.png"
+  },
+  "Tidemourner": {
+   "source": "Crafting",
+   "price": 1200000,
+   "currency": "C$",
+   "level": 200,
+   "hint": "Craftable using a key part found in Tidefall at the Ancient Archives at Level 200.",
+   "image": "Tidemourner.png"
+  },
+  "Titanium Rod": {
+   "source": "Crafting",
+   "price": 200000,
+   "currency": "C$",
+   "level": 250,
+   "hint": "Crafted from various Titanium parts at Ancient Archives.",
+   "image": "Titanium Rod.png"
+  },
+  "Toxic Spire Rod": {
+   "source": "Crafting",
+   "price": 170000,
+   "currency": "C$",
+   "level": 90,
+   "hint": "Craftable at Level 90 after completing the rising toxic water puzzle in the forgotten temple.",
+   "image": "Toxic Spire Rod.png"
+  },
+  "Toxinburst Rod": {
+   "source": "Crafting",
+   "price": 185000,
+   "currency": "C$",
+   "level": 325,
+   "hint": "Craftable at Level 150 at the Ancient Archives using parts obtained from the Toxic Grove.",
+   "image": "Toxinburst Rod.png"
+  },
+  "Training Rod": {
+   "source": "Purchasing",
+   "price": 300,
+   "currency": "C$",
+   "hint": "Purchasable at Moosewood.",
+   "image": "Training Rod.png"
+  },
+  "Tranquility Rod": {
+   "npc": "Sprout",
+   "image": "Tranquility Rod.png"
+  },
+  "Treasure Rod": {
+   "source": "Purchasing",
+   "price": 50000,
+   "currency": "C$",
+   "hint": "Purchasable at Treasure Island.",
+   "image": "Treasure Rod.png"
+  },
+  "Trident Rod": {
+   "source": "Purchasing",
+   "price": 150000,
+   "currency": "C$",
+   "hint": "Purchasable somewhere near a hidden cave of the Desolate Deep; hidden behind a mysterious locked door.",
+   "image": "Trident Rod.png"
+  },
+  "Tryhard Rod": {
+   "level": 999,
+   "npc": "RoRed",
+   "hint": "Obtainable from RoRed.",
+   "image": "Tryhard Rod.png"
+  },
+  "Verdant Oath": {
+   "source": "100% Nectar Den/Living Garden/Toxic Grove Bestiary",
+   "price": 12500000,
+   "currency": "C$",
+   "level": 1000,
+   "hint": "Purchasable at a hidden location after completing every bestiary below the Lost Jungle and reaching Level 1000.",
+   "image": "Verdant Oath.png"
+  },
+  "Verdant Shear Rod": {
+   "source": "75% Bestiary",
+   "price": 50000,
+   "currency": "C$",
+   "hint": "Purchasable at Lost Jungle after completing 75% of the bestiary.",
+   "image": "Verdant Shear Rod.png"
+  },
+  "Vineweaver Rod": {
+   "source": "Crafting",
+   "price": 150000,
+   "currency": "C$",
+   "level": 70,
+   "hint": "Craftable at Level 70 after completing the vine puzzle in the forgotten temple.",
+   "image": "Vineweaver Rod.png"
+  },
+  "Volcanic Rod": {
+   "source": "Purchasing",
+   "price": 150000,
+   "currency": "C$",
+   "hint": "Purchasable at Volcanic Vents.",
+   "image": "Volcanic Rod.png"
+  },
+  "Voyager Rod": {
+   "source": "Crafting",
+   "level": 80,
+   "hint": "Craftable at the Ancient Archives at Level 80.",
+   "image": "Voyager Rod.png"
+  },
+  "Wicked Fang Rod": {
+   "source": "Purchasing",
+   "price": 400000,
+   "currency": "C$",
+   "level": 300,
+   "hint": "Purchasable at Level 300 within the Crimson Cavern during Eclipse weather.",
+   "image": "Wicked Fang Rod.png"
+  },
+  "Wildflower Rod": {
+   "source": "Purchasing",
+   "price": 40000,
+   "currency": "C$",
+   "hint": "Purchasable at Terrapin Island.",
+   "image": "Wildflower Rod.png"
+  },
+  "Wind Elemental": {
+   "level": 800,
+   "npc": "Wind Master",
+   "hint": "Obtainable from the Wind Master.",
+   "image": "Wind Elemental.png"
+  },
+  "Wisdom Rod": {
+   "source": "Crafting",
+   "level": 50,
+   "hint": "Craftable at the Ancient Archives at Level 50.",
+   "image": "Wisdom Rod.png"
+  },
+  "Zeus Rod": {
+   "source": "Purchasing",
+   "price": 500000,
+   "currency": "C$",
+   "level": 250,
+   "hint": "Purchasable at Zeus's Sanctuary after reaching Level 250.",
+   "image": "Zeus Rod.png"
+  },
+  "Zeus's Thundermaul": {
+   "source": "100% Bestiary",
+   "price": 18750000,
+   "currency": "C$",
+   "level": 600,
+   "hint": "Obtained by completing the Zeus layer of the Wrath of Olympus.",
+   "image": "Zeus's Thundermaul.png"
+  },
+  "xorcist": {
+   "npc": "Ken Carson",
+   "hint": "Obtained from Ken Carson.",
+   "image": "xorcist.png"
+  }
+ }
+}

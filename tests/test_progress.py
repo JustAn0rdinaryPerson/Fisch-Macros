@@ -299,3 +299,37 @@ def test_catch_message_is_not_the_title():
              B.Word("Bestiary", 462, 255, 120, 30), B.Word("[All]", 590, 255, 40, 30)]
     screen = B.Screen(np.zeros((1080, 1920, 3), np.uint8), words)
     assert B.find_title(screen).text == "Bestiary [All]"
+
+
+# ---------------------------------------------------------------- what to do next
+def test_fish_guide(tmp_path):
+    from fisch_macro.core import guide as G
+    assert "night" in " ".join(G.fish_steps("The Kraken")).lower()
+    assert "Shark Head" in G.fish_hint("The Kraken")
+    assert G.ease("Anchovy") > G.ease("The Kraken")
+    book = P.ProgressBook(tmp_path / "p.json")
+    starts = G.bestiary_start(book)
+    assert starts and all(s.missing for s in starts)
+    assert all(not next(p for p in P.bestiary() if p.name == s.page).limited for s in starts)
+    # Ticking every fish of the top page takes it off the list.
+    for name in starts[0].missing:
+        book.set_fish(name, True, save=False)
+    assert starts[0].page not in [s.page for s in G.bestiary_start(book)]
+
+
+def test_rod_guide(tmp_path):
+    from fisch_macro.core import guide as G
+    counted = {r.name for p in P.journal() if not p.limited for r in p.rods}
+    # Nearly every rod that counts has a guide (a rod new to the journal may wait for the next wiki read,
+    # and then shows "See the wiki").
+    assert len(counted & set(G.rod_guides())) >= 0.9 * len(counted)
+    assert G.rod_hint("No Such Rod") == "See the wiki"
+    assert G.rod_hint("Midas Rod") == "Buy · 55,000 C$"
+    assert any("Travelling Merchant" in line for line in G.rod_steps("Midas Rod", "Ocean"))
+    assert "Level 180+" in G.rod_hint("Kraken Rod")
+    book = P.ProgressBook(tmp_path / "p.json")
+    first = [n for n, _h in G.rods_start(book)]
+    assert first and P.MASTERLINE not in first
+    assert all(G.rod_guide(n).get("source") in ("Purchasing", "Purchasable") for n in first)
+    book.set_rod(first[0], True, save=False)
+    assert first[0] not in [n for n, _h in G.rods_start(book)]
