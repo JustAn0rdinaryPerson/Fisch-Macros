@@ -325,10 +325,10 @@ class FullView(QWidget):
 
     def show_page(self, index: int, tab: int | None = None) -> None:
         """Shows a sidebar section, and one of its tabs if given."""
+        section = self.sections[index]
+        section.show_tab(section.current_tab() if tab is None else tab)     # builds the page on its first visit
         self.pages.setCurrentIndex(index)
         self.sidebar.buttons[index].setChecked(True)
-        if tab is not None:
-            self.sections[index].show_tab(tab)
 
     def open_tab(self, section: str, tab: str | None = None) -> None:
         """Shows a section by key ("fishing") and a tab by name ("Detection")."""
