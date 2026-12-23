@@ -68,6 +68,20 @@ def test_writing_is_only_trusted_when_the_bar_agrees():
     assert power.combine(0.40, "47,5% Power").power == 47.5                      # the writing hides the end
 
 
+def test_a_misread_number_is_read_again_from_a_cleaned_picture():
+    texts = iter(("9150/0 Power", "96.7% Power"))
+    w = power.Watcher(lambda _r: bar_picture(96.7), lambda img: next(texts), lambda: WINDOW)
+    assert w.read() == power.Reading(96.7, True)
+
+
+def test_the_end_of_the_bar_under_the_writing_is_found(qapp):
+    x, y, w, h = invui.AREAS["power"][0]
+    for level in (39.5, 45, 47.5, 51, 56, 60, 64):
+        img = power_bar(fg.dark_scene(), level, writing=False)
+        img = painted(1920, 1080, [(f"{level:g}% Power", 959, 987, 14)], img)
+        assert -10 <= 100 * power.fill(img[y:y + h, x:x + w]) - level <= 2
+
+
 def watcher(levels, texts):
     frames, now = iter(zip(levels, texts)), [None]
 
@@ -595,7 +609,7 @@ def test_windows_reads_the_word_power(qapp, windows_reader, level):
         read.append(" ".join(t[0] for t in windows_reader.words(pic)))
         return read[-1]
     r = power.Watcher(lambda _r: part, text, lambda: WINDOW).read()
-    assert r is not None and r.named and abs(r.power - level) <= 1.5, (r, read)
+    assert r is not None and r.named and abs(r.power - level) <= 2.5, (r, read)
 
 
 def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):

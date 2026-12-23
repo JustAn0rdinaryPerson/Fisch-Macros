@@ -81,6 +81,12 @@ def fill(img: np.ndarray, scale: float = 1.0) -> float | None:
     if not len(full):
         return None
     end = float(at[full[-1]])
+    if TEXT[0] - 0.02 <= end <= TEXT[1]:
+        # Under the writing only specks of the bar show, between the letters: the last of them is nearest its end.
+        inner = purple[y0 + 2 * trim:y1 - 2 * trim]
+        specks = np.flatnonzero((inner.sum(axis=0) >= 2 * scale) & (at > end) & (at <= TEXT[1] + 0.01))
+        if len(specks):
+            end = float(at[specks[-1]])
     text = (at > TEXT[0]) & (at < TEXT[1])
     before, after = inside & ~text & (at < end - 0.008), inside & ~text & (at > end + 0.012)
     if before.any() and col_p[before].mean() < 0.9:
@@ -109,16 +115,22 @@ def parse(text: str) -> tuple[bool, list[float]]:
     return True, [n for n in numbers if 0 <= n <= 100]
 
 
+def agreeing(length: float, text: str | None) -> list[float]:
+    """The numbers written on the bar that fit how long it looks."""
+    seen = 100 * length
+    # Where the writing covers the bar its end can't be seen well: it can look up to 9% shorter than it is.
+    more = 10 if TEXT[0] - 0.02 <= length <= TEXT[1] + 0.02 else 2.5
+    return [n for n in parse(text or "")[1] if -2.5 <= n - seen <= more]
+
+
 def combine(length: float | None, text: str | None) -> Reading | None:
     """One reading from the bar's length and the writing on it. The writing is exact but can be
     misread, so its number only counts when the bar agrees. text None: the writing wasn't read."""
-    named, numbers = parse(text or "")
+    named = parse(text or "")[0]
     if length is None:
         return None
     seen = 100 * length
-    # Where the writing covers the bar its end can't be seen well, so allow more there.
-    slack = 100 * (TEXT[1] - TEXT[0]) if TEXT[0] - 0.02 <= length <= TEXT[1] + 0.02 else 2.5
-    near = [n for n in numbers if abs(n - seen) <= slack]
+    near = agreeing(length, text)
     value = min(near, key=lambda n: abs(n - seen)) if near else seen
     return Reading(round(value, 1), named)
 
@@ -172,8 +184,10 @@ class Watcher:
             self._maybe = None
             return None
         text = self.text(writing(img, scale))
-        if text is not None and not parse(text)[0]:
-            text = self.text(clear_writing(img, scale)) or text
+        if text is not None and not agreeing(length, text):
+            clear = self.text(clear_writing(img, scale))
+            if agreeing(length, clear) or not parse(text)[0]:
+                text = clear or text
         r = combine(length, text)
         log.debug("Power bar: %.1f%% long, the writing reads %r", 100 * length, text)
         steady = self.last is not None and self.last - STEADY_DROP <= r.power <= self.last + 0.6
