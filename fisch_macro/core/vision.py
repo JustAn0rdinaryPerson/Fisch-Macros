@@ -1145,6 +1145,8 @@ class ReelReading:
     bar_left: int | None
     bar_right: int | None
     progress: float | None = None
+    exact: bool = False       # read by the rod's own fixed colors: nothing to second-guess
+    effect: bool = False      # an effect (a slash) covers part of the bar or fish: no colors to learn from
 
     @property
     def fish_y(self) -> int:
@@ -1173,6 +1175,116 @@ class ReelReading:
         return self.fish_x - self.bar_center
 
 
+# ------------------------------------------------------------------ Nate's Blade
+# Measured from Gabriel's 1920x1080 pictures (2026-12-23) and the wiki's animation. The track is solid
+# near-black red (#280000 to #3B0000) and glows red (up to #840404) next to your bar, the bar is flat red
+# (#AF2727, arrows #942121) in a thin dark frame (#5C1919), and the fish is a yellow fish picture
+# (#FFDF3E, ~24 px wide) with a glow. A spiked wheel moves with the bar, and swords and gems decorate the
+# ends. Slashes cut across the bar in bright red and make it grow, from 30% to nearly 80% of the track.
+# The usual solid track readers took the bar's dark frame for the fish line and the glow for the bar.
+# It is told by its colors, not by the rod picked in the settings, so it also works before one is picked.
+BLADE_FISH_W = (8, 40)       # px at 1080p: how wide the yellow fish may read
+BLADE_GAP = 46               # px at 1080p: a slash or the fish across the bar hides at most this much
+BLADE_PROGRESS = (420, 36, 44)   # px at 1080p: the progress bar's length and rows below the track
+
+
+def _blade_masks(rows: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(bar, fish, track and its glow) pixels of a band of Nate's Blade's reel."""
+    px = rows[..., :3].astype(np.int16)
+    b, g, r = px[..., 0], px[..., 1], px[..., 2]
+    bar = (r >= 80) & (r <= 215) & (np.minimum(g, b) >= 16) & (np.maximum(g, b) <= 62) & (r >= 2.4 * np.maximum(g, b))
+    fish = (r >= 215) & (g >= 140) & (b <= 120) & (g - b >= 70)
+    track = (r >= 20) & (r <= 145) & (np.maximum(g, b) <= 14)
+    return bar, fish, track
+
+
+def _blade_ends(img: np.ndarray, track: Track, scale: float) -> Track:
+    """The track's real ends. Its glow and the swords behind it can make the usual search stop ~35 px short,
+    and a bar resting at an end was then cut off. The track (or your bar on it) runs on in its own colors up
+    to its thin light frame."""
+    q = max(2, (track.bottom - track.top) // 4)
+    reach = int(60 * scale)
+    x0, x1 = max(0, track.left - reach), min(img.shape[1], track.right + reach)
+    bar, fish, base = _blade_masks(img[track.top + q: track.bottom - q, x0:x1])
+    own = (bar | fish | base).mean(axis=0) >= 0.9
+    a, z = track.left - x0, track.right - x0
+    runs = [r for r in _runs(own, max_gap=int(3 * scale)) if r[0] < z and r[1] > a]
+    if not runs:
+        return track
+    frame = max(1, int(round(2 * scale)))
+    left, right = x0 + min(r[0] for r in runs) - frame, x0 + max(r[1] for r in runs) + frame
+    # Only as far as a reel's track goes: beside it, a dark red scene could carry on.
+    if abs((right - left) - REEL_TRACK_W * scale) > 12 * scale:
+        return track
+    return replace(track, left=max(0, left), right=min(img.shape[1], right))
+
+
+def find_blade_reel(img: np.ndarray, track: Track, scale: float = 1.0) -> ReelReading | None:
+    """Nate's Blade's reel at `track`, or None when what is there is not that reel."""
+    th = track.bottom - track.top
+    q = max(2, th // 4)
+    if track.top < 0 or track.bottom > img.shape[0] or track.left < 0 or track.right > img.shape[1] \
+            or track.width < 2 * BAR_MIN_WIDTH * scale:
+        return None
+    track = _blade_ends(img, track, scale)
+    bar, fish, base = _blade_masks(img[track.top + q: track.bottom - q, track.left:track.right])
+    # The fish picture stands ~20 px above the track. Looked at in full, enough of it still shows while a
+    # slash runs across it.
+    whole = _blade_masks(img[max(0, track.top - int(20 * scale)): track.bottom, track.left:track.right])[1]
+    fish_cols = (whole.mean(axis=0) >= 0.2) & (fish.mean(axis=0) >= 0.1)
+    bar_cols = bar.mean(axis=0) >= 0.5
+    pad = max(2, int(4 * scale))          # the track's own light frame at its ends
+    # Nearly every column must be one of this reel's own colors (a slash can hide a few).
+    if (bar_cols | fish_cols | (base.mean(axis=0) >= 0.6))[pad:-pad].mean() < 0.85:
+        return None
+    fishes = [r for r in _runs(fish_cols, max_gap=int(10 * scale))
+              if BLADE_FISH_W[0] * scale <= r[1] - r[0] <= BLADE_FISH_W[1] * scale]
+    if not fishes:
+        return None
+    a, z = max(fishes, key=lambda r: r[1] - r[0])
+    fish_x = track.left + (a + z - 1) / 2
+    c = int(round((a + z - 1) / 2))
+    slash = float(fish[:, max(0, c - 1): c + 2].mean()) < 0.9
+    # The slash and the fish are drawn over the bar: bar on both sides of a short gap is one bar. A
+    # sliver is not a part of it: the track's own end frame can read as the bar's color.
+    for u, w in _runs(bar_cols, max_gap=2):
+        if w - u < 6 * scale:
+            bar_cols[u:w] = False
+    bars = [r for r in _runs(bar_cols, max_gap=int(BLADE_GAP * scale)) if r[1] - r[0] >= BAR_MIN_WIDTH * scale]
+    if not bars:
+        return ReelReading(track, fish_x, None, None, blade_progress(img, track, scale), True, slash)
+    a, z = max(bars, key=lambda r: r[1] - r[0])
+    return ReelReading(track, fish_x, track.left + a, track.left + z, blade_progress(img, track, scale), True, slash)
+
+
+def blade_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float | None:
+    """Nate's Blade's progress bar: a red fill (#9F0808) over near-black red (#2B0A0A), too dark for the
+    other readers, which jumped between the real fill and empty. The unfilled part is one flat color, so its
+    start is the end of the fill, whatever gold sparks the fill has on it. None when it is full or not there."""
+    length, y0, y1 = (int(round(v * scale)) for v in BLADE_PROGRESS)
+    left = int(round((track.left + track.right) / 2 - length / 2))
+    rows = img[track.bottom + y0: track.bottom + y1, max(0, left): left + length, :3]
+    if left < 0 or rows.shape[0] < 3 or rows.shape[1] < length:
+        return None
+    px = np.median(rows, axis=0).astype(np.int16)
+    b, g, r = px[:, 0], px[:, 1], px[:, 2]
+    empty = (r >= 25) & (r <= 70) & (np.maximum(g, b) <= 26)
+    lit = r >= 110
+    slack = int(8 * scale)
+    # The unfilled part starts at the first real stretch of it; a slash can cross it further on.
+    runs = [z for z in _runs(empty, max_gap=1) if z[1] - z[0] >= slack]
+    if not runs:
+        return None
+    start = runs[0][0]
+    if empty[start:].mean() < 0.6:
+        return None
+    if start <= slack:
+        return 0.0
+    if lit[:start].mean() < 0.8:
+        return None                 # something else is drawn there
+    return min(1.0, start / length)
+
+
 def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1.0,
               known: Track | None = None, bar_hint: list[str] | None = None,
               style: str = "", background: np.ndarray | None = None) -> ReelReading | None:
@@ -1191,6 +1303,12 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
         # find needed the whole screen. The reel doesn't move once in place: read it where it was.
         # The fish must still be found on it, so a reel that has gone is still seen as gone.
         tracks = [known]
+    # Nate's Blade first: the general readers take its bar's border for the fish. Also looked for where the
+    # track was last seen: its bar grows until too little of the track is left for the search above.
+    for track in [t for t in tracks if t.solid] + ([known] if known is not None and known.solid else []):
+        blade = find_blade_reel(img, track, scale)
+        if blade is not None:
+            return blade
     if not tracks:
         return None
     if style == "solid":
