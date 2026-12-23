@@ -1,16 +1,16 @@
-"""Refills a Sovereign-enchanted rod's power with plain Enchant Relics, from the inventory.
+"""Refills a Sovereign-enchanted rod's power with plain Enchant or Exalted Relics, from the inventory.
 
 Needs the gamepass that puts the Enchant Rod button in Fisch's inventory. The steps, as a player
 does them: open the inventory, search "enchant relic", click the plain stack so you hold one, press
 Enchant Rod, press Confirm ("Enchant your Rod? (Must be holding a Relic)"), and the game answers
-"Successfully refilled the Power Level for <rod> by 5%!".
+"Successfully refilled the Power Level for <rod> by 5%!" (10% for an Exalted Relic).
 
 Safety, in plain words:
 - The engine only calls this right after reading the rod's power bar. On a rod without one, the same
   buttons would replace its enchant.
 - Only the plain stack is used. A relic with a mutation or a size has more words on its tile, which
-  push "Enchant Relic" down, and a favourite has a star; all of those are left alone. After picking
-  one up, the name shown above the inventory must be exactly "Enchant Relic".
+  push the relic's name down, and a favourite has a star; all of those are left alone. After picking
+  one up, the name shown above the inventory must be exactly the chosen relic's, so the other kind is never used.
 - Every button is read before it is clicked, and Confirm only when the box asks about a relic.
 - If the game doesn't say the power was refilled, it stops and doesn't try again this session.
 """
@@ -25,13 +25,12 @@ import numpy as np
 
 from fisch_macro.core import invui
 from fisch_macro.core.invui import Inventory, Word, norm
-from fisch_macro.core.power import RELIC_GAIN
+from fisch_macro.core.power import RELIC_GAINS
 
 log = logging.getLogger("fisch_macro")
 
-SEARCH = "enchant relic"
 TILE_X, TILE_Y, PITCH, COLS, ROWS = 651.5, 716.0, 68.9, 9, 4      # the item tiles at 1920 x 1080
-PLAIN_MID = (0.42, 0.565)      # "Enchant Relic" sits in the middle of a plain tile, lower on any other
+PLAIN_MID = (0.42, 0.565)      # the relic's name sits in the middle of a plain tile, lower on any other
 KEY_GAP_S = 0.04
 SETTLE_S = 0.6
 MESSAGE_WAIT_S = 4.0
@@ -65,18 +64,18 @@ class Tile:
     words: list[tuple[str, float]]      # text and how far down the tile it is (0 to 1)
     starred: bool = False
 
-    @property
-    def plain(self) -> bool:
+    def plain(self, kind: str = "enchant") -> bool:
+        """A stack of `kind` relics ("enchant" or "exalted") with no mutation, size or star."""
         if self.starred:
             return False
-        enchant = [y for t, y in self.words if like(t, "enchant")]
+        first = [y for t, y in self.words if like(t, kind)]
         relic = [y for t, y in self.words if like(t, "relic")]
-        if len(enchant) != 1 or len(relic) != 1:
+        if len(first) != 1 or len(relic) != 1:
             return False
         for t, _y in self.words:
-            if not (like(t, "enchant") or like(t, "relic") or _COUNT.match(t.strip()) or len(norm(t)) < 3):
+            if not (like(t, kind) or like(t, "relic") or _COUNT.match(t.strip()) or len(norm(t)) < 3):
                 return False
-        return PLAIN_MID[0] <= (enchant[0] + relic[0]) / 2 <= PLAIN_MID[1]
+        return PLAIN_MID[0] <= (first[0] + relic[0]) / 2 <= PLAIN_MID[1]
 
     @property
     def count(self) -> int:
@@ -96,10 +95,11 @@ def star(tile: np.ndarray) -> bool:
 
 
 class Refiller:
-    """Uses up to `relics` plain relics. inv: the inventory reader (its tap also types)."""
+    """Uses up to `relics` plain relics of one kind ("enchant" or "exalted"). inv: the inventory reader (its tap also types)."""
 
-    def __init__(self, inv: Inventory, relics: int):
-        self.inv, self.relics = inv, relics
+    def __init__(self, inv: Inventory, relics: int, kind: str = "enchant"):
+        self.inv, self.relics, self.kind = inv, relics, kind
+        self.name, self.gain = f"{kind.capitalize()} Relic", RELIC_GAINS[kind]
         self.out = Outcome()
 
     def run(self) -> Outcome:
@@ -127,7 +127,8 @@ class Refiller:
 
     def _hold_relic(self) -> None:
         self._need(self.inv.open(), "the inventory didn't open")
-        want = norm(SEARCH)
+        search = self.name.lower()
+        want = norm(search)
         if self._searched() != want:
             box = self.inv.find("search", "Search")
             self._need(box is not None, "the inventory's search box wasn't seen")
@@ -141,24 +142,24 @@ class Refiller:
             for _ in range(len("relic")):
                 self._need(self.inv.tap("backspace"), "Roblox stopped being the focused window")
                 self.inv.sleep(KEY_GAP_S)
-            self._type(SEARCH)
+            self._type(search)
             self.inv.tap("enter")                      # done typing: the ` key closes the inventory again
             self.inv.sleep(SETTLE_S)
             self._need(self._searched() == want, "typing in the search box didn't work")
         tile = self._plain_tile()
-        self._need(tile is not None, "no plain Enchant Relic was found in the inventory")
+        self._need(tile is not None, f"no plain {self.name} was found in the inventory")
         self._need(self.inv.click_at(*tile), "the relic couldn't be clicked")
         self.inv.sleep(SETTLE_S)
-        self._need(self._holding(), "the relic picked up wasn't a plain Enchant Relic")
+        self._need(self._holding(), f"the relic picked up wasn't a plain {self.name}")
 
     def _holding(self) -> bool:
-        """The big name above the inventory is exactly "Enchant Relic"."""
+        """The big name above the inventory is exactly the chosen relic's."""
         win = self.inv.window()
         if not win:
             return False
         big = [w for w in self.inv.words("held")
                if w.h >= 13 * win[3] / invui.BASE_H and len(norm(w.text)) >= 3]
-        return len(big) == 2 and like(big[0].text, "enchant") and like(big[1].text, "relic")
+        return len(big) == 2 and like(big[0].text, self.kind) and like(big[1].text, "relic")
 
     def tiles(self) -> list[tuple[Tile, tuple[int, int]]]:
         """Every tile with writing on it, and where its middle is on screen."""
@@ -185,7 +186,7 @@ class Refiller:
         return out
 
     def _plain_tile(self) -> tuple[int, int] | None:
-        plain = [(tile.count, at) for tile, at in self.tiles() if tile.plain]
+        plain = [(tile.count, at) for tile, at in self.tiles() if tile.plain(self.kind)]
         return max(plain)[1] if plain else None
 
     def _rod_button(self) -> Word | None:
@@ -218,8 +219,8 @@ class Refiller:
             text = self._refilled()
             if text:
                 m = _BY.search(text)
-                gain = float(m.group(1).replace(",", ".")) if m else RELIC_GAIN
-                self.out.gained += gain if 0 < gain <= 100 else RELIC_GAIN
+                gain = float(m.group(1).replace(",", ".")) if m else self.gain
+                self.out.gained += gain if 0 < gain <= 100 else self.gain
                 return
             self.inv.sleep(POLL_S)
         raise Refused("the game didn't say the power was refilled")

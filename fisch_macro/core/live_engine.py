@@ -751,12 +751,16 @@ class LiveEngine(FishingEngine):
         return r
 
     def _refill_if_low(self, grabber: Grabber, r: power.Reading | None) -> None:
-        """Between two catches: refills the rod with plain Enchant Relics when its power is under your
+        """Between two catches: refills the rod with plain Enchant or Exalted Relics when its power is under your
         level. Only right after the word Power was read on its bar: on a rod without a Sovereign
         enchant the same buttons would replace the enchant."""
         if r is None or self.calibration or not self._p("power", "refill", False):
             return
-        if self._refill_off or r.power >= float(self._p("power", "refill_below", 80)):
+        kind = self._p("power", "relic", "enchant")
+        kind = kind if kind in power.RELIC_GAINS else "enchant"
+        gain = power.RELIC_GAINS[kind]
+        # (Never so early that part of a relic would be wasted.)
+        if self._refill_off or r.power >= min(float(self._p("power", "refill_below", 80)), 100 - gain + 0.05):
             return
         if not r.named:
             if not self._power_unread:
@@ -764,18 +768,18 @@ class LiveEngine(FishingEngine):
                 log.warning("Power looks like %g%%, but the word Power on the bar couldn't be read, so nothing is "
                             "refilled yet", r.power)
             return
-        relics = power.relics_for(r.power)
+        relics = power.relics_for(r.power, gain)
         limit = int(self._p("power", "max_relics", 20) or 0)
         if limit:
             relics = min(relics, limit - self._relics_used)
             if relics <= 0:
                 self._stop_refills(r.power, f"your limit of {limit} relics per session is used up")
                 return
-        log.info("Power is at %g%%: refilling with %d Enchant Relic%s", r.power, relics, "" if relics == 1 else "s")
+        log.info("Power is at %g%%: refilling with %d %s Relic%s", r.power, relics, kind.capitalize(), "" if relics == 1 else "s")
         self._go(MacroState.REFILLING)
         self.activity.emit()
         self._refilling = True
-        job = refill.Refiller(self._inventory(grabber), relics)
+        job = refill.Refiller(self._inventory(grabber), relics, kind)
         try:
             out = job.run()
         finally:
@@ -784,7 +788,7 @@ class LiveEngine(FishingEngine):
         back = self._rod_back(grabber)
         level = back.power if back else min(100.0, r.power + out.gained)
         if out.used:
-            log.info("Used %d Enchant Relic%s: power went from %g%% to %g%%", out.used, "" if out.used == 1 else "s",
+            log.info("Used %d %s Relic%s: power went from %g%% to %g%%", out.used, kind.capitalize(), "" if out.used == 1 else "s",
                      r.power, level)
         self.power_read.emit({"power": level, "catches": None, "relics": out.used})
         self._power_catches = 0

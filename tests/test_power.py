@@ -95,15 +95,18 @@ def test_book_learns_the_cost_and_survives_a_restart(tmp_path):
 
 
 # ------------------------------------------------------------ refilling
+RELICS = ("Enchant Relic", "Exalted Relic")
+
+
 def tile(col, row, *lines, count="", kg="21Kg"):
     """The words of one inventory tile, laid out like the game: the lines centered, count and weight in corners."""
     x, y = 651.5 + col * P, 716 + row * P
     out = []
-    n = sum(len(line.split()) if line == "Enchant Relic" else 1 for line in lines)
+    n = sum(len(line.split()) if line in RELICS else 1 for line in lines)
     top = {2: 21, 3: 13, 4: 6}.get(n, 21) + 0.0
     k = 0
     for line in lines:
-        for part in (line.split() if line == "Enchant Relic" else [line]):
+        for part in (line.split() if line in RELICS else [line]):
             out.append((part, x + 12, y + top + 15 * k, 44, 13))
             k += 1
     if count:
@@ -116,20 +119,21 @@ class Game:
 
     slot = "1"                  # the hotbar key the rod is on
 
-    def __init__(self, level=80.0, relics=50, answer=True, plain=True, typing=True, gamepass=True, title=None):
+    def __init__(self, level=80.0, relics=50, answer=True, plain=True, typing=True, gamepass=True, title=None,
+                 kind="Enchant", gain=5):
         self.level, self.relics, self.answer, self.typing, self.gamepass = level, relics, answer, typing, gamepass
-        self.plain, self.title = plain, title
+        self.plain, self.title, self.relic, self.gain = plain, title, f"{kind} Relic", gain
         self.open = self.box = self.focus = False
         self.hand, self.search, self.message = "rod", "", 0
         self.taps, self.clicks, self.used, self.wrong = [], [], 0, 0
 
     def grid(self):
-        if self.search != "enchant relic":
+        if self.search != self.relic.lower():
             return tile(0, 0, "Carrot", "Minnow")
-        words = tile(0, 0, "Big Gravitas", "Enchant Relic", count="x17") + tile(1, 0, "Merry", "Enchant Relic", count="x3")
-        words += tile(2, 0, "", "Enchant Relic", count="x99")        # a dark mutation name the reader missed
+        words = tile(0, 0, "Big Gravitas", self.relic, count="x17") + tile(1, 0, "Merry", self.relic, count="x3")
+        words += tile(2, 0, "", self.relic, count="x99")        # a dark mutation name the reader missed
         if self.plain and self.relics:
-            words += tile(7, 2, "Enchant Relic", count=f"x{self.relics}")
+            words += tile(7, 2, self.relic, count=f"x{self.relics}")
         return words
 
     def screen(self):
@@ -137,9 +141,9 @@ class Game:
         if self.message:
             self.message -= 1
             words += [(t, 600 + 70 * i, 534, 60, 18) for i, t in enumerate(
-                "Successfully refilled the Power Level for Olympian Godbreaker by 5%!".split())]
+                f"Successfully refilled the Power Level for Olympian Godbreaker by {self.gain}%!".split())]
         if self.hand == "relic":
-            title = self.title or "Enchant Relic"
+            title = self.title or self.relic
             words += [(t, 850 + 130 * i, 594, 110, 24) for i, t in enumerate(title.split())]
         if self.open and self.box:
             words += [("Enchant", 803, 796, 60, 16), ("your", 870, 796, 30, 16), ("Rod?", 905, 796, 30, 16),
@@ -192,7 +196,7 @@ class Game:
                 self.relics -= 1
                 self.used += 1
                 if self.answer:
-                    self.level, self.message = min(100, self.level + 5), 6
+                    self.level, self.message = min(100, self.level + self.gain), 6
                 if not self.relics:
                     self.hand = "none"
         elif 850 <= x <= 890 and 620 <= y <= 660:
@@ -207,8 +211,8 @@ class Game:
         return invui.Inventory(self.grab, self.read, lambda: WINDOW, self.tap, self.click, sleep=lambda s: None)
 
 
-def run(game, relics=4):
-    return refill.Refiller(game.inventory(), relics).run()
+def run(game, relics=4, kind="enchant"):
+    return refill.Refiller(game.inventory(), relics, kind).run()
 
 
 def test_refills_with_the_plain_stack():
@@ -221,9 +225,9 @@ def test_only_the_plain_tile_counts():
     game = Game()
     game.open, game.search = True, "enchant relic"
     tiles = {(t.col, t.row): t for t, _at in refill.Refiller(game.inventory(), 1).tiles()}
-    assert [at for at, t in tiles.items() if t.plain] == [(7, 2)] and tiles[(7, 2)].count == 50
+    assert [at for at, t in tiles.items() if t.plain()] == [(7, 2)] and tiles[(7, 2)].count == 50
     tiles[(7, 2)].starred = True
-    assert not tiles[(7, 2)].plain
+    assert not tiles[(7, 2)].plain()
 
 
 def test_a_favourites_star_is_seen():
@@ -294,6 +298,30 @@ def test_engine_refills_and_takes_the_rod_out_again(monkeypatch, qapp):
     eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
     assert game.level == 100 and game.hand == "rod" and not game.open and not eng._refilling
     assert sent[0]["power"] == 80 and sent[-1] == {"power": 100, "catches": None, "relics": 4}
+
+
+def test_exalted_relics_add_ten_percent_each(monkeypatch, qapp):
+    game = Game(level=75, kind="Exalted", gain=10)
+    eng, sent = engine(monkeypatch, game, relic="exalted")
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 95 and game.used == 2 and game.hand == "rod" and not game.open
+    assert sent[-1]["relics"] == 2
+    game = Game(level=92, kind="Exalted", gain=10)         # a refill now would waste part of one
+    eng, _sent = engine(monkeypatch, game, relic="exalted", refill_below=95)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert not game.taps and not game.clicks
+
+
+def test_only_the_picked_relic_is_ever_used():
+    for picked, other in (("enchant", "Exalted"), ("exalted", "Enchant")):
+        game = Game(kind=other)
+        game.search = f"{picked} relic"
+        game.grid = lambda g=game: tile(7, 2, g.relic, count="x50")          # the search shows the other kind
+        out = run(game, kind=picked)
+        assert f"no plain {picked.capitalize()} Relic" in out.problem and game.used == 0
+        game = Game(kind=picked.capitalize(), title=f"{other} Relic")          # picked up the other kind
+        out = run(game, kind=picked)
+        assert "wasn't a plain" in out.problem and game.used == 0 and not game.box
 
 
 def test_engine_uses_the_chosen_hotbar_key(monkeypatch, qapp):

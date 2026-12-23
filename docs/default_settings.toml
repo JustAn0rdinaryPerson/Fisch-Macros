@@ -1002,23 +1002,33 @@ discord = "off"
 # ROD POWER: For rods with a Sovereign enchant: when to warn you about low
 # power, and whether the macro refills it by itself.
 
-# Refill the power by itself: Uses plain Enchant Relics from your inventory
-# between catches when the power gets low. Needs the gamepass that puts the
-# Enchant Rod button in your inventory. The macro opens the inventory,
-# searches for Enchant Relic, holds one from the plain stack, presses Enchant
-# Rod and Confirm, then takes your rod out again (with the key set in Rod
-# hotbar slot, or 1). It reads every button before clicking it, never uses
-# relics with a mutation or a star, and only does this right after reading the
-# power bar on your rod, because on a rod without a Sovereign enchant a relic
-# would replace the enchant. If anything looks wrong it stops refilling until
-# the next start and keeps fishing. It also needs the text reader built into
-# Windows.
+# Refill the power by itself: Uses plain Enchant or Exalted Relics from your
+# inventory between catches when the power gets low. Needs the gamepass that
+# puts the Enchant Rod button in your inventory. The macro opens the
+# inventory, searches for the relic you picked below, holds one from the plain
+# stack, presses Enchant Rod and Confirm, then takes your rod out again (with
+# the key set in Rod hotbar slot, or 1). It reads every button before clicking
+# it, never uses relics with a mutation or a star, and only does this right
+# after reading the power bar on your rod, because on a rod without a
+# Sovereign enchant a relic would replace the enchant. If anything looks wrong
+# it stops refilling until the next start and keeps fishing. It also needs the
+# text reader built into Windows.
 # Default false. true or false.
 refill = false
 
+# Relic to use: The relic a refill uses up. It only ever uses the one picked
+# here. An Enchant Relic adds 5% power and an Exalted Relic adds 10%. When you
+# run out of the one you picked, refills stop; the macro never switches to the
+# other kind by itself.
+# Default "enchant". Options: "enchant" (Enchant Relic (+5%)), "exalted"
+# (Exalted Relic (+10%)).
+relic = "enchant"
+
 # Refill below: The power level that starts a refill. It then fills up as far
-# as it can without wasting part of a relic. One Enchant Relic adds 5% and the
-# bar stops at 100%. At 80% a refill uses 4 relics.
+# as it can without wasting part of a relic. The bar stops at 100%. At 80% a
+# refill uses 4 Enchant Relics (5% each) or 2 Exalted Relics (10% each). With
+# Exalted Relics it never starts above 90%, because part of the relic would be
+# wasted.
 # Default 80 %. Range 5 % to 95 %.
 refill_below = 80
 

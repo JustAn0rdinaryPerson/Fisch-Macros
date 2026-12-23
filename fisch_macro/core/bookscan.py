@@ -1,20 +1,18 @@
 """Reads the in-game Bestiary and Rod Journal and ticks off what the player already has.
 
-How Fisch shows them (wiki screenshots "Bestiary Menu" and "Rod Journal Menu"): the Bestiary opens
-with H. It has Fish and Rods tabs at the top right (Rods is the Rod Journal), Permanent Fish and Limited
-Fish tabs at the top, a list of pages down the left (All, then the places A to Z), a grid of entries in
-the middle with each name under its picture, a details panel on the right, and a footer such as
-"100% Completed [Moosewood Island]". Things not found yet are drawn as a dark silhouette.
+How Fisch shows them (live game, Dec 23 2026): the Bestiary opens with H (or its hotbar slot). Its
+title reads "Bestiary [All]" (Fish tab) or "Rod Journal [All]" (Rods tab), with [Base Fish]/[Limited Fish]
+(or [Base Rods]/[Limited Rods]) next to it and Fish, Rods and Companions tabs at the top right. Below the
+title are a "Search Locations.." box with the page list (All, Current Location, Regionless, then the places)
+and a "Search Fish.." box over a grid of four columns. A fish or rod you have found shows its picture with
+its name under it; one you haven't shows a dark silhouette named "???". The footer reads
+"84.4% Completed [All]".
 
 How the scan works, in plain words:
-1. Presses the Bestiary key (H unless you changed it) and checks the word "Bestiary" or "Journal" is
-   on screen. If not, nothing else happens.
-2. Clicks the tab (Fish or Rods) after reading its word.
-3. Goes down the page list: clicks each page name it reads, checks the page title changed, then
-   reads the names in the grid. A name with a coloured picture above it is ticked as found; a name
-   over a dark silhouette is marked as not found yet. It scrolls the grid until no new names show.
-   If the footer says 100%, every counted entry of that page is ticked.
-4. Scrolls the page list and repeats until no new pages show, then closes the Bestiary.
+1. Presses the Bestiary key and checks "Bestiary" or "Rod Journal" is on screen. If not, nothing else happens.
+2. Clicks the Fish or Rods tab and the [Base ...] tab after reading their words, then All in the page list.
+3. Scrolls the All grid from top to bottom, reading every name: each name read is ticked as found.
+   It stops when the grid no longer moves, then closes the Bestiary.
 
 Like Auto Appraise, it only clicks words it has just read on screen, only while Roblox is the
 focused window, and it stops at once on Stop or the emergency stop. It never buys, sells or
@@ -41,13 +39,10 @@ CLICK_WAIT_S = 0.7
 SCROLL_WAIT_S = 0.45
 FOCUS_WAIT_S = 10.0
 POLL_S = 0.2
-MAX_GRID_SCROLLS = 25
-MAX_LIST_SCROLLS = 40
 GRID_SCROLL_NOTCHES = 3
-LIST_SCROLL_NOTCHES = 3
+TOP_SCROLL_NOTCHES = 60     # up, enough to reach the top of any list
+MAX_ALL_SCROLLS = 1500
 MATCH = 0.82              # how alike an OCR'd name must be to a known name
-BRIGHT_SHARE = 0.03       # share of lit pixels above a name that means "found"
-LIT = 38                  # brightest colour channel at or above this = a lit (not black) pixel
 
 _WORD = re.compile(r"[^a-z0-9%]+")
 
@@ -168,24 +163,6 @@ def page_match(text: str, names: list[str]) -> str | None:
     return max(starts, key=lambda n: len(norm(n))) if starts else None
 
 
-def found_look(img: np.ndarray, box: tuple[int, int, int, int]) -> tuple[bool, float]:
-    """Whether the picture in box (x, y, w, h of the window picture) is coloured (found) or a dark
-    silhouette (not found yet). Returns (found, share of bright/coloured pixels)."""
-    x, y, w, h = box
-    H, W = img.shape[:2]
-    x0, y0 = max(0, x), max(0, y)
-    x1, y1 = min(W, x + w), min(H, y + h)
-    if x1 - x0 < 4 or y1 - y0 < 4:
-        return False, 0.0
-    part = img[y0:y1, x0:x1].astype(np.int16)
-    # The book's background is near black (about 4 of 255) and a silhouette is drawn in black on it;
-    # a found entry's picture is lit, even a dull grey one such as the Eel (about 40 to 60).
-    hi = part.max(axis=2)
-    lit = hi >= LIT
-    share = float(lit.mean())
-    return share >= BRIGHT_SHARE, share
-
-
 _PCT = re.compile(r"(\d{1,3}(?:[.,]\d)?)\s*%")
 
 
@@ -276,45 +253,123 @@ class Layout:
 
 
 def find_title(screen: Screen) -> Phrase | None:
+    """The book's title ("Bestiary [Moosewood]" or "Rod Journal ..."). A catch message such as
+    "Bestiary: New Highest Weight!" is not a title, and a title with a page name in brackets wins."""
+    found = []
     for ph in screen.lines:
         t = norm(ph.text)
+        if ":" in ph.text or "!" in ph.text:
+            continue
         if t.startswith("bestiary") or t.startswith("rodjournal") or ("journal" in t and "[" in ph.text):
-            return ph
-    return None
+            found.append(ph)
+    # The title always has its page in brackets ("[All]") and is drawn big; the hotbar slot's own
+    # "Bestiary" label has neither, so a closed book isn't taken for an open one.
+    usual = float(np.median([w.h for w in screen.words])) if screen.words else 0.0
+    found = [ph for ph in found if "[" in ph.text or "]" in ph.text or ph.h >= 1.5 * usual]
+    if not found:
+        return None
+    return max(found, key=lambda ph: ("[" in ph.text, ph.h))
 
 
-def layout(screen: Screen) -> Layout | None:
+def list_column(screen: Screen, names: list[str], title: Phrase | None = None) -> list[tuple[str, Phrase]]:
+    """The page list: page names read on screen, taking the column (by left edge) that holds the most of them,
+    so the list is found wherever the game draws it."""
+    hits = []
+    for ph in screen.lines:
+        if title is not None and ph is title:
+            continue
+        name = page_match(ph.text, names)
+        if name:
+            hits.append((name, ph))
+    if not hits:
+        return []
+    unit = max(12, int(np.median([ph.h for _n, ph in hits])))
+    best: list[tuple[str, Phrase]] = []
+    for _n, anchor in hits:
+        col = [(n, ph) for n, ph in hits if abs(ph.x - anchor.x) <= 2 * unit]
+        if len(col) > len(best):
+            best = col
+    out, seen = [], set()
+    for n, ph in sorted(best, key=lambda h: h[1].y):
+        if n not in seen:
+            seen.add(n)
+            out.append((n, ph))
+    return out if len(out) >= 2 else []
+
+
+def layout(screen: Screen, names: list[str] | None = None) -> Layout | None:
     title = find_title(screen)
     if title is None:
         return None
     H, W = screen.img.shape[:2]
     unit = max(12, title.h)                                   # the title's height sets the scale
     left = max(0, title.x - int(unit * 0.6))
+    column = list_column(screen, names, title) if names else []
+    if column:
+        # The grid starts right of the page list, wherever the title is.
+        col_right = max(ph.right for _n, ph in column)
+        col_left = min(ph.x for _n, ph in column)
+        if col_right < W * 0.6:
+            left = col_right + int(unit * 0.5)
+        else:
+            column = []
     # The details panel starts at the first big gap right of the grid; take "Location:"/"From:"/"Fish Caught"
-    # words if read, else 73% of the way from the list to the window's right edge, like the wiki shots.
+    # words if read, else 62% of the way from the list to the window's right edge, like the wiki shots.
     panel = None
     for ph in screen.lines:
         t = norm(ph.text)
-        if ph.x > title.x + 6 * unit and (t.startswith("location") or t.startswith("from") or
-                                          t.startswith("fishcaught") or t.startswith("datediscovered")):
+        if ph.x > left + 6 * unit and (t.startswith("location") or t.startswith("from") or
+                                       t.startswith("fishcaught") or t.startswith("datediscovered")):
             panel = ph.x if panel is None else min(panel, ph.x)
     right = panel - int(unit * 0.8) if panel else int(left + (W - left) * 0.62)
-    top = title.bottom + int(unit * 0.6)
+    top = title.bottom + int(unit * 0.6) if title.y < H * 0.3 else int(H * 0.1)
     footer_y = H
     for ph in screen.lines:
         if "complet" in ph.text.casefold() and ph.y > top:
             footer_y = min(footer_y, ph.y)
     bottom = min(H, footer_y - 2)
     grid = (left, top, max(1, right - left), max(1, bottom - top))
-    list_box = (0, title.y, max(1, left - 4), max(1, H - title.y))
-    return Layout(title, left, grid, list_box)
+    if column:
+        col_top = min(ph.y for _n, ph in column)
+        list_box = (max(0, col_left - unit), col_top, max(1, left - col_left), max(1, bottom - col_top))
+        list_right = left - int(unit * 0.5)
+    else:
+        list_box = (0, title.y, max(1, left - 4), max(1, H - title.y))
+        list_right = left
+    return Layout(title, list_right, grid, list_box)
 
 
-@dataclass
-class PageResult:
-    page: str
-    seen: dict[str, bool] = field(default_factory=dict)
-    percent: float | None = None
+def grid_box(screen: Screen) -> tuple[int, int, int, int] | None:
+    """The grid of fish or rods: under the "Search Fish.."/"Search Rods.." box, above the
+    "NN% Completed" footer, from the box's left edge to the Fish/Rods tabs' right edge (live game, Dec 23)."""
+    search = None
+    for ph in screen.lines:
+        t = norm(ph.text)
+        if t.startswith("search") and ("fish" in t or "rod" in t) and "location" not in t:
+            search = ph
+            break
+    title = find_title(screen)
+    if search is None:
+        lay = layout(screen)
+        return lay.grid if lay is not None else None
+    H, W = screen.img.shape[:2]
+    unit = max(10, search.h)
+    top = search.bottom + unit // 2
+    bottom = H
+    for ph in screen.lines:
+        if "complet" in ph.text.casefold() and ph.y > top:
+            bottom = min(bottom, ph.y - 2)
+    right = None
+    for w in screen.words:
+        if norm(w.text) in ("fish", "rods", "companions") and w.cy < search.y and (title is None or w.x > title.right):
+            if norm(w.text) != "companions":
+                right = max(right or 0, w.x + w.w + unit)
+    if right is None:
+        right = search.x + int((W - search.x) * 0.45)
+    left = max(0, search.x - unit)
+    if bottom == H:
+        bottom = min(H, top + int((right - left) * 0.9))
+    return (left, top, max(1, right - left), max(1, bottom - top))
 
 
 class BookScanner:
@@ -348,6 +403,8 @@ class BookScanner:
             self.entries = {p.name: [r.name for r in p.rods] for p in P.journal()}
             self.counted = dict(self.entries)
         self.all_names = sorted({n for names in self.entries.values() for n in names})
+        self.names = list(self.pages)
+        self.percent: float | None = None
 
     # -- thread
     def start(self) -> None:
@@ -397,12 +454,12 @@ class BookScanner:
         try:
             if not self.pick_tab(screen):
                 return f"the {'Rods' if self.kind == 'rods' else 'Fish'} tab wasn't seen in the Bestiary"
-            why = self.walk_pages()
+            why = self.walk_all()
         finally:
             self.close_book()
         if why:
             return why
-        return f"done: read {len(self.pages_done)} pages"
+        return f"done: found {len(self.seen)} by name"
 
     def open_book(self) -> Screen | None:
         screen = self.ui.look()
@@ -457,138 +514,134 @@ class BookScanner:
         return best
 
     def _press_permanent(self, screen: Screen) -> None:
+        """The [Base Fish] / [Base Rods] tab (older versions: Permanent Fish): only entries that count."""
         for ph in screen.lines:
-            if norm(ph.text).startswith("permanent"):
+            t = norm(ph.text)
+            if t.startswith("permanent") or t.startswith("basefish") or t.startswith("baserods"):
                 self.ui.click(ph.cx, ph.cy)
                 self.ui.sleep(CLICK_WAIT_S)
                 return
 
-    def walk_pages(self) -> str:
-        visited: set[str] = set()
-        quiet = 0
-        lay = None
-        for _ in range(MAX_LIST_SCROLLS):
-            why = self._stopped()
-            if why:
-                return why
-            screen = self.ui.look()
-            lay = layout(screen) if screen is not None else lay
-            if screen is None or lay is None:
-                return "the Bestiary closed or couldn't be read"
-            entries = self._list_entries(screen, lay)
-            new = [(name, ph) for name, ph in entries if name not in visited]
-            if not new:
-                quiet += 1
-                if quiet >= 2:
-                    return ""
-            else:
-                quiet = 0
-            for name, _ph in new:
-                why = self._stopped()
-                if why:
-                    return why
-                visited.add(name)
-                # Read the list again: scanning a page may have moved it.
-                again = self.ui.look()
-                again_lay = layout(again) if again is not None else None
-                if again is None or again_lay is None:
-                    return "the Bestiary closed or couldn't be read"
-                ph = dict(self._list_entries(again, again_lay)).get(name)
-                if ph is None:
-                    continue
-                why = self.scan_page(name, ph)
-                if why:
-                    return why
-            cx = lay.list_box[0] + lay.list_box[2] // 2
-            cy = lay.list_box[1] + lay.list_box[3] // 2
-            if not self.ui.scroll_at(cx, cy, -LIST_SCROLL_NOTCHES):
-                return self._stopped() or "a scroll was refused"
-            self.ui.sleep(SCROLL_WAIT_S)
-        return ""
-
-    def _list_entries(self, screen: Screen, lay: Layout) -> list[tuple[str, Phrase]]:
-        names = list(self.pages)
-        out, seen = [], set()
-        for ph in screen.lines:
-            if ph.right > lay.list_right + 4 or ph.cy < lay.title.y:
-                continue
-            name = page_match(ph.text, names)
-            if name and name not in seen:
-                seen.add(name)
-                out.append((name, ph))
-        return out
-
-    def scan_page(self, name: str, ph: Phrase) -> str:
-        if not self.ui.click(ph.cx, ph.cy):
-            return self._stopped() or "a click was refused"
-        self.ui.sleep(CLICK_WAIT_S)
+    def walk_all(self) -> str:
+        """Opens the All page and scrolls its grid from top to bottom. A name under a picture means the
+        fish or rod has been found; ones not found yet show "???" and so are never read as found."""
         screen = self.ui.look()
-        lay = layout(screen) if screen is not None else None
-        if screen is None or lay is None:
+        if screen is None or find_title(screen) is None:
             return "the Bestiary closed or couldn't be read"
-        shown = page_match(title_page(lay.title.text), list(self.pages))
-        if shown != name:
-            log.info("Bestiary scan: clicked %s but the title says %r; skipped", name, lay.title.text)
-            return ""
-        result = PageResult(name)
-        quiet = 0
-        for _ in range(MAX_GRID_SCROLLS):
+        why = self._open_all(screen)
+        if why:
+            return why
+        screen = self.ui.look()
+        grid = grid_box(screen) if screen is not None else None
+        if screen is None or grid is None:
+            return "the Bestiary closed or couldn't be read"
+        gx, gy, gw, gh = grid
+        cx, cy = gx + gw // 2, gy + gh // 2
+        # Start at the top of the grid.
+        if not self.ui.scroll_at(cx, cy, TOP_SCROLL_NOTCHES):
+            return self._stopped() or "a scroll was refused"
+        self.ui.sleep(SCROLL_WAIT_S)
+        notches = GRID_SCROLL_NOTCHES
+        before: set[str] = set()
+        last_crop = None
+        still = 0
+        for step in range(MAX_ALL_SCROLLS):
             why = self._stopped()
             if why:
                 return why
-            if self.on_page_shot is not None:
-                self.on_page_shot(name, screen.img)
-            new = self._read_grid(screen, lay, result)
-            if result.percent is None:
-                result.percent = screen.footer()
-            quiet = quiet + 1 if not new else 0
-            if quiet >= 2 or (result.seen and len(result.seen) >= len(self.entries.get(name, []))):
-                break
-            gx, gy, gw, gh = lay.grid
-            if not self.ui.scroll_at(gx + gw // 2, gy + gh // 2, -GRID_SCROLL_NOTCHES):
+            screen = self.ui.look()
+            if screen is None or find_title(screen) is None:
+                return "the Bestiary closed or couldn't be read"
+            if step == 0 and self.on_page_shot is not None:
+                self.on_page_shot("All", screen.img)
+            now = self._read_names(screen, grid)
+            if self.percent is None:
+                self.percent = screen.footer()
+            if before and now and not (before & now) and notches > 1:
+                # Scrolled past some rows: go back a little and scroll less from now on.
+                notches -= 1
+                self.ui.scroll_at(cx, cy, 1)
+                self.ui.sleep(SCROLL_WAIT_S)
+                continue
+            for name in now:
+                self.seen[name] = True
+            before = now or before
+            crop = screen.img[gy:gy + gh, gx:gx + gw]
+            if last_crop is not None and crop.shape == last_crop.shape and \
+                    float(np.mean(np.abs(crop.astype(np.int16) - last_crop.astype(np.int16)))) < 1.5:
+                still += 1
+                if still >= 2:
+                    break                       # the grid stopped moving: this is the bottom
+            else:
+                still = 0
+            last_crop = crop
+            self.on_progress({"page": "All", "read": len(self.seen), "found": len(self.seen),
+                              "pages": 0, "total_pages": 1})
+            if not self.ui.scroll_at(cx, cy, -notches):
                 return self._stopped() or "a scroll was refused"
             self.ui.sleep(SCROLL_WAIT_S)
-            screen = self.ui.look()
-            if screen is None:
-                return "the Bestiary closed or couldn't be read"
-        if result.percent is not None and result.percent >= 99.95:
-            for n in self.counted.get(name, []):
-                result.seen[n] = True
-        self.seen.update(result.seen)
-        if result.percent is not None:
-            self.percents[name] = result.percent
-        self.pages_done.append(name)
-        found = sum(result.seen.values())
-        log.info("Bestiary scan: %s: %d read, %d found%s", name, len(result.seen), found,
-                 f", footer {result.percent:g}%" if result.percent is not None else "")
-        self.on_progress({"page": name, "read": len(result.seen), "found": found,
-                          "pages": len(self.pages_done), "total_pages": len(self.pages)})
+        self.pages_done.append("All")
+        if self.percent is not None:
+            self.percents["All"] = self.percent
+        counted = {n for names in self.counted.values() for n in names}
+        have = len(counted & set(self.seen))
+        log.info("Bestiary scan (%s): %d found by name (%d of %d that count = %.1f%%); the game says %s",
+                 self.kind, len(self.seen), have, len(counted), 100 * have / max(1, len(counted)),
+                 f"{self.percent:g}%" if self.percent is not None else "nothing")
+        if not self.seen:
+            return self._nothing_found(screen)
         return ""
 
-    def _read_grid(self, screen: Screen, lay: Layout, result: PageResult) -> int:
-        names = self.entries.get(result.page, []) or self.all_names
-        gx, gy, gw, gh = lay.grid
-        hits: list[tuple[str, Phrase]] = []
+    def _open_all(self, screen: Screen) -> str:
+        """Clicks All at the top of the page list (scrolling the list up first) and checks the title."""
+        title = find_title(screen)
+        if title is not None and norm(title_page(title.text)) == "all":
+            return ""
+        grid = grid_box(screen)
+        limit = grid[0] if grid else int(screen.img.shape[1] * 0.4)
+        for attempt in range(3):
+            word = None
+            for ph in screen.lines:
+                if norm(ph.text) == "all" and ph.right < limit and ph.y > title.y:
+                    if word is None or ph.y < word.y:
+                        word = ph
+            if word is None:
+                if attempt == 0 and title is not None:
+                    # The list may be scrolled down: scroll it to the top under the title.
+                    self.ui.scroll_at(title.x + title.h * 3, title.bottom + title.h * 6, TOP_SCROLL_NOTCHES)
+                    self.ui.sleep(SCROLL_WAIT_S)
+                    screen = self.ui.look()
+                    if screen is None:
+                        break
+                    continue
+                break
+            if not self.ui.click(word.cx, word.cy):
+                return self._stopped() or "a click was refused"
+            self.ui.sleep(CLICK_WAIT_S)
+            screen = self.ui.look()
+            title = find_title(screen) if screen is not None else None
+            if title is not None and norm(title_page(title.text)) == "all":
+                return ""
+        if screen is not None:
+            return self._nothing_found(screen)
+        return "the Bestiary closed or couldn't be read"
+
+    def _read_names(self, screen: Screen, grid: tuple[int, int, int, int]) -> set[str]:
+        gx, gy, gw, gh = grid
+        out: set[str] = set()
         for ph in screen.lines:
             if not (gx <= ph.cx <= gx + gw and gy <= ph.cy <= gy + gh):
                 continue
-            hits.extend(split_matches(ph, names))
-        if not hits:
-            return 0
-        xs = sorted({ph.cx for _n, ph in hits})
-        gaps = [b - a for a, b in zip(xs, xs[1:]) if b - a > 20]
-        col = int(np.median(gaps)) if gaps else int(gw / 4)
-        new = 0
-        for name, ph in hits:
-            box_w = int(col * 0.7)
-            box_h = int(col * 0.62)
-            box = (ph.cx - box_w // 2, ph.y - box_h - max(2, ph.h // 3), box_w, box_h)
-            if box[1] < gy - ph.h:
-                continue            # its picture is scrolled out of sight above the grid
-            found, share = found_look(screen.img, box)
-            if name not in result.seen:
-                new += 1
-            # Once seen as found, a later blurry reading doesn't undo it.
-            result.seen[name] = result.seen.get(name, False) or found
-            log.debug("Bestiary scan: %s -> %s (%.3f lit)", name, "found" if found else "silhouette", share)
-        return new
+            for name, _part in split_matches(ph, self.all_names):
+                out.add(name)
+        return out
+
+    def _nothing_found(self, screen: Screen) -> str:
+        """Nothing could be read: save what the scan saw so the layout can be fixed."""
+        title = find_title(screen)
+        log.info("Bestiary scan: nothing read. Title %r. Words read: %s", title.text if title else None,
+                 "; ".join(f"{ph.text!r}@{ph.x},{ph.y}" for ph in screen.lines)[:4000])
+        if self.on_page_shot is not None:
+            self.on_page_shot("nothing read", screen.img)
+        return ("nothing could be read in the Bestiary (a picture of what it saw is in the debug screenshots "
+                "folder, bestiary_scan)")
