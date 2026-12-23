@@ -2,6 +2,10 @@
 
 The sidebar has a few sections instead of one entry per page; the pages that belong together sit
 as tabs inside one section (for example Rod, Cast, shake & reel and Detection under Fishing setup).
+
+A tab's page is built the first time it is shown. Building every page before the window opened made the
+app take many seconds to launch, so a page must read its current state when it is made instead of
+counting on signals sent before then.
 """
 from __future__ import annotations
 
@@ -15,7 +19,9 @@ class Section(QWidget):
     def __init__(self, ctx, title: str, tabs: list[tuple[str, object]], parent=None):
         super().__init__(parent)
         self.setObjectName("Transparent")
+        self.ctx = ctx
         self.title = title
+        self.tabs = tabs
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
@@ -23,7 +29,7 @@ class Section(QWidget):
         self.stack.setObjectName("Transparent")
         self.group = QButtonGroup(self)
         self.tab_buttons: list[QPushButton] = []
-        self.pages = []
+        self.pages: list[QWidget | None] = [None] * len(tabs)     # None until the tab is first shown
         self._toggles: dict = {}
         if len(tabs) > 1:
             head = QVBoxLayout()
@@ -46,18 +52,31 @@ class Section(QWidget):
             self.tab_row = row
             head.addLayout(row)
             lay.addLayout(head)
-        for text, factory in tabs:
-            page = factory(ctx)
-            if len(tabs) == 1 and getattr(page, "heading", None) is not None:
-                page.heading.setText(title)     # the page is named after its sidebar entry
-            if len(tabs) > 1 and getattr(page, "heading", None) is not None:
-                page.heading.hide()             # the section heading and the tab already name it
-                self._lift_view_toggle(page)
-            self.pages.append(page)
-            self.stack.addWidget(page)
+        for _tab in tabs:
+            blank = QWidget()
+            blank.setObjectName("Transparent")
+            self.stack.addWidget(blank)         # holds the tab's place until its page is built
         lay.addWidget(self.stack, 1)
         self.group.idClicked.connect(self.show_tab)
-        self.show_tab(0)
+        if self.tab_buttons:
+            self.tab_buttons[0].setChecked(True)
+
+    def _build(self, index: int) -> None:
+        """Makes a tab's page and puts it where its blank was. Does nothing if it is already there."""
+        if self.pages[index] is not None:
+            return
+        page = self.tabs[index][1](self.ctx)
+        if getattr(page, "heading", None) is not None:
+            if len(self.tabs) == 1:
+                page.heading.setText(self.title)    # the page is named after its sidebar entry
+            else:
+                page.heading.hide()                 # the section heading and the tab already name it
+                self._lift_view_toggle(page)
+        self.pages[index] = page
+        blank = self.stack.widget(index)
+        self.stack.insertWidget(index, page)
+        self.stack.removeWidget(blank)
+        blank.deleteLater()
 
     def _lift_view_toggle(self, page) -> None:
         """Moves a tab's Advanced switch up to the end of the tab row, so the page starts right away."""
@@ -75,6 +94,7 @@ class Section(QWidget):
         self._toggles[page] = holder
 
     def show_tab(self, index: int) -> None:
+        self._build(index)
         self.stack.setCurrentIndex(index)
         if self.tab_buttons:
             self.tab_buttons[index].setChecked(True)

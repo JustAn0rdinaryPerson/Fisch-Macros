@@ -221,6 +221,8 @@ class EnchantFinderPage(Page):
         self.use_my_rod()
         self.goal_group.button(0).setChecked(True)
         self._goal_picked(0)
+        self._timer.stop()
+        self.recalc()       # the page is made as it is opened, so fill it in now instead of a moment later
 
     # -------------------------------------------------------------- inputs
     def _typed(self) -> None:
