@@ -129,6 +129,7 @@ AVERAGED = {
     "Tropical": {"progress": 10},
     "Tropical (affix)": {"progress": 5},
     "Starforged Spirit": {"progress": 5},
+    "Sub-Zero": {"weight": 1.32 * 10},                                 # x1.1 final weight on top of its +32%
     "Grim": {"progress": 15},                                          # +15% starting progress
     "Crested": {"resilience": 30},                                     # -30% fish movement speed
     "Crested (affix)": {"resilience": 15},
@@ -442,6 +443,12 @@ RELIC = {
     "quest": "a quest reward relic", "limited": "a limited-time event relic", "miscellaneous": "a special relic",
 }
 
+# Enchants that come from a relic of their own instead of their category's usual one.
+SPECIAL_RELIC = {
+    "Sub-Zero": "Sub-Zero Relic (Keeper Warden's quest in the Frozen Furnace; rod becomes Keeperbound)",
+    "Calor Vitae": "Reliquia Caloris Vivi (Horatio's quest in the Frozen Furnace)",
+}
+
 
 def how_to_get(name: str) -> str:
     e = R.find_enchant(name)
@@ -449,7 +456,7 @@ def how_to_get(name: str) -> str:
         return ""
     if e.slot == "affix":
         return f"affix from the Statue of Sovereignty's {R.PILLAR_NAMES.get(e.pillar, e.pillar).lower()}"
-    return RELIC.get(e.category, "a relic")
+    return SPECIAL_RELIC.get(e.name) or RELIC.get(e.category, "a relic")
 
 
 # ----------------------------------------------------------------------------- accessories

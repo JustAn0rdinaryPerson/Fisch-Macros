@@ -344,7 +344,7 @@ class ChancePanel(QWidget):
         extras = QHBoxLayout()
         # Limited-time events show only while the wiki says they are running; holiday and past ones stay hidden.
         self.events: dict[str, QCheckBox] = {}
-        for name in chance.running_events():
+        for name in chance.event_switches():
             box = QCheckBox(name)
             box.setToolTip("Tick while this limited-time event is running.")
             self.events[name] = box

@@ -1,6 +1,6 @@
 {
  "_source": "Official Fisch Wiki (fischipedia.org), Accessories page and each accessory's page. CC BY-SA.",
- "_retrieved": "2026-12-18",
+ "_retrieved": "2026-12-23",
  "_notes": "available: the wiki marks it as obtainable now (event items are not, unless their event is on). effect: the wiki's effect text, one part per line.",
  "accessories": [
   {
@@ -708,6 +708,33 @@
     "+18 walk speed on snow"
    ],
    "wiki": "https://fischipedia.org/wiki/Snow-Skis"
+  },
+  {
+   "name": "Inferno Gloves",
+   "type": "Gloves",
+   "rarity": "Mythical",
+   "available": true,
+   "event": "",
+   "obtain": "Dr. Isbert's first quest (Frozen Furnace)",
+   "effect": [
+    "30% chance for Scorched, Ember (3×) or Solarblaze (3.5×)",
+    "15% chance every 0.5 s to set the fish ablaze for 5 s, for +5% progress (3 s cooldown)",
+    "Grants access to Frozen Furnace and Nevermoor"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Inferno_Gloves"
+  },
+  {
+   "name": "Multi-Explorer Suit",
+   "type": "Suit",
+   "rarity": "Exotic",
+   "available": true,
+   "event": "",
+   "obtain": "Dr. Isbert's quests, then 200,000C$ (Frozen Furnace)",
+   "effect": [
+    "Keeps your temperature at 37°C, so heat and cold do nothing",
+    "Needed to enter Nevermoor"
+   ],
+   "wiki": "https://fischipedia.org/wiki/Multi-Explorer_Suit"
   }
  ]
 }

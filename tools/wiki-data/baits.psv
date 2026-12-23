@@ -1,0 +1,127 @@
+# name | universal luck % | preferred luck % (only for fish that like this bait)
+# From the official Fisch Wiki's bait data (https://fischipedia.org, Bucket:Baits), 2026-12-23. Baits that can't be
+# had any more are left out unless the calculator already listed them.
+# Rebuild with: python tools/import_wiki_data.py chances
+Ant|5|90
+Astrolure|60|175
+Aurora Bait|30|100
+Bagel|0|75
+Barnacle Cluster|125|172
+Beach Ball|5|5
+Beached Pearl|300|250
+Beetle Grub|15|70
+Berry Vine|20|10
+Bio-Infused Coral|-15|70
+Black Licorice|-65|250
+Blackwater Leech|35|233
+Blue Ghost Firefly|110|140
+Bread Crumbs|12|12
+Cacti Pulp|110|95
+Candy Cane Cluster|50|120
+Candy Corn|90|150
+Candy Corn Cluster|100|250
+Carrot Sticks|0|500
+Centipede|60|200
+Chitin Pellets|35|78
+Chocolate Fish|150|200
+Coal|0|95
+Colossal Ink Bait|150|150
+Cookie Crumble|190|320
+Coral|0|100
+Corn|3|10
+Corvid Algae|350|350
+Cranberry Cluster|90|70
+Crawlurion|30|25
+Cricket|25|90
+Crustacean Mix|65|90
+Crystal Bananas|90|150
+Deep Coral|-10|150
+Dragonfly|50|160
+Earthworm|10|60
+Ember Berries|45|120
+Firefly|20|80
+Fish Head|0|150
+Flakes|0|85
+Frostnova Bait|150|120
+Frozen Larva|170|200
+Fruitcake Flakes|180|135
+Gale Grub|-10|85
+Garbage|-500|0
+Gingerbread Grub|55|120
+Glass Beetle|-80|125
+Glitched Beetle|0|500
+Glowworm|100|300
+Gobstopper|150|300
+Golden Coin|300|300
+Golden Shrimp Bait|150|150
+Golden Tentacle|140|150
+Golden Worm|100|200
+Gombak Bent-Winged Firefly|150|180
+Gourd Bites|80|100
+Gummy Fish|85|130
+Gurt Flakes|100|1000
+Hallow-Pop|65|155
+Hangman's Hook|35|150
+Holly Berry|30|80
+Hourglass Bait|150|150
+Ice Flakes|-10|250
+Insect|0|75
+Instant Catcher|-20|0
+Kraken Tentacle|110|100
+Krill|35|90
+Lagoon Leech|-10|75
+Licorice|50|120
+Loopy Five Firefly|80|120
+Lucky|150|200
+Luminous Flakes|60|135
+Luminous Larva|125|200
+Lushrooms|20|100
+Maggot|35|80
+Magnet|0|200
+Marshmallow Chicks|190|320
+Meteor|65|55
+Minnow|0|115
+Mist Worms|80|100
+Mistletoe Cluster|75|140
+Moonhaze|230|225
+Nectar|-100|500
+Neuro Slug|100|90
+Night Shrimp|90|200
+Nightmare Larva|35|120
+Noctic Larva|250|300
+Northstar Bait|160|100
+Nullbit|120|120
+Obsidian-Bone|180|250
+Peppermint Worm|30|50
+Phantom Leech|30|105
+Phosphor Jelly|210|295
+Pumpkin Pieces|150|120
+Rapid Catcher|0|0
+Sapphire Krill|125|150
+Seaweed|0|95
+Shady Larva|200|350
+Shark Head|30|225
+Shrimp|25|95
+Singularity|0|0
+Small Pebbles|20|10
+Snail|-30|80
+Snare|-10|125
+Sour Gummy Worm|85|195
+Sour Jelly Candy|95|200
+Squid|45|105
+Stag Beetle|35|120
+Star|120|120
+Starlight Worm|100|300
+Stud Bait|40|150
+Super Flakes|70|200
+Taco|100|100
+Taffy Pieces|80|175
+Toxic Jelly Core|90|180
+Trench Grubs|10|50
+Truffle Worm|0|300
+Tryhard Worm|0|5000
+UFO|177|110
+Umbrella|50|125
+Weird Algae|200|200
+Whale Bait|20|180
+Worm|0|75
