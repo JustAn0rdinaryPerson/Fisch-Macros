@@ -1,6 +1,6 @@
 {
  "_about": "Server events the Alerts watcher can recognize in the banner at the top middle of the game screen. Each phrase is matched, in lower case and ignoring punctuation, against the banner text read by Windows OCR. Phrases come from the server notices listed on the official Fisch wiki (fischipedia.org, CC BY-SA).",
- "retrieved": "2026-12-14",
+ "retrieved": "2026-12-23",
  "groups": [
   [
    "hunts",
@@ -145,6 +145,14 @@
    "group": "hunts",
    "phrases": [
     "frostwyrm stirs"
+   ]
+  },
+  {
+   "id": "permafrost_hydra",
+   "name": "Permafrost Hydra Hunt",
+   "group": "hunts",
+   "phrases": [
+    "woken the permafrost hydra"
    ]
   },
   {
@@ -539,10 +547,11 @@
   },
   {
    "id": "santa",
-   "name": "Santa arrives (Fischmas)",
+   "name": "Santa arrives and Ornament Rush (Fischmas)",
    "group": "seasonal",
    "phrases": [
-    "santa has arrived"
+    "santa has arrived",
+    "ornament rush has started"
    ]
   },
   {

@@ -1,6 +1,6 @@
 {
  "_source": "Official Fisch Wiki (fischipedia.org), each rod page's infobox. CC BY-SA.",
- "_retrieved": "2026-12-15",
+ "_retrieved": "2026-12-23",
  "_notes": "Percent stats except control (fraction of the reel track added to the 30% base bar). \"inf\" and \"-inf\" mean infinite; null max_kg means infinite. progress_speed is the rod's flat Progress Speed bonus. See docs/rods.md.",
  "rods": [
   {
@@ -472,6 +472,18 @@
    "wiki": "https://fischipedia.org/wiki/Candy_Cane_Rod"
   },
   {
+   "name": "Candy Cane-Clobber",
+   "lure_speed": 150,
+   "luck": 222,
+   "control": 0.1,
+   "resilience": 30,
+   "progress_speed": 0,
+   "max_kg": null,
+   "slashes": true,
+   "big_shake_button": false,
+   "wiki": "https://fischipedia.org/wiki/Candy_Cane-Clobber"
+  },
+  {
    "name": "Carbon Rod",
    "lure_speed": 15,
    "luck": 25,
@@ -873,7 +885,7 @@
    "luck": 40,
    "control": -0.05,
    "resilience": -5,
-   "progress_speed": 0,
+   "progress_speed": -5,
    "max_kg": 1000,
    "slashes": false,
    "big_shake_button": false,
@@ -1106,6 +1118,18 @@
    "slashes": true,
    "big_shake_button": false,
    "wiki": "https://fischipedia.org/wiki/Fabulous_Rod"
+  },
+  {
+   "name": "Fallen Divinity",
+   "lure_speed": 111,
+   "luck": 339,
+   "control": 0.11,
+   "resilience": 11,
+   "progress_speed": 0,
+   "max_kg": null,
+   "slashes": false,
+   "big_shake_button": false,
+   "wiki": "https://fischipedia.org/wiki/Fallen_Divinity"
   },
   {
    "name": "Fallen Rod",
@@ -1384,6 +1408,30 @@
    "wiki": "https://fischipedia.org/wiki/Gardenkeeper_Rod"
   },
   {
+   "name": "Gemstone Rod",
+   "lure_speed": 25,
+   "luck": 108,
+   "control": -0.1,
+   "resilience": -10,
+   "progress_speed": 0,
+   "max_kg": null,
+   "slashes": false,
+   "big_shake_button": false,
+   "wiki": "https://fischipedia.org/wiki/Gemstone_Rod"
+  },
+  {
+   "name": "Gift Rod",
+   "lure_speed": 125,
+   "luck": 125,
+   "control": 0.15,
+   "resilience": 25,
+   "progress_speed": 0,
+   "max_kg": 100000,
+   "slashes": false,
+   "big_shake_button": false,
+   "wiki": "https://fischipedia.org/wiki/Gift_Rod"
+  },
+  {
    "name": "Gingerbread Rod",
    "lure_speed": 50,
    "luck": 65,
@@ -1437,7 +1485,7 @@
    "luck": 288,
    "control": 0.1,
    "resilience": 56,
-   "progress_speed": 0,
+   "progress_speed": 10,
    "max_kg": null,
    "slashes": false,
    "big_shake_button": false,
@@ -1725,7 +1773,7 @@
    "luck": 85,
    "control": 0.15,
    "resilience": 35,
-   "progress_speed": 0,
+   "progress_speed": -10,
    "max_kg": null,
    "slashes": false,
    "big_shake_button": false,
@@ -1922,6 +1970,18 @@
    "slashes": false,
    "big_shake_button": false,
    "wiki": "https://fischipedia.org/wiki/Necrotic_Rod"
+  },
+  {
+   "name": "Nevermoor",
+   "lure_speed": 120,
+   "luck": 280,
+   "control": 0.12,
+   "resilience": -6552254,
+   "progress_speed": 12,
+   "max_kg": 12232008,
+   "slashes": true,
+   "big_shake_button": false,
+   "wiki": "https://fischipedia.org/wiki/Nevermoor"
   },
   {
    "name": "New Years Rod",
@@ -3188,7 +3248,7 @@
    "lure_speed": 126,
    "luck": 288,
    "control": 0.126,
-   "resilience": 126,
+   "resilience": 26,
    "progress_speed": 26,
    "max_kg": 100000,
    "slashes": false,

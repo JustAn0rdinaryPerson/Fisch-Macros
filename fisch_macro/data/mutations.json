@@ -1,6 +1,6 @@
 {
  "_source": "Official Fisch Wiki (fischipedia.org), Mutations page. CC BY-SA.",
- "_retrieved": "2026-12-17",
+ "_retrieved": "2026-12-23",
  "_notes": "A fish has at most one mutation; attributes (Shiny, Sparkling, Alpha...) stack on top. The sell value is multiplied by each.",
  "mutations": [
   {
@@ -20,6 +20,11 @@
   },
   {
    "name": "Northstarry",
+   "kind": "mutation",
+   "multiplier": 12
+  },
+  {
+   "name": "Nevermoor",
    "kind": "mutation",
    "multiplier": 12
   },
@@ -70,6 +75,11 @@
   },
   {
    "name": "Ocean's Apex",
+   "kind": "mutation",
+   "multiplier": 11
+  },
+  {
+   "name": "Angelic",
    "kind": "mutation",
    "multiplier": 11
   },
@@ -150,6 +160,11 @@
   },
   {
    "name": "Tryhard",
+   "kind": "mutation",
+   "multiplier": 10
+  },
+  {
+   "name": "Dry Ice",
    "kind": "mutation",
    "multiplier": 10
   },
@@ -599,6 +614,11 @@
    "multiplier": 8
   },
   {
+   "name": "Blue Ice",
+   "kind": "mutation",
+   "multiplier": 8
+  },
+  {
    "name": "Candied",
    "kind": "mutation",
    "multiplier": 7.8
@@ -779,7 +799,7 @@
    "multiplier": 7
   },
   {
-   "name": "Experimental",
+   "name": "xperimental",
    "kind": "mutation",
    "multiplier": 7
   },
@@ -1045,6 +1065,16 @@
   },
   {
    "name": "Vile",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Black Ice",
+   "kind": "mutation",
+   "multiplier": 6
+  },
+  {
+   "name": "Demonic",
    "kind": "mutation",
    "multiplier": 6
   },
@@ -1494,6 +1524,11 @@
    "multiplier": 3.5
   },
   {
+   "name": "Bedazzled",
+   "kind": "mutation",
+   "multiplier": 3.5
+  },
+  {
    "name": "Fossilized",
    "kind": "mutation",
    "multiplier": 3.3
@@ -1639,11 +1674,6 @@
    "multiplier": 2.5
   },
   {
-   "name": "Alpha",
-   "kind": "attribute",
-   "multiplier": 2.5
-  },
-  {
    "name": "Aureate",
    "kind": "mutation",
    "multiplier": 2.5
@@ -1767,16 +1797,6 @@
    "name": "Shady",
    "kind": "mutation",
    "multiplier": 2
-  },
-  {
-   "name": "Shiny",
-   "kind": "attribute",
-   "multiplier": 1.85
-  },
-  {
-   "name": "Sparkling",
-   "kind": "attribute",
-   "multiplier": 1.85
   },
   {
    "name": "Coral",
@@ -1954,11 +1974,6 @@
    "multiplier": 0.67
   },
   {
-   "name": "Possessed",
-   "kind": "attribute",
-   "multiplier": 0.666
-  },
-  {
    "name": "Rooted",
    "kind": "mutation",
    "multiplier": 0.66
@@ -2007,6 +2022,26 @@
    "name": "Part",
    "kind": "mutation",
    "multiplier": 0.01
+  },
+  {
+   "name": "Alpha",
+   "kind": "attribute",
+   "multiplier": 2.5
+  },
+  {
+   "name": "Shiny",
+   "kind": "attribute",
+   "multiplier": 1.85
+  },
+  {
+   "name": "Sparkling",
+   "kind": "attribute",
+   "multiplier": 1.85
+  },
+  {
+   "name": "Possessed",
+   "kind": "attribute",
+   "multiplier": 0.666
   }
  ]
 }

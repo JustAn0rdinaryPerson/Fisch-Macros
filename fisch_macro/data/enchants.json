@@ -1,6 +1,6 @@
 {
  "_source": "Official Fisch Wiki (fischipedia.org), Enchanting page. CC BY-SA.",
- "_retrieved": "2026-12-15",
+ "_retrieved": "2026-12-23",
  "_notes": "Only flat, always-on stat bonuses are numbers; chance, weather or streak effects stay in the effect text. slot: primary, secondary (cosmic enchants, and limited or quest enchants the wiki lists as Secondary), both (fits either slot), sovereign (takes both slots) or affix (only next to a sovereign enchant, one per pillar: twisted, quest or limited).",
  "enchants": [
   {
@@ -706,6 +706,19 @@
    "effect": "Infinite Max Kg; fish in Drylands sand; +5% chance to duplicate with Dune"
   },
   {
+   "name": "Calor Vitae",
+   "category": "quest",
+   "slot": "secondary",
+   "pillar": "",
+   "lure_speed": 0,
+   "luck": 0,
+   "control": 0,
+   "resilience": -10,
+   "progress_speed": 0,
+   "affects_reel": false,
+   "effect": "+15 Agility; -10% Resilience; makes the rod Warm (needed to enter Nevermoor)"
+  },
+  {
    "name": "Invincible",
    "category": "quest",
    "slot": "secondary",
@@ -873,6 +886,19 @@
    "progress_speed": 0,
    "affects_reel": true,
    "effect": "+15% chance to freeze a lured fish; +15% Sovereign duplicate chance; slashes every 0.8 s"
+  },
+  {
+   "name": "Sub-Zero",
+   "category": "sovereign",
+   "slot": "sovereign",
+   "pillar": "",
+   "lure_speed": 0,
+   "luck": 0,
+   "control": 0,
+   "resilience": 0,
+   "progress_speed": 0,
+   "affects_reel": false,
+   "effect": "+32% fish weight; x1.1 final weight; 9.6% chance for Black Ice; 8% chance for Blue Ice; 8% chance for Dry Ice; 6.4% chance for Glacial; stronger on the Nevermoor rod"
   },
   {
    "name": "Frightful (affix)",
@@ -1288,7 +1314,7 @@
    "resilience": 0,
    "progress_speed": 0,
    "affects_reel": false,
-   "effect": "+40% Agility; +40% fish weight; 20% chance for Holiday or Ribboned"
+   "effect": "+40% Agility; +40% fish weight; 20% chance for Holiday or Holly"
   },
   {
    "name": "Northstar",
@@ -1314,7 +1340,7 @@
    "resilience": 0,
    "progress_speed": 10,
    "affects_reel": false,
-   "effect": "+10% Progress Speed; +15% chance for Ribboned; 15% chance to share a catch with a nearby player"
+   "effect": "+10% Progress Speed; +10% chance for Ribboned; 15% chance to share a catch with a nearby player"
   }
  ]
 }
