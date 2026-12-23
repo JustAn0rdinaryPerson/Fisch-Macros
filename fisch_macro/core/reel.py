@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+
 
 class ReelController:
     def __init__(self, kind: str = "proportional", sensitivity: float = 0.5,
@@ -236,6 +238,112 @@ class SmartController:
         elif v > want + band:
             self.held = False
         return self.held
+
+
+# ------------------------------------------------------------------ rods played in a rhythm (Requiem)
+RHYTHM_RODS = ("requiem",)
+RHYTHM_LIMIT_S = 0.25    # a press or release this soon after the last one snaps the reel (players' number)
+RHYTHM_BEAT_S = 0.30     # so never change the button sooner than this: 200 beats a minute
+RHYTHM_SLOW_S = 0.40     # ... or this, on a fish that locks the progress speed (it raises the limit)
+RHYTHM_SURE_S = 0.8      # fish in the bar this long before the fill rate tells which kind of fish it is
+RHYTHM_NORMAL_RATE = 0.18   # fill per second at the slow beat: locked fish stay near 0.12, others pass 0.2
+_PLAN_STEP = 0.05
+_PLAN_WAITS = np.array([0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6])
+_PLAN_EXTRA = np.array([0.0, 0.05, 0.1, 0.2, 0.35])
+
+
+def rhythm_rod(rod_name: str) -> bool:
+    """The Requiem: every press and every release with the fish in the bar adds progress (+5%, or +2%
+    on a fish that locks the progress speed), and changing the button too fast snaps the reel."""
+    name = (rod_name or "").strip().lower()
+    return any(key in name for key in RHYTHM_RODS)
+
+
+class RhythmController(SmartController):
+    """Keeps the fish in the bar with a steady press, release, press, release.
+
+    The button never changes sooner than `beat` seconds after its last change. When a beat is due, it
+    plays out changing now, or a little later, with the bar's learned push and fall, and picks what
+    keeps the fish nearest the middle of the bar. So it steers by letting some beats run longer, and
+    keeps the rhythm going while the bar is on the fish.
+
+    Every reel starts at the slow beat: a fish that locks the progress speed needs it, and which kind
+    of fish it is only shows in how fast the progress fills."""
+
+    def __init__(self, model: BarModel | None = None, **kw):
+        super().__init__(model, **kw)
+        self.beat = RHYTHM_SLOW_S
+        self._inside_s = self._gained = 0.0
+        self._last_fill: tuple[float, float] | None = None
+
+    def note_progress(self, now: float, progress: float | None, inside: bool) -> bool:
+        """Call each frame with the fill read. True once, when the fish turns out to be an ordinary
+        one and the beat goes up to normal speed."""
+        last, self._last_fill = self._last_fill, None
+        if progress is None or not inside:
+            return False
+        self._last_fill = (now, progress)
+        if last is None or self.beat == RHYTHM_BEAT_S:
+            return False
+        dt, gain = now - last[0], progress - last[1]
+        if dt > 0.2 or not -0.02 <= gain <= 0.12:
+            return False                                # a gap or a misread, not the rhythm
+        self._inside_s += dt
+        self._gained += gain
+        if self._inside_s < RHYTHM_SURE_S:
+            return False
+        if self._gained / self._inside_s >= RHYTHM_NORMAL_RATE:
+            self.beat = RHYTHM_BEAT_S
+            return True
+        self._inside_s /= 2                             # keep watching, the latest frames count most
+        self._gained /= 2
+        return False
+
+    def beat_step(self, now: float, fish: float, bar_left: float, bar_right: float,
+                  held: bool, since: float) -> bool:
+        """Like update(), given whether the button is really down and how long ago it last changed."""
+        center = (bar_left + bar_right) / 2
+        half = max(0.01, (bar_right - bar_left) / 2)
+        at_wall = bar_left <= WALL or bar_right >= 1 - WALL
+        if self.learn:
+            self.model.observe(now, center, held, at_wall)
+        else:
+            self.model.forget_run()
+        self.held = held
+        self._hist = (self._hist + [(now, center, fish)])[-12:]
+        if since < self.beat:
+            return held
+        v, fish_v = self._speeds()
+        push = self.model.push if held else -self.model.fall
+        x = center + v * self.latency + push * self.latency ** 2 / 2        # when a change now takes effect
+        v += push * self.latency
+        self.held = held != (self._best_wait(x, v, half, fish, fish_v, held) == 0.0)
+        return self.held
+
+    def _best_wait(self, x0: float, v0: float, half: float, fish: float, fish_v: float, held: bool) -> float:
+        """Seconds to wait before the next change. Each plan is three stretches with a change after
+        each; the best one strays least from the fish."""
+        wait, second, third = (g.ravel() for g in np.meshgrid(
+            _PLAN_WAITS, self.beat + _PLAN_EXTRA, self.beat + _PLAN_EXTRA, indexing="ij"))
+        ends = np.stack([wait, wait + second, wait + second + third])
+        x, v = np.full(wait.shape, x0), np.full(wait.shape, v0)
+        cost = 0.02 * wait                              # all else equal, stay on the beat
+        dt = _PLAN_STEP
+        for i in range(round((2 * self.beat + 0.6) / dt)):      # every plan is judged over the same time
+            t = i * dt
+            pushing = held != ((t >= ends - 1e-9).sum(axis=0) % 2 == 1)
+            acc = np.where(pushing, self.model.push, -self.model.fall)
+            x = x + v * dt + acc * dt * dt / 2
+            v = v + acc * dt
+            hit = (x < half) | (x > 1 - half)
+            x = np.clip(x, min(half, 0.5), max(1 - half, 0.5))
+            v = np.where(hit, 0.0, v)
+            # The fish is taken to keep its way only for a moment: it turns often.
+            aim = min(1.0, max(0.0, fish + fish_v * min(t + dt + self.latency, 0.25)))
+            # An end of the track keeps the bar from centering on a fish there: that costs nothing extra.
+            near = min(1 - half, max(half, aim))
+            cost += (((near - x) / half) ** 2 + 4.0 * (np.abs(aim - x) > 0.9 * half)) * dt
+        return float(wait[int(np.argmin(cost))])
 
 
 # ------------------------------------------------------------------ rod quirks and the finish

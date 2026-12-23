@@ -183,6 +183,8 @@ class Input:
         self._lock = threading.Lock()
         self.mouse_held = False
         self.right_held = False
+        self.min_gap = 0.0          # set_held leaves the button alone this long after its last change
+        self.changed_at = 0.0       # when the left button last went down or up (time.monotonic)
 
     # -- low level
     def _send(self, *inputs) -> None:
@@ -212,6 +214,7 @@ class Input:
                 return self.mouse_held
             self._send(self._mouse(MOUSEEVENTF_LEFTDOWN))
             self.mouse_held = True
+            self.changed_at = time.monotonic()
             return True
 
     def mouse_up(self) -> None:
@@ -219,8 +222,13 @@ class Input:
             if self.mouse_held:
                 self._send(self._mouse(MOUSEEVENTF_LEFTUP))
                 self.mouse_held = False
+                self.changed_at = time.monotonic()
 
     def set_held(self, hold: bool) -> None:
+        """Holds or lets go of the left button. Within `min_gap` seconds of its last change it does
+        nothing (the Requiem's reel snaps otherwise). mouse_up() and release_all() always let go."""
+        if hold != self.mouse_held and time.monotonic() - self.changed_at < self.min_gap:
+            return
         self.mouse_down() if hold else self.mouse_up()
 
     def set_right(self, hold: bool) -> None:

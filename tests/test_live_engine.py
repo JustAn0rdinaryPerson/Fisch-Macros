@@ -131,6 +131,7 @@ class FakeInput:
         self.mouse_held = False
         self.right_held = False
         self.right_downs = []    # when each right press started
+        self.changed_at = 0.0
 
     def set_right(self, hold):
         if hold and not self.right_held and self.guard():
@@ -380,6 +381,35 @@ def test_dreambreaker_reverses_the_controls_past_40_percent(monkeypatch):
     script = [(0.3, "none"), (1.3, "reel_chase")]           # fish far right of the bar at 60%
     assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.35, 1.3) >= 1     # hold to go right
     assert _downs_between(monkeypatch, "Dreambreaker", script, 0.35, 1.3) == 0   # reversed: let go
+
+
+class RealInput(win32.Input):
+    """The real mouse code (which sends nothing off Windows), noting when the button changes."""
+
+    def __init__(self, guard):
+        super().__init__(guard)
+        self.changes = []
+
+    def _send(self, *inputs):
+        self.changes.append(time.monotonic())
+
+    def release_all(self):
+        self.mouse_up()
+
+
+def test_requiem_keeps_a_rhythm_and_never_changes_the_button_too_soon(monkeypatch):
+    # The reading comes and goes and the fill jumps to full: neither may cut a press short.
+    script = [(0.3, "none"), (2.0, "reel_chase"), (2.45, "none"), (4.0, "reel"), (4.6, "reel_done")]
+    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Requiem"}))
+    monkeypatch.setitem(globals(), "FakeInput", RealInput)
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=8)
+    assert catches and catches[0].ok
+    t = [c - FakeGrabber.started for c in eng.input.changes]
+    reel = [c for c in t if 0.35 <= c < 4.6]
+    gaps = [b - a for a, b in zip(reel, reel[1:])]
+    assert len(reel) >= 5                                       # it does keep pressing
+    assert min(gaps) >= 0.29, gaps
+    assert not eng.input.mouse_held and eng.input.min_gap == 0  # back to normal for the next cast
 
 
 def test_full_progress_stops_pressing(monkeypatch):
