@@ -32,8 +32,8 @@ Alchemist Alligator|2000
 Algae Lurker|245
 Alien Buddy|9000
 Alien Hat|9000
-Alligator Gar|210
 Alligator|1520
+Alligator Gar|210
 Altarfin Grouper|295
 Amberjack|70
 Amberleaf Carp|195
@@ -72,6 +72,7 @@ Arapaima|210
 Arbiter Snailfish|1650
 Arcflash Koi|168
 Arctic Char|70
+Arctic Grayling|35
 Argosgeorgiae Snailfish|490
 Armorhead|160
 Ash-Cloud Angelfish|150
@@ -97,7 +98,6 @@ Axolotl|1310
 Azure Prowler|905
 Azure Studfish|20
 Azureback Haddock School|240
-BBQ Bass|400
 Baby Bloop Fish|7180
 Baby Chick|200
 Baby Lovestorm Eel|7500
@@ -107,24 +107,25 @@ Baby Oakling|4000
 Baby Pond Emperor|11480
 Baby's First Balloon|8100
 Bait Crate|40
-Banana Eel|160
 Banana|5690
+Banana Eel|160
 Banded Dragonfish|150
 Banded Snailfish|3000
 Banditfish|210
 Barbed Shark|1660
-Barracuda's Spine|20
 Barracuda|70
+Barracuda's Spine|20
 Barreleye Fish|2480
+Basalt|10
 Basalt Behemoth|8200
 Basalt Loach|70
 Basalt Pike|80
-Basalt|10
 Basic Present|40
 Basketback Tortoise|39000
 Batfish|45
 Battlescarred Serpent|100
 Bauble Bass|200
+BBQ Bass|400
 Beach Ball Pufferfish|210
 Beach Bucket|60
 Beach Crate|300
@@ -185,8 +186,8 @@ Blinking Egg|9560
 Blisterback Blenny|2790
 Blistered Eel|140
 Blisterfish|40
-Blobfish School|20000
 Blobfish|8000
+Blobfish School|20000
 Bloodfang Barracuda|1500
 Bloodscript Eel|2400
 Bloom Sprout|55
@@ -204,8 +205,8 @@ Blue Ribbon Eel|200
 Blue Sea Slug|7370
 Blue Tang|70
 Blue Whale|11590
-Bluefin Tuna School|62
 Bluefin Tuna|210
+Bluefin Tuna School|62
 Bluefish|140
 Bluegem Angelfish|30
 Bluegill|30
@@ -218,12 +219,12 @@ Bog Lantern Goby|1360
 Bog Skulker|70
 Bogscale|18
 Bombastic Egg|12340
+Bone|25
 Bone Lanternfish|80
 Bone Turkey|11260
 Bone-Plate Dace|75
-Bone|25
-Boots|8420
 Boot|20
+Boots|8420
 Boreal Man o' War|3600
 Borealis Snapper|1530
 Boulder|50000
@@ -250,7 +251,9 @@ Broken Floppy|15000
 Broken Gear|2
 Broken Scylla|9000
 Bronze Corydoras|60
+Brook Trout|140
 Broomstick Bass|200
+Brown Trout|145
 Bubblegum Blobfish|250
 Buccaneer Barracuda|70
 Bull Shark|1440
@@ -258,17 +261,17 @@ Bumpy Snailfish|110
 Buoy Bass|360
 Burbot|70
 Burnt Betta|1500
-Butterflyfish|70
 Butterfly|390
+Butterflyfish|70
 Cabana Carp|3400
 Cactus-Feeder Barb|70
 Calcified Trilobite|30
 Canary Seed|200
 Candle Carp|250
+Candy Cane|180
 Candy Cane Carp|85
 Candy Cane Cocoa|190
 Candy Cane Cod|130
-Candy Cane|180
 Candy Corn Cod|250
 Candy Corn Pack|180
 Candy Fish|400
@@ -303,6 +306,7 @@ Cave Loach|30
 Celestial Crab|45
 Celestial Koi|2450
 Celestial Pearl Danio|25
+Channel Catfish|70
 Chargeback Bass|92
 Charred Coelacanth|420
 Charybdis|20000
@@ -318,17 +322,26 @@ Chinfish|60
 Chinook Salmon|140
 Chipped Crown|2
 Chlorophage|3100
+Christmas Abaia|16240
 Christmas Ancient Kraken|22000
 Christmas Ancient Megalodon|20000
+Christmas Baby Oakling|16240
+Christmas Baby Pond Emperor|16240
 Christmas Bloop Fish|21000
+Christmas Blue Whale|16240
+Christmas Flower Guardian|16240
+Christmas Humpback Whale|16240
 Christmas Kraken|20000
 Christmas Leviathan|20000
 Christmas Lights|200
 Christmas Megalodon|15000
 Christmas Mossjaw|12000
 Christmas Phantom Megalodon|18000
+Christmas Reef Titan|16240
+Christmas Rotbloom|16240
 Christmas Scylla|16240
 Christmas Tree Trout|65
+Christmas Wyvern|16240
 Christmas-Starfish|220
 Chronos Deep Swimmer|140
 Chub|30
@@ -357,12 +370,12 @@ Cobalt Angelfish|70
 Cobia|200
 Cobweb Cod|220
 Cockatoo Squid|140
-Coconut Crabstle|420
 Coconut|960
+Coconut Crabstle|420
 Cod|60
 Coelacanth|210
-Coffin Crab|300
 Coffin|200
+Coffin Crab|300
 Coin Piranha|180
 Coin Squid|120
 Coin Triggerfish|30
@@ -389,8 +402,8 @@ Coney Grouper|90
 Confetti Carp|2026
 Confetti Shark|600
 Conger Eel|230
-Cookiecutter Shark|210
 Cookie|9
+Cookiecutter Shark|210
 Cooler Catfish|340
 Copper Rockfish|60
 Coral Chromis|30
@@ -410,15 +423,16 @@ Corsair Grouper|30
 Cosmic Relic|5000
 Countdown Perch|1200
 Cousin Tentacles|10580
+Crab|60
 Crab Floatie|1600
 Crab Stud|200
 Crabby Coconut|320
-Crab|60
 Cracked Egg|10580
 Crackfin Minnow|45
 Crag Turkey|11260
 Crag-Crab|10000
 Cragscale|220
+Crappie|30
 Crawling Angler|250
 Crescent Fish|75
 Crescent Madtom|200
@@ -456,7 +470,6 @@ Cuttlefish|3450
 Cyan Seed|200
 Cyclone Mako|210
 Cyclone Scorpionfish|230
-DJ Spinopus|2000
 Dance Floor|5000
 Danionella Cerebrum|75
 Dark Snailfish|40
@@ -499,6 +512,7 @@ Disguised Floppy|15000
 Disposable Camera|120
 Dissolved Bone|75
 Divine Aberrant|160
+DJ Spinopus|2000
 Dobhar|7500
 Doctorfish Tang|100
 Dogefin|7030
@@ -515,11 +529,12 @@ Driftfin|231
 Drifting Gildfin|22
 Driftwood|30
 Dripstone|2
+Dry Ice|1500
 Dryskin Minnow|25
 Duckfin Tuna|1150
 Ducky Turkey|11260
-Dumbo Octopus Floatie|1600
 Dumbo Octopus|1460
+Dumbo Octopus Floatie|1600
 Dune Relic|1000
 Dune-Stalker Eel|3450
 Duneseat Crustacean|210
@@ -538,8 +553,8 @@ Echo Fisher|70
 Echo Koi|600
 Ectoplasm Eel|600
 Edestus|8000
-Eelpout|130
 Eel|130
+Eelpout|130
 Eerie Relic|600
 Elder Mossjaw|13000
 Eldritch Horror|210
@@ -570,6 +585,7 @@ Evil Gurt|20000
 Exalted Relic|2500
 Experimental Salmon|5120
 Extra Colossal Nico|500
+Eye of Zero|5000
 Eyefestation|1550
 Faceless Cusk|3600
 Fading Guppy|90
@@ -599,6 +615,7 @@ Flounder|130
 Flower Flounder|130
 Flower Guardian|45000
 Flying Fish|1520
+Flying Fruitcake Fish|210
 Flying Gurnard|1205
 Flying Pufferfish|250
 Flying Turkey|11260
@@ -613,9 +630,9 @@ Fossil Fan|22
 Four Eyes Fish|50
 Fourhorn Sculpin|70
 Fractured Minnow|45
+Frank|9000
 Franken-Flounder|350
 Frankenshrimp|100
-Frank|9000
 Freezing Shroom|30
 French Grunt|50
 Freshwater Pacu|130
@@ -626,6 +643,7 @@ Frightful Crate|500
 Frightful Ghost|50
 Frightful Relic|600
 Frigid Antlers|1490
+Frigid Barnacles|20
 Frigid Crab|130
 Frigid Mammoth Tusk|2640
 Frigid Shrimp|60
@@ -651,6 +669,8 @@ Fruity Abaia|25000
 Fulmina Serpent|3500
 Fungal Cluster|20
 Furnace Leaper|80
+Furred Salmon|5500
+Furred Trout|5000
 Gale Snapper|15
 Galleon Goliath|70
 Garden Crab|2000
@@ -658,6 +678,7 @@ Garden Snail|45
 Gargantuan Taco|9000
 Gargoyle Goby|60
 Gargoyle Grouper|450
+Garland Grouper|220
 Garra Andruzzii|210
 Garra Typhlops|1540
 Gazerfish|30
@@ -670,12 +691,12 @@ Gem Salmon|30
 Gemscale Mandarinfish|60
 Gemstone Whale Shark|2770
 Geode Grouper|480
+Ghost|11130
 Ghost Minnow|100
 Ghost Turkey|11260
-Ghost|11130
+Ghoul|11250
 Ghoul Nessie|12000
 Ghoulfish|600
-Ghoul|11250
 Giant Grouper|250
 Giant Lamprey|7000
 Giant Manta|130
@@ -683,6 +704,7 @@ Giant Moray|2500
 Giant Seadevil|2880
 Gilded Pearl|120
 Gillicus|3000
+Ginger Snapper|65
 Gingerbread Fish|150
 Gingerbread Man|180
 Ginsu Shark|1500
@@ -690,6 +712,7 @@ Glacial Bark Gar|620
 Glacial Crab|80
 Glacial Fragment|1200
 Glacial Gulper|390
+Glacial Ice|600
 Glacial Squid|5050
 Glacial Sturgeon|2640
 Glaciaseer Sturgeon|3200
@@ -700,9 +723,9 @@ Glacierfish|2530
 Glade Lurker|650
 Gladiator Eel|1400
 Glass Diamond|2000
-Glass Sand Castle|4340
 Glass of Eggnog|200
 Glass of Milk|9
+Glass Sand Castle|4340
 Glassblue Herring|135
 Glassfish|30
 Gleamfin Minnow|45
@@ -801,6 +824,9 @@ Him|5000
 Hoarfrost Halibut|1550
 Hoarfrost Pike|260
 Hogchoker|20
+Holiday Bait Crate|135
+Holiday Present|135
+Holiday Relic|15000
 Hollow Flake Catfish|135
 Hollow Gazer|800
 Hollow Pike|155
@@ -820,11 +846,13 @@ Humpback Anglerfish|45
 Humpback Whale|48500
 Hydra Haddock|30
 Hyneria|130
+Ice|10
 Ice Anchovy|60
 Ice Cream Carp|250
 Ice Eel|60
 Ice Jellyfish|130
 Ice Octopus|130
+Iceball|195
 Icebeard Shark|2710
 Iceberg Isopod|200
 Icebloom Koi|380
@@ -832,7 +860,6 @@ Icebreaker Haddock|210
 Iced Perch|130
 Icefang Barracuda|210
 Icelus Hypselopterus|1850
-Ice|10
 Icicle|60
 Icy Carp|130
 Icy Daggerfish|1360
@@ -860,6 +887,7 @@ Islandhopper Butterflyfish|150
 Isonade|2720
 Jack-o-Angler|700
 Jack-o-Lantern|1400
+Jackfish in a Box|200
 Jaco Eelpout|420
 Jagged Bone|80
 Japanese Dragon Eel|1610
@@ -867,6 +895,7 @@ Japanese Linebelly Swallower|3300
 Jawbreaker Jellyfish|450
 JellyBop|13320
 Jellystud|200
+Jingle-Bass|200
 John Dory|95
 Jolly Bait Crate|130
 Jungle Phantom|1200
@@ -880,8 +909,8 @@ Ketchup|50250
 Key of Oaths|350
 Key of Whispers|350
 Kind Egg|10120
-King Crabstle|16000
 King Crab|3260
+King Crabstle|16000
 King Jellyfish|2440
 King Oyster|180
 King's Crest Eel|2510
@@ -889,6 +918,7 @@ Kissing Gourami|110
 Kitefin Shark|1610
 Kittyfish|650
 Knifefish|690
+Kokanee Salmon|3200
 Krabbit|2700
 Kraken Koi|70
 Kraken's Herald|1610
@@ -915,9 +945,9 @@ Lemonade|130
 Leopard Shark|1800
 Lepidion|200
 Lepidotes|2400
+Leviathan|20000
 Leviathan Bass|130
 Leviathan Humpback Anglerfish|30
-Leviathan|20000
 Liberty Lobster|2200
 Licorice Lamprey|210
 Licorice Leech|150
@@ -933,8 +963,8 @@ Little Gurt|10000
 Living Seed|2500
 Livyatan|52000
 Lizardfish|50
-Lobster King|10000
 Lobster|30
+Lobster King|10000
 Log|45
 Lollipop Lamprey|200
 Long Pike|5560
@@ -945,10 +975,10 @@ Longnose Spiny Eel|165
 Longtail Bass|60
 Lost Turkey|11260
 Love Letter Long Pike|1050
-Lovestorm Eel Supercharged|20000
 Lovestorm Eel|10000
-Lovestorm Turtle Supercharged|20000
+Lovestorm Eel Supercharged|20000
 Lovestorm Turtle|10000
+Lovestorm Turtle Supercharged|20000
 Lumberjack Turkey|11260
 Lumen Bass|155
 Lumilotl|20000
@@ -975,15 +1005,16 @@ Mained Lionfish|5000
 Mama Poot|1000
 Manatee|6250
 Mandarinfish|60
+Mango|9000
 Mango Smoothie|9000
 Mango Whale|11020
-Mango|9000
 Manta Ray|2500
 Mantis Shrimp|25
 Marble Maiden|60
 Marrow Pike|150
 Marsh Gar|210
 Marshmallow Mackerel|200
+Marshmallow Mahi|60
 Massive Marlin|200
 Mauve Pearl|180
 Meg's Fang|2000
@@ -998,14 +1029,16 @@ Mexican Tetra|30
 Microphone|5000
 Midnight Axolotl|1570
 Mine Turkey|11260
-Minnowse|425
 Minnow|30
+Minnowse|425
 Mirage Fin|75
 Mirage Toadfish|2820
 Mire Krakenling|220
 Mistletoe Minnow|130
+Mistletoe Mullet|125
 Moby|7490
 Moenkhausia Pitanga|95
+Molasses Cookie|185
 Molten Banshee|9940
 Molten Minnow|180
 Molten Moray|210
@@ -1013,6 +1046,7 @@ Molten Ripple|7310
 Molten Serpent|3000
 Moltenstripe|55
 Monstrous Cusk|22000
+Moon|11340
 Moon Arctic Char|30
 Moon Idol|6050
 Moon Jellyfish|1650
@@ -1022,16 +1056,15 @@ Moonridge Catfish|130
 Moonstone|200
 Moonveil Killifish|30
 Moonveil Salmon School|460
-Moon|11340
 Moray Eel|145
 Mosaic Swimmer|60
 Mosasaurus|2770
+Mossjaw|12000
 Mossjaw Jaw|1600
 Mossjaw Scapula|1400
 Mossjaw Skull|1800
 Mossjaw Spine|2200
 Mossjaw Tail|2100
-Mossjaw|12000
 Mosslurker|20000
 Mossy Turkey|11260
 Motoro Stingray|2610
@@ -1050,8 +1083,8 @@ Mushgrove Algae|20
 Mushgrove Crab|180
 Musical Crab|2450
 Mussel|30
-Mustard Hat|10590
 Mustard|5690
+Mustard Hat|10590
 Mutated Crystal Shrimp|220
 Mutated Shark|2510
 Mycotide Serpent|2300
@@ -1064,9 +1097,10 @@ Nebulous Comb Jelly|340
 Nectar Koi|360
 Neon Tetra|30
 Neptune's Nibbler|30
-Nessie's Spine|90
 Nessie|3000
+Nessie's Spine|90
 Net Wolffish|200
+Nevermoor Chunk|5000
 Nicely Sized Tripmine|30000
 Nico|5
 Night Shrimp|30
@@ -1076,6 +1110,8 @@ Noodle Newt|360
 Northern Krill|28
 Northern Pike|290
 Northern Snakehead|200
+Northstar Present|10200
+Northstar Relic|15000
 Northstar Serpent|5000
 Northstar Shark|25000
 Northstar Whale|20000
@@ -1083,10 +1119,11 @@ Nurse Shark|140
 Nutcracker Catfish|210
 O'Mango Goldgrin|1700
 Oak Stripetail|110
-Oakling Turkey|11260
 Oakling|8500
-Oarfishnament|250
+Oakling Turkey|11260
 Oarfish|2580
+Oarfishnament|250
+Obsidian|10120
 Obsidian Fragment|2200
 Obsidian Gaveltooth|310
 Obsidian Koi|1220
@@ -1095,33 +1132,33 @@ Obsidian Ray|3200
 Obsidian Salmon|1490
 Obsidian Swordfish|2510
 Obsidian-Plated Piranha|140
-Obsidian|10120
 Ocean Triggerfish|1200
 Octophant|10000
 Oil Sardine|30
 Oilfish|155
-Olmdeer|300
 Olm|1280
+Olmdeer|300
 Olympian Devil|48000
 Omnithal|33500
 One-jaw Eel|55
 Onychodus|70
 Opah|290
-Opalescent Catfish|210
 Opal|115
+Opalescent Catfish|210
 Oracle Minnow|30
 Oracle's Eye|140
-Orcanda|3000
 Orca|9920
+Orcanda|3000
 Orchid Anglerfish|550
 Oreochima|4000
 Ornament Fish|165
 Ornament Pufferfish|200
 Oscar Cichlid|130
 Overjoyed Floppy|15000
+Oversized Ice Cube|25000
 Oversized Leaf|12
-Oyster Toadfish|100
 Oyster|60
+Oyster Toadfish|100
 Ozark Cavefish|1630
 Pacific Blackdragon|360
 Pacific Flatnose|95
@@ -1129,6 +1166,7 @@ Pacific Footballfish|100
 Pacific Hatchetfish|2900
 Pacific Longnose Chimaera|380
 Pacific Sleeper Shark|115
+Packed Ice|15
 Palaeoniscum|130
 Pale Crevice Tang|80
 Pale Ghost Lumpfish|70
@@ -1152,16 +1190,19 @@ Patriot Whale Shark|5500
 Patriotic Flag|1800
 Payara|210
 Peacock Squid|40
-Pearl-Plated Pleco|65
 Pearl|30
+Pearl-Plated Pleco|65
 Pelagic Cod|55
 Pelagic Stingray|125
 Pelican Eel|1350
 Penguin|2840
 Pengwhal|1000
 Peppermint Mocha|195
+Peppermint Perch|30
 Peppermint Pike|30
+Peppermint Swirl|190
 Perch|30
+Perchsent|205
 Petal Ray|3300
 Petaldrift Koi|340
 Petrified Ammonite|35
@@ -1186,8 +1227,8 @@ Pink Betta|1055
 Pink-Spotted Shrimpgoby|160
 Pioneer Turkey|11260
 Piraiba|1550
-Piranhamunk|2400
 Piranha|30
+Piranhamunk|2400
 Pirarucu|1570
 Pirate Captain's Goldfish|24800
 Pirate Turkey|11260
@@ -1204,13 +1245,13 @@ Polar Cod|70
 Polar Prowler|1530
 Pollen Guppy|48
 Pollock|30
-Poltergeist Perch|550
 Poltergeist|11320
+Poltergeist Perch|550
 Pond Emperor|1550
 Pool Noodle Eel|210
 Pop-Rock Pufferfish|320
-Popsicle Pike|160
 Popsicle|1180
+Popsicle Pike|160
 Populi Blind Catfish|310
 Porcufish|1700
 Porcupinefish|90
@@ -1229,8 +1270,8 @@ Prismfin Trout|168
 Profane Leviathan|25000
 Profane Ray|1550
 Psychedelic Frogfish|6600
-Pufferfish Floatie|1600
 Pufferfish|200
+Pufferfish Floatie|1600
 Pufferflute|210
 Pufferling School|1800
 Pumice Puffer|60
@@ -1278,6 +1319,7 @@ Reefdart|25
 Reefrunner Snapper|230
 Regal Angelfish|115
 Reindeer Ray|210
+Reindory|245
 Relic Dart|225
 Renate's Eelpout|440
 Reservoir Squalus|5200
@@ -1285,17 +1327,18 @@ Resin|5260
 Revenant Eel|360
 Rhizodus|20000
 Ribbon Eel|140
+Ribboned Relic|15000
 Riftia|1700
 Ringle|2360
 Ripple Spine|70
 Ripplefin Carp|50
+Rock|10
 Rock Gunnel|25
 Rock Hind|2300
 Rock Lobster|360
 Rocket Ship|11250
 RocketFuel|8420
 Rockstar Hermit Crab|120
-Rock|10
 Rose Bouquet|50
 Rose Pearl|120
 Rose Rockfish|1048
@@ -1314,10 +1357,11 @@ Rowdy McCharm|5000
 Royal Egg|11310
 Royal Tigerfish|1400
 Rubber Ducky|1420
+Ruby|70
 Ruby Lionfish|1570
 Ruby Neon Eviota|65
 Ruby Rasbora|190
-Ruby|70
+Rudolph Redfish|310
 Rustscale Minnow|45
 Rusty Bolt|30
 Rusty Hook|2
@@ -1347,16 +1391,16 @@ Santalmon|150
 Sapflow Eel|230
 Sapphire Stargazer|120
 Sarcastic Fringehead|680
-Sardines School|62
 Sardine|30
+Sardines School|62
 Sawfish|1470
 Scalding Swordfish|1640
+Scallop|70
 Scalloped Hammerhead|11790
 Scalloped Spiny Lobster|1200
-Scallop|70
 Scaly Dragonfish|2850
-Scarecrow Snapper|250
 Scarecrow|400
+Scarecrow Snapper|250
 Scooty Salmon|350
 Scorching Umbrella|5340
 Scorchray|600
@@ -1403,8 +1447,8 @@ Shard-Tooth Salmon|145
 Shark Fang|50
 Shatter-Tooth Shark|1750
 Shatterjaw Shark|3600
-Shellphone|1070
 Shell|0
+Shellphone|1070
 Shieldbearer Koi|350
 Shimmering Silverside|2510
 Shipwreck Barracuda|1470
@@ -1413,15 +1457,16 @@ Shiverfin Haddock|200
 Shortfin Mako Shark|30
 Shortnose Chimaera|110
 Shortspine Thornyhead|85
-Shrimpanzee|1150
 Shrimp|30
+Shrimpanzee|1150
 Silly Floppy|15000
 Silt-Crusted Carp|80
 Silver Arowana|200
+Silver Pike|200
 Silver Roughy|95
 Silver Scuttler|30
-Singularity Control Unit|17000
 Singularity|11370
+Singularity Control Unit|17000
 Sinocyclocheilus|60
 Siren Sculpin|240
 Siren Sheep|3100
@@ -1444,6 +1489,7 @@ Slate Tuna|30
 Slate Turkey|11260
 Sleek Snailfish|45
 Sleepy Floppy|15000
+Sleigh Bell|195
 Slender Snipe Eel|1600
 Slipper Lobster|6000
 Sloane's Viperfish|210
@@ -1464,15 +1510,17 @@ Snook|120
 Snorkel Snook|360
 Snow Crab|70
 Snowback Char|130
-Snowball Pufferfish|205
 Snowball|210
+Snowball Pufferfish|205
 Snowcap Algae|20
 Snowcap Lobster|460
 Snowfish|210
+Snowflake|10120
 Snowflake Flounder|180
 Snowflake Smelt|70
-Snowflake|10120
 Snowgill Dace|60
+Snowglobe Sculpin|130
+Snowmackerel|160
 Snowman|11130
 Snowy Present|210
 Soaked Sparkler|1000
@@ -1519,13 +1567,13 @@ Squished Floppy|15000
 St. Nautilus|215
 Stabilizer Core|14000
 Stalactite|20
+Star|10580
 Starbellied Wolf Fish|200
 Starfall Glass|6500
 Starfish|60
 Starlit Seahorse|1850
 Starlit Weaver|210
 Starry Snapper|1500
-Star|10580
 Static Guppy|50
 Static Ray|70
 Stationary Egg|9000
@@ -1533,6 +1581,7 @@ Stellar Wiring|14500
 Stinger Skipper|145
 Stingray|200
 Stockingfish|200
+Stockingray|200
 Stoplight Loosejaw|2670
 Stoplight Parrotfish|400
 Storm Eel|140
@@ -1543,8 +1592,8 @@ Stormgazer|1230
 Stormscale Eel|360
 Stout Blacksmelt|160
 Strata-Bound Bass|225
-Stringed Grouper|1200
 String|1
+Stringed Grouper|1200
 Stud Koi|280
 Stud Shark|300
 Stud Turtle|220
@@ -1557,6 +1606,7 @@ Sturgeon|210
 Styx Angler|38500
 Subzero Stargazer|60
 Suckermouth Catfish|200
+Sugar Cookie|175
 Sulfur Fragment|2800
 Sulfur Pearl|500
 Sulfur Snapper|70
@@ -1565,6 +1615,7 @@ Summer Leviathan|28000
 Summer Megalodon|18000
 Summer Reef Titan|28000
 Summer Scylla|32000
+Sun|12340
 Sun-Blistered Perch|4950
 Sunbed Stingray|1200
 Sunder-Whelp Jaw|4800
@@ -1583,7 +1634,6 @@ Sunscreen Bottle|700
 Sunscreen Spray|80
 Sunslasher|14000
 Sunsquid|100
-Sun|12340
 Supersized Bloop Fish|11320
 Supersized Driftwood|10580
 Supersized Floppy|10420
@@ -1619,8 +1669,8 @@ Tentacle Eel|130
 Tentacled Horror|60
 Tentacles Junior|10580
 Terrapin Lobster|2400
-Terrosunder Skull|5400
 Terrosunder|22000
+Terrosunder Skull|5400
 Thankful Bait Crate|300
 The Content Turkey|65000
 The Depths Key|9510
@@ -1672,8 +1722,8 @@ Trout|30
 Trumpetfish|130
 Tsunami Whale|2725
 Tumor Pike|160
-Turkey Leg|10580
 Turkey|1700
+Turkey Leg|10580
 Tuskmaw|20000
 Twilight Eel|70
 Twilight Glowfish|210
@@ -1759,8 +1809,10 @@ Wispfin Minnow|45
 Witherbloom|55000
 Wobbegong Shark|1550
 Wooden Stake|70
+Workshop Present|215
 Wraith-Whisper Ray|1650
 Wraithfin|80
+Wreath Wahoo|210
 Wreath Wrasse|30
 Wretched Guppy|100
 Wyvern|12500

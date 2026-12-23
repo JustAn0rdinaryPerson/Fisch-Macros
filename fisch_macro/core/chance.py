@@ -97,13 +97,26 @@ def is_holiday(name: str) -> bool:
     return any(w in n for w in HOLIDAY_WORDS)
 
 
-def everyday_pools() -> list[dict]:
-    """Spots you can fish in any time: no limited-time or holiday spots."""
-    return [p for p in pools() if not p.get("limited") and not is_holiday(p["name"])]
+def event_on(name: str, now: float | None = None) -> bool:
+    """Whether a holiday spot or admin event belongs to a limited-time event that is running right now
+    ("Fischmas Miracle" while Fischmas 3 is on)."""
+    words = [w for w in HOLIDAY_WORDS if w in name.casefold()]
+    return any(w in event.casefold() for event in running_events(now) for w in words)
 
 
-def everyday_admin_events() -> list[str]:
-    return [n for n in admin_events() if not is_holiday(n)]
+def everyday_pools(now: float | None = None) -> list[dict]:
+    """Spots you can fish in now: limited-time and holiday spots only while their event is on."""
+    return [p for p in pools()
+            if event_on(p["name"], now) or not (p.get("limited") or is_holiday(p["name"]))]
+
+
+def everyday_admin_events(now: float | None = None) -> list[str]:
+    return [n for n in admin_events() if event_on(n, now) or not is_holiday(n)]
+
+
+def event_switches(now: float | None = None) -> list[str]:
+    """Running events that change the everyday spots (the others only have their own spots, so need no switch)."""
+    return [n for n in running_events(now) if n in data()["lim"] or n == "Lucky Event"]
 
 
 def location_path(pool_name: str) -> list[str]:
@@ -480,5 +493,5 @@ def all_fish() -> list[str]:
 
 
 def spots_of(name: str) -> list[str]:
-    """Every everyday spot (no holiday or limited-time spots) where a fish can bite."""
+    """Every spot where a fish can bite now (holiday and limited-time spots only while their event is on)."""
     return [p["name"] for p in everyday_pools() if name in p["fish"]]

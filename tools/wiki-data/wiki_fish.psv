@@ -1,5 +1,5 @@
 # The official Fisch Wiki's fish data (https://fischipedia.org, Bucket:Fish and Bucket:Fish_availability), read
-# through the wiki's bucket API on 2026-12-17. One row per catchable thing that has a catch chance.
+# through the wiki's bucket API on 2026-12-23. One row per catchable thing that has a catch chance.
 # Columns: name | rarity | base chance | final divisor | set chance | roamer divisor | weather (,) | time (,) |
 #   season (,) | preferred bait (,) | picture file (blank = "<name>.png") | 1 = unobtainable | event |
 #   1 = not a fish | chance group | where it bites (numbers = lines of wiki_locations.txt, counted from 0)
@@ -35,14 +35,14 @@ Mythic Fish|Mythical|0.01|||||Day||Super Flakes,Flakes||||||8,9,10,11,12,13,14,1
 Oarfish|Mythical|0.01||||Foggy||Winter|Squid||||||8,10,12,14,15,17,18,20,21,22,23,29,30,31,32,38,40,41,42,49
 Obsidian Swordfish|Mythical|0.01||||Windy,Clear||Summer|Minnow||||||52,53
 Ringle|Mythical|0.01||||Clear,Foggy|Night|Winter|Bagel||||||19,50,51
-Sea Pickle|Mythical|0.01||||Clear,Foggy|Night|Autumn,Summer|Seaweed||||||8,9,10,11,12,13,14,15,16,17,66,67,18,68,20,21,22,23,24,25,26,27,28,69,29,30,31,32,33,34,35,36,37,38,57,39,40,41,42,45,46,47,49
+Sea Pickle|Mythical|0.01||||Clear,Foggy|Night|Autumn,Summer|Seaweed||||1||8,9,10,11,12,13,14,15,16,17,66,67,18,68,20,21,22,23,24,25,26,27,28,69,29,30,31,32,33,34,35,36,37,38,57,39,40,41,42,45,46,47,49
 Whisker Bill|Mythical|0.01|||||||Truffle Worm||||||1
-Candy Fish|Limited|10||||Clear||Winter|Flakes|||FischFright 1|||66
-Ghoulfish|Limited|0.1||||Clear|||Squid|||FischFright 1|||66
-Lurkerfish|Limited|0.01||||Foggy||Winter,Autumn|Squid|||FischFright 1|||66
-Nessie|Limited|0.01||||Foggy|Night||Truffle Worm|||FischFright 1|||66
-Skelefish|Limited|10||||Clear||Winter|Fish Head|||FischFright 1|||66
-Zombiefish|Limited|10||||Clear||Winter|Flakes|||FischFright 1|||66
+Candy Fish|Limited|10||||Clear||Winter|Flakes||1|FischFright 1|||66
+Ghoulfish|Limited|0.1||||Clear|||Squid||1|FischFright 1|||66
+Lurkerfish|Limited|0.01||||Foggy||Winter,Autumn|Squid||1|FischFright 1|||66
+Nessie|Limited|0.01||||Foggy|Night||Truffle Worm||1|FischFright 1|||66
+Skelefish|Limited|10||||Clear||Winter|Fish Head||1|FischFright 1|||66
+Zombiefish|Limited|10||||Clear||Winter|Flakes||1|FischFright 1|||66
 Carp|Uncommon|60|||||||Bagel||||||62
 Trout|Common|85||||Clear|||Insect||||||0,62,1,2,70
 Goldfish|Uncommon|55||||Clear|Day|Summer|Flakes||||||62
@@ -51,7 +51,7 @@ Eel|Unusual|30|||||Night||||||||62,1,2
 Flounder|Unusual|40||||Windy|Night||Squid||||||0,1,2
 Pike|Unusual|45||||Rain||Autumn,Spring|Insect||||||0,62
 Snook|Unusual|45||||Clear,Foggy||Spring|Shrimp||||||0
-Fungal Cluster|Trash|22|||||||Magnet||||||71
+Fungal Cluster|Trash|22|||||||Magnet||||1||71
 Swamp Bass|Common|80||||Windy||Spring,Summer|Worm||||||71
 Cod|Uncommon|75||||Foggy||Winter,Spring|Minnow||||||8,59,9,10,11,12,13,14,15,16,17,66,67,18,19,68,20,21,60,22,23,24,25,26,27,28,69,29,30,31,32,33,34,35,36,37,38,57,64,39,40,41,65,6,42,43,44,45,46,61,63,72,47,49,50,51
 Bluefin Tuna|Rare|35||||||Summer|Minnow||||||8,9,10,11,12,13,14,15,16,17,66,67,18,68,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,57,39,40,41,42,43,44,45,46,47,49
@@ -62,24 +62,24 @@ Swamp Scallop|Unusual|40||||||Winter|||||||
 Dolphin|Legendary|0.8||||Clear|Day|Summer,Spring|Minnow||||||8,9,10,11,12,13,14,15,16,17,18,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,40,41,42,43,44,45,46,47,49
 Crab|Uncommon|40||||||Spring,Autumn|||||||
 Mushgrove Crab|Rare|14||||||Summer|||||||
-Ice|Trash|35|||||||Magnet||||||73,74,75,76,77,19,55,50,51
+Ice|Trash|35|||||||Magnet||||1||73,74,75,76,77,19,55,50,51
 Alligator|Legendary|0.9||||Foggy,Rain|Night|Spring|Fish Head||||||71
 Swordfish|Rare|15||||Windy,Clear||Summer|Squid||||||8,9,10,11,12,13,14,15,16,17,66,67,18,68,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,57,40,41,6,42,43,44,45,46,47,48,49
-Basalt|Trash|55|||||||Magnet||||||78,52,53,79,80
+Basalt|Trash|55|||||||Magnet||||1||78,52,53,79,80
 Scallop|Uncommon|40||||||Winter,Autumn|||||||81
-Bait Crate|Uncommon|15|||||||Magnet||||||82,8,59,9,10,11,12,13,14,15,83,16,84,17,66,67,18,85,86,87,88,89,19,68,90,20,91,92,93,21,60,22,23,24,25,26,27,28,69,29,30,31,0,1,2,71,32,33,34,35,36,37,38,57,64,39,40,41,94,95,42,43,44,45,96,46,47,48,49,51,97,98,56,99
-Common Crate|Uncommon|17|||||||Magnet||||||82,8,59,9,10,11,12,13,14,15,83,100,101,16,84,17,66,67,18,85,86,87,88,89,19,68,90,20,91,92,93,21,60,22,23,24,25,26,27,28,69,29,30,31,0,62,1,2,71,32,33,34,35,36,37,38,57,64,39,40,41,94,95,4,5,6,42,43,44,45,96,46,61,63,72,47,48,49,55,51,97,98,54,7,56,99
-Fish Barrel|Uncommon|12|||||||Magnet||||||82,59,9,11,13,83,16,85,86,87,88,89,19,90,60,24,25,26,27,28,69,1,2,33,34,35,36,37,64,39,94,43,44,45,47,48,51,98,54,7
-Carbon Crate|Rare|2|||||||Magnet||||||8,59,10,12,14,15,84,17,66,67,18,19,68,20,91,92,93,21,60,22,23,29,30,31,71,32,38,57,64,40,41,95,42,96,46,49,51,98,97,56,99
-Quality Bait Crate|Rare|8|||||||Magnet||||||8,10,12,14,15,84,17,66,67,18,68,20,91,92,93,21,22,23,29,30,31,32,38,64,40,41,95,52,53,42,96,46,49,55,97,58,98,56,99
-Volcanic Geode|Rare|17|||||||Magnet||||||52,53,79,80
+Bait Crate|Uncommon|15|||||||Magnet||||1||82,8,59,9,10,11,12,13,14,15,83,16,84,17,66,67,18,85,86,87,88,89,19,68,90,20,91,92,93,21,60,22,23,24,25,26,27,28,69,29,30,31,0,1,2,71,32,33,34,35,36,37,38,57,64,39,40,41,94,95,42,43,44,45,96,46,47,48,49,51,97,98,56,99
+Common Crate|Uncommon|17|||||||Magnet||||1||82,8,59,9,10,11,12,13,14,15,83,100,101,16,84,17,66,67,18,85,86,87,88,89,19,68,90,20,91,92,93,21,60,22,23,24,25,26,27,28,69,29,30,31,0,62,1,2,71,32,33,34,35,36,37,38,57,64,39,40,41,94,95,4,5,6,42,43,44,45,96,46,61,63,72,47,48,49,55,51,97,98,54,7,56,99
+Fish Barrel|Uncommon|12|||||||Magnet||||1||82,59,9,11,13,83,16,85,86,87,88,89,19,90,60,24,25,26,27,28,69,1,2,33,34,35,36,37,64,39,94,43,44,45,47,48,51,98,54,7
+Carbon Crate|Rare|2|||||||Magnet||||1||8,59,10,12,14,15,84,17,66,67,18,19,68,20,91,92,93,21,60,22,23,29,30,31,71,32,38,57,64,40,41,95,42,96,46,49,51,98,97,56,99
+Quality Bait Crate|Rare|8|||||||Magnet||||1||8,10,12,14,15,84,17,66,67,18,68,20,91,92,93,21,22,23,29,30,31,32,38,64,40,41,95,52,53,42,96,46,49,55,97,58,98,56,99
+Volcanic Geode|Rare|17|||||||Magnet||||1||52,53,79,80
 Marsh Gar|Rare|30||||Foggy||Winter|Fish Head||||||71
-Boot|Trash|17|||||||Magnet||||||82,8,9,10,11,12,13,14,15,83,102,103,104,16,84,17,66,67,18,85,86,87,88,89,68,90,20,91,92,93,3,21,22,23,24,25,26,27,28,69,29,30,31,105,1,2,32,33,34,35,36,37,38,81,64,39,40,41,94,95,42,44,43,45,96,46,47,48,49,55,97,98,99
-Driftwood|Trash|17|||||||Magnet||||||103,104,106,107,108,109,0,62,71,65,4,5,110,70,6,61,63,72,58,98,54,7
-Log|Trash|10|||||||Magnet||||||111,112,101,71,65,4,5,6,54,7
-Rock|Trash|50|||||||Magnet||||||113,114,115,116,117,118,119,120,121,122,123,124,125,100,101,102,126,127,128,103,104,78,129,130,131,105,52,53,79,80,132,133,134,98,135,136,56
-Seaweed|Trash|20|||||||Magnet||||||82,8,9,10,11,12,13,14,15,137,138,139,83,16,84,17,66,67,18,85,86,87,88,89,68,90,20,91,92,93,3,21,22,23,24,25,26,27,28,69,29,30,31,0,1,2,32,33,34,35,36,37,38,81,64,39,40,41,94,95,70,42,43,44,45,96,46,47,48,49,97,58,98,99
-Tire|Trash|17|||||||Magnet||||||82,8,59,9,10,11,12,13,14,15,83,16,84,17,66,67,18,85,86,87,88,89,19,68,90,20,91,92,93,3,21,60,22,23,24,25,26,27,28,69,29,30,31,62,1,2,32,33,34,35,36,37,38,81,64,39,40,41,94,95,42,43,44,45,96,46,47,48,49,51,97,98,99
+Boot|Trash|17|||||||Magnet||||1||82,8,9,10,11,12,13,14,15,83,102,103,104,16,84,17,66,67,18,85,86,87,88,89,68,90,20,91,92,93,3,21,22,23,24,25,26,27,28,69,29,30,31,105,1,2,32,33,34,35,36,37,38,81,64,39,40,41,94,95,42,44,43,45,96,46,47,48,49,55,97,98,99
+Driftwood|Trash|17|||||||Magnet||||1||103,104,106,107,108,109,0,62,71,65,4,5,110,70,6,61,63,72,58,98,54,7
+Log|Trash|10|||||||Magnet||||1||111,112,101,71,65,4,5,6,54,7
+Rock|Trash|50|||||||Magnet||||1||113,114,115,116,117,118,119,120,121,122,123,124,125,100,101,102,126,127,128,103,104,78,129,130,131,105,52,53,79,80,132,133,134,98,135,136,56
+Seaweed|Trash|20|||||||Magnet||||1||82,8,9,10,11,12,13,14,15,137,138,139,83,16,84,17,66,67,18,85,86,87,88,89,68,90,20,91,92,93,3,21,22,23,24,25,26,27,28,69,29,30,31,0,1,2,32,33,34,35,36,37,38,81,64,39,40,41,94,95,70,42,43,44,45,96,46,47,48,49,97,58,98,99
+Tire|Trash|17|||||||Magnet||||1||82,8,59,9,10,11,12,13,14,15,83,16,84,17,66,67,18,85,86,87,88,89,19,68,90,20,91,92,93,3,21,60,22,23,24,25,26,27,28,69,29,30,31,62,1,2,32,33,34,35,36,37,38,81,64,39,40,41,94,95,42,43,44,45,96,46,47,48,49,51,97,98,99
 Haddock|Common|110|||||Day|Autumn,Winter|Worm||||||9,11,13,16,24,25,26,27,28,69,33,34,35,36,37,64,39,6,43,44,45,61,63,72,47
 Mackerel|Common|100||||Foggy|Day|Spring,Autumn|Shrimp||||||8,9,10,11,12,13,14,15,16,17,66,67,18,68,20,21,22,23,24,25,26,27,28,29,30,31,0,2,32,33,34,35,36,37,38,57,64,39,40,41,6,42,43,44,45,46,61,63,72,47,48,49
 Mussel|Common|55||||||Winter|||||||
@@ -160,9 +160,9 @@ Sea Turtle|Mythical|0.005|||||Day||Super Flakes||||||7
 Whiptail Catfish|Legendary|0.05|||||Night|Spring,Autumn|Seaweed||||||62
 Axolotl|Legendary|0.05|||||Night|Spring,Autumn|Insect||||||110,70
 Emperor Jellyfish|Mythical|0.03||||Rain|||Magnet||||||101
-Bone|Trash|100|||||||Magnet||||||74,75,120,121,122,123,124,100,126,127,128,141,142,143
-Coral Geode|Unusual|306|||||||Magnet||||||100,101
-Stalactite|Trash|100|||||||Magnet||||||74,75,116,117,118,137,138,139,119,120,121,122,123,124,78,100,101,103,104,129,130,131,105,50,132,133,134,135,136
+Bone|Trash|100|||||||Magnet||||1||74,75,120,121,122,123,124,100,126,127,128,141,142,143
+Coral Geode|Unusual|306|||||||Magnet||||1||100,101
+Stalactite|Trash|100|||||||Magnet||||1||74,75,116,117,118,137,138,139,119,120,121,122,123,124,78,100,101,103,104,129,130,131,105,50,132,133,134,135,136
 Midnight Axolotl|Legendary|0.15|||||Night|Spring,Autumn|Insect||||||101
 Barbed Shark|Legendary|0.08|||||||Fish Head||||||101
 Brine Phantom|Legendary|0.05|5|||Foggy|Night|Autumn|Fish Head||||||100
@@ -182,7 +182,7 @@ Handfish|Mythical|0.01||||Foggy||Spring|Insect||||||71
 Catfish|Rare|20||||Foggy|Night|Autumn,Summer|Worm||||||71
 Mullet|Common|80||||Clear,Foggy||Summer,Spring|Bagel||||||8,59,9,10,11,12,13,14,15,16,17,18,19,20,21,60,22,23,24,25,26,27,28,69,29,30,31,32,33,34,35,36,37,38,57,64,39,40,41,6,42,43,44,45,46,61,63,72,47,49,50,51
 Cookiecutter Shark|Rare|40||||Clear,Foggy|Night|Summer,Spring|Bagel||||||64,61,63,72
-Eyefestation|Legendary|0.05||||Foggy|Night|Autumn|Fish Head||||||
+Eyefestation|Legendary|0.05||||Foggy|Night|Autumn|Fish Head||1||||
 Yellow Boxfish|Unusual|18||||Rain|Day||Seaweed||||||4,5,6
 Flying Fish|Legendary|0.15|||||Night||Minnow||||||144,145,8,9,10,11,12,13,14,15,16,17,18,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,40,41,65,6,42,43,44,45,46,47,49
 Corsair Grouper|Common|120|||||Day|Spring|Seaweed||||||85,86,87
@@ -211,107 +211,107 @@ Nautilus|Legendary|0.2|||||Night|Spring,Summer|Super Flakes||||||147,146
 Sea Snake|Mythical|0.01|||||Night|Winter|Fish Head||||||147,146
 Small Spine Chimera|Legendary|0.2|||||Day|Spring,Summer|Seaweed||||||147,146
 Spider Crab|Rare|20|||||Day|Summer|Deep Coral||||||147,146
-The Depths Key|Exotic|0.01|||||Day||Magnet||||||64,56
+The Depths Key|Exotic|0.01|||||Day||Magnet||||1||64,56
 Three-eyed Fish|Unusual|40|||||Night||Seaweed||||||148,147,146
-Scrap Metal|Trash|32|||||Day||||||||149,150,151,148,113,114,115,105,147,146
-Destroyed Fossil|Trash|35|||||Day||||||||148,120,121,122,123,124,126,127,128,147,146
-Enchant Relic|Relic|0.2||1 in 350|||||||||||147,146
-Ancient Serpent Skull|Limited|0.005||||||||||Archaeological Hunt|||
-Ancient Serpent Spine|Limited|0.01||||||||||Archaeological Hunt|||
-Barracuda's Spine|Limited|40||||||||||Archaeological Hunt|||
-Claw Gill|Limited|40||||||||||Archaeological Hunt|||
-Fossil Fan|Limited|40||||||||||Archaeological Hunt|||
-Nessie's Spine|Limited|3||||||||||Archaeological Hunt|||
-Spined Fin|Limited|1||||||||||Archaeological Hunt|||
-Shark Fang|Limited|7||||||||||Archaeological Hunt|||
-Spine Blade|Limited|12||||||||||Archaeological Hunt|||
-Spine Bone|Limited|30||||||||||Archaeological Hunt|||
-Rose Pearl|Unusual|25||19.58%|||||||||||
-Deep Pearl|Legendary|5||3.92%|||||||||||
-Mauve Pearl|Rare|10||7.83%|||||||||||
-Golden Sea Pearl|Exotic|0.2||0.16%|||||||||||
-Gilded Pearl|Unusual|25||19.58%|||||||||||
+Scrap Metal|Trash|32|||||Day||||||1||149,150,151,148,113,114,115,105,147,146
+Destroyed Fossil|Trash|35|||||Day||||||1||148,120,121,122,123,124,126,127,128,147,146
+Enchant Relic|Relic|0.2||1 in 350|||||||||1||147,146
+Ancient Serpent Skull|Limited|0.005|||||||||1|Archaeological Hunt|1||
+Ancient Serpent Spine|Limited|0.01|||||||||1|Archaeological Hunt|1||
+Barracuda's Spine|Limited|40|||||||||1|Archaeological Hunt|1||
+Claw Gill|Limited|40|||||||||1|Archaeological Hunt|1||
+Fossil Fan|Limited|40|||||||||1|Archaeological Hunt|1||
+Nessie's Spine|Limited|3|||||||||1|Archaeological Hunt|1||
+Spined Fin|Limited|1|||||||||1|Archaeological Hunt|1||
+Shark Fang|Limited|7|||||||||1|Archaeological Hunt|1||
+Spine Blade|Limited|12|||||||||1|Archaeological Hunt|1||
+Spine Bone|Limited|30|||||||||1|Archaeological Hunt|1||
+Rose Pearl|Unusual|25||19.58%|||||||||1||
+Deep Pearl|Legendary|5||3.92%|||||||||1||
+Mauve Pearl|Rare|10||7.83%|||||||||1||
+Golden Sea Pearl|Exotic|0.2||0.16%|||||||||1||
+Gilded Pearl|Unusual|25||19.58%|||||||||1||
 Clam|Unusual|60||||Foggy|||Seaweed||||||65
-Pearl|Common|60||46.99%|||||||||||
+Pearl|Common|60||46.99%|||||||||1||
 Acanthodii|Unusual|41||||||Winter|Night Shrimp||||||59,60
 Amblypterus|Mythical|0.005|||||Day||Fish Head||||||82
-Amethyst|Gemstone|100|||||||||||||
-Ancient Fragment|Fragment|0.01|||||||||||||59,60
+Amethyst|Gemstone|100|||||||||||1||
+Ancient Fragment|Fragment|0.01|||||||||||1||59,60
 Ancient Megalodon|Exotic|2|||||||Shark Head||||||29,30
-Ancient Wood|Legendary|0.5|||||||||||||58
+Ancient Wood|Legendary|0.5|||||||||||1||58
 Anomalocaris|Uncommon|65|||||Night||Minnow||||||111,59,112,60
-Aurora Pearl|Mythical|2.5||1.96%|||||||||||
+Aurora Pearl|Mythical|2.5||1.96%|||||||||1||
 Birgeria|Unusual|15|||||Day||Worm||||||82
 Cladoselache|Common|87|||||Day||Worm||||||111,112
 Cobia|Rare|25||||Rain||Summer,Autumn|Insect||||||59,60
-Deep Sea Fragment|Fragment|0|||||||||||||
+Deep Sea Fragment|Fragment|0|||||||||||1||
 Diplurus|Legendary|0.1|||||Day||Shrimp||||||82
 Dunkleosteus|Legendary|0.09|||||Day||Minnow||||||59,60
-Earth Fragment|Fragment|0|||||||||||||
+Earth Fragment|Fragment|0|||||||||||1||
 Floppy|Legendary|0.05||||||Autumn|Super Flakes||||||111
 Ginsu Shark|Legendary|0.13|||||Night|Summer|Fish Head||||||59,60
 Hallucigenia|Rare|30|||||Day|Autumn|Flakes||||||111,112
 Helicoprion|Mythical|0.03||||Clear|||Squid||||||59,60
 Hyneria|Unusual|30||||Foggy||Spring|||||||111,59,112,60
-Inferno Wood|Mythical|0.01|||||||||||||52,53
-Lapis Lazuli|Gemstone|0|||||||||||||
+Inferno Wood|Mythical|0.01|||||||||||1||52,53
+Lapis Lazuli|Gemstone|0|||||||||||1||
 Leedsichthys|Legendary|0.25||||Foggy|Day||Squid||||||112
 Lepidotes|Mythical|0.03|||||Night||Deep Coral||||||82
-Meg's Fang|Mythical|0.001|||||||||||||59,60
-Meg's Spine|Mythical|0.001|||||||||||||59,60
+Meg's Fang|Mythical|0.001|||||||||||1||59,60
+Meg's Spine|Mythical|0.001|||||||||||1||59,60
 Megalodon|Exotic|5|||||||Shark Head,Tryhard Worm||||||29,30
 Molten Banshee|Exotic|0.01|3|||Clear||Summer|Truffle Worm||||||52,53
-Moon Wood|Legendary|10000|||||||||||||51
-Moonstone|Gemstone|0|||||||||||||
+Moon Wood|Legendary|10000|||||||||||1||51
+Moonstone|Gemstone|0|||||||||||1||
 Mosasaurus|Mythical|0.015||||Foggy|Night||Truffle Worm||||||59,60
 Onychodus|Uncommon|55|||||Night||||||||59,60
-Opal|Gemstone|100|||||||||||||
+Opal|Gemstone|100|||||||||||1||
 Palaeoniscum|Unusual|40||||Clear|Night|Spring,Autumn|Fish Head||||||82
 Phanerorhynchus|Rare|3|||||Night||Deep Coral||||||82
 Phantom Megalodon|Limited|1|||||||Shark Head||||||29
 Piranha|Common|100||||||Spring,Winter|Squid||||||111,59,112
-Ruby|Gemstone|0|||||||||||||
-Solar Fragment|Fragment|0|||||||||||||
+Ruby|Gemstone|0|||||||||||1||
+Solar Fragment|Fragment|0|||||||||||1||
 Starfish|Uncommon|55||||||Summer|||||||59,60
-Turkey|Limited|0||||||Autumn|Insect|||Fischgiving 1|||
-Void Wood|Legendary|0.5|||||||||||||3
+Turkey|Limited|0||||||Autumn|Insect||1|Fischgiving 1|||
+Void Wood|Legendary|0.5|||||||||||1||3
 Xiphactinus|Unusual|45|||||Night|Autumn,Winter|Fish Head||||||111,59,112,60
-Basic Present|Limited|9|||||||Magnet|||Fischmas 1|||152
-Candy Cane Carp|Limited|60|||||Day|Winter|Peppermint Worm|||Fischmas 1|||152
-Cookie|Limited|90|||||||Holly Berry|||Fischmas 1|||152
-Festive Bait Crate|Limited|2.5|||||||Magnet|||Fischmas 1|||152
-Gingerbread Fish|Limited|20||||Clear||Winter|Peppermint Worm|||Fischmas 1|||152
-Glass of Milk|Limited|90|||||||Peppermint Worm|||Fischmas 1|||152
-Icicle|Limited|1|||||||Holly Berry|||Fischmas 1|||152
-Northstar Serpent|Limited|0.02|12|||Foggy|||Holly Berry|||Fischmas 1|||152
-Olmdeer|Limited|2||||Clear,Foggy|Night||Holly Berry|||Fischmas 1|||152
-Ornament Fish|Limited|15||||||Autumn|Holly Berry|||Fischmas 1|||152
-Santa Pufferfish|Limited|0.1||||Foggy|Night|Winter|Peppermint Worm|||Fischmas 1|||152
-Santa Salmon|Limited|50||||Rain,Clear||Spring,Winter|Holly Berry|||Fischmas 1|||152
-Snowflake Flounder|Limited|10||||Rain|Night||Peppermint Worm|||Fischmas 1|||152
-Supreme Present|Limited|0.4|||||||Magnet|||Fischmas 1|||152
-Unique Present|Limited|4|||||||Magnet|||Fischmas 1|||152
+Basic Present|Limited|9|||||||Magnet||1|Fischmas 1|1||152
+Candy Cane Carp|Limited|60|||||Day|Winter|Peppermint Worm||1|Fischmas 1|||152
+Cookie|Limited|90|||||||Holly Berry||1|Fischmas 1|||152
+Festive Bait Crate|Limited|2.5|||||||Magnet||1|Fischmas 1|1||152
+Gingerbread Fish|Limited|20||||Clear||Winter|Peppermint Worm||1|Fischmas 1|||152
+Glass of Milk|Limited|90|||||||Peppermint Worm||1|Fischmas 1|||152
+Icicle|Limited|1|||||||Holly Berry||1|Fischmas 1|||152
+Northstar Serpent|Limited|0.02|12|||Foggy|||Holly Berry||1|Fischmas 1|||152
+Olmdeer|Limited|2||||Clear,Foggy|Night||Holly Berry||1|Fischmas 1|||152
+Ornament Fish|Limited|15||||||Autumn|Holly Berry||1|Fischmas 1|||152
+Santa Pufferfish|Limited|0.1||||Foggy|Night|Winter|Peppermint Worm||1|Fischmas 1|||152
+Santa Salmon|Limited|50||||Rain,Clear||Spring,Winter|Holly Berry||1|Fischmas 1|||152
+Snowflake Flounder|Limited|10||||Rain|Night||Peppermint Worm||1|Fischmas 1|||152
+Supreme Present|Limited|0.4|||||||Magnet||1|Fischmas 1|1||152
+Unique Present|Limited|4|||||||Magnet||1|Fischmas 1|1||152
 Ghost|Special|0||||Foggy|||||||||
 Aurora Trout|Mythical|0.5||||Clear|Night|Winter|Truffle Worm||||||83
-Blue Energy Crystal|Mythical|0.001|||||||||||||
+Blue Energy Crystal|Mythical|0.001|||||||||||1||
 Borealis Snapper|Legendary|1||||Clear|Night|Winter|Fish Head||||||89
 Chillback Whitefish|Unusual|55||||||Winter|Worm||||||89
 Chillfin Herring|Rare|35|||||Day|Winter|Seaweed||||||83
-Frigid Antlers|Legendary|1||||||Winter|||||||94
+Frigid Antlers|Legendary|1||||||Winter|||||1||94
 Frigid Crab|Unusual|40||||||Winter|Fish Head||||||94
 Frigid Shrimp|Uncommon|60|||||Night|Winter|Flakes||||||88
 Frost Minnow|Uncommon|65|||||Day|Winter|Worm||||||83
 Frostbite Flounder|Rare|25||||||Winter|Squid||||||89
 Frostjaw Cod|Legendary|5|||||Night|Winter|Fish Head||||||83
 Frostling Goby|Uncommon|65|||||Day|Winter|Insect||||||89
-Frigid Mammoth Tusk|Mythical|0.05||||||Winter|||||||88
+Frigid Mammoth Tusk|Mythical|0.05||||||Winter|||||1||88
 Frozen Pike|Rare|25||||||Winter|Fish Head||||||83
 Frigid Taco|Rare|25||||||Winter|||||||88
-Frozen Walnut|Mythical|0.01||||||Winter|||||||94
+Frozen Walnut|Mythical|0.01||||||Winter|||||1||94
 Glacial Sturgeon|Mythical|0.01|||||Night|Winter|Truffle Worm||||||83
 Glacier Swordfish|Rare|20||||||Winter|Fish Head||||||89
-Glass Diamond|Mythical|0.001|||||||||||||88,36,94
-Green Energy Crystal|Mythical|0.001|||||||||||||
+Glass Diamond|Mythical|0.001|||||||||||1||88,36,94
+Green Energy Crystal|Mythical|0.001|||||||||||1||
 Ice Anchovy|Uncommon|65||||Clear|Day|Winter|Worm||||||94
 Ice Eel|Uncommon|65|||||Night|Winter|Worm||||||88
 Ice Jellyfish|Unusual|45||||||Winter|||||||88
@@ -326,18 +326,18 @@ Icy Salmon|Uncommon|60|||||Day|Winter|Worm||||||94
 Icy Tuna|Rare|25||||||Winter|Fish Head||||||94
 Icy Walleye|Unusual|45|||||Night|Winter|Minnow||||||89
 Polar Alligator|Legendary|3|||||Night|Winter|Fish Head||||||88
-Red Energy Crystal|Mythical|0.001|||||||||||||
+Red Energy Crystal|Mythical|0.001|||||||||||1||
 Shiverfin Haddock|Rare|35|||||Day|Winter|Fish Head||||||89
 Snowback Char|Unusual|45|||||Day|Winter|Insect||||||83
 Snowfish|Rare|20||||||Winter|Fish Head||||||88
 Snowflake Smelt|Uncommon|60||||Rain|Day|Winter|Flakes||||||83
 Snowgill Dace|Uncommon|70|||||Day|Winter|Worm||||||89
-Yellow Energy Crystal|Mythical|0.001|||||||||||||
-Crystal Carp|Limited|15|||||||Maggot|||Winter's Edge|||
-Frozen Fangfish|Limited|1|||||||Shrimp|||Winter's Edge|||
-Glacier Glowfish|Limited|0.01|||||||Shrimp|||Winter's Edge|||
-Hollow Flake Catfish|Limited|7|||||||Squid|||Winter's Edge|||
-Hollyscale Trout|Limited|30|||||||Insect|||Winter's Edge|||
+Yellow Energy Crystal|Mythical|0.001|||||||||||1||
+Crystal Carp|Limited|15|||||||Maggot||1|Winter's Edge|||
+Frozen Fangfish|Limited|1|||||||Shrimp||1|Winter's Edge|||
+Glacier Glowfish|Limited|0.01|||||||Shrimp||1|Winter's Edge|||
+Hollow Flake Catfish|Limited|7|||||||Squid||1|Winter's Edge|||
+Hollyscale Trout|Limited|30|||||||Insect||1|Winter's Edge|||
 Coral Chromis|Common|55|||||||Flakes||||||90
 Coral Emperor|Legendary|0.04|||||||Fish Head||||||90
 Coral Guard|Uncommon|20|||||||Shrimp||||||90
@@ -346,20 +346,20 @@ Reef Goby|Uncommon|35|||||||Worm||||||90
 Reef Minnow|Common|65|||||||Seaweed||||||90
 Reef Parrotfish|Rare|4|||||||Coral||||||90
 Grand Reef Guardian|Mythical|0.008|||||||Truffle Worm||||||90
-Parrotfish|Limited|70||||Windy||Summer|Crystal Bananas|||Animal Hunt|||
-Ancient Algae|Limited|40||||||||||Golden Tide|||8
-Banana|Secret|0.005|2|||Rain||Summer|Ant||||||111,59,112,60
-Confetti Shark|Limited|50|||||||Deep Coral|||Golden Tide|||68
-Countdown Perch|Limited|35|||||||Weird Algae|||Golden Tide|||68
-Eternal Frostwhale|Limited|0.01|||||||Shark Head|||Golden Tide|||68
-Exalted Relic|Relic|0||1 in 2000|||||||||||
-Forsaken Algae|Limited|40||||||||||Golden Tide|||18
-Hourglass Bass|Limited|25|||||||Aurora Bait|||Golden Tide|||68
+Parrotfish|Limited|70||||Windy||Summer|Crystal Bananas||1|Animal Hunt|||
+Ancient Algae|Limited|40|||||||||1|Golden Tide|1||8
+Banana|Secret|0.005|2|||Rain||Summer|Ant||||1||111,59,112,60
+Confetti Shark|Limited|50|||||||Deep Coral||1|Golden Tide|||68
+Countdown Perch|Limited|35|||||||Weird Algae||1|Golden Tide|||68
+Eternal Frostwhale|Limited|0.01|||||||Shark Head||1|Golden Tide|||68
+Exalted Relic|Relic|0||1 in 2000|||||||||1||
+Forsaken Algae|Limited|40|||||||||1|Golden Tide|1||18
+Hourglass Bass|Limited|25|||||||Aurora Bait||1|Golden Tide|||68
 Long Pike|Secret|0.005|||25|Rain||Autumn,Spring|Insect||||||9,10,11,13,14,15,16,17,21,24,25,26,20,27,28,31,33,34,35,37,38,40,41,42,45,47,48
-Mushgrove Algae|Limited|40||||||||||Golden Tide|||32
+Mushgrove Algae|Limited|40|||||||||1|Golden Tide|1||32
 Mustard|Secret|0.004|||25|Rain||Summer|Seaweed||||||9,10,11,13,14,15,16,17,20,21,24,25,26,27,28,31,33,34,35,37,38,40,41,42,45,47,48
-Snowcap Algae|Limited|40||||||||||Golden Tide|||49
-Tidal Pike|Limited|45|||||||Night Shrimp|||Golden Tide|||68
+Snowcap Algae|Limited|40|||||||||1|Golden Tide|1||49
+Tidal Pike|Limited|45|||||||Night Shrimp||1|Golden Tide|||68
 Treble Bass|Exotic|0.005|5||||||Magnet||||||1
 Abyss Snapper|Uncommon|55||||Foggy||Autumn|Fish Head||||||153
 Cyclone Mako|Rare|6||||Windy||Spring|Fish Head||||||153
@@ -405,7 +405,7 @@ Oracle Minnow|Common|90||||Clear|Day||Flakes||||||97
 Oracle's Eye|Unusual|25||||Foggy|Night|Winter|Night Shrimp||||||84
 Philosopher's Fish|Unusual|30||||Clear|Day||Coral||||||97
 Poseidon's Perch|Common|80||||Clear|Day|Spring|Insect||||||97
-Resin|Secret|0.05|||||||||||||71
+Resin|Secret|0.05|||||||||||1||71
 Shadowfang Snapper|Uncommon|60|||||Night||Fish Head||||||91,92,93,96
 Siren Singer|Unusual|28||||Clear|Night|Summer|Deep Coral||||||84
 Sparkfin Tetra|Common|85||||Rain|Day||Insect||||||99
@@ -430,18 +430,18 @@ Voidscale Guppy|Rare|12||||Clear|Night|Winter|Night Shrimp||||||84
 Voltfin Carp|Common|65||||Rain|||Worm||||||99
 Zeus' Herald|Mythical|0.02||||Rain|Night||||||||99
 Orca|Exotic|10|||||||Shark Head||||||41
-Ancient Orca|Secret|1e-8|||||||Shark Head||||||40
-Lovestorm Eel|Limited|0.0001||||Clear||Winter|Chocolate Fish|||Valentides 1|||22
-Lovestorm Eel Supercharged|Limited|0.001||||Clear||Winter|Chocolate Fish|||Valentides 1|||23
-Ember Catfish|Limited|90||||Clear|||Bagel|||Ashfall|||140
-Blistered Eel|Limited|80||||Windy|||Worm|||Ashfall|||140
-Lava Lamprey|Limited|75||||Rain|||Insect|||Ashfall|||140
-Molten Minnow|Limited|70||||Clear|||Flakes|||Ashfall|||140
-Pyro Pike|Limited|30||||Rain|||Shrimp|||Ashfall|||140
-Cinder Carp|Limited|0.0005||||Clear|||Minnow|||Ashfall|||140
-Scooty Salmon|Limited|0.005||||Windy|||Seaweed|||Ashfall|||140
-Burnt Betta|Limited|0.05||||Windy|||Squid|||Ashfall|||140
-Ashcloud Archerfish|Limited|1||||Foggy|||Coal|||Ashfall|||140
+Ancient Orca|Secret|0|||||||Shark Head||||||40
+Lovestorm Eel|Limited|0.0001||||Clear||Winter|Chocolate Fish||1|Valentides 1|||22
+Lovestorm Eel Supercharged|Limited|0.001||||Clear||Winter|Chocolate Fish||1|Valentides 1|||23
+Ember Catfish|Limited|90||||Clear|||Bagel||1|Ashfall|||140
+Blistered Eel|Limited|80||||Windy|||Worm||1|Ashfall|||140
+Lava Lamprey|Limited|75||||Rain|||Insect||1|Ashfall|||140
+Molten Minnow|Limited|70||||Clear|||Flakes||1|Ashfall|||140
+Pyro Pike|Limited|30||||Rain|||Shrimp||1|Ashfall|||140
+Cinder Carp|Limited|0.0005||||Clear|||Minnow||1|Ashfall|||140
+Scooty Salmon|Limited|0.005||||Windy|||Seaweed||1|Ashfall|||140
+Burnt Betta|Limited|0.05||||Windy|||Squid||1|Ashfall|||140
+Ashcloud Archerfish|Limited|1||||Foggy|||Coal||1|Ashfall|||140
 Taco|Special|0|||||||🔥||||||
 Inferno Hide|Common|20|||||||||||||154
 Abyssal Bearded Seadevil|Uncommon|60||||||Winter|Insect||||||155
@@ -494,178 +494,178 @@ Typhoon Tailfin|Legendary|5||||Rain|||Truffle Worm||||||158,159,160
 Voidglow Ghostfish|Legendary|15||||Foggy||Spring|Squid||||||155
 Blue Whale|Exotic|5||||||Summer|Shrimp||||||14,15
 Moby|Secret|1||||||Summer|Squid||||||14
-Song of the Deep|Relic|0.02|||||||||||||
+Song of the Deep|Relic|0.02|||||||||||1||
 Baby Pond Emperor|Exotic|0.05||||Clear||Winter|Squid||||||55
 Leviathan|Exotic|1|5|||Foggy|Night|Winter|Luminous Larva||||||161
-Boots|Exotic|0.05|||||||Magnet||||||9,11,13,16,24,25,26,27,28,69,33,34,35,37,43,44,45,47,48
-Speed Core|Exotic|1|2||||||||||||58
-RocketFuel|Exotic|0.05|||||||Magnet||||||71
-Sunny O'Coin|Limited|2||||Rain||Spring|Lucky|||Lucky Event|||28
-Rowdy McCharm|Limited|1||||Rain||Spring|Lucky|||Lucky Event|||27
-Plumrick O'Luck|Limited|4||||Rain||Spring|Lucky|||Lucky Event|||26
-O'Mango Goldgrin|Limited|5||||Rain||Spring|Lucky|||Lucky Event|||25
-Blarney McBreeze|Limited|3||||Rain||Spring|Lucky|||Lucky Event|||24
-The Whispering One|Limited|1||||||||||Cults Curse|||162
-Profane Ray|Limited|15||||||||||Cults Curse|||162
-Veilborn Parasite|Limited|2||||||||||Cults Curse|||162
-Wretched Guppy|Limited|35||||||||||Cults Curse|||162
-Hollow Gazer|Limited|25||||||||||Cults Curse|||162
-Eldritch Spineback|Limited|20||||||||||Cults Curse|||162
-Abyssal Maw|Limited|18||||||||||Cults Curse|||162
-Bloodscript Eel|Limited|3||||||||||Cults Curse|||162
-Slain Maw|Limited|60||||||||||The Hunt: Mega Edition|||163
-Black Veil Ray|Limited|60||||||||||The Hunt: Mega Edition|||163
-Bone Lanternfish|Limited|60||||||||||The Hunt: Mega Edition|||163
-Hexeye Snapper|Limited|60||||||||||The Hunt: Mega Edition|||163
-Rotfin Eel|Limited|60||||||||||The Hunt: Mega Edition|||163
-Siren's Guppy|Limited|60||||||||||The Hunt: Mega Edition|||163
-Wraithfin|Limited|60||||||||||The Hunt: Mega Edition|||163
-Harbinger Koi|Limited|60||||||||||The Hunt: Mega Edition|||163
-Abyss Flicker|Extinct|15||||Rain|Night|Winter|Crystal Bananas||||||
+Boots|Exotic|0.05|||||||Magnet||||1||9,11,13,16,24,25,26,27,28,69,33,34,35,37,43,44,45,47,48
+Speed Core|Exotic|1|2||||||||||1||58
+RocketFuel|Exotic|0.05|||||||Magnet||||1||71
+Sunny O'Coin|Limited|2||||Rain||Spring|Lucky||1|Lucky Event|||28
+Rowdy McCharm|Limited|1||||Rain||Spring|Lucky||1|Lucky Event|||27
+Plumrick O'Luck|Limited|4||||Rain||Spring|Lucky||1|Lucky Event|||26
+O'Mango Goldgrin|Limited|5||||Rain||Spring|Lucky||1|Lucky Event|||25
+Blarney McBreeze|Limited|3||||Rain||Spring|Lucky||1|Lucky Event|||24
+The Whispering One|Limited|1|||||||||1|Cults Curse|||162
+Profane Ray|Limited|15|||||||||1|Cults Curse|||162
+Veilborn Parasite|Limited|2|||||||||1|Cults Curse|||162
+Wretched Guppy|Limited|35|||||||||1|Cults Curse|||162
+Hollow Gazer|Limited|25|||||||||1|Cults Curse|||162
+Eldritch Spineback|Limited|20|||||||||1|Cults Curse|||162
+Abyssal Maw|Limited|18|||||||||1|Cults Curse|||162
+Bloodscript Eel|Limited|3|||||||||1|Cults Curse|||162
+Slain Maw|Limited|60|||||||||1|The Hunt: Mega Edition|||163
+Black Veil Ray|Limited|60|||||||||1|The Hunt: Mega Edition|||163
+Bone Lanternfish|Limited|60|||||||||1|The Hunt: Mega Edition|||163
+Hexeye Snapper|Limited|60|||||||||1|The Hunt: Mega Edition|||163
+Rotfin Eel|Limited|60|||||||||1|The Hunt: Mega Edition|||163
+Siren's Guppy|Limited|60|||||||||1|The Hunt: Mega Edition|||163
+Wraithfin|Limited|60|||||||||1|The Hunt: Mega Edition|||163
+Harbinger Koi|Limited|60|||||||||1|The Hunt: Mega Edition|||163
+Abyss Flicker|Extinct|15||||Rain|Night|Winter|Crystal Bananas||1||||
 Abyssborn Monstrosity|Secret|1||||Rain|Night|Winter|Luminous Larva||||||164
-Algae Lurker|Extinct|48||||Clear|Day|Spring|Squid||||||
-Ashscale Minnow|Extinct|110||||Foggy|Day|Autumn|Shrimp||||||
-Azure Prowler|Extinct|32||||Clear|Night|Autumn|Mist Worms||||||
-Basalt Pike|Extinct|62||||Rain|Night|Winter|Minnow||||||
+Algae Lurker|Extinct|48||||Clear|Day|Spring|Squid||1||||
+Ashscale Minnow|Extinct|110||||Foggy|Day|Autumn|Shrimp||1||||
+Azure Prowler|Extinct|32||||Clear|Night|Autumn|Mist Worms||1||||
+Basalt Pike|Extinct|62||||Rain|Night|Winter|Minnow||1||||
 Bigfin Squid|Rare|10||||Foggy|Night|Autumn|Crystal Bananas||||||165
-Black Swallower|Extinct|105||||Rain|Night|Winter|Minnow||||||
-Blazebelly|Extinct|41||||Clear|Day|Spring|Coal||||||
+Black Swallower|Extinct|105||||Rain|Night|Winter|Minnow||1||||
+Blazebelly|Extinct|41||||Clear|Day|Spring|Coal||1||||
 Blisterfish|Common|120||||Rain|Night|Autumn|Worm||||||164
-Bloomtail|Extinct|18||||Rain|Night|Spring|Mist Worms||||||
-Blue Foamtail|Extinct|175||||Windy|Day|Summer|Flakes||||||
-Boarfish|Extinct|97||||Rain|Night|Winter|Ember Berries||||||
-Bogscale|Extinct|110||||Foggy|Day|Autumn|Worm||||||
-Brackscale|Extinct|100||||Rain||Spring|Seaweed||||||
-Brimstone Angler|Extinct|13||||Foggy|Night|Autumn|Ember Berries||||||
-Canopy Tetra|Extinct|80||||Clear|Day|Winter|Flakes||||||
+Bloomtail|Extinct|18||||Rain|Night|Spring|Mist Worms||1||||
+Blue Foamtail|Extinct|175||||Windy|Day|Summer|Flakes||1||||
+Boarfish|Extinct|97||||Rain|Night|Winter|Ember Berries||1||||
+Bogscale|Extinct|110||||Foggy|Day|Autumn|Worm||1||||
+Brackscale|Extinct|100||||Rain||Spring|Seaweed||1||||
+Brimstone Angler|Extinct|13||||Foggy|Night|Autumn|Ember Berries||1||||
+Canopy Tetra|Extinct|80||||Clear|Day|Winter|Flakes||1||||
 Chasm Leech|Mythical|15||||Foggy||Winter|Mist Worms||||||164
-Cinder Dart|Extinct|28||||Foggy||Spring|Insect||||||
-Cragscale|Extinct|37||||Foggy|Night|Autumn|Minnow||||||
+Cinder Dart|Extinct|28||||Foggy||Spring|Insect||1||||
+Cragscale|Extinct|37||||Foggy|Night|Autumn|Minnow||1||||
 Crawling Angler|Rare|45||||Foggy|Night|Autumn|Sapphire Krill||||||164
-Crestscale|Extinct|95||||Windy||Summer|Seaweed||||||
-Depth Drifter|Extinct|1||||Windy||Summer|Golden Worm||||||
+Crestscale|Extinct|95||||Windy||Summer|Seaweed||1||||
+Depth Drifter|Extinct|1||||Windy||Summer|Golden Worm||1||||
 Dogefin|Special|0||||Clear|Night|Winter|Mist Worms||||||
 Dreaming Aberration|Exotic|1||||Foggy|Night|Spring|Mist Worms||||||164
-Driftfin|Extinct|45||||Rain|Night|Autumn|Insect||||||
-Drifting Gildfin|Extinct|195||||Foggy|Night|Autumn|Shrimp||||||
-Echo Koi|Extinct|26||||Clear|Day|Spring|Lushrooms||||||
-Emberwing|Extinct|16||||Foggy|Night|Autumn|Ember Berries||||||
-Fangtooth|Extinct|55||||Rain|Night|Spring|Lushrooms||||||
-Firecrest|Extinct|102||||Rain|Night|Summer|Ember Berries||||||
-Fogstripe|Extinct|60||||Foggy||Spring|Insect||||||
-Four Eyes Fish|Extinct|110||||Windy||Spring|Lagoon Leech||||||
-Furnace Leaper|Extinct|70||||Clear|Day|Summer|Flakes||||||
-Glade Lurker|Extinct|14||||Foggy|Night|Autumn|Lushrooms||||||
-Glimmer Guppy|Extinct|80||||Foggy|Day|Winter|Flakes||||||
+Driftfin|Extinct|45||||Rain|Night|Autumn|Insect||1||||
+Drifting Gildfin|Extinct|195||||Foggy|Night|Autumn|Shrimp||1||||
+Echo Koi|Extinct|26||||Clear|Day|Spring|Lushrooms||1||||
+Emberwing|Extinct|16||||Foggy|Night|Autumn|Ember Berries||1||||
+Fangtooth|Extinct|55||||Rain|Night|Spring|Lushrooms||1||||
+Firecrest|Extinct|102||||Rain|Night|Summer|Ember Berries||1||||
+Fogstripe|Extinct|60||||Foggy||Spring|Insect||1||||
+Four Eyes Fish|Extinct|110||||Windy||Spring|Lagoon Leech||1||||
+Furnace Leaper|Extinct|70||||Clear|Day|Summer|Flakes||1||||
+Glade Lurker|Extinct|14||||Foggy|Night|Autumn|Lushrooms||1||||
+Glimmer Guppy|Extinct|80||||Foggy|Day|Winter|Flakes||1||||
 Gloombiter|Common|115||||Foggy|Night|Winter|Shrimp||||||164
-Glowfin Skipper|Extinct|105||||Rain|Night|Spring|Seaweed||||||
-Hellmaw Eel|Extinct|82||||Clear|Day|Winter|Flakes||||||
+Glowfin Skipper|Extinct|105||||Rain|Night|Spring|Seaweed||1||||
+Hellmaw Eel|Extinct|82||||Clear|Day|Winter|Flakes||1||||
 Hogchoker|Common|130||||Clear|Day|Summer|Sapphire Krill||||||71
-Hollow Snapper|Extinct|70||||Foggy|Night|Autumn|Squid||||||
+Hollow Snapper|Extinct|70||||Foggy|Night|Autumn|Squid||1||||
 Hollowfin|Rare|50||||Clear|Night|Winter|Squid||||||164
-Horizon Tetra|Extinct|78||||Clear|Day|Spring|Flakes||||||
-Idolfish|Extinct|1||||Windy||Winter|Golden Worm||||||
-Inferno Chaser|Extinct|35||||Windy|Night|Winter|Minnow||||||
-Jungle Phantom|Extinct|11||||Rain|Night|Summer|Lushrooms||||||
-Knifefish|Extinct|26||||Foggy|Night|Spring|Lagoon Leech||||||
-Lagoon Dart|Extinct|95||||Rain|Night|Summer|Shrimp||||||
-Lantern Snapper|Extinct|30||||Clear|Night|Summer|Crystal Bananas||||||
-Lava Bream|Extinct|92||||Windy||Summer|Insect||||||
-Lumpclinger|Extinct|100||||Windy|Day|Summer|Gale Grub||||||
-Magma Pike|Extinct|88||||Windy||Autumn|Seaweed||||||
+Horizon Tetra|Extinct|78||||Clear|Day|Spring|Flakes||1||||
+Idolfish|Extinct|1||||Windy||Winter|Golden Worm||1||||
+Inferno Chaser|Extinct|35||||Windy|Night|Winter|Minnow||1||||
+Jungle Phantom|Extinct|11||||Rain|Night|Summer|Lushrooms||1||||
+Knifefish|Extinct|26||||Foggy|Night|Spring|Lagoon Leech||1||||
+Lagoon Dart|Extinct|95||||Rain|Night|Summer|Shrimp||1||||
+Lantern Snapper|Extinct|30||||Clear|Night|Summer|Crystal Bananas||1||||
+Lava Bream|Extinct|92||||Windy||Summer|Insect||1||||
+Lumpclinger|Extinct|100||||Windy|Day|Summer|Gale Grub||1||||
+Magma Pike|Extinct|88||||Windy||Autumn|Seaweed||1||||
 Molten Ripple|Secret|1||||Windy|Day|Summer|Luminous Larva||||||52,53
-Moltenstripe|Extinct|85||||Clear|Day|Winter|Squid||||||
-Murkdrifter|Extinct|100||||Rain|Night|Spring|Shrimp||||||
-Murkfin|Extinct|120||||Foggy|Day|Autumn|Worm||||||
+Moltenstripe|Extinct|85||||Clear|Day|Winter|Squid||1||||
+Murkdrifter|Extinct|100||||Rain|Night|Spring|Shrimp||1||||
+Murkfin|Extinct|120||||Foggy|Day|Autumn|Worm||1||||
 Murkslither|Uncommon|95||||Rain|Night|Winter|Squid||||||164
-Oak Stripetail|Extinct|150||||Foggy|Day|Winter|Squid||||||
-Obsidian Koi|Extinct|9||||Windy||Summer|Magnet||||||
-Parktail Spinesnapper|Extinct|3||||Clear|Day|Summer|Gale Grub||||||
-Pelican Eel|Extinct|12||||Rain|Day|Spring|Mist Worms||||||
-Phantom Brine|Extinct|28||||Foggy|Day|Winter|Mist Worms||||||
-Phantom Koi|Extinct|1||||Foggy|Day|Autumn|Luminous Larva||||||
-Pine Zephyrfish|Extinct|5||||Windy|Night|Spring|Gale Grub||||||
-Primordial Levi|Extinct|1||||Windy|Night|Autumn|Luminous Larva||||||
-Psychedelic Frogfish|Extinct|1||||Foggy|Day|Autumn|Luminous Larva||||||
-Pupfish|Extinct|127||||Windy|Day|Summer|Mist Worms||||||
-Pyre Fang|Extinct|108||||Foggy|Day|Autumn|Worm||||||
-Redwood Duskray|Extinct|165||||Clear|Night|Autumn|Minnow||||||
-Reed Striker|Extinct|42||||Windy|Night|Summer|Minnow||||||
-Reefdart|Extinct|110||||Clear|Night|Spring|Shrimp||||||
-Relic Dart|Extinct|39||||Rain|Night|Winter|Minnow||||||
-Rock Gunnel|Extinct|125||||Rain|Night|Spring|Shrimp||||||
+Oak Stripetail|Extinct|150||||Foggy|Day|Winter|Squid||1||||
+Obsidian Koi|Extinct|9||||Windy||Summer|Magnet||1||||
+Parktail Spinesnapper|Extinct|3||||Clear|Day|Summer|Gale Grub||1||||
+Pelican Eel|Extinct|12||||Rain|Day|Spring|Mist Worms||1||||
+Phantom Brine|Extinct|28||||Foggy|Day|Winter|Mist Worms||1||||
+Phantom Koi|Extinct|1||||Foggy|Day|Autumn|Luminous Larva||1||||
+Pine Zephyrfish|Extinct|5||||Windy|Night|Spring|Gale Grub||1||||
+Primordial Levi|Extinct|1||||Windy|Night|Autumn|Luminous Larva||1||||
+Psychedelic Frogfish|Extinct|1||||Foggy|Day|Autumn|Luminous Larva||1||||
+Pupfish|Extinct|127||||Windy|Day|Summer|Mist Worms||1||||
+Pyre Fang|Extinct|108||||Foggy|Day|Autumn|Worm||1||||
+Redwood Duskray|Extinct|165||||Clear|Night|Autumn|Minnow||1||||
+Reed Striker|Extinct|42||||Windy|Night|Summer|Minnow||1||||
+Reefdart|Extinct|110||||Clear|Night|Spring|Shrimp||1||||
+Relic Dart|Extinct|39||||Rain|Night|Winter|Minnow||1||||
+Rock Gunnel|Extinct|125||||Rain|Night|Spring|Shrimp||1||||
 Rotjaw|Uncommon|100||||Foggy|Day|Autumn|Minnow||||||164
-Sarcastic Fringehead|Extinct|30||||Rain|Day|Autumn|Gale Grub||||||
-Scorchray|Extinct|24||||Rain|Night|Spring|Shrimp||||||
+Sarcastic Fringehead|Extinct|30||||Rain|Day|Autumn|Gale Grub||1||||
+Scorchray|Extinct|24||||Rain|Night|Spring|Shrimp||1||||
 Screaming Fluke|Legendary|25||||Windy|Night|Autumn|Mist Worms||||||164
-Sea Leviathan|Extinct|1||||Foggy||Spring|Luminous Larva||||||
-Searfin|Extinct|74||||Clear|Day|Summer|Coal||||||
-Smogfish|Extinct|65||||Foggy||Spring|Insect||||||
-Smolderfang|Extinct|58||||Rain|Night|Winter|Seaweed||||||
-Snakehead|Extinct|25||||Windy|Night|Summer|Minnow||||||
+Sea Leviathan|Extinct|1||||Foggy||Spring|Luminous Larva||1||||
+Searfin|Extinct|74||||Clear|Day|Summer|Coal||1||||
+Smogfish|Extinct|65||||Foggy||Spring|Insect||1||||
+Smolderfang|Extinct|58||||Rain|Night|Winter|Seaweed||1||||
+Snakehead|Extinct|25||||Windy|Night|Summer|Minnow||1||||
 Snipefish|Unusual|95||||Foggy|Day|Autumn|Flakes||||||166
 Split Eye Snapper|Unusual|85||||Windy|Day|Spring|Flakes||||||164
-Sulfur Snapper|Extinct|72||||Foggy|Night|Autumn|Squid||||||
-Sunflare Tetra|Extinct|68||||Rain|Night|Summer|Sapphire Krill||||||
-Sunray Sunscale|Extinct|1||||Clear|Day|Summer|||||||
-Swampjaw|Extinct|75||||Rain|Night|Autumn|Insect||||||
-Telescopefish|Extinct|60||||Clear|Night|Winter|Squid||||||
-Temple Perch|Extinct|39||||Clear|Day|Summer|Magnet||||||
-Thornfish|Extinct|1||||Foggy|Night|Autumn|Luminous Larva||||||
-Tidallow|Extinct|115||||Clear|Day|Summer|Worm||||||
+Sulfur Snapper|Extinct|72||||Foggy|Night|Autumn|Squid||1||||
+Sunflare Tetra|Extinct|68||||Rain|Night|Summer|Sapphire Krill||1||||
+Sunray Sunscale|Extinct|1||||Clear|Day|Summer|||1||||
+Swampjaw|Extinct|75||||Rain|Night|Autumn|Insect||1||||
+Telescopefish|Extinct|60||||Clear|Night|Winter|Squid||1||||
+Temple Perch|Extinct|39||||Clear|Day|Summer|Magnet||1||||
+Thornfish|Extinct|1||||Foggy|Night|Autumn|Luminous Larva||1||||
+Tidallow|Extinct|115||||Clear|Day|Summer|Worm||1||||
 Toilet Fish|Special|0||||Clear|Day|Summer|Mist Worms||||||
 Tartaruga|Exotic|1||||Foggy||Winter|Mist Worms||||||58
 Tripod Fish|Rare|15||||Clear|Day|Winter|Sapphire Krill||||||166
-Tropicspike|Extinct|1||||Windy||Winter|Golden Worm||||||
+Tropicspike|Extinct|1||||Windy||Winter|Golden Worm||1||||
 Tumor Pike|Unusual|80||||Foggy|Night|Autumn|Insect||||||164
 Veinspawn|Legendary|30||||Rain|Night|Winter|Mist Worms||||||164
-Velvet Belly Lanternshark|Extinct|28||||Foggy|Night|Winter|Crystal Bananas||||||
-Verdant Mirage|Extinct|1||||Foggy|Day|Autumn|Luminous Larva||||||
-Vinefish|Extinct|90||||Windy||Summer|Seaweed||||||
-Volcanic Prowler|Extinct|43||||Clear|Day|Spring|Magnet||||||
-Warty Angler|Extinct|107||||Foggy|Night|Autumn|Crystal Bananas||||||
-Watching Glowfin|Extinct|230||||Clear|Day|Spring|Worm||||||
-Whisper Eel|Extinct|1||||Windy||Spring|Golden Worm||||||
+Velvet Belly Lanternshark|Extinct|28||||Foggy|Night|Winter|Crystal Bananas||1||||
+Verdant Mirage|Extinct|1||||Foggy|Day|Autumn|Luminous Larva||1||||
+Vinefish|Extinct|90||||Windy||Summer|Seaweed||1||||
+Volcanic Prowler|Extinct|43||||Clear|Day|Spring|Magnet||1||||
+Warty Angler|Extinct|107||||Foggy|Night|Autumn|Crystal Bananas||1||||
+Watching Glowfin|Extinct|230||||Clear|Day|Spring|Worm||1||||
+Whisper Eel|Extinct|1||||Windy||Spring|Golden Worm||1||||
 X-ray Tetra|Legendary|2||||Windy|Day|Summer|Sapphire Krill||||||165
-Abyss Dart|Extinct|30||||Rain|Night|Winter|Squid||||||
-Breaker Moth|Extinct|20||||Foggy|Night|Spring|Gale Grub||||||
-Depth Lurker|Extinct|50||||Foggy||Autumn|Insect||||||
-Drift Claw|Extinct|90||||Rain|Night|Autumn|Shrimp||||||
-Foamrunner|Extinct|80||||Foggy||Summer|Flakes||||||
-Gale Snapper|Extinct|100||||Windy|Day|Spring|Worm||||||
-Gust Tail|Extinct|3||||Windy||Summer|Nightmare Larva||||||
-Ripple Spine|Extinct|60||||Clear|Night|Spring|Seaweed||||||
-Sprayfin|Extinct|70||||Clear|Day|Winter|Minnow||||||
-Storm Skipper|Extinct|1||||Windy|Night|Spring|Golden Worm||||||
-Surge Pike|Extinct|40||||Windy|Day|Summer|Magnet||||||
-Tide Fang|Extinct|10||||Windy|Day|Autumn|Neuro Slug||||||
-Vortex Ray|Extinct|2||||Rain|Day|Autumn|Luminous Larva||||||
-Wave Piercer|Extinct|5||||Clear|Night|Winter|Truffle Worm||||||
-Tropical Bait Crate|Rare|15|||||||Magnet||||||164
-Minnowse|Limited|100||||Foggy||Spring|Flakes|||Animal Hunt|||
-Kittyfish|Limited|80||||Clear||Summer|Fish Head|||Animal Hunt|||
-Pengwhal|Limited|60||||Clear||Winter|Squid|||Animal Hunt|||
-Racuda|Limited|50||||Rain||Autumn|Bagel|||Animal Hunt|||
-Crocokoi|Limited|40||||Foggy||Autumn|Minnow|||Animal Hunt|||
-Krabbit|Limited|30||||Clear||Spring|Shrimp|||Animal Hunt|||
-Siren Sheep|Limited|25||||Windy||Winter|Seaweed|||Animal Hunt|||
-Capybass|Limited|20||||Clear||Autumn|Seaweed|||Animal Hunt|||
-Cluckfin|Limited|100||||Clear||Summer|Flakes|||Animal Hunt|||167
-Duckfin Tuna|Limited|60||||Clear||Spring|Flakes|||Animal Hunt|||167
-Flamangler|Limited|15||||Windy||Spring|Lagoon Leech|||Animal Hunt|||168,169
-Mained Lionfish|Limited|10||||Clear||Summer|Fish Head|||Animal Hunt|||167
-Octophant|Limited|1||||Clear||Summer|Golden Worm|||Animal Hunt|||168
-Orcanda|Limited|10||||Foggy||Winter|Sapphire Krill|||Animal Hunt|||168,169
-Piglet Pike|Limited|80||||Rain||Autumn|Shrimp|||Animal Hunt|||167
-Piranhamunk|Limited|35||||Foggy||Spring|Minnow|||Animal Hunt|||167
-Porcufish|Limited|50||||Rain||Winter|Squid|||Animal Hunt|||167
-Royal Tigerfish|Limited|25||||Clear||Summer|Ember Berries|||Animal Hunt|||168,169
-Seacow|Limited|5||||Windy||Summer|Shark Head|||Animal Hunt|||167
-Shrimpanzee|Limited|30||||Foggy||Spring|Phantom Leech|||Animal Hunt|||168,169
-Slurpfloth|Limited|20||||Rain||Winter|Fish Head|||Animal Hunt|||168,169
-Squirrelray|Limited|70||||Windy||Winter|Bagel|||Animal Hunt|||167
-Zebrafishlet|Limited|90||||Foggy||Autumn|Insect|||Animal Hunt|||167
-Salmoose|Limited|20||||Clear||Winter|Truffle Worm|||Animal Hunt|||167
+Abyss Dart|Extinct|30||||Rain|Night|Winter|Squid||1||||
+Breaker Moth|Extinct|20||||Foggy|Night|Spring|Gale Grub||1||||
+Depth Lurker|Extinct|50||||Foggy||Autumn|Insect||1||||
+Drift Claw|Extinct|90||||Rain|Night|Autumn|Shrimp||1||||
+Foamrunner|Extinct|80||||Foggy||Summer|Flakes||1||||
+Gale Snapper|Extinct|100||||Windy|Day|Spring|Worm||1||||
+Gust Tail|Extinct|3||||Windy||Summer|Nightmare Larva||1||||
+Ripple Spine|Extinct|60||||Clear|Night|Spring|Seaweed||1||||
+Sprayfin|Extinct|70||||Clear|Day|Winter|Minnow||1||||
+Storm Skipper|Extinct|1||||Windy|Night|Spring|Golden Worm||1||||
+Surge Pike|Extinct|40||||Windy|Day|Summer|Magnet||1||||
+Tide Fang|Extinct|10||||Windy|Day|Autumn|Neuro Slug||1||||
+Vortex Ray|Extinct|2||||Rain|Day|Autumn|Luminous Larva||1||||
+Wave Piercer|Extinct|5||||Clear|Night|Winter|Truffle Worm||1||||
+Tropical Bait Crate|Rare|15|||||||Magnet||||1||164
+Minnowse|Limited|100||||Foggy||Spring|Flakes||1|Animal Hunt|||
+Kittyfish|Limited|80||||Clear||Summer|Fish Head||1|Animal Hunt|||
+Pengwhal|Limited|60||||Clear||Winter|Squid||1|Animal Hunt|||
+Racuda|Limited|50||||Rain||Autumn|Bagel||1|Animal Hunt|||
+Crocokoi|Limited|40||||Foggy||Autumn|Minnow||1|Animal Hunt|||
+Krabbit|Limited|30||||Clear||Spring|Shrimp||1|Animal Hunt|||
+Siren Sheep|Limited|25||||Windy||Winter|Seaweed||1|Animal Hunt|||
+Capybass|Limited|20||||Clear||Autumn|Seaweed||1|Animal Hunt|||
+Cluckfin|Limited|100||||Clear||Summer|Flakes||1|Animal Hunt|||167
+Duckfin Tuna|Limited|60||||Clear||Spring|Flakes||1|Animal Hunt|||167
+Flamangler|Limited|15||||Windy||Spring|Lagoon Leech||1|Animal Hunt|||168,169
+Mained Lionfish|Limited|10||||Clear||Summer|Fish Head||1|Animal Hunt|||167
+Octophant|Limited|1||||Clear||Summer|Golden Worm||1|Animal Hunt|||168
+Orcanda|Limited|10||||Foggy||Winter|Sapphire Krill||1|Animal Hunt|||168,169
+Piglet Pike|Limited|80||||Rain||Autumn|Shrimp||1|Animal Hunt|||167
+Piranhamunk|Limited|35||||Foggy||Spring|Minnow||1|Animal Hunt|||167
+Porcufish|Limited|50||||Rain||Winter|Squid||1|Animal Hunt|||167
+Royal Tigerfish|Limited|25||||Clear||Summer|Ember Berries||1|Animal Hunt|||168,169
+Seacow|Limited|5||||Windy||Summer|Shark Head||1|Animal Hunt|||167
+Shrimpanzee|Limited|30||||Foggy||Spring|Phantom Leech||1|Animal Hunt|||168,169
+Slurpfloth|Limited|20||||Rain||Winter|Fish Head||1|Animal Hunt|||168,169
+Squirrelray|Limited|70||||Windy||Winter|Bagel||1|Animal Hunt|||167
+Zebrafishlet|Limited|90||||Foggy||Autumn|Insect||1|Animal Hunt|||167
+Salmoose|Limited|20||||Clear||Winter|Truffle Worm||1|Animal Hunt|||167
 Blue Langanose|Unusual|80||||Clear||Winter|Seaweed||||||170
 Bog Lantern Goby|Legendary|70||||Foggy||Winter|Crystal Bananas||||||170
 Crescent Madtom|Rare|80||||Rain||Winter|Lushrooms||||||170
@@ -675,36 +675,36 @@ Icy Daggerfish|Legendary|60||||Foggy||Winter|Truffle Worm||||||170
 Lunar Monkfish|Mythical|50||||Windy||Winter|Shark Head||||||170
 Lurking Crescent Pike|Uncommon|90||||Windy||Winter|Lagoon Leech||||||170
 Moon Arctic Char|Common|110||||Clear||Winter|Insect||||||170
-Moon Idol|Secret|1|||||||||||||170
+Moon Idol|Secret|1|||||||||||1||170
 Moonridge Catfish|Unusual|85||||Clear||Winter|Mist Worms||||||170
 Moonveil Killifish|Common|110||||Foggy||Winter|Ember Berries||||||170
 Pale Ghost Lumpfish|Uncommon|90||||Foggy||Winter|Flakes||||||170
 Silver Scuttler|Common|95||||Windy||Winter|Bagel||||||170
 Starbellied Wolf Fish|Rare|70||||Rain||Winter|Minnow||||||170
 Tarnished Moongill|Mythical|60||||Windy||Winter|Sapphire Krill||||||170
-Message in a Bottle|Limited|16||||Rain||Summer|Umbrella|||Fischfest 1|||171
-Cursed Thread|Extinct|30||||Clear|Day|Summer|Sapphire Krill||||||
-Shell|Extinct|0|||||||||||||
-Azure Studfish|Limited|130|||||||Stud Bait|||LEGO Event|||172
-Brickhorse|Limited|85|||||||Stud Bait|||LEGO Event|||172
-Cardinal Studfish|Limited|75|||||||Stud Bait|||LEGO Event|||172
-Clown Brickfish|Limited|125|||||||Stud Bait|||LEGO Event|||172
-Crab Stud|Limited|65|||||||Stud Bait|||LEGO Event|||172
-Glow Brick|Limited|55|||||||Stud Bait|||LEGO Event|||172
-Goldbrick|Limited|115|||||||Stud Bait|||LEGO Event|||172
-Jellystud|Limited|45|||||||Stud Bait|||LEGO Event|||172
-Stud Koi|Limited|35|||||||Stud Bait|||LEGO Event|||172
-Stud Shark|Limited|25|||||||Stud Bait|||LEGO Event|||172
-Stud Turtle|Limited|95|||||||Stud Bait|||LEGO Event|||172
-Studling Crab|Limited|15|||||||Stud Bait|||LEGO Event|||172
-Studolodon|Limited|1|||||||Stud Bait|||LEGO Event|||21
-Studphin|Limited|10|||||||Stud Bait|||LEGO Event|||172
-Tentabrick|Limited|5|||||||Stud Bait|||LEGO Event|||172
-Yellow Studfish|Limited|105|||||||Stud Bait|||LEGO Event|||172
-Ancient Lobster|Extinct|5||||Foggy|Night|Winter,Spring|||||||
-Azureback Haddock School|Extinct|80||||Foggy|Day|Winter,Spring|||||||
-Blobfish School|Extinct|3||||Foggy|Night|Winter,Spring|||||||
-Bluefin Tuna School|Extinct|90||||Clear||Summer,Autumn|||||||
+Message in a Bottle|Limited|16||||Rain||Summer|Umbrella||1|Fischfest 1|||171
+Cursed Thread|Extinct|30||||Clear|Day|Summer|Sapphire Krill||1||||
+Shell|Extinct|0|||||||||1||||
+Azure Studfish|Limited|130|||||||Stud Bait||1|LEGO Event|||172
+Brickhorse|Limited|85|||||||Stud Bait||1|LEGO Event|||172
+Cardinal Studfish|Limited|75|||||||Stud Bait||1|LEGO Event|||172
+Clown Brickfish|Limited|125|||||||Stud Bait||1|LEGO Event|||172
+Crab Stud|Limited|65|||||||Stud Bait||1|LEGO Event|||172
+Glow Brick|Limited|55|||||||Stud Bait||1|LEGO Event|||172
+Goldbrick|Limited|115|||||||Stud Bait||1|LEGO Event|||172
+Jellystud|Limited|45|||||||Stud Bait||1|LEGO Event|||172
+Stud Koi|Limited|35|||||||Stud Bait||1|LEGO Event|||172
+Stud Shark|Limited|25|||||||Stud Bait||1|LEGO Event|||172
+Stud Turtle|Limited|95|||||||Stud Bait||1|LEGO Event|||172
+Studling Crab|Limited|15|||||||Stud Bait||1|LEGO Event|||172
+Studolodon|Limited|1|||||||Stud Bait||1|LEGO Event|||21
+Studphin|Limited|10|||||||Stud Bait||1|LEGO Event|||172
+Tentabrick|Limited|5|||||||Stud Bait||1|LEGO Event|||172
+Yellow Studfish|Limited|105|||||||Stud Bait||1|LEGO Event|||172
+Ancient Lobster|Extinct|5||||Foggy|Night|Winter,Spring|||1||||
+Azureback Haddock School|Extinct|80||||Foggy|Day|Winter,Spring|||1||||
+Blobfish School|Extinct|3||||Foggy|Night|Winter,Spring|||1||||
+Bluefin Tuna School|Extinct|90||||Clear||Summer,Autumn|||1||||
 Carrot Eel|Uncommon|55||||Windy||Spring|||||||173
 Carrot Goldfish|Common|100||||Clear||Spring|||||||173
 Carrot Minnow|Uncommon|70||||Foggy||Spring|||||||173
@@ -713,29 +713,29 @@ Carrot Salmon|Rare|40||||Clear||Spring|||||||173
 Carrot Shark|Exotic|1||||Windy||Spring|||||||173
 Carrot Snapper|Mythical|10||||Foggy||Spring|||||||173
 Carrot Turtle|Legendary|20||||Clear||Spring|||||||173
-Coralwing Guppy School|Extinct|30||||Clear|Day|Summer,Autumn|||||||
-Duskwave Herring School|Extinct|10||||Windy|Night|Winter,Spring|||||||
-Infernal Halibut School|Extinct|5||||Rain||Winter,Spring|||||||
-Lagoon Lobster|Extinct|80||||Clear|Day|Summer,Autumn|||||||
-Langoustine|Extinct|8||||Rain|Night|Winter,Spring|||||||
-Lobster King|Extinct|1||||Foggy|Night|Winter,Spring|||||||
-Moonveil Salmon School|Extinct|45||||Rain|Day|Autumn,Winter|||||||
-Pufferling School|Extinct|30||||Clear|Night|Summer,Autumn|||||||
-Rock Lobster|Extinct|50||||Windy|Night|Summer,Autumn|||||||
-Roslit Ray Lobster|Extinct|50||||Windy||Summer,Autumn|||||||
-Sardines School|Extinct|90||||Clear||Summer,Autumn|||||||
-Scalloped Spiny Lobster|Extinct|30||||Clear|Day|Summer,Autumn|||||||
-Seaspawn Shrimp School|Extinct|1||||Foggy|Day|Winter,Spring|||||||
-Shiver Swarmfish School|Extinct|45||||Foggy|Night|Winter,Spring|||||||
-Slipper Lobster|Extinct|10||||Clear||Summer,Autumn|||||||
-Snowcap Lobster|Extinct|45||||Foggy||Winter,Spring|||||||
-Spiny Sunstone Lobster|Extinct|85||||Clear||Summer,Autumn|||||||
-Studster|Extinct|5||||Foggy|Night|Winter,Spring|||||||
-Terrapin Lobster|Extinct|35||||Rain|Night|Summer,Autumn|||||||
-Veinfin Tetra School|Extinct|80||||Clear||Summer,Autumn|||||||
-Waveborne Lobster|Extinct|30||||Windy|Day|Summer,Autumn|||||||
-Western Rock Lobster|Extinct|90||||Clear|Day|Summer,Autumn|||||||
-Bearded Toadfish|Extinct|20|||||||Whale Bait||||||
+Coralwing Guppy School|Extinct|30||||Clear|Day|Summer,Autumn|||1||||
+Duskwave Herring School|Extinct|10||||Windy|Night|Winter,Spring|||1||||
+Infernal Halibut School|Extinct|5||||Rain||Winter,Spring|||1||||
+Lagoon Lobster|Extinct|80||||Clear|Day|Summer,Autumn|||1||||
+Langoustine|Extinct|8||||Rain|Night|Winter,Spring|||1||||
+Lobster King|Extinct|1||||Foggy|Night|Winter,Spring|||1||||
+Moonveil Salmon School|Extinct|45||||Rain|Day|Autumn,Winter|||1||||
+Pufferling School|Extinct|30||||Clear|Night|Summer,Autumn|||1||||
+Rock Lobster|Extinct|50||||Windy|Night|Summer,Autumn|||1||||
+Roslit Ray Lobster|Extinct|50||||Windy||Summer,Autumn|||1||||
+Sardines School|Extinct|90||||Clear||Summer,Autumn|||1||||
+Scalloped Spiny Lobster|Extinct|30||||Clear|Day|Summer,Autumn|||1||||
+Seaspawn Shrimp School|Extinct|1||||Foggy|Day|Winter,Spring|||1||||
+Shiver Swarmfish School|Extinct|45||||Foggy|Night|Winter,Spring|||1||||
+Slipper Lobster|Extinct|10||||Clear||Summer,Autumn|||1||||
+Snowcap Lobster|Extinct|45||||Foggy||Winter,Spring|||1||||
+Spiny Sunstone Lobster|Extinct|85||||Clear||Summer,Autumn|||1||||
+Studster|Extinct|5||||Foggy|Night|Winter,Spring|||1||||
+Terrapin Lobster|Extinct|35||||Rain|Night|Summer,Autumn|||1||||
+Veinfin Tetra School|Extinct|80||||Clear||Summer,Autumn|||1||||
+Waveborne Lobster|Extinct|30||||Windy|Day|Summer,Autumn|||1||||
+Western Rock Lobster|Extinct|90||||Clear|Day|Summer,Autumn|||1||||
+Bearded Toadfish|Extinct|20|||||||Whale Bait||1||||
 Bluegem Angelfish|Common|105|||||||Shrimp||||||174
 Coin Piranha|Rare|31|||||||Magnet||||||174
 Coin Squid|Unusual|37|||||||Magnet||||||174
@@ -750,18 +750,18 @@ Gem Marlin|Mythical|4|||||||Sapphire Krill||||||174
 Gem Salmon|Common|100|||||||Flakes||||||174
 Gemscale Mandarinfish|Uncommon|70|||||||Mist Worms||||||174
 Gemstone Whale Shark|Mythical|5|||||||Sapphire Krill||||||174
-Giant Moray|Extinct|5|||||||Whale Bait||||||
+Giant Moray|Extinct|5|||||||Whale Bait||1||||
 Goldband Butterflyfish|Uncommon|65|||||||Gale Grub||||||174
 Golden Dorado|Unusual|39|||||||Lushrooms||||||174
 Goldfin Octopus|Exotic|1|||||||Golden Shrimp Bait||||||174
-Gulf Toadfish|Extinct|100|||||||||||||
+Gulf Toadfish|Extinct|100|||||||||1||||
 Hidden Filefish|Unusual|38|||||||Lagoon Leech||||||174
 Net Wolffish|Rare|30|||||||Squid||||||174
-Oyster Toadfish|Extinct|80|||||||||||||
+Oyster Toadfish|Extinct|80|||||||||1||||
 Queen Angelfish|Rare|25|||||||Minnow||||||174
 Ruby Lionfish|Legendary|15|||||||Crystal Bananas||||||174
-Smooth Toadfish|Extinct|60|||||||||||||
-Splendid Toadfish|Extinct|40|||||||||||||
+Smooth Toadfish|Extinct|60|||||||||1||||
+Splendid Toadfish|Extinct|40|||||||||1||||
 Mosslurker|Apex|1||||Rain|Night||Shark Head||||||9
 Apex Leviathan|Extinct|1||||Foggy|||Luminous Larva||||||
 Beluga|Apex|4||||Clear|Night|Spring,Summer|Squid||||||33
@@ -769,48 +769,48 @@ Magician Narwhal|Apex|1||||Clear||Summer|Golden Worm||||||34
 Narwhal|Apex|5||||Clear|Day|Summer|Shrimp||||||35
 Friend Fish|Secret|0||||It would rather stay inside...||NONE!|Pizza||||||
 Baby Bloop Fish|Exotic|1||||Rain|Night|Autumn|Luminous Larva||||||11
-Black Grouper|Extinct|1||||Foggy|Night|Winter|Shark Head||||||
-Bloop Cosmetic Crate|Secret|100|||||||Magnet||||||
+Black Grouper|Extinct|1||||Foggy|Night|Winter|Shark Head||1||||
+Bloop Cosmetic Crate|Secret|100|||||||Magnet||||1||
 Bloop Fish|Apex|1||||Rain|Night|Autumn|Luminous Larva||||||13
-Bluehead Wrasse|Extinct|85||||Clear|Day|Summer|Lushrooms||||||
+Bluehead Wrasse|Extinct|85||||Clear|Day|Summer|Lushrooms||1||||
 Clowned Triggerfish|Common|100||||Clear|Day|Summer|Gale Grub||||||175
 Cobalt Angelfish|Uncommon|45||||Rain|Night|Winter|Worm||||||175
-Coney Grouper|Extinct|110||||Windy|Day|Spring|Insect||||||
-Doctorfish Tang|Extinct|100||||Clear|Day|Summer|Shrimp||||||
-Doubloon|Common|0||||Clear||Summer|||||||
+Coney Grouper|Extinct|110||||Windy|Day|Spring|Insect||1||||
+Doctorfish Tang|Extinct|100||||Clear|Day|Summer|Shrimp||1||||
+Doubloon|Common|0||||Clear||Summer|||1||||
 Flamekissed Hawkfish|Common|80||||Windy|Night|Spring|Bagel||||||175
-French Grunt|Extinct|120||||Clear|Day|Summer|Gale Grub||||||
-Great Barracuda|Extinct|4||||Foggy|Night|Winter|Truffle Worm||||||
+French Grunt|Extinct|120||||Clear|Day|Summer|Gale Grub||1||||
+Great Barracuda|Extinct|4||||Foggy|Night|Winter|Truffle Worm||1||||
 Great Goldcursed Shark|Secret|1||||Foggy|Night|Autumn|Fish Head||||||175
 Hidden Pipefish|Legendary|7||||Foggy|Night|Autumn|Seaweed||||||175
-Islandhopper Butterflyfish|Extinct|80||||Clear|Day|Spring|Flakes||||||
+Islandhopper Butterflyfish|Extinct|80||||Clear|Day|Spring|Flakes||1||||
 Mandarinfish|Uncommon|55||||Foggy|Day|Spring|Insect||||||175
 Mirage Toadfish|Mythical|4||||Foggy|Night|Autumn|Squid||||||175
-Ocean Triggerfish|Extinct|25||||Rain|Night|Winter|Ember Berries||||||
-Rainbow Grouper|Extinct|8||||Foggy|Night|Autumn|Crystal Bananas||||||
-Rock Hind|Extinct|10||||Clear|Day|Summer|Fish Head||||||
+Ocean Triggerfish|Extinct|25||||Rain|Night|Winter|Ember Berries||1||||
+Rainbow Grouper|Extinct|8||||Foggy|Night|Autumn|Crystal Bananas||1||||
+Rock Hind|Extinct|10||||Clear|Day|Summer|Fish Head||1||||
 Scalloped Hammerhead|Exotic|1||||Clear|Day|Autumn|Fish Head||||||175
-Scrawled Filefish|Extinct|50||||Windy|Night|Autumn|Minnow||||||
-Sergeant Major|Extinct|115||||Clear|Day|Summer|Worm||||||
-Spadefish|Extinct|28||||Foggy|Day|Spring|Lagoon Leech||||||
-Spotted Moray Eel|Extinct|5||||Foggy|Night|Winter|Mist Worms||||||
-Squirrelfish|Extinct|125||||Clear|Night|Summer|Bagel||||||
-Stoplight Parrotfish|Extinct|55||||Clear|Day|Summer|Squid||||||
-Tilefish|Extinct|1||||Clear|Day|Summer|Sapphire Krill||||||
+Scrawled Filefish|Extinct|50||||Windy|Night|Autumn|Minnow||1||||
+Sergeant Major|Extinct|115||||Clear|Day|Summer|Worm||1||||
+Spadefish|Extinct|28||||Foggy|Day|Spring|Lagoon Leech||1||||
+Spotted Moray Eel|Extinct|5||||Foggy|Night|Winter|Mist Worms||1||||
+Squirrelfish|Extinct|125||||Clear|Night|Summer|Bagel||1||||
+Stoplight Parrotfish|Extinct|55||||Clear|Day|Summer|Squid||1||||
+Tilefish|Extinct|1||||Clear|Day|Summer|Sapphire Krill||1||||
 Trevally|Unusual|25||||Clear|Day|Winter|Minnow||||||175
 Warty Frogfish|Rare|15||||Foggy|Night|Spring|Flakes||||||175
-Dasyatis|Limited|30||||||||||Jurassic World|||176,177
-Diplomystus|Limited|70||||||||||Jurassic World|||176,177
-Edestus|Limited|50||||||||||Jurassic World|||176,177
-Giant Lamprey|Limited|60||||||||||Jurassic World|||176,177
-Gillicus|Limited|90||||||||||Jurassic World|||176,177
-Jurassic Helicoprion|Limited|40||||||||||Jurassic World|||176,177
-Jurassic Mosasaurus|Limited|15||||||||||Jurassic World|||
-Oreochima|Limited|80||||||||||Jurassic World|||176,177
-Rhizodus|Limited|20||||||||||Jurassic World|||176,177
+Dasyatis|Limited|30|||||||||1|Jurassic World|||176,177
+Diplomystus|Limited|70|||||||||1|Jurassic World|||176,177
+Edestus|Limited|50|||||||||1|Jurassic World|||176,177
+Giant Lamprey|Limited|60|||||||||1|Jurassic World|||176,177
+Gillicus|Limited|90|||||||||1|Jurassic World|||176,177
+Jurassic Helicoprion|Limited|40|||||||||1|Jurassic World|||176,177
+Jurassic Mosasaurus|Limited|15|||||||||1|Jurassic World|||
+Oreochima|Limited|80|||||||||1|Jurassic World|||176,177
+Rhizodus|Limited|20|||||||||1|Jurassic World|||176,177
 Blobfish|Exotic|1|||||||Shrimp||||||38
 Manatee|Secret|1||||Clear|Day|Spring,Winter|Seaweed||||||7
-String|Trash|100|||||||||||||101
+String|Trash|100|||||||||||1||101
 🐟|Secret|0||1 in 500,000|||||||||||
 Golden Coin|Special|0||||Foggy|||Magnet||||||
 Golden Scylla|Special|0|||||||Golden Worm||||||
@@ -825,7 +825,7 @@ Snowman|Special|0||||||Winter|||||||
 🐋|Secret|0||1 in 500,000|||||||||||
 🐡|Secret|0||1 in 500,000|||||||||||
 🦈|Secret|0||1 in 500,000|||||||||||
-Cosmic Relic|Relic|0|||||||||||||
+Cosmic Relic|Relic|0|||||||||||1||
 Opalescent Catfish|Rare|30||||Clear||Winter,Spring|Insect||||||148
 Pufferflute|Rare|30||||Clear|Day|Autumn|Flakes||||||148
 Mutated Crystal Shrimp|Rare|1||||Rain|Night|Summer|||||||
@@ -835,24 +835,24 @@ Crystal Frilled Shark|Legendary|3||||Rain|Night|Summer|Shrimp||||||148
 Musical Crab|Mythical|1||||Rain|Night|Summer|||||||
 DJ Spinopus|Mythical|1||||Clear|Night|Summer,Spring|Snare||||||148
 Flashlight|Special|0|||||||Magnet||||||
-Sunsquid|Limited|100||||Foggy||Summer||||Fischfest 1|||171
-Surfboard Ray|Limited|93||||||Summer|Umbrella|||Fischfest 1|||171
-Beach Ball Pufferfish|Limited|86||||Clear|Night|Summer||||Fischfest 1|||171
-Sunglasses|Limited|79||||||Summer|Umbrella|||Fischfest 1|||
-Sea Sponge|Limited|72||||Clear,Foggy||Summer|Beach Ball|||Fischfest 1|||
-Lifeguard Whistle|Limited|65||||Rain,Windy|Night|Summer|Umbrella|||Fischfest 1|||
-Sand Castle|Limited|58||||Rain||Summer||||Fischfest 1|||
-Sunscreen Bottle|Limited|51||||Foggy,Rain||Summer||||Fischfest 1|||
-Tidepopper|Limited|44||||||Summer|Umbrella|||Fischfest 1|||171
-Coconut|Limited|37||||Foggy,Clear||Summer|Beach Ball|||Fischfest 1|||171
-Shellphone|Limited|30||||Windy,Clear|Night|Summer|Umbrella|||Fischfest 1|||171
-Popsicle|Limited|23||||Clear,Foggy,Windy||Summer||||Fischfest 1|||171
-Tiki Mask|Limited|9||||||Summer|Beach Ball|||Fischfest 1|||171
-Sandslasher|Limited|1|20|||Foggy|Day|Summer|Beached Pearl|||Fischfest 1|||171
-Beach Crate|Limited|0|||||||Magnet|||Fischfest 1|||
+Sunsquid|Limited|100||||Foggy||Summer|||1|Fischfest 1|||171
+Surfboard Ray|Limited|93||||||Summer|Umbrella||1|Fischfest 1|||171
+Beach Ball Pufferfish|Limited|86||||Clear|Night|Summer|||1|Fischfest 1|||171
+Sunglasses|Limited|79||||||Summer|Umbrella||1|Fischfest 1|||
+Sea Sponge|Limited|72||||Clear,Foggy||Summer|Beach Ball||1|Fischfest 1|||
+Lifeguard Whistle|Limited|65||||Rain,Windy|Night|Summer|Umbrella||1|Fischfest 1|||
+Sand Castle|Limited|58||||Rain||Summer|||1|Fischfest 1|||
+Sunscreen Bottle|Limited|51||||Foggy,Rain||Summer|||1|Fischfest 1|||
+Tidepopper|Limited|44||||||Summer|Umbrella||1|Fischfest 1|||171
+Coconut|Limited|37||||Foggy,Clear||Summer|Beach Ball||1|Fischfest 1|||171
+Shellphone|Limited|30||||Windy,Clear|Night|Summer|Umbrella||1|Fischfest 1|||171
+Popsicle|Limited|23||||Clear,Foggy,Windy||Summer|||1|Fischfest 1|||171
+Tiki Mask|Limited|9||||||Summer|Beach Ball||1|Fischfest 1|||171
+Sandslasher|Limited|1|20|||Foggy|Day|Summer|Beached Pearl||1|Fischfest 1|||171
+Beach Crate|Limited|0|||||||Magnet||1|Fischfest 1|||
 White Sturgeon|Exotic|1||||Foggy|Night|Winter|Truffle Worm||||||50
 Singularity|Special|0|||||||||||||
-Experimental Salmon|Limited|0||||Rain||Autumn,Winter|Bagel|||The Takeover|||
+Experimental Salmon|Limited|0||||Rain||Autumn,Winter|Bagel||1|The Takeover|||
 Glacial Fragment|Fragment|1||||||Winter|||||||50
 Skeletal Serpent|Apex|0||1 in 2000|||||||||||
 Charybdis|Apex|1|||5||Night||Meteor,Stag Beetle,Glitched Beetle||||||16,178
@@ -881,10 +881,10 @@ Blue Ribbon Eel|Rare|45||||Foggy|Night|Autumn|Flakes||||||117,118,131
 Blue Sea Slug|Secret|1||||Foggy|Night|Winter|Weird Algae||||||
 Bluelip Batfish|Common|100||||Rain|Day|Winter|Worm||||||117,118,131
 Brainfreeze Egg|Special|0||||||Winter|Tarnished||||||
-Brainy Smurf|Limited|10||||Rain||||||Smurfs Movie Event|||47,48
+Brainy Smurf|Limited|10||||Rain|||||1|Smurfs Movie Event|||47,48
 Broken Scylla|Special|0|||||||||||||
 Cheezburger|Special|0|||||||||||||
-Clumsy Smurf|Limited|5||||Rain||||||Smurfs Movie Event|||47,48
+Clumsy Smurf|Limited|5||||Rain|||||1|Smurfs Movie Event|||47,48
 Colossal Blue Dragon|Exotic|5||||Clear||Spring,Summer|Shark Head||||||117
 Colossal Ancient Dragon|Exotic|1||||Clear||Spring,Summer|Shark Head||||||116
 Colossal Ethereal Dragon|Secret|1|||||||Truffle Worm||||||118
@@ -893,28 +893,28 @@ Dinoflagellates|Unusual|25|||||Night|Spring|Weird Algae||||||
 Dr. Ishmael|Special|0|||||||||||||
 Electric Blue Seahorse|Mythical|4||||Foggy|Night|Spring|Luminous Larva||||||
 Frank|Special|0|||||||Ketchup||||||
-Freezing Shroom|Trash|50||||Foggy|Night|Winter|||||||50
+Freezing Shroom|Trash|50||||Foggy|Night|Winter|||||1||50
 Gargantuan Taco|Special|0|||||||🔥🔥🔥||||||
 Glitch Cap|Special|0|||||||🔧||||||
 Glitched Shades|Special|0|||||||🔧||||||
-Grouchy Smurf|Limited|14||||Rain||||||Smurfs Movie Event|||47,48
-Hefty|Limited|12||||Rain||||||Smurfs Movie Event|||47,48
+Grouchy Smurf|Limited|14||||Rain|||||1|Smurfs Movie Event|||47,48
+Hefty|Limited|12||||Rain|||||1|Smurfs Movie Event|||47,48
 JellyBop|Special|0|||||||👽||||||
-Ken|Limited|19||||Rain||||||Smurfs Movie Event|||47,48
+Ken|Limited|19||||Rain|||||1|Smurfs Movie Event|||47,48
 Kitefin Shark|Legendary|10||||Foggy|Night|Winter|Squid||||||117,118,131
 Lava Bucket|Special|0|||||||||||||
 Lithodes Megacantha|Exotic|2||||Foggy|Night|Spring|Weird Algae||||||
-Mama Poot|Limited|30||||Rain||||||Smurfs Movie Event|||47,48
+Mama Poot|Limited|30||||Rain|||||1|Smurfs Movie Event|||47,48
 Mango Smoothie|Special|0||||||Winter|Mango||||||
 Mango Whale|Special|0||||||Winter|Mango||||||
 Mango|Special|0||||||Winter|Mango||||||
-Moxie|Limited|17||||Rain||||||Smurfs Movie Event|||47,48
+Moxie|Limited|17||||Rain|||||1|Smurfs Movie Event|||47,48
 Mr. Tentacles|Special|0|||||||||||||
 Mrs. Tentacles|Special|0|||||||||||||
 Mustard Hat|Special|0|||||||Mustard||||||
-No Name|Limited|11||||Rain||||||Smurfs Movie Event|||47,48
+No Name|Limited|11||||Rain|||||1|Smurfs Movie Event|||47,48
 Obsidian|Special|0|||||||||||||
-Papa Smurf|Limited|14||||Rain||||||Smurfs Movie Event|||48
+Papa Smurf|Limited|14||||Rain|||||1|Smurfs Movie Event|||48
 Parasite|Special|0|||||||👽||||||
 Red Crabsquid|Uncommon|60||||Clear|Day|Summer|||||||
 Red Fangtooth|Rare|40||||Rain|Night|Autumn|Flakes||||||116,119
@@ -933,7 +933,7 @@ Tentacles Junior|Special|0|||||||||||||
 Turkey Leg|Special|0|||||||||||||
 UFO|Special|0|||||||👽||||||
 Vampire Squid|Mythical|5||||Foggy|Night|Autumn|Truffle Worm||||||116,119
-Vanity|Limited|15||||Rain||||||Smurfs Movie Event|||47,48
+Vanity|Limited|15||||Rain|||||1|Smurfs Movie Event|||47,48
 Viperfish|Rare|50||||Rain|Night|Winter|Minnow||||||116,119
 Moon|Special|0|||||||🌙||||||
 Corrupted Floppy|Special|0|||||||||||||
@@ -947,11 +947,11 @@ Pine Tree|Special|0|||||||sap||||||
 Raindrop|Special|0|||||||||||||
 Venoblossom|Special|0|||||||BULBBSSSS||||||
 Cloud|Special|0|||||||||||||
-Mossjaw Jaw|Limited|0||||||||||Jungle's Echo|||
-Mossjaw Spine|Limited|0||||||||||Jungle's Echo|||
-Mossjaw Scapula|Limited|0||||||||||Jungle's Echo|||
-Mossjaw Tail|Limited|0||||||||||Jungle's Echo|||
-Mossjaw Skull|Limited|0||||||||||Jungle's Echo|||
+Mossjaw Jaw|Limited|0|||||||||1|Jungle's Echo|||
+Mossjaw Spine|Limited|0|||||||||1|Jungle's Echo|||
+Mossjaw Scapula|Limited|0|||||||||1|Jungle's Echo|||
+Mossjaw Tail|Limited|0|||||||||1|Jungle's Echo|||
+Mossjaw Skull|Limited|0|||||||||1|Jungle's Echo|||
 Japanese Dragon Eel|Legendary|10||||Foggy|Night|Winter|Squid||||||116,119
 Hawaiian Bobtail Squid|Uncommon|80||||Clear|Night|Summer|Shrimp||||||117,118,131
 Black Ghost Knifefish|Rare|12||||Foggy|Night|Autumn|Insect||||||109,179,180
@@ -972,44 +972,44 @@ Piraiba|Legendary|5||||Rain|Night|Autumn|Dragonfly||||||
 Pirarucu|Legendary|5||||Clear,Rain|Day|Summer|Dragonfly||||||109,179,180
 Redeye Piranha|Rare|18||||Clear|Night|Summer|Centipede||||||109,179,180
 Silver Arowana|Rare|25||||Clear|Day|Summer|Snail||||||
-Birthday Cake|Limited|0||1 in 800||||||||Anniversary|||
-Baby's First Balloon|Limited|0||1 in 400||||||||Anniversary|||
-Birthday Dumbo Octopus|Limited|70||||||||||Anniversary|||12
-Birthday Gift|Limited|0||1 in 200||||||||Anniversary|||
-Birthday Goldfish|Limited|50||||||||||Anniversary|||12
-Birthday Megalodon|Limited|1|20|||||||||Anniversary|||12
-Birthday Squid|Limited|80||||||||||Anniversary|||12
+Birthday Cake|Limited|0||1 in 800|||||||1|Anniversary|||
+Baby's First Balloon|Limited|0||1 in 400|||||||1|Anniversary|||
+Birthday Dumbo Octopus|Limited|70|||||||||1|Anniversary|||12
+Birthday Gift|Limited|0||1 in 200|||||||1|Anniversary|||
+Birthday Goldfish|Limited|50|||||||||1|Anniversary|||12
+Birthday Megalodon|Limited|1|20||||||||1|Anniversary|||12
+Birthday Squid|Limited|80|||||||||1|Anniversary|||12
 Ashclaw|Apex|1|||||||Coal||||||53
 Fischipedia Accurate Pickle|Special|0|||||||||||||
-Baby Nessie|Limited|25|||||Night|Autumn|Gobstopper|||FischFright 2|||
+Baby Nessie|Limited|25|||||Night|Autumn|Gobstopper||1|FischFright 2|||
 Candle Carp|Limited|50||||Windy|Night|Autumn|Sour Gummy Worm|||FischFright 2|||181,182
-Candy Corn Cod|Limited|50|||||Day|Autumn|Hallow-Pop|||FischFright 2|||
-Caramel Chub|Limited|50||||Clear|Night|Autumn|Gummy Fish|||FischFright 2|||
-Coffin Crab|Limited|45||||Rain|Day|Autumn|Gummy Fish|||FischFright 2|||181,182
-Ectoplasm Eel|Limited|30||||Windy||Autumn|Hallow-Pop|||FischFright 2|||181,182
-Eerie Relic|Limited|30||||||||||FischFright 2|||
-Frightful Crate|Limited|40|||||||Magnet|||FischFright 2|||181
-Frightful Relic|Limited|30||||||||||FischFright 2|||
-Ghost Minnow|Limited|90||||||||||FischFright 2|||181,182
-Gravestone Stingray|Limited|8||||Foggy||Autumn|Sour Gummy Worm|||FischFright 2|||181,182
-Gummy Guppy|Limited|60||||Windy|Day|Autumn|Hallow-Pop|||FischFright 2|||
-Jack-o-Lantern|Limited|1|30|||Clear||Autumn|Gummy Fish|||FischFright 2|||
-Kelpie|Limited|1||||Rain||Autumn|Gummy Fish|||FischFright 2|||67
-Licorice Leech|Limited|60||||Rain||Autumn|Gobstopper|||FischFright 2|||
+Candy Corn Cod|Limited|50|||||Day|Autumn|Hallow-Pop||1|FischFright 2|||
+Caramel Chub|Limited|50||||Clear|Night|Autumn|Gummy Fish||1|FischFright 2|||
+Coffin Crab|Limited|45||||Rain|Day|Autumn|Gummy Fish||1|FischFright 2|||181,182
+Ectoplasm Eel|Limited|30||||Windy||Autumn|Hallow-Pop||1|FischFright 2|||181,182
+Eerie Relic|Limited|30|||||||||1|FischFright 2|1||
+Frightful Crate|Limited|40|||||||Magnet||1|FischFright 2|1||181
+Frightful Relic|Limited|30|||||||||1|FischFright 2|1||
+Ghost Minnow|Limited|90|||||||||1|FischFright 2|||181,182
+Gravestone Stingray|Limited|8||||Foggy||Autumn|Sour Gummy Worm||1|FischFright 2|||181,182
+Gummy Guppy|Limited|60||||Windy|Day|Autumn|Hallow-Pop||1|FischFright 2|||
+Jack-o-Lantern|Limited|1|30|||Clear||Autumn|Gummy Fish||1|FischFright 2|||
+Kelpie|Limited|1||||Rain||Autumn|Gummy Fish||1|FischFright 2|||67
+Licorice Leech|Limited|60||||Rain||Autumn|Gobstopper||1|FischFright 2|||
 Lollipop Lamprey|Limited|55||||Clear||Autumn|Candy Corn|||FischFright 2|||
-Marshmallow Mackerel|Limited|50||||Rain|Night|Autumn|Gummy Fish|||FischFright 2|||
-Mourning Manta Ray|Limited|5||||Windy||Autumn|Sour Gummy Worm|||FischFright 2|||181,182
-Phantom Jellyfish|Limited|40||||Windy|Night|Autumn|Hallow-Pop|||FischFright 2|||67
-Potion Perch|Limited|40|||||Day|Autumn|Gobstopper|||FischFright 2|||181,182
-Pumpkin Pufferfish|Limited|60|||||Night|Autumn|Hallow-Pop|||FischFright 2|||181,182
-Scarecrow|Limited|1|30|||Foggy|Day|Autumn|Sour Gummy Worm|||FischFright 2|||
-Skeletal Nessie|Limited|1|35|||Rain||Autumn|Gummy Fish|||FischFright 2|||182
-Spider Salmon|Limited|20||||||Autumn|Gobstopper|||FischFright 2|||67
-Spooky Relic|Limited|30||||Clear|Day|Autumn|Gummy Fish|||FischFright 2|||
-Vampire Perch|Limited|25||||Clear|Day|Autumn|Candy Corn|||FischFright 2|||67
-Werewolf Walleye|Limited|18||||Foggy|Night|Autumn|Sour Gummy Worm|||FischFright 2|||67
-Xtra Sour Gummy Pack|Limited|0||||||||||FischFright 2|||
-Frankenshrimp|Limited|90||||Foggy|Day|Autumn|Candy Corn|||FischFright 2|||181,182
+Marshmallow Mackerel|Limited|50||||Rain|Night|Autumn|Gummy Fish||1|FischFright 2|||
+Mourning Manta Ray|Limited|5||||Windy||Autumn|Sour Gummy Worm||1|FischFright 2|||181,182
+Phantom Jellyfish|Limited|40||||Windy|Night|Autumn|Hallow-Pop||1|FischFright 2|||67
+Potion Perch|Limited|40|||||Day|Autumn|Gobstopper||1|FischFright 2|||181,182
+Pumpkin Pufferfish|Limited|60|||||Night|Autumn|Hallow-Pop||1|FischFright 2|||181,182
+Scarecrow|Limited|1|30|||Foggy|Day|Autumn|Sour Gummy Worm||1|FischFright 2|||
+Skeletal Nessie|Limited|1|35|||Rain||Autumn|Gummy Fish||1|FischFright 2|||182
+Spider Salmon|Limited|20||||||Autumn|Gobstopper||1|FischFright 2|||67
+Spooky Relic|Limited|30||||Clear|Day|Autumn|Gummy Fish||1|FischFright 2|1||
+Vampire Perch|Limited|25||||Clear|Day|Autumn|Candy Corn||1|FischFright 2|||67
+Werewolf Walleye|Limited|18||||Foggy|Night|Autumn|Sour Gummy Worm||1|FischFright 2|||67
+Xtra Sour Gummy Pack|Limited|0|||||||||1|FischFright 2|1||
+Frankenshrimp|Limited|90||||Foggy|Day|Autumn|Candy Corn||1|FischFright 2|||181,182
 Abyssal Grenadier|Mythical|10||||Windy|Night|Winter|Fish Head||||||123,124
 Abyssal Slickhead|Common|90||||Rain|Night|Summer|Minnow||||||120
 Blind Swamp Eel|Unusual|25||||Rain|Night|Summer|Worm||||||121,122
@@ -1030,94 +1030,94 @@ Spiny Hatchetfish|Rare|16||||Foggy|Day|Spring|Insect||||||123,124,125,161,183,18
 Stoplight Loosejaw|Mythical|5||||Windy|Night|Winter|Minnow||||||121,122,125,161,183,184
 Typhleotris|Uncommon|55||||Rain|Night|Summer|Insect||||||121,122
 Swampfish|Legendary|14||||Rain|Night|Summer|Worm||||||123,124,125,161,183,184
-Key of Oaths|Exotic|1|||||Day||||||||121,122
-Key of Whispers|Exotic|1|||||Day||||||||120
-Admin Bait Crate|Special|0|||||||Magnet||||||
-Admin Fish Barrel|Special|0|||||||Magnet||||||
-Admin Crate|Special|0|||||||Magnet||||||
-Twisted Relic|Relic|0|||||||||||||
+Key of Oaths|Exotic|1|||||Day||||||1||121,122
+Key of Whispers|Exotic|1|||||Day||||||1||120
+Admin Bait Crate|Special|0|||||||Magnet||||1||
+Admin Fish Barrel|Special|0|||||||Magnet||||1||
+Admin Crate|Special|0|||||||Magnet||||1||
+Twisted Relic|Relic|0|||||||||||1||
 Pirate Captain's Goldfish|Secret|0.03|||10||Day|Summer|Truffle Worm||||||86
-Crystal Geode|Legendary|1|||||||||||||105
-Gold Piece|Rare|20|||||||Magnet||||||105,129
-Iron Chunk|Common|60|||||||Magnet||||||105
-Rusty Bolt|Trash|75|||||||Magnet||||||105
-Radiant Crystal|Gemstone|0.03|4||||||||||||105
-Bountiful Bait Crate|Limited|1||||||Autumn|Magnet|||Fischgiving 2|||69
-Coral Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Frosty Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Ghost Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Lost Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Magma Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Mossy Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Murky Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Pilgrim Hat|Limited|0||1 in 400||||Autumn|Insect|||Fischgiving 2|||
-Pioneer Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Pirate Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Poseidon Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Slate Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
-Sunny Turkey|Limited|1|10|||||Autumn|Insect|||Fischgiving 2|||69
+Crystal Geode|Legendary|1|||||||||||1||105
+Gold Piece|Rare|20|||||||Magnet||||1||105,129
+Iron Chunk|Common|60|||||||Magnet||||1||105
+Rusty Bolt|Trash|75|||||||Magnet||||1||105
+Radiant Crystal|Gemstone|0.03|4||||||||||1||105
+Bountiful Bait Crate|Limited|1||||||Autumn|Magnet||1|Fischgiving 2|1||69
+Coral Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Frosty Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Ghost Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Lost Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Magma Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Mossy Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Murky Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Pilgrim Hat|Limited|0||1 in 400||||Autumn|Insect||1|Fischgiving 2|||
+Pioneer Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Pirate Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Poseidon Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Slate Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
+Sunny Turkey|Limited|1|10|||||Autumn|Insect||1|Fischgiving 2|||69
 Antarctic Icefish|Rare|30||||||Winter|Bagel||||||73,74,75,76,77
-Bauble Bass|Limited|32||||Clear||Winter||||Fischmas 2|||185,186
-Bellfin|Limited|30||||Clear||Winter||||Fischmas 2|||185,186
-Candy Cane Cod|Limited|45||||Clear||Winter||||Fischmas 2|||185,186
-Candy Cane|Limited|35||||Clear||Winter||||Fischmas 2|||185,186
-Carol Carp|Limited|42||||Clear||Winter||||Fischmas 2|||185,186
+Bauble Bass|Limited|32||||Clear||Winter|||1|Fischmas 2|||185,186
+Bellfin|Limited|30||||Clear||Winter|||1|Fischmas 2|||185,186
+Candy Cane Cod|Limited|45||||Clear||Winter|||1|Fischmas 2|||185,186
+Candy Cane|Limited|35||||Clear||Winter|||1|Fischmas 2|||185,186
+Carol Carp|Limited|42||||Clear||Winter|||1|Fischmas 2|||185,186
 Christmas Bloop Fish|Special|0|||||||||||||
 Christmas Leviathan|Special|0|||||||||||||
 Christmas Scylla|Special|0|||||||||||||
-Communication Circuit|Trash|50|||||||Magnet||||||58
-Cryoshock Serpent|Limited|1|5|||Clear||Winter||||Fischmas 2|||185
-Device Display|Trash|35|||||||Magnet||||||11,13,37,38,45
+Communication Circuit|Trash|50|||||||Magnet||||1||58
+Cryoshock Serpent|Limited|1|5|||Clear||Winter|||1|Fischmas 2|||185
+Device Display|Trash|35|||||||Magnet||||1||11,13,37,38,45
 Eelpout|Unusual|40|||||Night|Winter|Worm||||||76
-Elf Eel|Limited|29||||Clear||Winter||||Fischmas 2|||185,186
-Festive Relic|Limited|1|100|1 in 4000||Clear||Winter||||Fischmas 2|||185,186
+Elf Eel|Limited|29||||Clear||Winter|||1|Fischmas 2|||185,186
+Festive Relic|Limited|1|100|1 in 4000||Clear||Winter|||1|Fischmas 2|1||185,186
 Fourhorn Sculpin|Uncommon|50||||||Winter|Shrimp||||||76
 Frostwyrm|Exotic|1||||Rain|Night|Winter|Sapphire Krill,Frostnova Bait||||||75
-Fruitcake Flounder|Limited|27||||Clear||Winter||||Fischmas 2|||185,186
-Gingerbread Man|Limited|34||||Clear||Winter||||Fischmas 2|||185,186
+Fruitcake Flounder|Limited|27||||Clear||Winter|||1|Fischmas 2|||185,186
+Gingerbread Man|Limited|34||||Clear||Winter|||1|Fischmas 2|||185,186
 Glacial Squid|Mythical|4|||||Night|Winter|Fish Head||||||74,75
-Glass of Eggnog|Limited|33||||Clear||Winter||||Fischmas 2|||185,186
+Glass of Eggnog|Limited|33||||Clear||Winter|||1|Fischmas 2|||185,186
 Green Sea Urchin|Common|60|||||||||||||
 Greenland Halibut|Rare|20||||||Winter|Worm||||||73,74,75,76,77
-Holly Haddock|Limited|65||||Clear||Winter||||Fischmas 2|||185,186
-Hot Cocoa|Limited|32||||Clear||Winter||||Fischmas 2|||185,186
-Jolly Bait Crate|Limited|5||||Clear||Winter|Magnet|||Fischmas 2|||185,186
+Holly Haddock|Limited|65||||Clear||Winter|||1|Fischmas 2|||185,186
+Hot Cocoa|Limited|32||||Clear||Winter|||1|Fischmas 2|||185,186
+Jolly Bait Crate|Limited|5||||Clear||Winter|Magnet||1|Fischmas 2|1||185,186
 King Crab|Legendary|15||||||Winter|||||||
 Lake Whitefish|Unusual|50||||Foggy||Autumn,Winter|Insect||||||77
-Merry Manta Ray|Limited|7||||Clear||Winter||||Fischmas 2|||185,186
-Mistletoe Minnow|Limited|48||||Clear||Winter||||Fischmas 2|||185,186
-Northstar Whale|Limited|1|15|||Clear||Winter||||Fischmas 2|||185,186
-Nutcracker Catfish|Limited|31||||Clear||Winter||||Fischmas 2|||185,186
-Ornament Pufferfish|Limited|36||||Clear||Winter||||Fischmas 2|||185,186
-Peppermint Pike|Limited|80||||Clear||Winter||||Fischmas 2|||185,186
+Merry Manta Ray|Limited|7||||Clear||Winter|||1|Fischmas 2|||185,186
+Mistletoe Minnow|Limited|48||||Clear||Winter|||1|Fischmas 2|||185,186
+Northstar Whale|Limited|1|15|||Clear||Winter|||1|Fischmas 2|||185,186
+Nutcracker Catfish|Limited|31||||Clear||Winter|||1|Fischmas 2|||185,186
+Ornament Pufferfish|Limited|36||||Clear||Winter|||1|Fischmas 2|||185,186
+Peppermint Pike|Limited|80||||Clear||Winter|||1|Fischmas 2|||185,186
 Polar Cod|Uncommon|60||||||Winter,Spring|Insect||||||77
-Present|Limited|10||||Clear||Winter|Magnet|||Fischmas 2|||185,186
-Reindeer Ray|Limited|28||||Clear||Winter||||Fischmas 2|||185,186
+Present|Limited|10||||Clear||Winter|Magnet||1|Fischmas 2|1||185,186
+Reindeer Ray|Limited|28||||Clear||Winter|||1|Fischmas 2|||185,186
 Saffron Cod|Uncommon|50||||||Autumn,Winter|Shrimp||||||73,74,75,76,77
-Santa Whale Shark|Limited|3||||Clear||Winter||||Fischmas 2|||185,186
-Santa's Present|Limited|1|10|||Clear||Winter|Magnet|||Fischmas 2|||185,186
+Santa Whale Shark|Limited|3||||Clear||Winter|||1|Fischmas 2|||185,186
+Santa's Present|Limited|1|10|||Clear||Winter|Magnet||1|Fischmas 2|1||185,186
 Snow Crab|Uncommon|60||||||Winter|||||||
-Snowball|Limited|30||||Clear||Winter||||Fischmas 2|||19,185,186
-Snowy Present|Limited|6||||Clear||Winter|Magnet|||Fischmas 2|||185,186
-Stockingfish|Limited|40||||Clear||Winter||||Fischmas 2|||185,186
-Tinsel Trout|Limited|60||||Clear||Winter||||Fischmas 2|||185,186
-Translator Core|Trash|20|||||||Magnet||||||4,5,6
-Wreath Wrasse|Limited|75||||Clear||Winter||||Fischmas 2|||185,186
-Santa's Relic|Limited|0||1 in 10,000||Clear||Winter||||Fischmas 2|||
-Santalmon|Limited|0||||Clear||Winter||||Fischmas 2|||
-Eonshell|Limited|1|14|||Clear|Night|Winter|Truffle Worm|||New Years Countdown|||187
+Snowball|Limited|30||||Clear||Winter|||1|Fischmas 2|||19,185,186
+Snowy Present|Limited|6||||Clear||Winter|Magnet||1|Fischmas 2|1||185,186
+Stockingfish|Limited|40||||Clear||Winter|||1|Fischmas 2|||185,186
+Tinsel Trout|Limited|60||||Clear||Winter|||1|Fischmas 2|||185,186
+Translator Core|Trash|20|||||||Magnet||||1||4,5,6
+Wreath Wrasse|Limited|75||||Clear||Winter|||1|Fischmas 2|||185,186
+Santa's Relic|Limited|0||1 in 10,000||Clear||Winter|||1|Fischmas 2|1||
+Santalmon|Limited|0||||Clear||Winter|||1|Fischmas 2|||
+Eonshell|Limited|1|14|||Clear|Night|Winter|Truffle Worm||1|New Years Countdown|||187
 Christmas Ancient Kraken|Special|0|||||||||||||
 Christmas Ancient Megalodon|Special|0|||||||||||||
 Christmas Kraken|Special|0|||||||||||||
 Christmas Megalodon|Special|0|||||||||||||
 Christmas Mossjaw|Special|0|||||||||||||
 Christmas Phantom Megalodon|Special|0|||||||||||||
-Confetti Carp|Limited|5||||Clear||Winter||||New Years Countdown|||187
-Party Popperfish|Limited|5||||Clear||Winter||||New Years Countdown|||187
-Party Pufferfish|Limited|5||||Clear||Winter||||New Years Countdown|||187
-Sparkler Sardine|Limited|5||||Clear||Winter||||New Years Countdown|||187
-Sparkling Corkfin|Limited|5||||Clear||Winter||||New Years Countdown|||187
-Dripstone|Trash|85|20||||||Magnet,Boulder||||||113,114,115,129,130,132,133,134,135,136
+Confetti Carp|Limited|5||||Clear||Winter|||1|New Years Countdown|||187
+Party Popperfish|Limited|5||||Clear||Winter|||1|New Years Countdown|||187
+Party Pufferfish|Limited|5||||Clear||Winter|||1|New Years Countdown|||187
+Sparkler Sardine|Limited|5||||Clear||Winter|||1|New Years Countdown|||187
+Sparkling Corkfin|Limited|5||||Clear||Winter|||1|New Years Countdown|||187
+Dripstone|Trash|85|20||||||Magnet,Boulder||||1||113,114,115,129,130,132,133,134,135,136
 Lanternfish|Common|75||||Clear|Night||Shrimp||||||129,130,135,136
 Pelagic Cod|Common|65||||Clear,Windy|Day|Spring,Autumn|Minnow||||||129,130,135,136
 Bumpy Snailfish|Uncommon|50||||Clear||Winter|Shrimp||||||129,130,135,136
@@ -1125,7 +1125,7 @@ Gulper Eel|Unusual|25||||Clear|Night|Winter|Squid||||||
 Moray Eel|Unusual|40||||Clear|Night|Summer|Fish Head||||||
 Conger Eel|Rare|30||||Rain,Foggy|Night|Autumn,Winter|Fish Head||||||
 Giant Grouper|Rare|20||||Clear,Rain|Night|Summer,Autumn|Squid||||||129,130,135,136
-Metal Strongbox|Rare|2|||||||Magnet||||||129,130,135,136
+Metal Strongbox|Rare|2|||||||Magnet||||1||129,130,135,136
 Sixgill Shark|Legendary|10||||Foggy|Night|Winter|Shark Head||||||129,130,135,136
 Anchor|Mythical|10|||||||Magnet||||||
 Plesiosaur|Exotic|0.02||||Foggy|Night|Winter|Shark Head||||||130
@@ -1187,41 +1187,41 @@ Crustal Colossus|Divine Secret|||1 in 15,000|||||||||||58
 Lumilotl|Divine Secret|||1 in 15,000|||||||||||101
 Paradox Piranha|Divine Secret|||1 in 20,000|||||||||||109
 Razorfin|Divine Secret|||1 in 25,000|||||||||||175
-Lovestorm Turtle|Limited|2||||Clear||Winter|Fischversation Hearts,Chocolate Fish|||Valentides 2||Exotic|188
-Fischversation Hearts Box|Limited|0||||||||||Valentides 2|||
-Box of Chocolate|Limited|0||1 in 200||||||||Valentides 2|||
-Cupid Crab|Limited|30||||Clear||Winter||||Valentides 2||Legendary|189
-Cupid Relic|Limited|0|100|1 in 4000||||||||Valentides 2||Secret|
-Dove|Limited|3||||Rain|Night|Winter|Fischversation Hearts,Chocolate Fish|||Valentides 2||Secret|
-Heart Balloon|Limited|0||1 in 200||||||||Valentides 2|||
-Heart Cookie|Limited|30||||||||||Valentides 2||Legendary|189
-Heart Sand Dollar|Limited|30||||||||||Valentides 2||Mythical|189
-Kissing Gourami|Limited|30||||Clear|Night|Winter||||Valentides 2||Legendary|189
+Lovestorm Turtle|Limited|2||||Clear||Winter|Fischversation Hearts,Chocolate Fish||1|Valentides 2||Exotic|188
+Fischversation Hearts Box|Limited|0|||||||||1|Valentides 2|1||
+Box of Chocolate|Limited|0||1 in 200|||||||1|Valentides 2|1||
+Cupid Crab|Limited|30||||Clear||Winter|||1|Valentides 2||Legendary|189
+Cupid Relic|Limited|0|100|1 in 4000|||||||1|Valentides 2|1|Secret|
+Dove|Limited|3||||Rain|Night|Winter|Fischversation Hearts,Chocolate Fish||1|Valentides 2||Secret|
+Heart Balloon|Limited|0||1 in 200|||||||1|Valentides 2|||
+Heart Cookie|Limited|30|||||||||1|Valentides 2||Legendary|189
+Heart Sand Dollar|Limited|30|||||||||1|Valentides 2||Mythical|189
+Kissing Gourami|Limited|30||||Clear|Night|Winter|||1|Valentides 2||Legendary|189
 Basalt Loach|Common|100||||||Winter||Basalt_Loach.png|||||79,80
-Rose Bouquet|Limited|30||||||||||Valentides 2||Legendary|189
+Rose Bouquet|Limited|30|||||||||1|Valentides 2||Legendary|189
 Infernal Isonade|Legendary|1||||Clear||Summer|Obsidian-Bone|Infernal_Isonade.png|||||190,80
 Scoria Swordfish|Unusual|45||||||Winter||Scoria_Swordfish.png|||||79,80
 Magmatic Hermit Crab|Rare|30||||Clear||Spring||Magmatic_Hermit_Crab.png|||||79,80
 Cindercoil Eel|Legendary|1||||Clear||Summer|Obsidian-Bone|Cindercoil_Eel.png|||||191,80
-Lava Clam|Rare|30||||||Spring|Coal|Lava_Clam.png|||||79,80
+Lava Clam|Rare|30||||||Spring|Coal|Lava_Clam.png|||1||79,80
 Smeltjaw Snapper|Uncommon|70||||Windy||Winter|Coal||||||79,80
 Skeletal Leviathan|Exotic|1||||Windy|Night|Winter|Obsidian-Bone|Skeletal_Leviathan.png|||||80
 Obsidian Ray|Mythical|10||||Clear||Summer|Obsidian-Bone|Obsidian_Ray.png||||Exotic|79,80
 Molten Serpent|Mythical|1||||Clear|Night|Summer|Obsidian-Bone|Molten_Serpent.png|||||192,80
-Stuffed Bear|Limited|30||||||||||Valentides 2||Legendary|189
-Valentine's Relic|Limited|0||1 in 10,000||||||||Valentides 2|||
-Sweetheart Seahorse|Limited|1||||Foggy||Winter|Fischversation Hearts,Chocolate Fish|||Valentides 2||Exotic|193
+Stuffed Bear|Limited|30|||||||||1|Valentides 2||Legendary|189
+Valentine's Relic|Limited|0||1 in 10,000|||||||1|Valentides 2|1||
+Sweetheart Seahorse|Limited|1||||Foggy||Winter|Fischversation Hearts,Chocolate Fish||1|Valentides 2||Exotic|193
 Crag-Crab|Secret|0.02||||Clear|Day|Summer|Coal||||||194,195
-Heartbreak Herring|Limited|10||||Rain|Night|Winter||||Valentides 2||Exotic|188,196,197
-Pink Betta|Limited|10||||Clear|Day|Winter||||Valentides 2||Mythical|188,196,197
-Rose Rockfish|Limited|10||||Clear||Winter||||Valentides 2||Mythical|188,196,197
-Lovestorm Turtle Supercharged|Limited|1||||Clear||Winter|Fischversation Hearts,Chocolate Fish|||Valentides 2||Secret|196
-Sacred Lovestorm Turtle|Limited|1|3|||Clear||Winter|Fischversation Hearts,Chocolate Fish|||Valentides 2||Secret|197
-Love Letter Long Pike|Limited|3||||Rain|||Fischversation Hearts,Chocolate Fish|||Valentides 2||Secret|
-Roseveil Koi|Limited|3||||Foggy||Winter|Fischversation Hearts,Chocolate Fish|||Valentides 2||Secret|
+Heartbreak Herring|Limited|10||||Rain|Night|Winter|||1|Valentides 2||Exotic|188,196,197
+Pink Betta|Limited|10||||Clear|Day|Winter|||1|Valentides 2||Mythical|188,196,197
+Rose Rockfish|Limited|10||||Clear||Winter|||1|Valentides 2||Mythical|188,196,197
+Lovestorm Turtle Supercharged|Limited|1||||Clear||Winter|Fischversation Hearts,Chocolate Fish||1|Valentides 2||Secret|196
+Sacred Lovestorm Turtle|Limited|1|3|||Clear||Winter|Fischversation Hearts,Chocolate Fish||1|Valentides 2||Secret|197
+Love Letter Long Pike|Limited|3||||Rain|||Fischversation Hearts,Chocolate Fish||1|Valentides 2||Secret|
+Roseveil Koi|Limited|3||||Foggy||Winter|Fischversation Hearts,Chocolate Fish||1|Valentides 2||Secret|
 Coalfin Darter|Uncommon|70||||Rain||Winter|||||||79,80
-Clout Carp|Limited|30||||Clear||Summer|Bagel|||Twitch Rivals||Mythical|198
-Dissolved Bone|Trash|100|||||||Magnet|Dissolved_Bone.png|||||199
+Clout Carp|Limited|30||||Clear||Summer|Bagel||1|Twitch Rivals||Mythical|198
+Dissolved Bone|Trash|100|||||||Magnet|Dissolved_Bone.png|||1||199
 Stormgazer|Legendary|39||||Rain|Day|Winter|Worm||||||199
 Brine Sovereign|Exotic|0.05|3|||Rain|Night||Fish Head||||||199
 Caustic Starwyrm|Secret|0.03|5|||Rain|Night||Acidic Larva,Truffle Worm||||||199
@@ -1230,7 +1230,7 @@ Winged Carp|Uncommon|60|||||||Bagel||||||144,145
 Flying Pufferfish|Rare|12||||||Summer|Seaweed||||||144,145
 Harmonic Dove|Mythical|2||||Clear||Summer|Worm||||||144,145
 Wyvern|Exotic|1|3|||Rain|||Starlight Worm,Truffle Worm||||||145
-Slag|Trash|100|||||||Magnet||||||79,80
+Slag|Trash|100|||||||Magnet||||1||79,80
 Bloom Sprout|Common|85||||Clear|Day|Spring|Worm||||||106
 Dewdrop Dab|Common|95||||Clear||Spring|Cricket||||||
 Garden Snail|Common|90||||||Spring|Coral||||||106,107,108
@@ -1239,7 +1239,7 @@ Thorn Ribbon Eel|Uncommon|68||||Windy||Spring|Glass Beetle||||||106,107,108
 Colossal Flower|Unusual|12||||Clear|Day|Summer|Minnow||||||106,107,108
 Nectar Koi|Unusual|70||||Clear|Day|Summer|Flakes||||||200
 Bloomback Turtle|Rare|25|||||Day|Summer|Snail||||||106,107,108
-Toxic Jellymass|Trash|100|||||||Magnet||||||141,142,201,143
+Toxic Jellymass|Trash|100|||||||Magnet||||1||141,142,201,143
 Bog Skulker|Common|80||||Rain||Autumn|Garbage||||||141,142,201,143
 Butterfly|Rare|30||||Clear|Day|Summer|Nectar||||||106,107,108
 Spore Lurker|Common|75||||Rain||Spring|Maggot||||||141,142,201,143
@@ -1259,37 +1259,37 @@ Venom Maw|Legendary|10||||Rain|Night|Autumn|Shark Head||||||201
 Chlorophage|Mythical|2||||Windy||Autumn|Seaweed||||||141,142,201,143
 Toxified Crab|Mythical|1||||Rain|Night|Autumn|||||||
 Rotbloom|Exotic|1||||||Autumn|Luminous Larva,Thorn Cluster||||||142
-Blight Idol|Secret|0.002|10|||||Autumn|Coal||||||141,142,201,143
+Blight Idol|Secret|0.002|10|||||Autumn|Coal||||1||141,142,201,143
 Witherbloom|Secret|0.01|3|||Rain|Night|Autumn|Truffle Worm,Thorn Cluster||||||143
-Rotted Seed|Seed|||1 in 2,000|||||||||||141
-Bee|Legendary|2||||Clear|Day|Summer|Super Flakes,Nectar||||||204,205
+Rotted Seed|Seed|||1 in 2,000|||||||||1||141
+Bee|Legendary|2||||Clear|Day|Summer|Super Flakes,Nectar||||1||204,205
 Queen Bee Serpent|Exotic|1||||Clear|Day|Summer|Truffle Worm||||||205
-Ashy Pearl|Common|50||75.188%|||||||||||
-Sulfur Pearl|Unusual|15||22.556%|||||||||||
-Obsidian Pearl|Mythical|1||1.504%|||||||||||
-Igneous Pearl|Exotic|0.5||0.752%|||||||||||
-Honey Clump|Trash|100|||||||Magnet||||||204,205
+Ashy Pearl|Common|50||75.188%|||||||||1||
+Sulfur Pearl|Unusual|15||22.556%|||||||||1||
+Obsidian Pearl|Mythical|1||1.504%|||||||||1||
+Igneous Pearl|Exotic|0.5||0.752%|||||||||1||
+Honey Clump|Trash|100|||||||Magnet||||1||204,205
 Honey Drifter|Common|80||||Clear|Day|Summer|Flakes||||||204,205
 Combscale Bass|Uncommon|50||||||Summer|Minnow||||||204,205
 Stinger Skipper|Unusual|65||||Windy||Summer|Beetle Grub||||||204,205
-Comb Cluster|Rare|25||||Clear|Day|Summer|Rapid Catcher||||||204,205
+Comb Cluster|Rare|25||||Clear|Day|Summer|Rapid Catcher||||1||204,205
 Flower Guardian|Exotic|1||||Clear||Spring|Kraken Tentacle,Thorn Cluster||||||107
 Toxic Guardian|Secret|1|3.5|||Rain|Night|Autumn|Toxic Jelly Core,Thorn Cluster||||||108
-Oversized Leaf|Trash|100|||||||||||||106,107,108
-Canary Seed|Seed|||1 in 12.5|||||||||||
-Cyan Seed|Seed|||1 in 12.5|||||||||||
-Living Seed|Seed|||1 in 50|||||||||||
-Violet Seed|Seed|||1 in 12.5|||||||||||
-Clover Carp|Limited|7||||Clear||Spring|Golden Worm|||Shamrock Seas||Mythical|44,43
-Fortune Flounder|Limited|7||||Foggy||Spring|Golden Worm|||Shamrock Seas||Mythical|44,43
-Golden Rainbow Leviathan|Limited|1||||Rain|Day|Spring|Lucky,Clover Cluster,Golden Coin|||Shamrock Seas||Secret|43
-Rainbow Leviathan|Limited|1||||Rain|Day|Spring|Lucky,Clover Cluster|||Shamrock Seas||Exotic|44,43
-Rainbow Ribbonfish|Limited|7||||Rain||Spring|Golden Worm|||Shamrock Seas||Mythical|44,43
-Shamrock Bloop Fish|Limited|0.1||||Clear|Day|Spring|Lucky,Clover Cluster|||Shamrock Seas||Secret|45
-Shamrock Leviathan|Limited|5|3|||Clear||Spring|Lucky,Clover Cluster|||Shamrock Seas||Exotic|184
-Shamrock Megalodon|Limited|0.1||||Clear|Day|Spring|Lucky,Clover Cluster|||Shamrock Seas||Exotic|46
-Shamrock Salmon|Limited|7||||Windy||Spring|Golden Worm|||Shamrock Seas||Mythical|44,43
-Shamrock Scylla|Limited|0.1||||Clear|Day|Spring|Lucky,Clover Cluster|||Shamrock Seas||Secret|160
+Oversized Leaf|Trash|100|||||||||||1||106,107,108
+Canary Seed|Seed|||1 in 12.5|||||||||1||
+Cyan Seed|Seed|||1 in 12.5|||||||||1||
+Living Seed|Seed|||1 in 50|||||||||1||
+Violet Seed|Seed|||1 in 12.5|||||||||1||
+Clover Carp|Limited|7||||Clear||Spring|Golden Worm||1|Shamrock Seas||Mythical|44,43
+Fortune Flounder|Limited|7||||Foggy||Spring|Golden Worm||1|Shamrock Seas||Mythical|44,43
+Golden Rainbow Leviathan|Limited|1||||Rain|Day|Spring|Lucky,Clover Cluster,Golden Coin||1|Shamrock Seas||Secret|43
+Rainbow Leviathan|Limited|1||||Rain|Day|Spring|Lucky,Clover Cluster||1|Shamrock Seas||Exotic|44,43
+Rainbow Ribbonfish|Limited|7||||Rain||Spring|Golden Worm||1|Shamrock Seas||Mythical|44,43
+Shamrock Bloop Fish|Limited|0.1||||Clear|Day|Spring|Lucky,Clover Cluster||1|Shamrock Seas||Secret|45
+Shamrock Leviathan|Limited|5|3|||Clear||Spring|Lucky,Clover Cluster||1|Shamrock Seas||Exotic|184
+Shamrock Megalodon|Limited|0.1||||Clear|Day|Spring|Lucky,Clover Cluster||1|Shamrock Seas||Exotic|46
+Shamrock Salmon|Limited|7||||Windy||Spring|Golden Worm||1|Shamrock Seas||Mythical|44,43
+Shamrock Scylla|Limited|0.1||||Clear|Day|Spring|Lucky,Clover Cluster||1|Shamrock Seas||Secret|160
 Dreadfin|Apex|0.03||||Foggy|Night||Shark Head||||||206
 Canopy Dartfish|Common|80||||Clear,Windy|Day|Summer|Cricket||||||207
 Frostpetal Minnow|Common|92||||Clear,Rain|Day|Winter|Insect||||||207
@@ -1312,16 +1312,16 @@ Verdant Spiritfish|Rare|28||||Clear,Windy|Day|Spring|Beetle Grub||||||207
 Floraseer Sturgeon|Mythical|9||||Clear|Night|Spring|Phantom Leech|||||Exotic|207
 Glaciaseer Sturgeon|Mythical|8||||Rain|Night|Winter|Golden Shrimp Bait|||||Exotic|207
 Solarseer Sturgeon|Mythical|7||||Clear|Night|Summer|Super Flakes|||||Exotic|207
-Baby Chick|Limited|0||1 in 500||Clear||Spring||||Easter 2||Mythical|
-Basketback Tortoise|Limited|1||||Clear|Day|Spring|Marshmallow Chicks|||Easter 2||Secret|208
-Easter Bunny|Limited|0||1 in 1000||Clear||Spring||||Easter 2||Mythical|
-Battlescarred Serpent|Limited|25|||||||Fish Head|||Olympian Storm||Common|209
-Tidecaller Squid|Limited|15|||||||Squid|||Olympian Storm||Rare|209
-Thundering Seahorse|Limited|12|||||||Minnow|||Olympian Storm||Rare|209
-Dusky Blobfish|Limited|8|||||Night||Truffle Worm|||Olympian Storm||Legendary|209
-Seraphic Whale|Limited|3|||||||Truffle Worm|||Olympian Storm||Mythical|209
-Stormbound Leviathan|Limited|1||||Stormy|Day|||||Olympian Storm||Exotic|210
-Rusty Hook|Trash|90|||||||||||||211,212,213
+Baby Chick|Limited|0||1 in 500||Clear||Spring|||1|Easter 2||Mythical|
+Basketback Tortoise|Limited|1||||Clear|Day|Spring|Marshmallow Chicks||1|Easter 2||Secret|208
+Easter Bunny|Limited|0||1 in 1000||Clear||Spring|||1|Easter 2||Mythical|
+Battlescarred Serpent|Limited|25|||||||Fish Head||1|Olympian Storm||Common|209
+Tidecaller Squid|Limited|15|||||||Squid||1|Olympian Storm||Rare|209
+Thundering Seahorse|Limited|12|||||||Minnow||1|Olympian Storm||Rare|209
+Dusky Blobfish|Limited|8|||||Night||Truffle Worm||1|Olympian Storm||Legendary|209
+Seraphic Whale|Limited|3|||||||Truffle Worm||1|Olympian Storm||Mythical|209
+Stormbound Leviathan|Limited|1||||Stormy|Day||||1|Olympian Storm||Exotic|210
+Rusty Hook|Trash|90|||||||||||1||211,212,213
 Rustscale Minnow|Common|80||||Clear|Day||Minnow||||||211,212,213
 Splinterfin Carp|Common|75||||Windy|Day||Worm||||||211,212,213
 Bladeback Perch|Uncommon|65||||Windy|Day||Shrimp||||||212,213
@@ -1333,14 +1333,14 @@ Bloodfang Barracuda|Legendary|20||||Stormy|Night||Fish Head||||||211,212,213
 Gladiator Eel|Legendary|25||||Stormy|Night||Squid||||||211,212,213
 Warlord Sturgeon|Mythical|8||||Stormy|Night||Shark Head||||||212,213
 Legionnaire Lamprey|Exotic|0.5|||||||Nightmare Larva||||||212
-Typhoon Devourer|Limited|1||||Stormy|Day|||||Olympian Storm||Exotic|214
-Tempest Colossus|Limited|1||||Stormy|Day|||||Olympian Storm||Exotic|215
-Broken Arrow|Trash|90|||||||||||||216,217,218
+Typhoon Devourer|Limited|1||||Stormy|Day||||1|Olympian Storm||Exotic|214
+Tempest Colossus|Limited|1||||Stormy|Day||||1|Olympian Storm||Exotic|215
+Broken Arrow|Trash|90|||||||||||1||216,217,218
 Gleamfin Minnow|Common|80||||Clear|Day|Spring,Summer|Minnow||||||216,218,217
 Sunscale Tetra|Common|75||||Clear|Day|Summer|Worm||||||216,218,217
 Beamtail Koi|Uncommon|62||||Clear|Day|Spring,Summer|Seaweed||||||216,218,217
 Spectral Whale|Mythical|7||||Clear|Night|Winter|Shark Head||||||219,220,221,222
-Skull|Trash|90|||||||||||||223,219,220,222
+Skull|Trash|90|||||||||||1||223,219,220,222
 Radiant Guppy|Uncommon|65||||Clear|Day|Spring,Summer|Minnow||||||218,217
 Duskscale Carp|Common|75||||Clear|Night|Autumn|Worm||||||223,219,220,222
 Lumen Bass|Unusual|52||||Clear,Windy|Day|Spring,Autumn|Minnow||||||216,218,217
@@ -1359,7 +1359,7 @@ Dawnflare Eel|Legendary|24||||Clear,Windy|Day|Spring,Summer|Squid||||||216,218,2
 Solstice Ray|Legendary|18||||Clear|Day|Summer|Shrimp||||||216,218,217
 Empyrean Sunwhale|Mythical|7||||Clear|Day|Summer|Shark Head||||||218,217
 Helios Sunray|Exotic|0.5||||Clear|Day|Summer|Golden Worm||||||217
-Chipped Crown|Trash|90|||||||||||||224,225,226,227
+Chipped Crown|Trash|90|||||||||||1||224,225,226,227
 Ripplefin Carp|Common|75||||Windy|Day|Spring,Summer|Worm||||||224,225,226,227
 Tidepool Minnow|Common|80||||Clear|Day|Spring,Summer|Minnow||||||224,225,226,227
 Currenttail Bass|Uncommon|65||||Windy,Rain|Day|Spring,Autumn|Minnow||||||224,225,226,227
@@ -1371,7 +1371,7 @@ King's Crest Eel|Legendary|18||||Stormy|Night|Winter|Fish Head||||||224,225,226,
 Whirlpool Snapper|Legendary|24||||Stormy|Night|Autumn,Winter|Squid||||||224,225,226,227
 Tsunami Whale|Mythical|7||||Stormy|Night|Winter|Shark Head||||||226,227
 Tidecrasher Archon|Exotic|0.5||||Stormy|Night|Winter|Sapphire Krill||||||227
-Broken Gear|Trash|90|||||||||||||228,229
+Broken Gear|Trash|90|||||||||||1||228,229
 Sparkfin Minnow|Common|80||||Windy|Day|Spring,Summer|Minnow||||||228,229
 Static Guppy|Common|75||||Windy|Day|Spring,Autumn|Insect||||||228,229
 Chargeback Bass|Uncommon|62||||Rain,Windy|Day|Summer,Autumn|Minnow||||||228,229
@@ -1391,55 +1391,55 @@ Titanspawn Serpent|Legendary|15||||Stormy|Night||Fish Head||||||230,231
 Primordial Devourer|Mythical|6||||Stormy|Night||Shark Head||||||230,231
 Olympian Devil|Secret|0.4||||Stormy|Night||Obsidian-Bone||||||231
 Sovereign Oarfish|Mythical|0.12||||Sovereign Surge,Sovereign Storm,Sovereign Reckoning|Night||Truffle Worm||||||232
-Sovereign Relic|Relic|0||1 in 10000|||||||||||
+Sovereign Relic|Relic|0||1 in 10000|||||||||1||
 Glassblue Herring|Unusual|42||||Clear|Day|Summer|Flakes||||||232
 Crackfin Minnow|Common|120|||||||Flakes||||||232
 Lapisjaw Jack|Unusual|34||||Clear,Rain|Day|Spring|Minnow||||||232
 Altarfin Grouper|Rare|16||||Foggy,Rain||Autumn|Squid||||||232
 Crevice Sturgeon|Rare|22||||Rain||Winter|Seaweed||||||232
 Dustscale Dace|Common|100|||||||Worm||||||232
-Invincible Relic|Relic|0.02|||||||||||||
+Invincible Relic|Relic|0.02|||||||||||1||
 Adumbral Shark|Legendary|0.55||||Clear|Night|Winter|Fish Head||||||232
 Humpback Whale|Exotic|10||||Clear|Day|Summer|Squid,Krill||||||20
 Megamouth Shark|Mythical|0.01|||||Night|Summer|Krill||||||31
 Livyatan|Exotic|10|||||Day||Shark Head||||||60
-Redlip Batfish|Limited|0||||Rain|Day|Winter|Worm||||||
-Compact Disc|Limited|0.1|||||||Magnet|||||Trash|
+Redlip Batfish|Limited|0||||Rain|Day|Winter|Worm||1||||
+Compact Disc|Limited|0.1|||||||Magnet||||1|Trash|
 Baby Oakling|Exotic|25||||Clear|Day||Starlight Worm||||||207
-BBQ Bass|Limited|42||||Tropical Sun|Night|Summer|Magnet|||Fischfest 2||Rare|233,234
-Beach Bucket|Limited|80||||||Summer||||Fischfest 2|||
-Beach Radio|Limited|15||||||Summer|Magnet|||Fischfest 2|||
-Beach Towel|Limited|80||||||Summer||||Fischfest 2||Common|233,234
-Beached Relic|Limited|0||1 in 1000||||||||Fischfest 2||Exotic|
-Chillin' Crab|Limited|55||||Tropical Sun|Day|Summer|Tropical Fruit Mix|||Fischfest 2||Rare|233,234
-Coastal Crate|Limited|70||||||Summer||||Fischfest 2||Common|233,234
-Cooler Catfish|Limited|48||||Foggy|Night|Summer|Magnet|||Fischfest 2||Rare|233,234
-Crabby Coconut|Limited|45||||Windy|Night|Summer|Tropical Fruit Mix|||Fischfest 2||Rare|233,234
-Designer Shades|Limited|60||||||Summer||||Fischfest 2|||
-Disposable Camera|Limited|70||||||Summer||||Fischfest 2|||
-Flameslasher|Limited|0||3%||Tropical Sun|Day|Summer|Coral Pearl|||Fischfest 2||Secret|78
-Flipflopper|Limited|75||||||Summer||||Fischfest 2||Common|233,234
-Floatie Fugu|Limited|52||||Foggy|Day|Summer|Cotton Candy Pieces|||Fischfest 2||Rare|233,234
-Ice Cream Carp|Limited|60||||Clear|Day|Summer|Cotton Candy Pieces|||Fischfest 2||Rare|233,234
-Lemonade|Limited|65||||||Summer||||Fischfest 2||Common|233,234
-Lifeguard Lobster|Limited|50||||Tropical Sun|Day|Summer|Magnet|||Fischfest 2||Rare|233,234
-Paradise Relic|Limited|0||1 in 1000||||||||Fischfest 2||Exotic|
-Picnic Pufferfish|Limited|44||||Tropical Sun|Day|Summer|Tropical Fruit Mix|||Fischfest 2||Rare|233,234
-Plastic Shovel|Limited|85||||||Summer||||Fischfest 2|||
-Pool Noodle Eel|Limited|58||||Rain||Summer|Tropical Fruit Mix|||Fischfest 2||Rare|233,234
-Popsicle Pike|Limited|65||||Windy|Day|Summer|Cotton Candy Pieces|||Fischfest 2|||233,234
-Portable Fan|Limited|65||||||Summer||||Fischfest 2|||
-Sand Fort|Limited|40||||||Summer||||Fischfest 2|||
-Sand-Sculpted Shark|Limited|3|5|||Windy||Summer|Coral Pearl|||Fischfest 2||Mythical|233,234
-Slushy|Limited|60||||||Summer||||Fischfest 2||Common|233,234
-Sunscreen Spray|Limited|75||||||Summer||||Fischfest 2|||
-Sunslasher|Limited|1|30|||Tropical Sun|Day|Summer|Coral Pearl|||Fischfest 2||Secret|233,234
-Tanning Oil|Limited|70||||||Summer||||Fischfest 2|||
-Tanning Trout|Limited|55||||Tropical Sun|Day|Summer||||Fischfest 2||Rare|233,234
-Tiki Trout|Limited|70||||Foggy|Day|Summer|Tropical Fruit Mix|||Fischfest 2|||233,234
-Tropical Relic|Limited|0||1 in 1000||||||||Fischfest 2||Exotic|
-Umbrella Urchin|Limited|35||||||Summer||||Fischfest 2|||
-Water Balloon|Limited|20||||||Summer|Icy Fisch'n Dots|||Fischfest 2||Rare|233,234
+BBQ Bass|Limited|42||||Tropical Sun|Night|Summer|Magnet||1|Fischfest 2||Rare|233,234
+Beach Bucket|Limited|80||||||Summer|||1|Fischfest 2|1||
+Beach Radio|Limited|15||||||Summer|Magnet||1|Fischfest 2|1||
+Beach Towel|Limited|80||||||Summer|||1|Fischfest 2|1|Common|233,234
+Beached Relic|Limited|0||1 in 1000|||||||1|Fischfest 2|1|Exotic|
+Chillin' Crab|Limited|55||||Tropical Sun|Day|Summer|Tropical Fruit Mix||1|Fischfest 2||Rare|233,234
+Coastal Crate|Limited|70||||||Summer|||1|Fischfest 2|1|Common|233,234
+Cooler Catfish|Limited|48||||Foggy|Night|Summer|Magnet||1|Fischfest 2|1|Rare|233,234
+Crabby Coconut|Limited|45||||Windy|Night|Summer|Tropical Fruit Mix||1|Fischfest 2||Rare|233,234
+Designer Shades|Limited|60||||||Summer|||1|Fischfest 2|1||
+Disposable Camera|Limited|70||||||Summer|||1|Fischfest 2|1||
+Flameslasher|Limited|0||3%||Tropical Sun|Day|Summer|Coral Pearl||1|Fischfest 2||Secret|78
+Flipflopper|Limited|75||||||Summer|||1|Fischfest 2||Common|233,234
+Floatie Fugu|Limited|52||||Foggy|Day|Summer|Cotton Candy Pieces||1|Fischfest 2||Rare|233,234
+Ice Cream Carp|Limited|60||||Clear|Day|Summer|Cotton Candy Pieces||1|Fischfest 2||Rare|233,234
+Lemonade|Limited|65||||||Summer|||1|Fischfest 2|1|Common|233,234
+Lifeguard Lobster|Limited|50||||Tropical Sun|Day|Summer|Magnet||1|Fischfest 2||Rare|233,234
+Paradise Relic|Limited|0||1 in 1000|||||||1|Fischfest 2|1|Exotic|
+Picnic Pufferfish|Limited|44||||Tropical Sun|Day|Summer|Tropical Fruit Mix||1|Fischfest 2||Rare|233,234
+Plastic Shovel|Limited|85||||||Summer|||1|Fischfest 2|1||
+Pool Noodle Eel|Limited|58||||Rain||Summer|Tropical Fruit Mix||1|Fischfest 2||Rare|233,234
+Popsicle Pike|Limited|65||||Windy|Day|Summer|Cotton Candy Pieces||1|Fischfest 2|||233,234
+Portable Fan|Limited|65||||||Summer|||1|Fischfest 2|1||
+Sand Fort|Limited|40||||||Summer|||1|Fischfest 2|1||
+Sand-Sculpted Shark|Limited|3|5|||Windy||Summer|Coral Pearl||1|Fischfest 2||Mythical|233,234
+Slushy|Limited|60||||||Summer|||1|Fischfest 2|1|Common|233,234
+Sunscreen Spray|Limited|75||||||Summer|||1|Fischfest 2|1||
+Sunslasher|Limited|1|30|||Tropical Sun|Day|Summer|Coral Pearl||1|Fischfest 2||Secret|233,234
+Tanning Oil|Limited|70||||||Summer|||1|Fischfest 2|1||
+Tanning Trout|Limited|55||||Tropical Sun|Day|Summer|||1|Fischfest 2||Rare|233,234
+Tiki Trout|Limited|70||||Foggy|Day|Summer|Tropical Fruit Mix||1|Fischfest 2|||233,234
+Tropical Relic|Limited|0||1 in 1000|||||||1|Fischfest 2|1|Exotic|
+Umbrella Urchin|Limited|35||||||Summer|||1|Fischfest 2|||
+Water Balloon|Limited|20||||||Summer|Icy Fisch'n Dots||1|Fischfest 2|1|Rare|233,234
 Broken Floppy|Special|0|||||||Super Flakes||||||
 Disguised Floppy|Special|0|||||||Super Flakes||||||
 Holy Floppy|Special|0|||||||Super Flakes||||||
@@ -1456,13 +1456,13 @@ Summer Scylla|Special|0|||||||||||||
 Sun|Special|0|||||||☀️||||||
 Glass Sand Castle|Special|0|||||||☀️|Glass_Sand_Castle.png|||||
 Scorching Umbrella|Special|0|||||||☀️|Scorching_Umbrella.png|||||
-King Crabstle|Limited|1||||Clear|Day|Summer|Icy Fisch'n Dots,Tropical Fruit Mix,Cotton Candy Pieces|||Fischfest 2||Exotic|234
+King Crabstle|Limited|1||||Clear|Day|Summer|Icy Fisch'n Dots,Tropical Fruit Mix,Cotton Candy Pieces||1|Fischfest 2||Exotic|234
 Microphone|Special|0|||||||Good Tunes||||||
 Disco Ball|Special|0|||||||Good Tunes||||||
 Incredibly Large Disco Ball|Special|0|||||||Good Tunes||||||
 Dance Floor|Special|0|||||||Good Tunes||||||
 Claypan Guppy|Legendary|14||||Clear||Summer|Bagel||||||102
-Party Cooler|Limited|0||1 in 300||Clear||Summer||||Patriotic Seas||Exotic|235
+Party Cooler|Limited|0||1 in 300||Clear||Summer|||1|Patriotic Seas||Exotic|235
 Dryskin Minnow|Common|70||||Clear||Summer|Insect||||||102
 Sandbar Loach|Common|65||||Clear||Summer|Worm||||||103,104
 Cactus-Feeder Barb|Uncommon|55||||Clear||Summer|Cacti Pulp||||||102
@@ -1479,18 +1479,18 @@ Dune-Stalker Eel|Legendary|10||||Clear|Night|Summer|Shrimp||||||126,127,128
 Prickly Gurnard|Legendary|13||||Clear||Summer|Shrimp||||||103,104
 Reservoir Squalus|Mythical|5||||Clear|Night|Summer|Fish Head||||||103,104
 Sun-Blistered Perch|Mythical|6||||Clear|Day|Summer|Shrimp||||||102
-Soaked Sparkler|Limited|0||1 in 250||Clear||Summer||||Patriotic Seas||Exotic|235
+Soaked Sparkler|Limited|0||1 in 250||Clear||Summer|||1|Patriotic Seas||Exotic|235
 Strata-Bound Bass|Rare|20||||Clear||Summer|Worm||||||126,127,128
 Silt-Crusted Carp|Uncommon|50||||Clear||Summer|Worm||||||126,127,128
-Dune Relic|Relic|0.02|||||||||||||
-Firecracker Crab|Limited|40||||Clear||Summer||||Patriotic Seas||Rare|236
-Liberty Lobster|Limited|35||||Clear||Summer||||Patriotic Seas||Rare|236
-Patriot Great White Shark|Limited|12||||Clear||Summer|Fish Head|||Patriotic Seas||Mythical|236
-Patriot Hammerhead Shark|Limited|12||||Clear|Day|Summer|Fish Head|||Patriotic Seas||Mythical|236
-Patriot Whale Shark|Limited|8||||Clear|Day|Summer|Shrimp|||Patriotic Seas||Mythical|236
-Patriotic Flag|Limited|0||1 in 400||Clear||Summer||||Patriotic Seas||Legendary|235
-Sparkfin Salmon|Limited|45||||Clear||Summer||||Patriotic Seas||Rare|236
-Starry Snapper|Limited|45||||Clear|Night|Summer||||Patriotic Seas||Rare|236
+Dune Relic|Relic|0.02|||||||||||1||
+Firecracker Crab|Limited|40||||Clear||Summer|||1|Patriotic Seas||Rare|236
+Liberty Lobster|Limited|35||||Clear||Summer|||1|Patriotic Seas||Rare|236
+Patriot Great White Shark|Limited|12||||Clear||Summer|Fish Head||1|Patriotic Seas||Mythical|236
+Patriot Hammerhead Shark|Limited|12||||Clear|Day|Summer|Fish Head||1|Patriotic Seas||Mythical|236
+Patriot Whale Shark|Limited|8||||Clear|Day|Summer|Shrimp||1|Patriotic Seas||Mythical|236
+Patriotic Flag|Limited|0||1 in 400||Clear||Summer|||1|Patriotic Seas||Legendary|235
+Sparkfin Salmon|Limited|45||||Clear||Summer|||1|Patriotic Seas||Rare|236
+Starry Snapper|Limited|45||||Clear|Night|Summer|||1|Patriotic Seas||Rare|236
 Photic Terrosunder|Secret|1||||Clear|Day|Summer|Cacti Pulp||||||104
 Terrosunder Skull|Mythical|3||||Clear||Summer|Fish Head||||||127,128
 Terrosunder|Exotic|1||||Clear|Day|Summer|Cacti Pulp||||||128
@@ -1498,20 +1498,20 @@ Sunder-Whelp Jaw|Mythical|5||||Clear|Day|Summer|Cacti Pulp||||||127,128
 Ancient Coelacanth|Legendary|12||||Clear||Summer|Fish Head||||||127,128
 Fin Whale|Exotic|5||||Foggy|Day|Winter|Krill||||||17
 🦋|Secret|1|35|||Clear|Day|Summer|Nectar||||||107,106
-Buoy Bass|Limited|30||||||Summer|Tropical Fruit Mix|||Fischfest 2||Rare|237,238,239
-Crab Floatie|Limited|3||||||Summer||||Fischfest 2||Legendary|239
-Dumbo Octopus Floatie|Limited|3||||||Summer||||Fischfest 2||Legendary|237
-Goggled Goby|Limited|30||||||Summer|Icy Fisch'n Dots|||Fischfest 2||Rare|237,238,239
-Lifeguppy|Limited|30||||||Summer|Icy Fisch'n Dots|||Fischfest 2||Rare|237,238,239
-Noodle Newt|Limited|35||||||Summer|Tropical Fruit Mix|||Fischfest 2||Rare|237,238,239
-Pufferfish Floatie|Limited|3||||||Summer||||Fischfest 2||Legendary|238
-Snorkel Snook|Limited|30||||||Summer|Icy Fisch'n Dots|||Fischfest 2||Rare|237,238,239
+Buoy Bass|Limited|30||||||Summer|Tropical Fruit Mix||1|Fischfest 2|1|Rare|237,238,239
+Crab Floatie|Limited|3||||||Summer|||1|Fischfest 2|1|Legendary|239
+Dumbo Octopus Floatie|Limited|3||||||Summer|||1|Fischfest 2|1|Legendary|237
+Goggled Goby|Limited|30||||||Summer|Icy Fisch'n Dots||1|Fischfest 2|1|Rare|237,238,239
+Lifeguppy|Limited|30||||||Summer|Icy Fisch'n Dots||1|Fischfest 2|1|Rare|237,238,239
+Noodle Newt|Limited|35||||||Summer|Tropical Fruit Mix||1|Fischfest 2|1|Rare|237,238,239
+Pufferfish Floatie|Limited|3||||||Summer|||1|Fischfest 2|1|Legendary|238
+Snorkel Snook|Limited|30||||||Summer|Icy Fisch'n Dots||1|Fischfest 2|1|Rare|237,238,239
 Grandpa Horseshoe Crab|Secret|0.1||||Clear,Rain||Spring|Golden Shrimp Bait||||||101
 Little Gurt|Special|0|||||||||||||
-Broken Flashlight|Trash|100|||0.033||||Magnet||||||166
+Broken Flashlight|Trash|100|||0.033||||Magnet||||1||166
 Mantis Shrimp|Common|100||||Rain|Day|Spring,Summer|Chitin Pellets||||||166
 Lepidion|Unusual|25||||Clear|Day|Summer|Crustacean Mix||||||165
-Bent Harpoon|Trash|100|||0.033||||Magnet||||||165
+Bent Harpoon|Trash|100|||0.033||||Magnet||||1||165
 Andaman Shortnose Chimaera|Common|75||||Clear|Day|Summer|Fish Head||||||165
 Dark Snailfish|Common|85||||Foggy|Day|Autumn|Chitin Pellets||||||165
 Sleek Snailfish|Common|80||||Rain|Night|Spring|Worm||||||165
@@ -1535,7 +1535,7 @@ Abadhah Chromis|Uncommon|70||||Foggy|Night|Summer|Fish Head||||||166
 Abyssal Skate|Mythical|2||||Clear|Night|Summer|Luminous Flakes||||||240
 Argosgeorgiae Snailfish|Rare|10||||Clear|Night|Spring|Phosphor Jelly||||||240
 Bluntnose Sixgill Shark|Common|80||||Clear|Night|Winter|Fish Head||||||240
-Crushed Diving Helmet|Trash|100|||0.033||||Magnet||||||240
+Crushed Diving Helmet|Trash|100|||0.033||||Magnet||||1||240
 Deep-sea Anglerfish|Common|65||||Clear|Night|Spring|Chitin Pellets||||||240
 Delangle's Eelpout|Rare|15||||Rain|Night|Winter|Phosphor Jelly||||||240
 Faceless Cusk|Mythical|1||||Foggy|Night|Spring|Luminous Flakes||||||240
@@ -1566,26 +1566,26 @@ Mero Goby|Uncommon|65||||Clear|Day|Winter|Trench Grubs||||||166
 Pacific Blackdragon|Rare|18||||Clear|Night|Autumn|Phosphor Jelly||||||166
 Papillated Redbait|Uncommon|75||||Rain|Day|Autumn|Trench Grubs||||||166
 Whalefish|Legendary|6||||Foggy|Night|Summer|Bio-Infused Coral||||||166
-Aquatic Tackle Box|Unusual|8|||||||Magnet||||||
-Deep Tackle Box|Rare|8|||||||Magnet||||||
+Aquatic Tackle Box|Unusual|8|||||||Magnet||||1||
+Deep Tackle Box|Rare|8|||||||Magnet||||1||
 Pacific Hatchetfish|Mythical|3||||Rain|Night|Spring|Luminous Flakes||||||166
 Ketchup|Special|0|||||||||||||
 Sea Bunny|Uncommon|75||||Foggy|Day|Spring|Seaweed||||||241
-Seasonal Glass|Exotic|1.2|||||||Magnet||||||241
+Seasonal Glass|Exotic|1.2|||||||Magnet||||1||241
 Sea Angel|Rare|40||||Clear|Night|Spring,Autumn|Shrimp||||||
-Umbral Matrix|Secret|0.5||||Foggy|Night|Autumn|Magnet||||||241
+Umbral Matrix|Secret|0.5||||Foggy|Night|Autumn|Magnet||||1||241
 Leopard Shark|Legendary|7||||Rain|Night|Autumn|Fish Head||||||241
 Cuttlefish|Mythical|2||||Foggy|Night|Summer|Squid||||||241
 Crescent Fish|Uncommon|60||||Clear|Night|Autumn,Winter|Minnow||||||242
-Unstable Crystal|Secret|0.5||||Rain||Winter|Magnet||||||243
+Unstable Crystal|Secret|0.5||||Rain||Winter|Magnet||||1||243
 Northern Krill|Common|85||||Foggy|Night|Winter,Spring|Seaweed||||||
-Brinicle|Trash|100||||Clear,Foggy|Night|Winter|Magnet||||||242
+Brinicle|Trash|100||||Clear,Foggy|Night|Winter|Magnet||||1||242
 Moon Jellyfish|Legendary|6||||Clear|Night|Summer,Autumn|Shrimp||||||242
 Fairy Penguin|Mythical|2||||Foggy|Night|Spring|Minnow||||||242
-Frozen Glass|Exotic|1|||||Night||Magnet||||||242
-Stellar Wiring|Secret|0.5||||Foggy|Night||Magnet||||||242
-Stabilizer Core|Secret|0.5||||Clear|Night||Magnet||||||244
-Singularity Control Unit|Secret|0.4||||Clear|Night||Magnet||||||245
+Frozen Glass|Exotic|1|||||Night||Magnet||||1||242
+Stellar Wiring|Secret|0.5||||Foggy|Night||Magnet||||1||242
+Stabilizer Core|Secret|0.5||||Clear|Night||Magnet||||1||244
+Singularity Control Unit|Secret|0.4||||Clear|Night||Magnet||||1||245
 Starlit Seahorse|Legendary|5||||Clear|Night|Winter|Seaweed||||||246,247
 Boreal Man o' War|Mythical|1.8||||Rain|Night|Winter|Minnow||||||246,247
 Comb Jelly|Mythical|2.5||||Clear|Night|Spring,Summer|Shrimp||||||244
@@ -1595,11 +1595,11 @@ Aurora Gar|Mythical|2||||Clear|Night|Winter|Minnow||||||243
 Celestial Crab|Common|100||||Clear,Foggy,Rain|Day|Spring,Summer,Autumn,Winter|Magnet||||||246,247
 Frozen Char|Common|95||||Clear|Day|Winter|Minnow||||||243
 Glacial Crab|Uncommon|65||||Foggy|Day|Winter|Krill||||||
-Starfall Glass|Exotic|1||||Foggy|Night||Magnet||||||243
-Quartz Glass|Exotic|1|||||||Magnet||||||245
+Starfall Glass|Exotic|1||||Foggy|Night||Magnet||||1||243
+Quartz Glass|Exotic|1|||||||Magnet||||1||245
 Goliath Siphonophore|Exotic|1||||Clear|Night|Winter|Squid||||||247
 Hagfish|Rare|35||||Foggy|Night|Autumn,Winter|Fish Head||||||244
-Hardened Glass|Exotic|1.5|||||||Magnet||||||244
+Hardened Glass|Exotic|1.5|||||||Magnet||||1||244
 Heleobia|Rare|38||||Rain|Night|Spring|Worm||||||245
 Phytoplankton|Common|90||||Clear|Day|Spring,Summer|Seaweed||||||245
 Peacock Squid|Common|80||||Rain|Night|Spring|Shrimp||||||246,247
@@ -1611,34 +1611,34 @@ Palm Tree|Special|0|||||||||||||
 Sunhat|Special|0|||||||||||||
 African Butterflyfish|Rare|20||||Rain|Day|Autumn|Insect||||||248,249,250,251
 Aphrodite Anthias|Mythical|2.5||||Clear|Day|Spring|Luminous Flakes||||||248,249,250,251
-Banana Eel|Limited|65||||Foggy|Night|Summer|Tropical Fruit Mix|||||Common|251
+Banana Eel|Limited|65||||Foggy|Night|Summer|Tropical Fruit Mix||1|||Common|251
 Blackcap Basslet|Rare|15||||Clear|Night|Summer|Crustacean Mix||||||248,249,250,251
-Cabana Carp|Limited|5||||Clear|Night|Summer|Icy Fisch'n Dots|||||Mythical|251
+Cabana Carp|Limited|5||||Clear|Night|Summer|Icy Fisch'n Dots||1|||Mythical|251
 Celestial Pearl Danio|Common|90||||Clear|Day|Spring,Summer|Worm||||||248,249,250,251
-Coconut Crabstle|Limited|40||||Clear|Night|Summer|Icy Fisch'n Dots|||||Rare|251
-Crested Relic|Relic|0.02||1 in 2,000|||||||||||
+Coconut Crabstle|Limited|40||||Clear|Night|Summer|Icy Fisch'n Dots||1|||Rare|251
+Crested Relic|Relic|0.02||1 in 2,000|||||||||1||
 Danionella Cerebrum|Uncommon|70||||Rain|Night|Spring,Autumn|Insect||||||248,249,250,251
 Dwarf Pea Puffer|Unusual|45||||Rain|Day|Summer|Crustacean Mix||||||248,249,250,251
-Empyrean Relic|Relic|0.002||1 in 15,000|||||||||||
+Empyrean Relic|Relic|0.002||1 in 15,000|||||||||1||
 Endler's Livebearer|Common|85||||Foggy|Day|Spring,Summer|Insect||||||248,249,250,251
-Hammock Halibut|Limited|30||||Clear|Day|Summer|Cotton Candy Pieces|||||Rare|251
-Hawaiian Shirt Shark|Limited|20||||Clear|Night|Summer|Cotton Candy Pieces|||||Rare|251
+Hammock Halibut|Limited|30||||Clear|Day|Summer|Cotton Candy Pieces||1|||Rare|251
+Hawaiian Shirt Shark|Limited|20||||Clear|Night|Summer|Cotton Candy Pieces||1|||Rare|251
 Hawaiian Ventralis Anthias|Legendary|8||||Clear|Day|Winter|Bio-Infused Coral||||||248,249,250,251
 Moenkhausia Pitanga|Uncommon|55||||Foggy|Day|Autumn,Winter|Worm||||||248,249,250,251
 Myloplus Sauron|Unusual|35||||Rain|Day|Summer|Fish Head||||||248,249,250,251
 Parotocinclus Halys|Uncommon|65||||Clear|Day|Autumn|Seaweed||||||248,249,250,251
-Pineapple Pufferfish|Limited|75||||Clear|Day|Summer|Tropical Fruit Mix|||||Common|251
+Pineapple Pufferfish|Limited|75||||Clear|Day|Summer|Tropical Fruit Mix||1|||Common|251
 Pink-Spotted Shrimpgoby|Unusual|40||||Clear|Night|Spring|Shrimp||||||248,249,250,251
 Populi Blind Catfish|Rare|25||||Foggy|Night|Winter|Trench Grubs||||||248,249,250,251
 Rose-Veiled Fairy Wrasse|Mythical|1.8||||Clear|Night|Summer|Bio-Infused Coral||||||248,249,250,251
 Ruby Neon Eviota|Uncommon|75||||Clear|Day|Summer|Shrimp||||||248,249,250,251
-Smoothie Stingray|Limited|50||||Rain|Day|Summer|Icy Fisch'n Dots|||||Common|251
-Sunbed Stingray|Limited|15||||Clear|Day|Summer|Coral Pearl|||||Legendary|251
+Smoothie Stingray|Limited|50||||Rain|Day|Summer|Icy Fisch'n Dots||1|||Common|251
+Sunbed Stingray|Limited|15||||Clear|Day|Summer|Coral Pearl||1|||Legendary|251
 Vibranium Fairy Wrasse|Legendary|6||||Foggy|Night|Spring|Luminous Flakes||||||248,249,250,251
-Watermelon Walrus|Limited|8||||Foggy|Day|Summer|Coral Pearl|||||Legendary|251
+Watermelon Walrus|Limited|8||||Foggy|Day|Summer|Coral Pearl||1|||Legendary|251
 Abaia|Exotic|150|||||Night||Gombak Bent-Winged Firefly||||||248
 Ancestral Abaia|Secret|150|||||Night||Gombak Bent-Winged Firefly||||||249
-Fruity Abaia|Limited|150|||||Day||Loopy Five Firefly|||||Secret|250
+Fruity Abaia|Limited|150|||||Day||Loopy Five Firefly||1|||Secret|250
 Reef Triggerfish|Mythical|0.05||||Clear||Spring|Seaweed||||||4
 Walrus|Exotic|0.05||||Clear||Winter|Shrimp||||||51
 Blue Galapagos Octopus|Exotic|0.05||||Rain||Summer|Seaweed||||||101
@@ -1664,103 +1664,167 @@ Pearl-Plated Pleco|Common|50||||Clear|Day|Spring|Seaweed||||||157
 Geode Grouper|Rare|10||||Clear|Day|Spring,Summer|Crustacean Mix||||||157
 Skolopendra|Exotic|1||||Rain,Foggy||Autumn,Winter|Kraken Tentacle||||||252
 Veiled Charybdis|Apex|0.02|||||Night||Meteor,Stag Beetle,Glitched Beetle||||||
-Default Subspace Tripmine|Special|0|||||||||||||
-Nicely Sized Tripmine|Special|0|||||||||||||
-Pocket Sized Tripmine|Special|0|||||||||||||
-Vast Tripmine|Special|0|||||||||||||
-Birthday Colossal Squid|Limited|20|||||||Cupcakes|||2nd Anniversary||Mythical|253,254
-Birthday Floppy|Limited|80|||||||Cupcakes|||2nd Anniversary||Legendary|253,254
-Birthday Rubber Ducky|Limited|60|||||||Cupcakes|||2nd Anniversary||Legendary|253,254
-Birthday Isonade|Limited|25|||||||Cupcakes|||2nd Anniversary||Mythical|253,254
-Birthday Leviathan|Limited|1|20||||||Cupcakes|||2nd Anniversary||Exotic|253,254
-Birthday Candle|Limited|0||1 in 500|||||Cupcakes|||2nd Anniversary||Legendary|
-Birthday Card|Limited|0||1 in 600|||||Cupcakes|||2nd Anniversary||Legendary|
-Birthday Cupcake|Limited|0||1 in 300|||||Cupcakes|||2nd Anniversary||Legendary|
-Birthday Pinata|Limited|0||1 in 400|||||Cupcakes|||2nd Anniversary||Legendary|
-Birthday Present|Limited|0||1 in 200|||||Cupcakes|||2nd Anniversary||Legendary|
-2nd Birthday Balloon|Limited|0||1 in 800|||||Cupcakes|||2nd Anniversary||Exotic|
-Birthday Profane Leviathan|Limited|1|20||||||Cupcakes|||2nd Anniversary||Secret|254
-Alchemist Alligator|Limited|8||||Foggy||Autumn|Sour Jelly Candy|||FischFright 3||Legendary|255
-Broomstick Bass|Limited|45||||Windy||Autumn|Licorice|||FischFright 3||Common|255
-Cauldron Catfish|Limited|22||||Rain||Autumn|Sour Jelly Candy|||FischFright 3||Rare|255
-Cobweb Cod|Limited|40||||||Autumn|Black Licorice,Candy Corn Cluster|||FischFright 3||Common|255
-Crypt Crab|Limited|40|||||Night|Autumn|Black Licorice,Hallow-Pop|||FischFright 3||Rare|255
-Decayed Dace|Limited|60||||||Autumn|Licorice|||FischFright 3||Common|255
-Franken-Flounder|Limited|30||||Rain|Day|Autumn|Sour Jelly Candy|||FischFright 3||Rare|255
-Gargoyle Grouper|Limited|20||||Foggy|Night|Autumn|Taffy Pieces,Gobstopper|||FischFright 3||Rare|255
-Graveyard Gudgeon|Limited|55||||||Autumn|Taffy Pieces|||FischFright 3||Common|255
-Haunted Haddock|Limited|28||||Windy|Night|Autumn|Licorice|||FischFright 3||Rare|255
-Headless Halibut|Limited|12||||Jack-o-Moon|Night|Autumn|Black Licorice|||FischFright 3||Legendary|255
-Jack-o-Angler|Limited|18||||Jack-o-Moon|Night|Autumn|Black Licorice,Hallow-Pop|||FischFright 3||Legendary|255
-Scarecrow Snapper|Limited|35||||Clear||Autumn|Taffy Pieces|||FischFright 3||Rare|255
-Tombstone Tuna|Limited|25||||Clear|Day|Autumn|Black Licorice,Candy Corn Cluster|||FischFright 3||Rare|255
-Voodoo Vendace|Limited|35||||Foggy|Night|Autumn|Sour Jelly Candy,Taffy Pieces|||FischFright 3||Rare|255
-Dobhar|Limited|3||||Jack-o-Moon|Night|Autumn|Black Licorice|||FischFright 3||Secret|256
-Jagged Bone|Limited|50||||||Autumn|Magnet|||FischFright 3||Common|256
-Mummy Mackerel|Limited|45||||Clear|Day|Autumn|Licorice,Candy Corn Cluster|||FischFright 3||Common|256
-Poltergeist Perch|Limited|35||||Windy|Night|Autumn|Taffy Pieces|||FischFright 3||Rare|256
-Skeleton Sturgeon|Limited|10||||Foggy||Autumn|Black Licorice|||FischFright 3||Legendary|256
-Corpse Cod|Limited|40|||||Night|Autumn|Sour Jelly Candy|||FischFright 3||Common|256
-Licorice Lamprey|Limited|25||||Clear||Autumn|Licorice|||FischFright 3||Rare|
-Sour Patch Salmon|Limited|20||||Windy|Day|Autumn|Taffy Pieces|||FischFright 3||Rare|
-Taffy Trout|Limited|17||||||Autumn|Taffy Pieces|||FischFright 3||Rare|
-Jawbreaker Jellyfish|Limited|12||||Clear|Night|Autumn|Sour Jelly Candy|||FischFright 3||Rare|
-Pop-Rock Pufferfish|Limited|10||||Rain|Day|Autumn|Sour Jelly Candy|||FischFright 3||Legendary|
-Bubblegum Blobfish|Limited|8||||Windy||Autumn|Black Licorice|||FischFright 3||Legendary|
-Candy Corn Pack|Limited|6||6%||Clear|Day|Autumn|Black Licorice|||FischFright 3||Legendary|
-Plush Nessie|Limited+|0|||10|||Autumn|Sour Jelly Candy|||FischFright 3|||
-Doomed Skull|Limited|0||1 in 200||Jack-o-Moon|Night|Autumn|Sour Jelly Candy|||FischFright 3||Rare|256
-Eldritch Skull|Limited|0||1 in 400||Jack-o-Moon|Night|Autumn|Sour Jelly Candy|||FischFright 3||Exotic|256
-Grim Skull|Limited|0||1 in 200||Clear|Night|Autumn|Black Licorice|||FischFright 3||Rare|256
-Vile Skull|Limited|0||1 in 200||Foggy||Autumn|Black Licorice|||FischFright 3||Rare|256
-Doomed Relic|Limited|0||1 in 100||Jack-o-Moon|Night|Autumn|Sour Jelly Candy|||FischFright 3|||256
-Eldritch Relic|Limited|0||1 in 100||Jack-o-Moon|Night|Autumn|Sour Jelly Candy|||FischFright 3|||256
-Grim Relic|Limited|0||1 in 100||Jack-o-Moon|Night|Autumn|Black Licorice|||FischFright 3|||256
-Vile Relic|Limited|0||1 in 100||Foggy||Autumn|Black Licorice|||FischFright 3|||256
-Coffin|Limited|0.0001||1 in 150||||Autumn||||FischFright 3||Common|
-Zombie Nessie|Limited+|1|40||10|Jack-o-Moon|Night|Autumn|Black Licorice|||FischFright 3||Secret|257
-Ghoul Nessie|Limited+|0.5|50||10|Jack-o-Moon|Night|Autumn|Sour Jelly Candy|||FischFright 3||Secret|257
-Frightful Casket|Limited|10||||None|None|None|Magnet|||FischFright 3||Rare|
-Frightful Ghost|Limited|0||||||||||FischFright 3|||258
-Haunted Eyeball|Limited|0.0001||1 in 150||||Autumn||||FischFright 3||Common|
-Wooden Stake|Limited|0.0001||1 in 150||||Autumn||||FischFright 3||Common|
+Default Subspace Tripmine|Special|0|||||||||||1||
+Nicely Sized Tripmine|Special|0|||||||||||1||
+Pocket Sized Tripmine|Special|0|||||||||||1||
+Vast Tripmine|Special|0|||||||||||1||
+Birthday Colossal Squid|Limited|20|||||||Cupcakes||1|2nd Anniversary||Mythical|253,254
+Birthday Floppy|Limited|80|||||||Cupcakes||1|2nd Anniversary||Legendary|253,254
+Birthday Rubber Ducky|Limited|60|||||||Cupcakes||1|2nd Anniversary||Legendary|253,254
+Birthday Isonade|Limited|25|||||||Cupcakes||1|2nd Anniversary||Mythical|253,254
+Birthday Leviathan|Limited|1|20||||||Cupcakes||1|2nd Anniversary||Exotic|253,254
+Birthday Candle|Limited|0||1 in 500|||||Cupcakes||1|2nd Anniversary||Legendary|
+Birthday Card|Limited|0||1 in 600|||||Cupcakes||1|2nd Anniversary||Legendary|
+Birthday Cupcake|Limited|0||1 in 300|||||Cupcakes||1|2nd Anniversary||Legendary|
+Birthday Pinata|Limited|0||1 in 400|||||Cupcakes||1|2nd Anniversary||Legendary|
+Birthday Present|Limited|0||1 in 200|||||Cupcakes||1|2nd Anniversary||Legendary|
+2nd Birthday Balloon|Limited|0||1 in 800|||||Cupcakes||1|2nd Anniversary||Exotic|
+Birthday Profane Leviathan|Limited|1|20||||||Cupcakes||1|2nd Anniversary||Secret|254
+Alchemist Alligator|Limited|8||||Foggy||Autumn|Sour Jelly Candy||1|FischFright 3||Legendary|255
+Broomstick Bass|Limited|45||||Windy||Autumn|Licorice||1|FischFright 3||Common|255
+Cauldron Catfish|Limited|22||||Rain||Autumn|Sour Jelly Candy||1|FischFright 3||Rare|255
+Cobweb Cod|Limited|40||||||Autumn|Black Licorice,Candy Corn Cluster||1|FischFright 3||Common|255
+Crypt Crab|Limited|40|||||Night|Autumn|Black Licorice,Hallow-Pop||1|FischFright 3||Rare|255
+Decayed Dace|Limited|60||||||Autumn|Licorice||1|FischFright 3||Common|255
+Franken-Flounder|Limited|30||||Rain|Day|Autumn|Sour Jelly Candy||1|FischFright 3||Rare|255
+Gargoyle Grouper|Limited|20||||Foggy|Night|Autumn|Taffy Pieces,Gobstopper||1|FischFright 3||Rare|255
+Graveyard Gudgeon|Limited|55||||||Autumn|Taffy Pieces||1|FischFright 3||Common|255
+Haunted Haddock|Limited|28||||Windy|Night|Autumn|Licorice||1|FischFright 3||Rare|255
+Headless Halibut|Limited|12||||Jack-o-Moon|Night|Autumn|Black Licorice||1|FischFright 3||Legendary|255
+Jack-o-Angler|Limited|18||||Jack-o-Moon|Night|Autumn|Black Licorice,Hallow-Pop||1|FischFright 3||Legendary|255
+Scarecrow Snapper|Limited|35||||Clear||Autumn|Taffy Pieces||1|FischFright 3||Rare|255
+Tombstone Tuna|Limited|25||||Clear|Day|Autumn|Black Licorice,Candy Corn Cluster||1|FischFright 3||Rare|255
+Voodoo Vendace|Limited|35||||Foggy|Night|Autumn|Sour Jelly Candy,Taffy Pieces||1|FischFright 3||Rare|255
+Dobhar|Limited|3||||Jack-o-Moon|Night|Autumn|Black Licorice||1|FischFright 3||Secret|256
+Jagged Bone|Limited|50||||||Autumn|Magnet||1|FischFright 3|1|Common|256
+Mummy Mackerel|Limited|45||||Clear|Day|Autumn|Licorice,Candy Corn Cluster||1|FischFright 3||Common|256
+Poltergeist Perch|Limited|35||||Windy|Night|Autumn|Taffy Pieces||1|FischFright 3||Rare|256
+Skeleton Sturgeon|Limited|10||||Foggy||Autumn|Black Licorice||1|FischFright 3||Legendary|256
+Corpse Cod|Limited|40|||||Night|Autumn|Sour Jelly Candy||1|FischFright 3||Common|256
+Licorice Lamprey|Limited|25||||Clear||Autumn|Licorice||1|FischFright 3||Rare|
+Sour Patch Salmon|Limited|20||||Windy|Day|Autumn|Taffy Pieces||1|FischFright 3||Rare|
+Taffy Trout|Limited|17||||||Autumn|Taffy Pieces||1|FischFright 3||Rare|
+Jawbreaker Jellyfish|Limited|12||||Clear|Night|Autumn|Sour Jelly Candy||1|FischFright 3||Rare|
+Pop-Rock Pufferfish|Limited|10||||Rain|Day|Autumn|Sour Jelly Candy||1|FischFright 3||Legendary|
+Bubblegum Blobfish|Limited|8||||Windy||Autumn|Black Licorice||1|FischFright 3||Legendary|
+Candy Corn Pack|Limited|6||6%||Clear|Day|Autumn|Black Licorice||1|FischFright 3|1|Legendary|
+Plush Nessie|Limited+|0|||10|||Autumn|Sour Jelly Candy||1|FischFright 3|1||
+Doomed Skull|Limited|0||1 in 200||Jack-o-Moon|Night|Autumn|Sour Jelly Candy||1|FischFright 3|1|Rare|256
+Eldritch Skull|Limited|0||1 in 400||Jack-o-Moon|Night|Autumn|Sour Jelly Candy||1|FischFright 3|1|Exotic|256
+Grim Skull|Limited|0||1 in 200||Clear|Night|Autumn|Black Licorice||1|FischFright 3|1|Rare|256
+Vile Skull|Limited|0||1 in 200||Foggy||Autumn|Black Licorice||1|FischFright 3|1|Rare|256
+Doomed Relic|Limited|0||1 in 100||Jack-o-Moon|Night|Autumn|Sour Jelly Candy||1|FischFright 3|1||256
+Eldritch Relic|Limited|0||1 in 100||Jack-o-Moon|Night|Autumn|Sour Jelly Candy||1|FischFright 3|1||256
+Grim Relic|Limited|0||1 in 100||Jack-o-Moon|Night|Autumn|Black Licorice||1|FischFright 3|1||256
+Vile Relic|Limited|0||1 in 100||Foggy||Autumn|Black Licorice||1|FischFright 3|1||256
+Coffin|Limited|0.0001||1 in 150||||Autumn|||1|FischFright 3|1|Common|
+Zombie Nessie|Limited+|1|40||10|Jack-o-Moon|Night|Autumn|Black Licorice||1|FischFright 3||Secret|257
+Ghoul Nessie|Limited+|0.5|50||10|Jack-o-Moon|Night|Autumn|Sour Jelly Candy||1|FischFright 3||Secret|257
+Frightful Casket|Limited|10||||None|None|None|Magnet||1|FischFright 3|1|Rare|
+Frightful Ghost|Limited|0|||||||||1|FischFright 3|1||258
+Haunted Eyeball|Limited|0.0001||1 in 150||||Autumn|||1|FischFright 3|1|Common|
+Wooden Stake|Limited|0.0001||1 in 150||||Autumn|||1|FischFright 3|1|Common|
 Colossal Whale Shark|Apex|0.01||||Clear|Day|Summer,Autumn|Night Shrimp||||||259
 Ancient Hammerhead Shark|Apex|2||||Windy|Day|Spring|Shark Head||||||260
 Greater White Shark|Apex|2||||Clear||Autumn|Shark Head||||||261
-The Great Turkey|Limited|1|20|||||Autumn|Stuffing Pieces,Mini Pinecones,Pumpkin Pie Bits|||Fischgiving 3||Exotic|
+The Great Turkey|Limited|1|20|||||Autumn|Stuffing Pieces,Mini Pinecones,Pumpkin Pie Bits||1|Fischgiving 3||Exotic|
 Bone Turkey|Limited|0||1 in 1,000||||Autumn|Pumpkin Pie Bits|||Fischgiving 3|||126,127,128,103,104
-Brined Turkey|Limited|0||1 in 1,000||||Autumn|Pumpkin Pie Bits|||Fischgiving 3|||100
-Carrot Turkey|Limited|0||1 in 1,000||||Autumn|Mini Pinecones|||Fischgiving 3|||173
-Crag Turkey|Limited|0||1 in 1,000||||Autumn|Pumpkin Pie Bits|||Fischgiving 3|||79
-Crested Turkey|Limited|0||1 in 1,000||||Autumn|Pumpkin Pie Bits|||Fischgiving 3|||251
-Crystal Turkey|Limited|0||1 in 1,000||||Autumn|Stuffing Pieces|||Fischgiving 3|||148
-Dino Turkey|Limited|0||1 in 1,000||||Autumn|Stuffing Pieces|||Fischgiving 3|||59
-Ducky Turkey|Limited|0||1 in 1,000||||Autumn|Stuffing Pieces|||Fischgiving 3|||56
-Flying Turkey|Limited|0||1 in 1,000||||Autumn|Pumpkin Pie Bits|||Fischgiving 3|||144
-Gravy Boat|Limited|0||1 in 100||||Autumn||||Fischgiving 3|||
-Hiker Turkey|Limited|0||1 in 1,000||||Autumn|Mini Pinecones|||Fischgiving 3|||94,88,83
-Lumberjack Turkey|Limited|0||1 in 1,000||||Autumn|Mini Pinecones|||Fischgiving 3|||73
-Mine Turkey|Limited|0||1 in 1,000||||Autumn|Stuffing Pieces|||Fischgiving 3|||101
-Oakling Turkey|Limited|0||1 in 1,000||||Autumn|Mini Pinecones|||Fischgiving 3|||207
-Thankful Bait Crate|Limited|0||1 in 100||||Autumn|Magnet|||Fischgiving 3|||
-The Content Turkey|Limited|1|20|||||Autumn|Stuffing Pieces,Mini Pinecones,Pumpkin Pie Bits|||Fischgiving 3||Exotic|
-Peppermint Mocha|Limited|31||||Rain||Winter|Candy Cane Cluster|||Fischmas 3||Rare|262
-Northstar Shark|Limited+|1|15|||Clear||Winter|Northstar Bait|||Fischmas 3||Exotic|262
-Candy Cane Cocoa|Limited|33||||Rain||Winter|Candy Cane Cluster|||Fischmas 3||Rare|262
-Carrot Nose|Limited|37||||Clear||Winter||||Fischmas 3||Rare|262
-Chestnut Chub|Limited|78||||Foggy||Winter||||Fischmas 3||Rare|262
+Brined Turkey|Limited|0||1 in 1,000||||Autumn|Pumpkin Pie Bits||1|Fischgiving 3|||100
+Carrot Turkey|Limited|0||1 in 1,000||||Autumn|Mini Pinecones||1|Fischgiving 3|||173
+Crag Turkey|Limited|0||1 in 1,000||||Autumn|Pumpkin Pie Bits||1|Fischgiving 3|||79
+Crested Turkey|Limited|0||1 in 1,000||||Autumn|Pumpkin Pie Bits||1|Fischgiving 3|||251
+Crystal Turkey|Limited|0||1 in 1,000||||Autumn|Stuffing Pieces||1|Fischgiving 3|||148
+Dino Turkey|Limited|0||1 in 1,000||||Autumn|Stuffing Pieces||1|Fischgiving 3|||59
+Ducky Turkey|Limited|0||1 in 1,000||||Autumn|Stuffing Pieces||1|Fischgiving 3|||56
+Flying Turkey|Limited|0||1 in 1,000||||Autumn|Pumpkin Pie Bits||1|Fischgiving 3|||144
+Gravy Boat|Limited|0||1 in 100||||Autumn|||1|Fischgiving 3|1||
+Hiker Turkey|Limited|0||1 in 1,000||||Autumn|Mini Pinecones||1|Fischgiving 3|||94,88,83
+Lumberjack Turkey|Limited|0||1 in 1,000||||Autumn|Mini Pinecones||1|Fischgiving 3|||73
+Mine Turkey|Limited|0||1 in 1,000||||Autumn|Stuffing Pieces||1|Fischgiving 3|||101
+Oakling Turkey|Limited|0||1 in 1,000||||Autumn|Mini Pinecones||1|Fischgiving 3|||207
+Thankful Bait Crate|Limited|0||1 in 100||||Autumn|Magnet||1|Fischgiving 3|1||
+The Content Turkey|Limited|1|20|||||Autumn|Stuffing Pieces,Mini Pinecones,Pumpkin Pie Bits||1|Fischgiving 3||Exotic|
+Peppermint Mocha|Limited|31||||Rain|Night|Winter|Candy Cane Cluster|||Fischmas 3||Rare|262
+Northstar Shark|Limited+|1|15|||Clear|Day|Winter|Northstar Bait|||Fischmas 3||Exotic|262
+Candy Cane Cocoa|Limited|33||||Rain|Night|Winter|Candy Cane Cluster|||Fischmas 3|1|Rare|262
+Carrot Nose|Limited|37||||Clear|Day|Winter||||Fischmas 3|1|Rare|262
+Chestnut Chub|Limited|78||||Foggy||Winter||||Fischmas 3||Common|262
 Hollyfrost Serpent|Limited+|1|5|||Foggy||Winter|Northstar Bait|||Fischmas 3||Secret|262
-Krampus Kraken|Limited+|1|20|||Stormy|Night|Winter|Northstar Bait|||Fischmas 3||Secret|262
-Christmas Lights|Limited|29||||Foggy||Winter||||Fischmas 3||Legendary|262
+Krampus Kraken|Limited+|1|20|||Stormy|Night||Northstar Bait|||Fischmas 3||Secret|262
+Christmas Lights|Limited|29||||Foggy|Night|Winter||||Fischmas 3|1|Legendary|262
 Oarfishnament|Limited|22||||Windy|Night|Winter|Mistletoe Cluster|||Fischmas 3||Legendary|262
-Snowball Pufferfish|Limited|31||||Windy|Day|Winter|None|||Fischmas 3||Rare|262
-Pinecone|Limited|44||||Windy|Day|Winter|None|||Fischmas 3||Rare|262
-St. Nautilus|Limited|30||||Clear|Night|Winter|None|||Fischmas 3||Legendary|262
+Snowball Pufferfish|Limited|31||||Windy|Day|Winter||||Fischmas 3||Rare|262
+Pinecone|Limited|44||||Windy|Day|Winter||||Fischmas 3|1|Rare|262
+St. Nautilus|Limited|30||||Clear|Night|Winter||||Fischmas 3||Legendary|262
 Santa Walrus|Limited|8||||Windy|Night|Winter|Mistletoe Cluster|||Fischmas 3||Mythical|262
 Christmas Tree Trout|Limited|58||||Clear|Day|Winter||||Fischmas 3||Common|262
-Christmas-Starfish|Limited|27||||Clear|Night|Winter|Candy Cane Cluster|||Fischmas 3||Legendary|262
+Christmas-Starfish|Limited|27||||Clear|Night|Winter|Candy Cane Cluster|||Fischmas 3|1|Legendary|262
 Cinnamon Cod|Limited|72||||Rain|Night|Winter|Gingerbread Grub|||Fischmas 3||Common|262
 Coal Cod|Limited|55||||Stormy||Winter||||Fischmas 3||Common|262
 Evergreen Eel|Limited|27||||Rain|Night|Winter|Mistletoe Cluster|||Fischmas 3||Legendary|262
 Figgy Flounder|Limited|46||||Rain|Night|Winter||||Fischmas 3||Rare|262
 Fireplace Pacu|Limited|29||||Rain|Day|Winter|Gingerbread Grub|||Fischmas 3||Legendary|262
+Nico|Special||||||||||||||
+Colossal Nico|Special||||||||||||||
+Extra Colossal Nico|Special||||||||||||||
+Comically Ginormous Nico|Special||||||||||||||
+Dave|Special||||||||Boulder||||||
+Baby Lovestorm Eel|Special||||||||Chocolate||||||
+Baby Lovestorm Turtle|Special||||||||Chocolate||||||
+Admin Relic|Special||||||||||||1||
+Sand Worm|Special|||||Foggy|Day|Summer|||||||
+Sandiest Dollar|Special||||||||Sand||||||
+Shady Crate|Special||||||||Magnet||||1||
+Sugar Cookie|Limited|38||||Clear|Day|Winter|Gingerbread Grub|||Fischmas 3|1|Rare|262
+Flying Fruitcake Fish|Limited|28||||Windy|Day|Winter|Gingerbread Grub|||Fischmas 3||Legendary|262
+Garland Grouper|Limited|28||||Windy|Night|Winter|Mistletoe Cluster|||Fischmas 3||Legendary|262
+Ginger Snapper|Limited|65||||Clear|Day|Winter|Gingerbread Grub|||Fischmas 3||Common|262
+Holiday Present|Limited|10||||Clear||Winter|Magnet|||Fischmas 3|1|Rare|262
+Holiday Bait Crate|Limited|5||||Clear|Day|Winter|Magnet|||Fischmas 3|1|Rare|262
+Iceball|Limited|36||||Windy|Day|Winter||||Fischmas 3|1|Rare|262
+Holiday Relic|Limited|0||||Clear||Winter||||Fischmas 3|1||
+Jackfish in a Box|Limited|34||||Rain,Stormy|Night|Winter||||Fischmas 3|1|Rare|262
+Jingle-Bass|Limited|36||||Windy|Day|Winter||||Fischmas 3||Rare|262
+Marshmallow Mahi|Limited|68||||Rain|Day|Winter||||Fischmas 3||Common|262
+Mistletoe Mullet|Limited|52||||Clear|Day|Winter|Mistletoe Cluster|||Fischmas 3||Common|262
+Molasses Cookie|Limited|45||||Clear|Night|Winter|Gingerbread Grub|||Fischmas 3|1|Rare|262
+Northstar Present|Limited|1|10|||Clear||Winter|Magnet|||Fischmas 3|1|Mythical|262
+Northstar Relic|Limited|0||||Clear||Winter||||Fischmas 3|1||
+Peppermint Perch|Limited|82||||Clear|Day|Winter|Candy Cane Cluster|||Fischmas 3||Common|262
+Peppermint Swirl|Limited|32||||Windy|Day|Winter|Candy Cane Cluster|||Fischmas 3|1|Rare|262
+Perchsent|Limited|32||||Clear|Night|Winter||||Fischmas 3||Rare|262
+Reindory|Limited|24||||Foggy|Night|Winter|Mistletoe Cluster|||Fischmas 3|1|Legendary|262
+Ribboned Relic|Limited|0||||Clear||Winter||||Fischmas 3|1||
+Rudolph Redfish|Limited|20||||Foggy|Night|Winter|Mistletoe Cluster|||Fischmas 3|1|Legendary|262
+Sleigh Bell|Limited|33||||Foggy|Night|Winter||||Fischmas 3|1|Rare|262
+Snowglobe Sculpin|Limited|50||||Foggy|Night|Winter||||Fischmas 3||Common|262
+Snowmackerel|Limited|40||||Windy|Day|Winter||||Fischmas 3||Rare|262
+Stockingray|Limited|32||||Clear|Night|Winter|Candy Cane Cluster|||Fischmas 3||Rare|262
+Workshop Present|Limited|5||||Clear||Winter|Magnet|||Fischmas 3|1|Legendary|262
+Wreath Wahoo|Limited|30||||Windy|Day|Winter|Mistletoe Cluster|||Fischmas 3||Legendary|262
+Christmas Abaia|Special|0|||||||||||||
+Christmas Baby Oakling|Special|0|||||||||||||
+Christmas Baby Pond Emperor|Special|0|||||||||||||
+Christmas Blue Whale|Special|0|||||||||||||
+Christmas Flower Guardian|Special|0|||||||||||||
+Christmas Humpback Whale|Special|0|||||||||||||
+Christmas Reef Titan|Special|0|||||||||||||
+Christmas Rotbloom|Special|0|||||||||||||
+Christmas Wyvern|Special|0|||||||||||||
+Oversized Ice Cube|Special|0|||||||||||||
+Arctic Grayling|Common|55|||||Day|Winter,Spring|Insect||||||263
+Frigid Barnacles|Trash|30|||||||Magnet||||1||263
+Packed Ice|Trash|35|||||||Magnet||||1||263,264
+Crappie|Common|60||||||Winter|Minnow||||||263
+Channel Catfish|Uncommon|50|||||Night|Winter|Worm||||||263
+Brook Trout|Unusual|45||||||Autumn,Winter|Insect||||||263
+Brown Trout|Unusual|40|||||Night|Winter|Minnow||||||263
+Silver Pike|Rare|25|||||Day|Winter|Minnow||||||263
+Kokanee Salmon|Legendary|15||||||Winter|Shrimp||||||263,264
+Glacial Ice|Mythical|2||||Foggy||Winter|Ice Flakes||||1||263,264
+Dry Ice|Exotic|0.5||||Windy|Night|Winter|Ice Flakes||||1||263,264
+Nevermoor Chunk|Secret|0.5|0.4|||Rain|Night|Winter|Ice Flakes||||1||263,264
+Furred Salmon|Secret|0.03|6|||Windy|Night|Winter|Sapphire Krill||||||263
+Furred Trout|Secret|0.03|6|||Windy|Day|Winter|Mist Worms||||||263
+Permafrost Hydra|Secret|1||||Rain|Night||Frozen Larva||||||265
+Eye of Zero|Gemstone|1|1|||Clear|Night||Phosphor Jelly||||1||264

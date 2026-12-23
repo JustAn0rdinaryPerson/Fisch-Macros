@@ -26,6 +26,7 @@ Desolate Deep|Infested Bobber, 2,000 C$, 2,000 XP
 Everturn Forest|Oakling Bobber, 5,000 C$, 2,500 XP
 Forsaken Shores|Pirate Wheel Bobber, 2,000 C$, 2,000 XP
 Frigid Cavern|Frigid Crystal Bobber, 5,000 C$, 2,500 XP
+Frozen Furnace|Frozen Geyser Bobber, 10,000 C$, 15,000 XP
 Glacial Grotto|Crystal Cluster Bobber, 8,000 C$, 20,000 XP
 Grand Reef|Coral Reef Bobber, 5,000 C$, 2,500 XP
 Hades' Underworld of Indefinite|Cursed Tombstone Bobber, 50,000 C$, 90,000 XP
@@ -37,11 +38,11 @@ Mineshaft|Pickaxe Bobber, 50,000 C$, 175,000 XP
 Moosewood|Rubber Ducky Bobber, 2,000 C$, 2,000 XP
 Mushgrove Swamp|Mushroom Bobber, 2,000 C$, 2,000 XP
 Nectar Den|Honey Comb Bobber, 20,000 C$, 80,000 XP
-Regionless|5,000 C$, 12,500 XP
 Ocean|Anchor Bobber, 2,000 C$, 2,000 XP
 Olympian Fissure|Olympian Core Bobber, 75,000 C$, 150,000 XP
 Overgrowth Caves|Frozen Rubber Ducky Bobber, 5,000 C$, 10,000 XP
 Poseidon's Storm of Floods|Poseidon's Pillar Bobber, 30,000 C$, 70,000 XP
+Regionless|5,000 C$, 12,500 XP
 Roslit Bay|Fake Pufferfish Bobber, 2,000 C$, 2,000 XP
 Roslit Volcano|Lava Bobber, 2,000 C$, 2,000 XP
 Scoria Reach|Crag-Crabobber Bobber, 65,000 C$, 180,000 XP
@@ -58,4 +59,5 @@ Treasure Island|Treasure Chest Bobber, 20,000 C$, 12,000 XP
 Veil of the Forsaken|Harpoon Bobber, 25,000 C$, 25,000 XP
 Vertigo|Vertigo Rock Bobber, 2,000 C$, 2,000 XP
 Volcanic Vents|Lava Spout Bobber, 5,000 C$, 5,500 XP
+Zero Pocket|Eye of Zero Bobber, 15,000 C$, 20,000 XP
 Zeus's Thunder of Chaos|Supercharged Battery Bobber, 40,000 C$, 80,000 XP

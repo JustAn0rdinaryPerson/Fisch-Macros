@@ -1,0 +1,90 @@
+# admin event | fish:chance in %, ...
+# From the official Fisch Wiki's fish data (https://fischipedia.org, Bucket:Fish_availability), 2026-12-23.
+# Rebuild with: python tools/import_wiki_data.py chances
+!VAMP CITY!|Ancient Goldwraith:25;Awakened Omnithal:25;Photic Terrosunder:25
+67 Warriors|Frank:33;Mustard:33;Mustard Hat:33;Mango:1
+Aliens|Alien Hat:25;JellyBop:25;Parasite:25;Alien Buddy:15;UFO:10
+Apex Leviathans|Apex Leviathan:5
+Beach Blast|Beach Umbrella:20;Palm Tree:20;Sunhat:20
+Birthday Bonanza|Birthday Card:5;Birthday Present:5;Birthday Floppy:4;2nd Birthday Balloon:3;Birthday Isonade:3;Birthday Pinata:3;Birthday Rubber Ducky:3;Birthday Candle:2;Birthday Cupcake:2;Birthday Colossal Squid:1;Birthday Leviathan:0.35;Birthday Profane Leviathan:0.15
+Blackout|Flashlight:1
+Bloop Fishes|Bloop Fish:2
+Bucket Bloom|Mustard:50
+Buffed Goldstorm|Golden Coin:20;Golden Scylla:10;Golden Nessie:3
+Buffed Overgrowth|Fern:45;Pine Tree:30;Venoblossom:10
+Christmas Tide|Christmas Scylla:15;Christmas Leviathan:8;Christmas Bloop Fish:3
+Classic Commotion|Pufferfish:15;Rabbitfish:15;Rubber Ducky:15;Sunfish:15;Colossal Squid:10;Mythic Fish:10;Enchant Relic:5;Great Hammerhead Shark:5;Great White Shark:5;Whale Shark:5
+Collapsed Rift|Star:20;Rocket Ship:5;Moon:2
+CORRUPTION|Corrupted Floppy:25;Corrupted Kraken:15;Corrupted Scylla:10;Corrupted Mosslurker:7;Corrupted Megalodon:5
+Cosmic Relics|Cosmic Relic:0.5
+Crates|Admin Bait Crate:20;Admin Crate:20;Admin Fish Barrel:20
+Disco Dance|Dance Floor:20;Disco Ball:20;Microphone:20;Incredibly Large Disco Ball:5
+Divine Dream|Banana:5;Long Pike:5;Mustard:5;🐋:5;🐟:5;🐡:5;🦈:5;🦑:5;Aetherfin:0.1;Cataclysm Carp:0.1;Crustal Colossus:0.067;Lumilotl:0.067;Tuskmaw:0.067;Paradox Piranha:0.05;Razorfin:0.04;Seraphfin:0.004;Forbidden Plesiosaur:0.002;Boulder:0.001;Him:0.001
+Dragons!|Colossal Blue Dragon:25;Leviathan:25;Colossal Ancient Dragon:15;Frostwyrm:15;Colossal Ethereal Dragon:7;Profane Leviathan:7
+Dutchman's Presence|Ghoul:25;Ghost:10;Poltergeist:5;Zombie Nessie:1;Ghoul Nessie:0.5;Plush Nessie:0.5
+EARTHQUAKE|Akkorokamui:5;Charybdis:5;Lusca:5
+Egg Horde|Blinking Egg:7.1;Bluesteel Egg:7.1;Bombastic Egg:7.1;Bouncing Egg:7.1;Brighteyes Egg:7.1;Cracked Egg:7.1;Golden Egg:7.1;Gygax Egg:7.1;Kind Egg:7.1;Puzzle Egg:7.1;Royal Egg:7.1;Shadow Egg:7.1;Stationary Egg:7.1;Wanwood Egg:7.1;Brainfreeze Egg:0.1
+Emberflame Hogchokers|Hogchoker:50
+EMOJIS!|🐋:1;🐟:1;🐡:1;🦈:1;🦑:1
+Fischmas Day|Christmas Ancient Kraken:5;Christmas Ancient Megalodon:5;Christmas Bloop Fish:5;Christmas Kraken:5;Christmas Leviathan:5;Christmas Megalodon:5;Christmas Mossjaw:5;Christmas Phantom Megalodon:5;Christmas Scylla:5
+Fischmas Dream|Banana:5;Long Pike:5;Mustard:5;Northstar Shark:5;🐋:5;🐟:5;🐡:5;🦈:5;🦑:5;Aetherfin:0.25;Cataclysm Carp:0.25;Crustal Colossus:0.1675;Lumilotl:0.1675;Tuskmaw:0.1675;Paradox Piranha:0.125;Razorfin:0.1;Seraphfin:0.01;Forbidden Plesiosaur:0.0045;Boulder:0.0025;Him:0.001
+Fischmas Miracle|Holiday Present:35;Workshop Present:15;Northstar Present:5;Holiday Relic:3;Ribboned Relic:2;Northstar Relic:1;Northstar Shark:1
+Floppy Fiesta|Disguised Floppy:10;Floppy:10;Holy Floppy:10;Overjoyed Floppy:10;Sad Floppy:10;Silly Floppy:10;Sleepy Floppy:10;Squished Floppy:10;Supersized Floppy:10;Broken Floppy:9;Corrupted Floppy:1
+Food|Cheezburger:70;Turkey Leg:20;Bloxy Cola:10
+Galaxy|Star:20;Rocket Ship:5;Moon:2
+GHASTLY TIDE|Ghost:18.6;Ancient Megalodon:11.6;Blue Whale:11.6;Colossal Blue Dragon:11.6;Mosslurker:11.6;Phantom Megalodon:11.6;Scylla:11.6;The Kraken:11.6
+Glitchstorm|Glitch Cap:20;Glitched Shades:20;Broken Scylla:3
+Global Shark Hunt|Cookiecutter Shark:40;Great Hammerhead Shark:20;Great White Shark:20;Whale Shark:20
+Goldstorm|Golden Coin:5;Golden Scylla:0.1;Golden Nessie:0.01
+Gurt Dream|Little Gurt:25;Banana:7;Long Pike:7;Mustard:7;🐋:7;🐟:7;🐡:7;🦈:7;🦑:7;Aetherfin:0.2;Cataclysm Carp:0.2;Crustal Colossus:0.134;Lumilotl:0.134;Tuskmaw:0.134;Paradox Piranha:0.1;Razorfin:0.08;Seraphfin:0.008;Forbidden Plesiosaur:0.004;Boulder:0.002;Him:0.002
+Gurt Nightmare|Evil Gurt:25
+Hawaii Rebirth|Cloud:20;Crowned Anglerfish:20;Moon:10;Palm Tree:10;Sandiest Dollar:10;Styx Angler:10
+Heatwave|Glass Sand Castle:40;Scorching Umbrella:25;Sun:5
+HEAVENLY SPARKLES|Fischipedia Accurate Pickle:100
+Icestorm|Snowflake:35;Snowman:20;Fridge:10;Frostwyrm:8
+Keepers Krypt|Enchant Relic:30;Exalted Relic:20;Cosmic Relic:15;Twisted Relic:10;Invincible Relic:5;Song of the Deep:5;Admin Relic:3;Sovereign Relic:2
+Landfill|Basalt:3.33;Bone:3.33;Boot:3.33;Broken Arrow:3.33;Broken Gear:3.33;Chipped Crown:3.33;Communication Circuit:3.33;Destroyed Fossil:3.33;Device Display:3.33;Dissolved Bone:3.33;Driftwood:3.33;Dripstone:3.33;Freezing Shroom:3.33;Fungal Cluster:3.33;Honey Clump:3.33;Ice:3.33;Log:3.33;Oversized Leaf:3.33;Rock:3.33;Rusty Bolt:3.33;Rusty Hook:3.33;Scrap Metal:3.33;Seaweed:3.33;Skull:3.33;Slag:3.33;Stalactite:3.33;String:3.33;Tire:3.33;Toxic Jellymass:3.33;Translator Core:3.33
+Leviathan Rampage|Leviathan:25;Profane Leviathan:15
+Lucky Cosmic Relics|Cosmic Relic:15
+Lucky Relic Storm|Enchant Relic:25;Exalted Relic:15;Cosmic Relic:10
+MADNESS|Ancient Kraken:3;Ancient Orca:3;Baby Bloop Fish:3;Bloop Cosmetic Crate:3;Bloop Fish:3;Moby:3;Mosslurker:3;🐋:3;🐟:3;🐡:3;🦈:3;🦑:3;8-Bit Mr. Tentacles:2;Alien Buddy:2;Black Iron Bucket:2;Broken Scylla:2;Cheezburger:2;Dr. Ishmael:2;Fischipedia Accurate Pickle:2;Flashlight:2;Frank:2;Fridge:2;Gargantuan Taco:2;Ghost:2;Ghoul:2;Golden Coin:2;Golden Nessie:2;Golden Scylla:2;Lightning Bolt:2;Mango Whale:2;Moon:2;Mustard Hat:2;Parasite:2;Poltergeist:2;Rocket Ship:2;Singularity:2;Snowflake:2;Snowman:2;Supersized Driftwood:2;Supersized Floppy:2;Supersized Mosslurker:2;Supersized Scylla:2;UFO:2;Venoblossom:2
+Mango|Mango:10;Mango Smoothie:2;Mango Whale:0.1
+MAYHEM|Ghost:6;Golden Coin:6;Snowflake:6;Baby Bloop Fish:5;Bloop Cosmetic Crate:5;Flashlight:5;Ghoul:5;Golden Scylla:5;Snowman:5;🐋:5;🐟:5;🐡:5;🦈:5;🦑:5;Ancient Kraken:4;Ancient Orca:4;Moby:4;Bloop Fish:3;Fridge:3;Golden Nessie:3;Poltergeist:3;Singularity:2;Black Iron Bucket:1
+MEGA MAYHEM|Baby Bloop Fish:5;Ghoul:5;Golden Scylla:5;Snowman:5;🐋:5;🐟:5;🐡:5;🦈:5;🦑:5;Ghost:4;Bloop Cosmetic Crate:3;Fridge:3;Golden Nessie:3;Poltergeist:3;8-Bit Mr. Tentacles:2;Ancient Kraken:2;Ancient Orca:2;Bloop Fish:2;Bloxy Cola:2;Broken Scylla:2;Cheezburger:2;Colossal Ethereal Dragon:2;Dr. Ishmael:2;Flashlight:2;Golden Coin:2;Moby:2;Moon:2;Rocket Ship:2;Singularity:2;Snowflake:2;Turkey Leg:2;Black Iron Bucket:1;Supersized Bloop Fish:1;Supersized Floppy:1;Supersized Mosslurker:1;Supersized Scylla:1
+Mini Lovestorm|Baby Lovestorm Eel:10;Baby Lovestorm Turtle:10
+NARWHALS!|Narwhal:50;Magician Narwhal:25
+Nico Invasion|Nico:30;Colossal Nico:5;Extra Colossal Nico:1;Comically Ginormous Nico:0.1
+Northern Starfall|Christmas Abaia:3;Christmas Baby Oakling:3;Christmas Baby Pond Emperor:3;Christmas Blue Whale:3;Christmas Flower Guardian:3;Christmas Humpback Whale:3;Christmas Reef Titan:3;Christmas Rotbloom:3;Christmas Wyvern:3;Holiday Relic:3;Ribboned Relic:2;Northstar Relic:1
+Nulltide|Singularity:0.01
+Olympian Ordinance|Empyrean Sunwhale:10;Legionnaire Lamprey:10;Primordial Devourer:10;Skybreaker Leviathan:10;Spectral Whale:10;Tsunami Whale:10;Warlord Sturgeon:10;Helios Sunray:8;Tidecrasher Archon:7;Kerauno Wyrm:6;Styx Angler:5;Olympian Devil:4
+Only Pufferfish Party|Pufferfish:90;Mustard:9;Ketchup:1
+Overgrowth|Fern:35;Pine Tree:10;Venoblossom:1
+Plague Terror|Mossjaw:15;Rotbloom:15;Elder Mossjaw:10;Toxic Guardian:10;Witherbloom:10
+Pond Emperor Uprising|Baby Pond Emperor:100
+Pufferfish Party|Blight Pufferfish:15;Carrot Pufferfish:15;Flying Pufferfish:15;Pufferfish:15;Pufferflute:15;Pyrite Pufferfish:15;Mustard:9;Ketchup:1
+Pure Chaos|Ghost:6;Golden Coin:6;Snowflake:6;Baby Bloop Fish:5;Bloop Cosmetic Crate:5;Flashlight:5;Ghoul:5;Golden Scylla:5;Snowman:5;🐋:5;🐟:5;🐡:5;🦈:5;🦑:5;Ancient Kraken:4;Ancient Orca:4;Moby:4;Bloop Fish:3;Fridge:3;Golden Nessie:3;Poltergeist:3;Singularity:2;Black Iron Bucket:1
+Rainstorm|Raindrop:50;Cloud:15;Lightning Bolt:1
+Relic Storm|Enchant Relic:12;Exalted Relic:7;Cosmic Relic:1
+Rocks|Rock:99.999;Boulder:0.001
+SANDSTORM|Sand Worm:40;Sand Dollar:20;Sand Tiger Shark:20;Sandiest Dollar:20
+Secret Storm|Abyssborn Monstrosity:5;Ancient Kraken:5;Ancient Orca:5;Baby Bloop Fish:5;Banana:5;Bloop Cosmetic Crate:5;Dogefin:5;Gem Blobfish:5;Great Goldcursed Shark:5;Long Pike:5;Manatee:5;Moby:5;Molten Ripple:5;Mustard:5;Resin:5;Scylla:5;Toilet Fish:5;🐋:3;🐟:3;🐡:3;🦈:3;🦑:3
+Semi Chaos|Ghost:5;Golden Coin:5;Snowflake:5;Ancient Kraken:4;Ancient Orca:4;Moby:4;Baby Bloop Fish:3;Bloop Cosmetic Crate:3;Flashlight:3;Ghoul:3;Golden Scylla:3;Snowman:3;🐋:3;🐟:3;🐡:3;🦈:3;🦑:3;Black Iron Bucket:1;Bloop Fish:1;Fridge:1;Golden Nessie:1;Poltergeist:1;Singularity:1
+Shadeson|Ancient Goldwraith:25;Awakened Omnithal:25;Photic Terrosunder:25
+Shady Surge|Shady Crate:50;Admin Bait Crate:5;Admin Crate:5;Admin Fish Barrel:5
+SHARKKSSSSS|Frilled Shark:18;Barbed Shark:5;Bull Shark:5;Carrot Shark:5;Cookiecutter Shark:5;Crystal Frilled Shark:5;Gemstone Whale Shark:5;Ginsu Shark:5;Goblin Shark:5;Icebeard Shark:5;Kitefin Shark:5;Maelstorm Shark:5;Nurse Shark:5;Umbral Shark:5;Great Goldcursed Shark:2.5;Great Hammerhead Shark:2.5;Great White Shark:2.5;Scalloped Hammerhead:2.5;Whale Shark:2.5;Ancient Megalodon:1;Megalodon:1;Phantom Megalodon:0.05
+Skies of Anguish|Banana:50;Tarnished Moongill:20;Black Iron Bucket:0.1
+Snowstorm|Snowflake:5;Snowman:1;Fridge:0.1
+Soothing Snowfall|Oversized Ice Cube:0.5
+Spectral Tide|Ghost:10;Ghoul:1;Poltergeist:0.1
+SPOOKY CEMETERY|Alchemist Alligator:3;Broomstick Bass:3;Cauldron Catfish:3;Cobweb Cod:3;Crypt Crab:3;Decayed Dace:3;Franken-Flounder:3;Gargoyle Grouper:3;Graveyard Gudgeon:3;Haunted Haddock:3;Headless Halibut:3;Jack-o-Angler:3;Scarecrow Snapper:3;Tombstone Tuna:3;Voodoo Vendace:3;Zombie Nessie:1;Ghoul Nessie:0.5;Plush Nessie:0.5
+Subspace Destruction|Pocket Sized Tripmine:54;Default Subspace Tripmine:30;Nicely Sized Tripmine:15;Vast Tripmine:0.3
+Summer Splash|Summer Bloop Fish:15;Summer Leviathan:15;Summer Megalodon:15;Summer Reef Titan:15;Summer Scylla:15
+SUNKEN SEAS STORM|Ancient Megalodon:10;Colossal Blue Dragon:10;Mosslurker:10;Phantom Megalodon:10;Scylla:10;The Kraken:10
+Super Rockfall|Rock:79.9;Dave:20;Boulder:0.1
+Supersizer|Supersized Bloop Fish:10;Supersized Driftwood:10;Supersized Floppy:10;Supersized Mosslurker:10;Supersized Sea Pickle:10;Supersized Scylla:5
+Tacos|Taco:30;Gargantuan Taco:5
+Tentacles|Mr. Tentacles:20;Cousin Tentacles:15;Mrs. Tentacles:8;Tentacles Junior:8;8-Bit Mr. Tentacles:2;Dr. Ishmael:0.4
+Tidefall Resurgence|Goldwraith:5;Omnithal:5;Plesiosaur:5;Pliosaur:5;Reef Titan:5;Admin Bait Crate:2;Admin Crate:2;Admin Fish Barrel:2;Ancestral Pliosaur:1;Ancient Goldwraith:1;Awakened Omnithal:1;Colossus Reef Titan:1;Forbidden Plesiosaur:0.001
+Twisted Relics|Twisted Relic:25
+Volcano|Basalt:30;Obsidian:30;Lava Bucket:10
+🐟|🐟:1

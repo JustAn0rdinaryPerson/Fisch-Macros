@@ -12,7 +12,8 @@ def test_every_enchant_has_one_slot_and_affixes_one_pillar():
         assert (e.pillar in rods.PILLARS) == (e.slot == "affix"), e.name
     assert {e.name for e in rods.enchants("sovereign")} == {
         "Steady Crown", "Glimmering Crown", "Stonewake Crown", "Immortal Might", "Magnitude Might",
-        "Swift Might", "Menacing Spirit", "Starforged Spirit", "Propensity Spirit"}
+        "Swift Might", "Menacing Spirit", "Starforged Spirit", "Propensity Spirit",
+        "Sub-Zero"}
     assert {e.name for e in rods.affixes("twisted")} == {"Twisted", "Crested (affix)"}
     assert {e.name for e in rods.affixes("quest")} == {"Sanctified", "Sifting", "Unshakeable"}
     assert "Spooky (affix)" in {e.name for e in rods.affixes("limited")}
