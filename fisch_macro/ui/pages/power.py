@@ -10,9 +10,9 @@ from fisch_macro.ui.pages.base import SettingsPage
 from fisch_macro.ui.widgets import Card, GlowProgress, connect_alive, label
 
 HOW = ("A rod enchanted with a Sovereign Relic has a power level: the purple bar above your hotbar. Fishing "
-       "drains it and each Enchant Relic adds 5%. The macro reads the bar between catches while it fishes.\n"
+       "drains it and each Enchant Relic adds 5% or each Exalted Relic 10%. The macro reads the bar between catches while it fishes.\n"
        "To let it refill by itself you need the gamepass that puts the Enchant Rod button in your inventory. "
-       "Keep some plain Enchant Relics (no mutation, no star) and set Rod hotbar slot below to the "
+       "Keep some plain relics (no mutation, no star) and set Rod hotbar slot below to the "
        "key (1 to 9) your rod is on. Without the gamepass, refill at the altar; the macro can warn you on Discord when it's time.")
 
 

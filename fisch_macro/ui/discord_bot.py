@@ -213,7 +213,7 @@ class DiscordBridge(QObject):
             self._power_warned = False
         elif not self._power_warned:
             self._power_warned = True
-            self._post("status", f"⚡ **Low power:** {rod} is down to {level:g}%. Enchant relics refill it.")
+            self._post("status", f"⚡ **Low power:** {rod} is down to {level:g}%. Enchant or Exalted Relics refill it.")
 
     def _update_board(self) -> None:
         if self._counts():
