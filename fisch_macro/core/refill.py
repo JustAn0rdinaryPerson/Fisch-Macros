@@ -262,7 +262,7 @@ class Refiller:
             for b in words:
                 if not (like(b.text, "relic") and abs(b.center[1] - a.center[1]) <= a.h / 2 and 0 < b.x - a.x <= 3 * a.w):
                     continue
-                above = [w for w in words if 0 < a.center[1] - w.center[1] <= 3 * a.h
+                above = [w for w in words if a.h / 2 < a.center[1] - w.center[1] <= 3 * a.h
                          and a.x - 2 * a.w <= w.center[0] <= b.x + b.w + 2 * a.w]
                 return not any(self.rule.refuses(w.text) for w in above)
         log.info("The held item's name reads %r", " ".join(w.text for w in words))

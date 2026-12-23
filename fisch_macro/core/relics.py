@@ -15,6 +15,7 @@ from fisch_macro.core.invui import norm
 
 GLITCHED = "Glitched"                   # from glitch potions; not on the wiki's Mutations page
 USUAL = ("glitched", "big")             # fine unless you avoid them
+_LOOKS = str.maketrans("q8l1", "gbii")   # letters the text reader mixes up: "Biq" is "Big"
 
 
 @lru_cache(maxsize=1)
@@ -44,9 +45,9 @@ def _known() -> frozenset[str]:
 @lru_cache(maxsize=2048)
 def _word(text: str) -> str:
     """The word of a known mutation that a word on screen is, allowing a misread letter or two, or ""."""
-    text = norm(text)
-    best = max(_known(), key=lambda k: _same(text, k))
-    return best if _same(text, best) >= 0.75 else ""
+    text = norm(text).translate(_LOOKS)
+    alike, best = max((_same(text, k.translate(_LOOKS)), k) for k in _known())
+    return best if alike >= 0.75 else ""
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,7 @@
 """Rod power: reading the bar, what is kept per rod, and refilling only with plain relics, step by step."""
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -738,6 +739,25 @@ def test_windows_reads_the_word_power(qapp, windows_reader, level):
         return read[-1]
     r = power.Watcher(lambda _r: part, text, lambda: WINDOW).read()
     assert r is not None and r.named and abs(r.power - level) <= 2.5, (r, read)
+
+
+def test_the_held_relics_own_words_are_not_a_mutation_above_it():
+    """Windows read "Relic" a pixel higher than "Enchant" beside it."""
+    def holding(*more):
+        words = [invui.Word("Enchant", 882, 597, 95, 18), invui.Word("Relic", 984, 596, 52, 19), *more]
+        screen = SimpleNamespace(window=lambda: WINDOW, words=lambda area: words)
+        return refill.Refiller(screen, 1, slot=5)._holding()
+
+    assert holding()
+    assert holding(invui.Word("Glitched", 900, 570, 100, 18))
+    assert not holding(invui.Word("Noxious", 900, 570, 100, 18))
+
+
+def test_big_is_known_when_a_letter_is_misread():
+    usual, no_big = relics.Rule(), relics.Rule(True, ("Big",))
+    for text in ("Big", "Biq", "8ig", "Blg"):
+        assert usual.allows(text), text
+        assert not no_big.allows(text), text
 
 
 def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
