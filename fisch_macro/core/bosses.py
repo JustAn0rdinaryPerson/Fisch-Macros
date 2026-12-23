@@ -173,7 +173,9 @@ class BossWatcher:
         # progress speed (learned for this rod, or the wiki's 1 / 6.8 s).
         self.rod_speed = float(rod_speed or 0.0)
         self.fill_k = float(fill_k) if fill_k else 1.0 / BASE_FILL_S
-        self._stretch: list[tuple[float, float]] = []      # (time, progress) with the fish in the bar
+        self._stretch: list[tuple[float, float]] = []      # (time, progress) with the fish in the bar, lately
+        self._st0 = 0.0                                     # when the stretch started
+        self._fit: list | None = None                       # its running straight-line fit (see _fit_add)
         self._fill_gain = 0.0
         self._fill_dt = 0.0
         self._start: float | None = None
@@ -301,7 +303,8 @@ class BossWatcher:
 
     # ------------------------------------------------------------ progress speed
     def _fill(self, now: float, inside: bool, progress: float | None) -> None:
-        """Measures how fast progress fills while the fish is in the bar, in stretches."""
+        """Measures how fast progress fills while the fish is in the bar, in stretches. Each stretch is
+        a running straight-line fit (constant work per frame, however long the reel)."""
         st = self._stretch
         broken = (not inside or progress is None or progress >= 0.98 or self._pending_hit is not None
                   or bool(self._unsettled) or (st and abs(progress - st[-1][1]) > STRETCH_JUMP))
@@ -309,35 +312,62 @@ class BossWatcher:
             self._close_stretch(drop_last=self._pending_hit is not None or bool(self._unsettled))
             if inside and progress is not None and progress < 0.98 and self._pending_hit is None \
                     and not self._unsettled:
-                self._stretch = [(now, progress)]
+                self._stretch, self._st0, self._fit = [(now, progress)], now, None
             return
         st.append((now, progress))
+        if now - self._st0 >= STRETCH_SKIP_S:
+            if self._fit is None:
+                self._fit = [now, 0, 0.0, 0.0, 0.0, 0.0, 0.0]     # t0, n, Σx, Σp, Σxx, Σxp, last x
+            self._fit_add(now, progress, 1)
+        # Only the last moment is kept point by point (a drop's start is taken back out of the fit).
+        if len(st) > 64:
+            del st[:-32]
+
+    def _fit_add(self, t: float, p: float, sign: int) -> None:
+        f = self._fit
+        x = t - f[0]
+        f[1] += sign
+        f[2] += sign * x
+        f[3] += sign * p
+        f[4] += sign * x * x
+        f[5] += sign * x * p
+        if sign > 0:
+            f[6] = x
+
+    def _fit_result(self) -> tuple[float, float] | None:
+        """(slope, span) of the stretch going on now, or None if it is too short."""
+        f = self._fit
+        if f is None or f[1] < 3 or f[6] < STRETCH_MIN_S:
+            return None
+        n, sx, sp, sxx, sxp = f[1], f[2], f[3], f[4], f[5]
+        den = n * sxx - sx * sx
+        if den <= 1e-12:
+            return None
+        return (n * sxp - sx * sp) / den, f[6]
 
     def _close_stretch(self, drop_last: bool = False) -> None:
         st, self._stretch = self._stretch, []
-        if drop_last:
-            st = [p for p in st if st[-1][0] - p[0] >= HIT_WITHIN_S]   # the start of a drop isn't filling
-        if not st:
-            return
-        st = [p for p in st if p[0] - st[0][0] >= STRETCH_SKIP_S]
-        if len(st) < 3 or st[-1][0] - st[0][0] < STRETCH_MIN_S:
-            return
-        ts = np.array([p[0] for p in st]) - st[0][0]
-        ps = np.array([p[1] for p in st])
-        slope = float(np.polyfit(ts, ps, 1)[0])
-        span = float(ts[-1])
-        self._fill_gain += slope * span
-        self._fill_dt += span
+        if self._fit is not None and drop_last and st:
+            # The start of a drop isn't filling.
+            for t, p in st:
+                if st[-1][0] - t < HIT_WITHIN_S and t - self._fit[0] >= 0:
+                    self._fit_add(t, p, -1)
+            kept = [t for t, _p in st if st[-1][0] - t >= HIT_WITHIN_S and t >= self._fit[0]]
+            self._fit[6] = (max(kept) - self._fit[0]) if kept else 0.0
+        res = self._fit_result()
+        self._fit = None
+        if res is not None:
+            slope, span = res
+            self._fill_gain += slope * span
+            self._fill_dt += span
 
     def _measured(self) -> tuple[float, float]:
         """(fill per second, seconds measured), the stretch going on now included."""
         gain, dt = self._fill_gain, self._fill_dt
-        st = [p for p in self._stretch if self._stretch and p[0] - self._stretch[0][0] >= STRETCH_SKIP_S]
-        if len(st) >= 3 and st[-1][0] - st[0][0] >= STRETCH_MIN_S:
-            ts = np.array([p[0] for p in st]) - st[0][0]
-            slope = float(np.polyfit(ts, np.array([p[1] for p in st]), 1)[0])
-            gain += slope * float(ts[-1])
-            dt += float(ts[-1])
+        res = self._fit_result()
+        if res is not None:
+            gain += res[0] * res[1]
+            dt += res[1]
         return (gain / dt if dt > 0 else 0.0), dt
 
     def fish_speed(self) -> float | None:
