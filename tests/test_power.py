@@ -1,6 +1,7 @@
 """Rod power: reading the bar, what is kept per rod, and refilling only with plain relics, step by step."""
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -740,6 +741,25 @@ def test_windows_reads_the_word_power(qapp, windows_reader, level):
     assert r is not None and r.named and abs(r.power - level) <= 2.5, (r, read)
 
 
+def test_the_held_relics_own_words_are_not_a_mutation_above_it():
+    """Windows read "Relic" a pixel higher than "Enchant" beside it."""
+    def holding(*more):
+        words = [invui.Word("Enchant", 882, 597, 95, 18), invui.Word("Relic", 984, 596, 52, 19), *more]
+        screen = SimpleNamespace(window=lambda: WINDOW, words=lambda area: words)
+        return refill.Refiller(screen, 1, slot=5)._holding()
+
+    assert holding()
+    assert holding(invui.Word("Glitched", 900, 570, 100, 18))
+    assert not holding(invui.Word("Noxious", 900, 570, 100, 18))
+
+
+def test_big_is_known_when_a_letter_is_misread():
+    usual, no_big = relics.Rule(), relics.Rule(True, ("Big",))
+    for text in ("Big", "Biq", "8ig", "Blg"):
+        assert usual.allows(text), text
+        assert not no_big.allows(text), text
+
+
 def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
     img = painted(1920, 1080, [("Enchant your Rod? (Must be holding a Relic)", 960, 804, 16), ("Cancel", 886, 848, 17),
                                ("Confirm", 1034, 848, 17), ("Enchant", 960, 1038, 13), ("Relic", 960, 1053, 13),
@@ -761,4 +781,4 @@ def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
     assert inv.press("confirm", "Confirm") and abs(clicks[0][0] - 1034) < 25 and abs(clicks[0][1] - 848) < 12
     job = refill.Refiller(inv, 1, slot=5)
     tiles = job.tiles("hotbar", refill.HOTBAR_Y, 1)
-    assert [t.col for t, _at in tiles if t.usable()] == [4, 5] and job._holding(), (tiles, inv.words("held"))
+    assert [t.col for t, _at in tiles if t.usable()] == [4, 5] and job._holding(), (tiles, inv.words("holding"))
