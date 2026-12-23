@@ -7,6 +7,7 @@ Usage:
     python tools/import_wiki_data.py chances  (only catch_chances.json, for the Catch chance calculator)
     python tools/import_wiki_data.py accessories  (only accessories.json, for Gear guide > Accessories)
     python tools/import_wiki_data.py progress  (only progress.json, for the Progress section)
+    python tools/import_wiki_data.py rod-guide  (only rod_guide.json: how to get each rod, for Progress > Rods)
 
 tools/wiki-data/wiki_fish.psv and wiki_locations.txt hold the wiki's current fish, catch chances, preferences,
 pictures and spots (read from the wiki's Bucket:Fish and Bucket:Fish_availability). The older
@@ -488,6 +489,46 @@ def write_progress(today: str) -> None:
           f"{len(data['mastery'])} mastery rods")
 
 
+def rod_guide() -> dict[str, dict]:
+    """How to get each Rod Journal rod (tools/wiki-data/rod_obtain.psv, from Bucket:Rods source/price/level/quest/hint)."""
+    out = {}
+    lines = (ROOT / "rod_obtain.psv").read_text(encoding="utf-8").splitlines()
+    head = lines[0].split("|")
+    for row in lines[1:]:
+        if not row.strip():
+            continue
+        cells = dict(zip(head, row.split("|")))
+        name = cells.pop("name")
+        price = cells.get("price", "").replace(",", "")
+        entry = {
+            "source": cells.get("source", ""),
+            "price": int(price) if price.isdigit() else (price or None),
+            "currency": cells.get("price_type", "") or "C$",
+            "level": int(cells["level"]) if cells.get("level", "").isdigit() else None,
+            "npc": cells.get("quest", ""),
+            "hint": "" if cells.get("hint", "").strip() in ("", "???") else cells["hint"].strip().strip('"'),
+            "image": cells.get("image") or f"{name}.png",
+        }
+        if entry["price"] is None:
+            entry.pop("currency")
+        out[name] = {k: v for k, v in entry.items() if v not in ("", None)}
+    return out
+
+
+def write_rod_guide(today: str) -> None:
+    g = rod_guide()
+    (DATA / "rod_guide.json").write_text(json.dumps({
+        "_source": "Official Fisch Wiki (fischipedia.org), Bucket:Rods (source, price, price_type, level, quest, "
+                   "hint, image) for every Rod Journal rod. CC BY-SA.",
+        "_retrieved": today,
+        "_notes": "source: how it's obtained (Purchasing, Crafting, a % Bestiary needed, ...); price in currency "
+                  "(C$ unless said); level: level needed; npc: the character whose quest gives it; hint: the wiki's "
+                  "short tip; image: its picture on the wiki's image server.",
+        "rods": g,
+    }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(g)} rod guides")
+
+
 def main() -> None:
     import sys
     today = date.today().isoformat()
@@ -500,12 +541,16 @@ def main() -> None:
     if sys.argv[1:] == ["progress"]:
         write_progress(today)
         return
+    if sys.argv[1:] == ["rod-guide"]:
+        write_rod_guide(today)
+        return
     write_fish(today)
     if sys.argv[1:] == ["fish"]:
         return
     write_chances(today)
     write_accessories(today)
     write_progress(today)
+    write_rod_guide(today)
     r, e = rods(), enchants()
     (DATA / "rods.json").write_text(json.dumps({
         "_source": "Official Fisch Wiki (fischipedia.org), each rod page's infobox. CC BY-SA.",

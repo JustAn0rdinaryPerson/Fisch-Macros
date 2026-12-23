@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from fisch_macro.core import chance, fishpics
+from fisch_macro.core import guide as G
 from fisch_macro.core import progress as P
 from fisch_macro.ui.pages.base import Page, SettingsBlock
 from fisch_macro.ui.pages.calculators import _PictureRelay, plain
@@ -203,12 +204,33 @@ class _CheckTree(Page):
         card.body.addWidget(self.scan)
         self.content.addWidget(card)
 
+        start = Card("Where to start")
+        self.start_text = label("", "Muted", wrap=True)
+        start.body.addWidget(self.start_text)
+        self.content.addWidget(start)
+
         lst = Card()
         self.list_card = lst
         row, self.search, self.show, self.extra = _filter_row(search_hint, extra_box, extra_tip)
         lst.body.addLayout(row)
         self.tree = _tree(cols)
         lst.body.addWidget(self.tree)
+        # Click an entry to see its picture and how to get it (picture from the wiki's picture server,
+        # see core/fishpics.py).
+        preview = QHBoxLayout()
+        self.picture = label("", "Faint")
+        self.picture.setFixedSize(PICTURE, PICTURE)
+        self.picture.setAlignment(Qt.AlignCenter)
+        self.picture.hide()
+        self.picture_text = label(f"Click a {self.what} to see its picture and how to get it.", "Muted", wrap=True)
+        self.picture_text.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        preview.addWidget(self.picture, 0, Qt.AlignTop)
+        preview.addWidget(self.picture_text, 1)
+        lst.body.addLayout(preview)
+        self._picture_for = ""
+        self._pictures = _PictureRelay(self)
+        self._pictures.arrived.connect(self._picture_arrived)
+        self.tree.currentItemChanged.connect(self._current)
         self.count = label("", "Faint", wrap=True)
         lst.body.addWidget(self.count)
         self.content.addWidget(lst)
@@ -229,6 +251,39 @@ class _CheckTree(Page):
         self.book.listeners.append(self._book_changed)
         self.destroyed.connect(lambda *_a: self._unlisten())
         self.fill()
+
+    def details(self, name: str, page: str) -> tuple[str, list[str]]:
+        return "", [name]
+
+    def start_lines(self) -> str:
+        return ""
+
+    def _current(self, item, _old=None) -> None:
+        if item is None or item.parent() is None:
+            return
+        name = item.data(0, Qt.UserRole)
+        image, lines = self.details(name, item.parent().data(0, Qt.UserRole) or "")
+        self.picture_text.setText("\n".join(lines))
+        self._picture_for = image
+        if not image:
+            self.picture.hide()
+            return
+        self.picture.show()
+        self.picture.setPixmap(QPixmap())
+        self.picture.setText("Loading…")
+        fishpics.fetch_async(image, self._pictures.arrived.emit)
+
+    def _picture_arrived(self, image: str, data, error: str) -> None:
+        if image != self._picture_for:
+            return
+        pix = QPixmap()
+        if data and pix.loadFromData(bytes(data)):
+            self.picture.setText("")
+            self.picture.setPixmap(pix.scaled(PICTURE, PICTURE, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        else:
+            self.picture.setPixmap(QPixmap())
+            self.picture.setText("No picture")
+            self.picture.setToolTip(error or "")
 
     def _unlisten(self) -> None:
         try:
@@ -316,6 +371,7 @@ class _CheckTree(Page):
         self.tree.setUpdatesEnabled(True)
         self.count.setText(f"{shown:,} shown." + ("" if shown else " Nothing matches."))
         self.update_summary()
+        self.start_text.setText(self.start_lines())
         self.scan.refresh()
         self._filling = False
 
@@ -329,6 +385,7 @@ class _CheckTree(Page):
             self.set_done(name, on)
             self._filling = False
             self.update_summary()
+            self.start_text.setText(self.start_lines())
             parent = item.parent()
             page = next((p for p in self.pages() if p.name == parent.data(0, Qt.UserRole)), None)
             if page is not None:
@@ -341,6 +398,7 @@ class _CheckTree(Page):
 
 class BestiaryProgressPage(_CheckTree):
     kind = "bestiary"
+    what = "fish"
 
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "Bestiary", "Every fish that counts toward a 100% Bestiary, page by page, and which "
@@ -350,52 +408,26 @@ class BestiaryProgressPage(_CheckTree):
                          parent=parent)
         keys = SettingsBlock(ctx, ["progress"])
         self.content.insertWidget(self.content.count() - 1, keys)
-        # Click a fish to see its picture (downloaded from the wiki's picture server, see core/fishpics.py).
-        preview = QHBoxLayout()
-        self.picture = label("", "Faint")
-        self.picture.setFixedSize(PICTURE, PICTURE)
-        self.picture.setAlignment(Qt.AlignCenter)
-        self.picture.hide()
-        self.picture_text = label("Click a fish to see its picture.", "Faint", wrap=True)
-        preview.addWidget(self.picture)
-        preview.addWidget(self.picture_text, 1)
-        self.list_card.body.insertLayout(2, preview)
-        self._picture_for = ""
-        self._pictures = _PictureRelay(self)
-        self._pictures.arrived.connect(self._picture_arrived)
-        self.tree.currentItemChanged.connect(self._current)
 
-    def _current(self, item, _old=None) -> None:
-        if item is None or item.parent() is None:
-            return
-        name = item.data(0, Qt.UserRole)
+    def details(self, name: str, page: str) -> tuple[str, list[str]]:
         info = chance.fish_info(name) or {}
-        bits = [name, info.get("rarity", "")]
-        where = item.parent().data(0, Qt.UserRole)
-        if where:
-            bits.append(f"Bestiary page: {where}")
-        self.picture_text.setText("\n".join(b for b in bits if b))
-        image = info.get("image", "")
-        self._picture_for = image
-        if not image:
-            self.picture.hide()
-            return
-        self.picture.show()
-        self.picture.setPixmap(QPixmap())
-        self.picture.setText("Loading…")
-        fishpics.fetch_async(image, self._pictures.arrived.emit)
+        status = "Caught" if self.book.caught(name) else "Not caught yet"
+        return info.get("image", ""), [f"{name}  ({status})"] + G.fish_steps(name, page)
 
-    def _picture_arrived(self, image: str, data, error: str) -> None:
-        if image != self._picture_for:
-            return
-        pix = QPixmap()
-        if data and pix.loadFromData(bytes(data)):
-            self.picture.setText("")
-            self.picture.setPixmap(pix.scaled(PICTURE, PICTURE, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-        else:
-            self.picture.setPixmap(QPixmap())
-            self.picture.setText("No picture")
-            self.picture.setToolTip(error or "")
+    def start_lines(self) -> str:
+        starts = G.bestiary_start(self.book)
+        if not starts:
+            return "Every fish that counts is ticked. Well done!"
+        out = ["The places with the most easy fish you're missing (common ones that bite without special "
+               "bait or weather). Click a fish in the list for where and how to catch it."]
+        for st in starts:
+            easy = ", ".join(st.easy[:4]) + ("…" if len(st.easy) > 4 else "")
+            line = f"• {st.page}: {len(st.missing)} missing, {len(st.easy)} easy"
+            line += f" ({easy})" if easy else ""
+            if st.reward:
+                line += f". 100% gives {st.reward}"
+            out.append(line + ".")
+        return "\n".join(out)
 
     def pages(self):
         return P.bestiary()
@@ -413,7 +445,13 @@ class BestiaryProgressPage(_CheckTree):
         self.book.set_fish(name, on)
 
     def entry_cells(self, page, entry) -> list[str]:
-        return [entry.name, entry.rarity, "" if entry.counts else "doesn't count"]
+        if not entry.counts:
+            note = "doesn't count"
+        elif self.book.caught(entry.name):
+            note = ""
+        else:
+            note = G.fish_hint(entry.name)
+        return [entry.name, entry.rarity, note]
 
     def page_cells(self, page, have, total):
         reward = f"100%: {page.reward}" if page.reward else ""
@@ -433,10 +471,11 @@ class BestiaryProgressPage(_CheckTree):
 
 class RodsProgressPage(_CheckTree):
     kind = "rods"
+    what = "rod"
 
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "Rods", "Every rod in the Rod Journal, by where it comes from, and which ones you "
-                         "still need for 100%.", RODS_STEPS, ["Rod", "Unlock XP", "Mastery"],
+                         "still need for 100%.", RODS_STEPS, ["Rod", "How to get", "Unlock XP", "Mastery"],
                          "Search a rod or a place", "Limited rods",
                          "Also lists limited (event) rods. They don't count toward the Rod Journal's 100%.",
                          parent=parent)
@@ -457,13 +496,30 @@ class RodsProgressPage(_CheckTree):
         self.book.set_rod(name, on)
 
     def entry_cells(self, page, entry) -> list[str]:
-        return [entry.name, f"{entry.xp:,}" if entry.xp else "", "has mastery" if entry.mastery else ""]
+        how = "" if self.book.owned(entry.name) or page.limited else G.rod_hint(entry.name)
+        return [entry.name, how, f"{entry.xp:,}" if entry.xp else "", "has mastery" if entry.mastery else ""]
 
     def page_cells(self, page, have, total):
         if page.limited:
             have = sum(self.book.owned(r.name) for r in page.rods)
-            return [f"{page.name}   {have}/{len(page.rods)} (don't count)", "", ""]
-        return [f"{page.name}   {have}/{total}", "", ""]
+            return [f"{page.name}   {have}/{len(page.rods)} (don't count)", "", "", ""]
+        return [f"{page.name}   {have}/{total}", "", "", ""]
+
+    def details(self, name: str, page: str) -> tuple[str, list[str]]:
+        g = G.rod_guide(name)
+        status = "Owned" if self.book.owned(name) else "Not owned yet"
+        return g.get("image", f"{name}.png"), [f"{name}  ({status})"] + G.rod_steps(name, page)
+
+    def start_lines(self) -> str:
+        starts = G.rods_start(self.book)
+        if not starts:
+            return "Every rod that counts is ticked. Well done!"
+        out = ["The easiest rods you're missing: plain buys without a level first, then by level and price. "
+               "Click a rod in the list for where to get it."]
+        for name, hint in starts:
+            tip = G.rod_guide(name).get("hint", "")
+            out.append(f"• {name}: {hint}." + (f" {tip}" if tip else ""))
+        return "\n".join(out)
 
     def update_summary(self) -> None:
         have, total = self.book.journal_total()
