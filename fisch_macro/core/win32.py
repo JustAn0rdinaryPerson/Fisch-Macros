@@ -261,12 +261,16 @@ class Input:
         return True
 
     def point_at(self, x: int, y: int) -> bool:
-        """Puts the cursor on a screen point (the mouse wheel goes to the window under the cursor)."""
+        """Puts the cursor on a screen point (the mouse wheel goes to the window under the cursor). Like
+        click_at it also nudges the mouse, because Roblox only notices where the cursor is after a mouse
+        move: without one the wheel zooms the camera instead of scrolling the list under the cursor."""
         with self._lock:
             if not self.guard():
                 return False
             if IS_WINDOWS:
                 user32.SetCursorPos(int(x), int(y))
+                self._send(self._mouse(MOUSEEVENTF_MOVE, 1, 0))
+                self._send(self._mouse(MOUSEEVENTF_MOVE, -1, 0))
         return True
 
     def scroll(self, notches: int) -> bool:
