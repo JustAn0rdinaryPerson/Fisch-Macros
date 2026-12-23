@@ -45,6 +45,8 @@ def frame(kind):
         fg.reel(img, 851, 960, progress=1.0)
     elif kind == "reel_chase":                  # fish far right of the bar: the macro must push right
         fg.reel(img, 600, 1240, progress=0.6)
+    elif kind == "reel_chase_left":             # ... and far left of it
+        fg.reel(img, 1100, 700, progress=0.6)
     elif kind == "reel_chase_95":
         fg.reel(img, 600, 1240, progress=0.95)
     elif kind == "reel_chase_full":
@@ -398,14 +400,18 @@ class RealInput(win32.Input):
 
 
 def test_requiem_keeps_a_rhythm_and_never_changes_the_button_too_soon(monkeypatch):
-    # The reading comes and goes and the fill jumps to full: neither may cut a press short.
-    script = [(0.3, "none"), (2.0, "reel_chase"), (2.45, "none"), (4.0, "reel"), (4.6, "reel_done")]
+    # The fish jumps from side to side faster than the rod allows, the reel is lost for a moment and
+    # the fill jumps to full: none of that may cut a press or a release short.
+    script = [(0.3, "none")]
+    script += [(0.5 + 0.17 * i, "reel_chase_left" if i % 2 else "reel_chase") for i in range(10)]
+    script += [(script[-1][0] + 0.45, "none"), (script[-1][0] + 1.0, "reel_chase"), (script[-1][0] + 1.8, "reel_chase_full")]
+    end = script[-1][0]
     monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Requiem"}))
     monkeypatch.setitem(globals(), "FakeInput", RealInput)
     eng, catches, _ = run_engine(monkeypatch, script, seconds=8)
     assert catches and catches[0].ok
     t = [c - FakeGrabber.started for c in eng.input.changes]
-    reel = [c for c in t if 0.35 <= c < 4.6]
+    reel = [c for c in t if 0.35 <= c < end]
     gaps = [b - a for a, b in zip(reel, reel[1:])]
     assert len(reel) >= 5                                       # it does keep pressing
     assert min(gaps) >= 0.29, gaps

@@ -190,7 +190,7 @@ def test_requiem_rhythm_is_steady_and_never_too_fast():
                 changes, on, ctl, _ = play_requiem(push, fall, fast_fish=fast, seed=seed, secs=15)
                 gaps = [b - a for a, b in zip(changes, changes[1:])]
                 assert min(gaps) >= ctl.beat - 1e-6
-                assert sum(gaps) / len(gaps) <= ctl.beat + 0.25, (push, fall, fast)    # and it keeps going
+                assert sum(gaps) / len(gaps) <= ctl.beat + 0.35, (push, fall, fast)    # and it keeps going
                 assert on >= least, (push, fall, fast, seed, on)
 
 

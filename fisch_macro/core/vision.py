@@ -910,6 +910,27 @@ def _full_framed(region: np.ndarray, scale: float) -> bool:
     return False
 
 
+REQUIEM_PROGRESS = (420, 38, 44)   # px at 1080p: its length, and the rows (below the track) of its fill
+
+
+def requiem_progress(img: np.ndarray, track: Track, scale: float) -> float | None:
+    """The Requiem's progress bar: a dim green fill (too dark for the other readers, which see an empty
+    bar) with a sharp right end, over a near-black bar with a thin green outline. None when there is
+    no green at its left end: nearly empty, or a skin with other colors."""
+    length, y0, y1 = (int(round(v * scale)) for v in REQUIEM_PROGRESS)
+    left = int(round((track.left + track.right) / 2 - length / 2))
+    rows = img[track.bottom + y0:track.bottom + y1 + 1, max(0, left):left + length, :3].astype(np.int16)
+    if left < 0 or rows.shape[0] < 2 or rows.shape[1] < length:
+        return None
+    b, g, r = rows[:, :, 0], rows[:, :, 1], rows[:, :, 2]
+    # More rows than the outline and a sliver of green scene could make up.
+    green = ((g - r >= 25) & (g > b)).mean(axis=0) >= 0.55
+    first = _runs(green, max_gap=max(2, int(4 * scale)))[:1]
+    if not first or first[0][0] > 6 * scale:
+        return None
+    return min(1.0, first[0][1] / length)
+
+
 def _centered_progress(region: np.ndarray, scale: float) -> float | None:
     """The usual progress bar read from where it always is: PROGRESS_W long, centered under the
     track, its unfilled part near black. The fill is everything left of the near-black stretch that
@@ -1118,7 +1139,7 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
     Pass the track from the previous reading as `known` while a reel is under way, and a picture
     of the same spot from just before the reel showed as `background` (see _bar_by_background).
     style: "castbound" for the Castbound rod's reel (a sword for the fish, a rainbow bar), "solid"
-    for a rod known to draw a solid track (Astraeus Serenade)."""
+    for a rod known to draw a solid track (Astraeus Serenade), "requiem" for the Requiem's progress bar."""
     if style == "castbound":
         # Castbound has its own track finder: the usual one can lock onto the hotbar (it did live).
         track = find_castbound_track(img, scale, known)
@@ -1164,8 +1185,10 @@ def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1
         # The overhang can be cut short where the scene just above or below is busy; the general
         # reading is taken when it holds the overhang reading and more.
         bar = general
-    return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None,
-                       find_progress(img, track, scale))
+    progress = requiem_progress(img, track, scale) if style == "requiem" else None
+    if progress is None:
+        progress = find_progress(img, track, scale)
+    return ReelReading(track, fish, bar[0] if bar else None, bar[1] if bar else None, progress)
 
 
 def _covers(big: tuple[int, int], small: tuple[int, int]) -> bool:

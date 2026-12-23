@@ -346,6 +346,9 @@ class LiveEngine(FishingEngine):
         if look is not None and not self._dual():
             t = known if known is not None else look.track_at(scale, origin)
             r = look.read(img, t, scale, last_fish, last_bar)
+            if r is not None and self._style() == "requiem":
+                green = vision.requiem_progress(img, r.track, scale)
+                r = r if green is None else replace(r, progress=green)
             if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
                 return r, True
         r = generic()
@@ -482,6 +485,8 @@ class LiveEngine(FishingEngine):
         name = str(self._p("rod", "name", "") or "").lower()
         if "castbound" in name:
             return "castbound"
+        if rhythm_rod(name):
+            return "requiem"                             # the usual reel, but its progress bar is dim green
         return "solid" if "serenade" in name else ""     # Astraeus Serenade: a solid, framed track
 
     def _dual(self) -> bool:
@@ -1235,7 +1240,7 @@ class LiveEngine(FishingEngine):
         roi = [region[0], region[1] + max(0, t.top - above), region[2], t.bottom - t.top + above + below]
         known = vision.Track(t.top - (roi[1] - region[1]), t.bottom - (roi[1] - region[1]),
                              t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]), t.solid)
-        background = None if resumed or style or known.solid else self._background(region, roi, scale)
+        background = None if resumed or style not in ("", "requiem") or known.solid else self._background(region, roi, scale)
         start = last_seen = last_t = time.monotonic()
         frames = inside = by_look = 0
         centered: list[float] = []

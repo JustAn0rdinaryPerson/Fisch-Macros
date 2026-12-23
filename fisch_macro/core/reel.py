@@ -247,6 +247,7 @@ RHYTHM_BEAT_S = 0.30     # so never change the button sooner than this: 200 beat
 RHYTHM_SLOW_S = 0.40     # ... or this, on a fish that locks the progress speed (it raises the limit)
 RHYTHM_SURE_S = 0.8      # fish in the bar this long before the fill rate tells which kind of fish it is
 RHYTHM_NORMAL_RATE = 0.18   # fill per second at the slow beat: locked fish stay near 0.12, others pass 0.2
+OVERDUE = 0.06           # how much a late beat counts against keeping the bar centered
 _PLAN_STEP = 0.05
 _PLAN_WAITS = np.array([0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6])
 _PLAN_EXTRA = np.array([0.0, 0.05, 0.1, 0.2, 0.35])
@@ -317,17 +318,18 @@ class RhythmController(SmartController):
         push = self.model.push if held else -self.model.fall
         x = center + v * self.latency + push * self.latency ** 2 / 2        # when a change now takes effect
         v += push * self.latency
-        self.held = held != (self._best_wait(x, v, half, fish, fish_v, held) == 0.0)
+        self.held = held != (self._best_wait(x, v, half, fish, fish_v, held, since - self.beat) == 0.0)
         return self.held
 
-    def _best_wait(self, x0: float, v0: float, half: float, fish: float, fish_v: float, held: bool) -> float:
-        """Seconds to wait before the next change. Each plan is three stretches with a change after
+    def _best_wait(self, x0: float, v0: float, half: float, fish: float, fish_v: float, held: bool,
+                   late: float) -> float:
+        """Seconds to wait before the next change, now `late` seconds overdue. Each plan is three stretches with a change after
         each; the best one strays least from the fish."""
         wait, second, third = (g.ravel() for g in np.meshgrid(
             _PLAN_WAITS, self.beat + _PLAN_EXTRA, self.beat + _PLAN_EXTRA, indexing="ij"))
         ends = np.stack([wait, wait + second, wait + second + third])
         x, v = np.full(wait.shape, x0), np.full(wait.shape, v0)
-        cost = 0.02 * wait                              # all else equal, stay on the beat
+        cost = OVERDUE * (late + wait) ** 2             # the longer overdue, the more waiting costs
         dt = _PLAN_STEP
         for i in range(round((2 * self.beat + 0.6) / dt)):      # every plan is judged over the same time
             t = i * dt
