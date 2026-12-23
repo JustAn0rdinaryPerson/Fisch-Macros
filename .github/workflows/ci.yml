@@ -15,6 +15,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --require-hashes -r requirements/dev.lock
+      - run: python -m pytest -q tests/test_power.py -k "windows or own_words or misread" -rs
       - run: python tests/diag_ocr.py
         env:
           PYTHONPATH: ".;tests"
