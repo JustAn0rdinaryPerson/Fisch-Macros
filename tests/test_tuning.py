@@ -143,6 +143,18 @@ def test_saved_reset_and_bad_files(tmp_path):
     assert path.with_suffix(".json.bad").exists()
 
 
+def test_calibration_ends_with_colors_measured_both_ways(tmp_path):
+    # The reel gives the fish line's color as numbers, the learned look as "#RRGGBB": sorting the
+    # two together crashed the end of every such calibration, and its colors were lost.
+    t = RodTuner(LearningStore(tmp_path / "l.json"), "Main", PROFILE, calibrating=True)
+    for c in [(70, 73, 88), "#464958", (71, 73, 88), "#FFFFFF"]:
+        t.sample("detection.fish_line_color", c)
+    for bad in ("red", "#12", None, (1, 2), (1, 2, 300), ("a", 2, 3), 5):
+        t.sample("detection.shake_button_color", bad)               # not colors: left out
+    assert t.finish_calibration() == {"detection.fish_line_color": "#474958"}
+    assert t.state.calibrated_at
+
+
 def test_calibration_takes_the_median_color(tmp_path):
     t = RodTuner(LearningStore(tmp_path / "l.json"), "Main", PROFILE, calibrating=True)
     for c in [(60, 68, 90), (62, 68, 90), (200, 0, 0), (61, 69, 91)]:

@@ -451,6 +451,14 @@ def test_full_progress_stops_pressing(monkeypatch):
     assert _downs_between(monkeypatch, "Flimsy Rod", script, 1.4, 2.1) == 0      # full: hands off
 
 
+def test_a_reel_still_open_after_it_read_full_is_steered_again(monkeypatch):
+    # Santa's Wishkeeper (Dec 23): the progress was misread as full and the bar was left to drift off
+    # the fish. A caught reel closes within a moment; one still open after a second goes on.
+    script = [(0.3, "none"), (1.3, "reel_chase_95"), (3.1, "reel_chase_full")]
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 1.5, 2.2) == 0      # full: hands off at first
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 2.2, 3.1) >= 1      # still open: back to steering
+
+
 def test_reel_lost_for_a_moment_is_picked_back_up_not_counted_as_escaped(monkeypatch):
     script = [(0.3, "none"), (1.0, "reel"), (1.75, "none"), (2.4, "reel"), (2.8, "reel_done")]
     eng, catches, _ = run_engine(monkeypatch, script, seconds=4.5)

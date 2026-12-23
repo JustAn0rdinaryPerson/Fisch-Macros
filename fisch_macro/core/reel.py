@@ -352,6 +352,12 @@ class RhythmController(SmartController):
 FINISH_FILL = 0.99       # progress this full counts as caught: stop pressing and let the reel close
 FINISH_FRAMES = 2        # ... once it reads that full this many frames in a row (one misread is not enough)
 NEAR_FULL = 0.9         # an unreadable (solid) bar right after this much fill counts as full
+NEAR_FRAMES = 3          # ... read in this many readings in a row
+JUMP_FRAMES = 6          # full without those nearly full readings first: it must read full this many frames
+FINISH_WAIT_S = 1.0      # a reel still open after letting go this long was not finished: steer it again
+FELL_BACK = 0.85         # full, then straight down to less than this: the full readings were wrong ...
+NOT_CLOSING = 0.15       # ... unless it is nearly empty, which is how a caught reel closes
+PROGRESS_EVERY_S = 0.5   # how often a reel's progress is noted for the log
 FLIP_AT = {"dreambreaker": 0.40}   # rods whose controls flip once progress passes this much
 
 
@@ -365,29 +371,80 @@ def flip_point(rod_name: str) -> float | None:
 
 
 class FinishLine:
-    """Notices when the catch is all but done, so the macro can stop pressing for the last moment."""
+    """Notices when the catch is all but done, so the macro can stop pressing for the last moment.
+
+    full: the progress bar looks full right now.
+    done: let go of the button. The same, until it turns out to be wrong: a caught reel closes about
+    0.2 s after it fills up (measured on recordings), so a "full" reel that can still be played after
+    FINISH_WAIT_S was misread (Santa's Wishkeeper, Dec 23: let go three times in one 9.6 s reel, once
+    with the bar about two thirds full). From then on this reel is steered to its end."""
 
     def __init__(self, fill: float = FINISH_FILL, frames: int = FINISH_FRAMES):
         self.fill, self.frames = fill, frames
-        self._run = 0
-        self._last: float | None = None
+        self._run = 0                        # frames in a row that read full
+        self._near = 0                       # readings in a row that were nearly full, before that
+        self._waited = 0.0                   # seconds let go so far, all of this reel's "full" moments together
+        self._at: float | None = None        # time of the last update while let go
+        self.full = False
         self.done = False
+        self.false_alarm = ""                # why this reel's "full" is no longer believed
 
-    def update(self, progress: float | None) -> bool:
+    def update(self, progress: float | None, now: float = 0.0) -> bool:
         """progress: this frame's fill, or None when it could not be read. A finished bar turns solid
-        and reads as None, so None counts as full only right after a nearly full reading."""
+        and reads as None, so None counts as full only after a few nearly full readings in a row (one
+        misread is not enough)."""
+        was_full = self.full
         if progress is None:
-            if self._last is None or self._last < NEAR_FULL:
-                return self.done                 # unread mid-reel: neither counts nor resets
-            progress = 1.0
+            if self._run or self._near >= NEAR_FRAMES:
+                self._run += 1
+            # Otherwise unread mid-reel: neither counts nor resets.
         else:
-            self._last = progress
-        self._run = self._run + 1 if progress >= self.fill else 0
-        if self._run >= self.frames:
-            self.done = True
-        elif progress < self.fill - 0.04:
-            self.done = False                    # it slipped back (the fish got out): play on
+            self._run = self._run + 1 if progress >= self.fill else 0
+            if progress < self.fill:
+                self._near = self._near + 1 if progress >= NEAR_FULL else 0
+        # Straight to full from far below is either a big jump (some rods slash) or a misread: a real
+        # one stays full for longer than a misread does.
+        if self._run >= (self.frames if self._near >= NEAR_FRAMES else JUMP_FRAMES):
+            self.full = True
+        elif progress is not None and progress < self.fill - 0.04:
+            self.full = False                # it slipped back (the fish got out): play on
+        if was_full and not self.false_alarm and progress is not None and NOT_CLOSING < progress < FELL_BACK:
+            self.false_alarm = f"it reads {progress * 100:.0f}% again"
+        if self.full and not self.false_alarm:
+            if self._at is not None:
+                self._waited += max(0.0, now - self._at)
+            self._at = now
+            if self._waited >= FINISH_WAIT_S:
+                self.false_alarm = f"the reel is still open after {self._waited:.1f} s"
+        else:
+            self._at = None
+        self.done = self.full and not self.false_alarm
         return self.done
+
+
+class ProgressTrail:
+    """The progress readings of one reel, for the log: one every PROGRESS_EVERY_S, "?" where the bar
+    could not be read, and the last few frames for when something is decided on them."""
+
+    def __init__(self):
+        self._kept: list[tuple[float, float | None]] = []
+        self._recent: list[float | None] = []
+
+    def add(self, t: float, progress: float | None) -> None:
+        """t: seconds since the reel started."""
+        self._recent = (self._recent + [progress])[-8:]
+        if not self._kept or t - self._kept[-1][0] >= PROGRESS_EVERY_S:
+            self._kept.append((t, progress))
+
+    @staticmethod
+    def _text(p: float | None) -> str:
+        return "?" if p is None else f"{p * 100:.0f}"
+
+    def recent(self) -> str:
+        return " ".join(self._text(p) for p in self._recent)
+
+    def summary(self) -> str:
+        return " ".join(f"{t:.1f}s:{self._text(p)}" for t, p in self._kept)
 
 
 class GlitchFilter:
