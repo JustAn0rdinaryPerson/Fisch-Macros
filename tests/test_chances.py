@@ -150,7 +150,7 @@ def test_calculators_page(qapp, home, monkeypatch):
     c._picture_arrived("Someone else.png", None, "nope")      # a late answer for another fish is ignored
     assert not c.picture.pixmap().isNull()
     # Holiday and past-event spots are left out of the location list.
-    assert not any(chance.is_holiday(n) for n in c.pool_items)
+    assert not any(chance.is_holiday(n) and not chance.event_on(n) for n in c.pool_items)
     assert "Lucky Event/Rowdy McCharm" not in c.pool_items
     c.select_pool("Cultist Lair/The Sanctum/Leviathan Hunt")
     assert c.current_pool() == "Cultist Lair/The Sanctum/Leviathan Hunt"
@@ -169,7 +169,9 @@ def test_calculators_page(qapp, home, monkeypatch):
 
 
 def test_no_past_events_offered():
-    assert chance.running_events(time_of("2026-12-17")) == []
+    assert chance.running_events(time_of("2026-12-10")) == []
+    assert chance.running_events(time_of("2026-12-17")) == ["Fischmas 3"]
+    assert chance.running_events(time_of("2027-01-20")) == []
     assert chance.running_events(time_of("2025-10-20")) == ["FischFright 2025"]
 
 

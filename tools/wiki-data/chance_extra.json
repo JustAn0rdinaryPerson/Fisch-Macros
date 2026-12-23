@@ -660,7 +660,7 @@
 "w": 3500,
 "p": [
 {
-"luck": 30,
+"luck": 250,
 "c": [
 [
 "passiveState",
