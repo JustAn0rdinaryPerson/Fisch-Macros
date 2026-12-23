@@ -27,13 +27,13 @@ TREE_HEIGHT = 470
 
 BESTIARY_STEPS = (
     "How the scan works: stand somewhere safe in Fisch, press Scan, then click back into Roblox within 10 "
-    "seconds. The macro opens your Bestiary (H, or the key set below), goes through every page and reads which "
-    "fish have a coloured picture (caught) and which are still a dark silhouette. It only opens the book, "
-    "clicks pages and scrolls. Stop here or the emergency stop (F8) end it at once.")
+    "seconds. The macro opens your Bestiary (H, or the key set below), picks Fish, [Base Fish] and the All page, "
+    "and scrolls through it reading every name: a fish you've caught shows its name, one you haven't shows "
+    "\"???\". It only opens the book, clicks tabs and scrolls. Stop here or the emergency stop (F8) end it at once.")
 RODS_STEPS = (
     "How the scan works: press Scan, then click back into Roblox within 10 seconds. The macro opens the "
-    "Bestiary, clicks its Rods tab (the Rod Journal) and reads which rods have a picture (owned) and which are "
-    "still a silhouette, page by page. Stop or F8 end it at once.")
+    "Bestiary, clicks its Rods tab (the Rod Journal), [Base Rods] and All, and scrolls through reading every rod "
+    "name: rods you own show their name, the rest show \"???\". Stop or F8 end it at once.")
 
 
 def _when(iso: str) -> str:
@@ -142,8 +142,7 @@ class ScanBox(QWidget):
 
     def _progress(self, info: dict) -> None:
         if self._mine():
-            self._say(f"Read {info['page']}: {info['found']} of {info['read']} found "
-                      f"({info['pages']} pages so far).")
+            self._say(f"Reading the All page: {info['found']} found so far.")
 
     def _finished(self, reason: str, results) -> None:
         if not self._mine():
