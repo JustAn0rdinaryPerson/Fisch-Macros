@@ -761,4 +761,4 @@ def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
     assert inv.press("confirm", "Confirm") and abs(clicks[0][0] - 1034) < 25 and abs(clicks[0][1] - 848) < 12
     job = refill.Refiller(inv, 1, slot=5)
     tiles = job.tiles("hotbar", refill.HOTBAR_Y, 1)
-    assert [t.col for t, _at in tiles if t.usable()] == [4, 5] and job._holding(), (tiles, inv.words("held"))
+    assert [t.col for t, _at in tiles if t.usable()] == [4, 5] and job._holding(), (tiles, inv.words("holding"))
