@@ -1,13 +1,35 @@
-"""The real engine's loop, run against a scripted fake screen and a fake mouse."""
+"""The real engine's loop, run against a scripted fake screen and a fake mouse.
+
+The scripts are timed, and GitHub's test machine is sometimes so slow that the macro reads too few frames
+of a reel to do what a test expects. There (or with TEST_CLOCK_STRETCH set) every second of these tests
+takes longer in real time, for the script and the engine alike, so a slow machine keeps up.
+"""
+import functools
+import os
 import time
 
 import cv2
 import fakegame as fg
 import hardscenes as hs
+import pytest
 from fisch_macro.core import live_engine, win32
 from fisch_macro.core.state import MacroState
 
 
+STRETCH = float(os.environ.get("TEST_CLOCK_STRETCH") or (2 if os.environ.get("CI") else 1))
+
+
+@pytest.fixture(autouse=True)
+def slow_clock(monkeypatch):
+    """time.monotonic and time.sleep run STRETCH times slower than real time."""
+    if STRETCH != 1:
+        now, sleep = time.monotonic, time.sleep
+        t0 = now()
+        monkeypatch.setattr(time, "monotonic", lambda: t0 + (now() - t0) / STRETCH)
+        monkeypatch.setattr(time, "sleep", lambda s: sleep(s * STRETCH))
+
+
+@functools.lru_cache(maxsize=32)
 def frame(kind):
     img = fg.castbound_scene() if kind.startswith("cb_") else fg.scene()
     if kind == "cb_chase":                      # Castbound: the sword far right of the bar
@@ -93,7 +115,7 @@ class FakeGrabber:
                 img = frame(kind)
                 break
         x, y, w, h = region
-        return img[y:y + h, x:x + w]
+        return img[y:y + h, x:x + w].copy()      # the drawn frame is kept for the next grab
 
     def close(self):
         pass
