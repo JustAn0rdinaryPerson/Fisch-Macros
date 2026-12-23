@@ -167,7 +167,12 @@ def discord_page(ctx) -> SettingsPage:
                   lambda text: alert_status.setText(f"Event watcher: {text}" if text else ""))
     alert_status.setText(f"Event watcher: {alerts.status}" if alerts.status else "")
     connect_alive(alerts.alerted, page, lambda item: listing.insertItem(0, _alert_line(item)))
-    connect_alive(alerts.discord_result, page, lambda ok, msg: sent.setText("Sent to Discord." if ok else msg))
+    def show_sent(ok: bool, msg: str) -> None:
+        sent.setText("Sent to Discord." if ok else msg)
+
+    connect_alive(alerts.discord_result, page, show_sent)
+    if alerts.last_result is not None:
+        show_sent(*alerts.last_result)
 
     def run(job: str, fn) -> None:
         def work():
