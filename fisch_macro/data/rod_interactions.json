@@ -722,7 +722,13 @@
   "Pinion's Aria": [
    {
     "kind": "falling notes",
-    "does": "Notes fall across the reel, and its resonance slowly shrinks the bar.",
+    "does": "Music notes fall on the track: +3% progress for each one the bar catches, -10% progress and a smaller bar for each one missed.",
+    "gain": [
+     0.03
+    ],
+    "lose": [
+     0.1
+    ],
     "causes": [
      "squeeze"
     ]
@@ -762,6 +768,17 @@
     "gain": [
      0.07
     ]
+   },
+   {
+    "kind": "record check",
+    "does": "A record spins above the reel every 10 seconds. The Special Action key on its mark gives +15% or +10% progress; a miss takes 9%.",
+    "gain": [
+     0.15,
+     0.1
+    ],
+    "lose": [
+     0.09
+    ]
    }
   ],
   "Requiem": [
@@ -780,6 +797,15 @@
     "does": "Slashes the fish for +3% progress.",
     "gain": [
      0.03
+    ]
+   }
+  ],
+  "Rod of the Singularity": [
+   {
+    "kind": "heavy bar",
+    "does": "The bar moves much slower while the fish is inside it, and faster while it is outside.",
+    "causes": [
+     "lock"
     ]
    }
   ],
@@ -821,6 +847,10 @@
    {
     "kind": "charge meter",
     "does": "A charge meter above the reel fills while the click is held."
+   },
+   {
+    "kind": "sand castle",
+    "does": "When the charge meter is full, a sand castle covers the fish and holds it still."
    }
   ],
   "Sanguine Spire": [
@@ -1058,10 +1088,19 @@
   "Xorcist": [
    {
     "kind": "charge meter",
-    "does": "A static bar above the reel fills up; at 100% it bites for +40% progress.",
+    "does": "A static bar above the reel fills up; a right click spends 25% of it for +8% progress.",
     "gain": [
-     0.08,
+     0.08
+    ]
+   },
+   {
+    "kind": "bite",
+    "does": "At 100% static the jaw bites by itself for +40% progress, and the bar is stunned for 0.8 seconds.",
+    "gain": [
      0.4
+    ],
+    "causes": [
+     "lock"
     ]
    }
   ],

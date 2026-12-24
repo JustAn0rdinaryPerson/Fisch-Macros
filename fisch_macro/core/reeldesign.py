@@ -18,8 +18,9 @@ Everything drawn around these (glows, ribbons, gears, swords, charge meters, sla
 the reader only accepts the reel's parts in their own place, shape and colors, and says "not this
 rod's reel" (None) when they are not there. Then the usual readers judge, as before.
 
-All measures are at 1920x1080, where every single reel is the same size: a 776 x 31 px track with a
-420 px progress bar under it.
+All measures are at 1920x1080, where nearly every single reel is the same size: a 776 x 31 px track with
+a 420 px progress bar under it. A design whose reel is bigger, sits elsewhere or moves says so (size, rest,
+floats).
 """
 from __future__ import annotations
 
@@ -56,6 +57,7 @@ PROGRESS_N = 16
 CAP = 80.0                           # one wild pixel (a slash, a spark) counts at most this much
 
 FISH_SURE = 12.0                     # a fish line this close to its design's colors is taken as it is
+FISH_ONLY = 6.0                      # ... and this close, even where the bar can't be read
 FISH_MAX = 36.0                      # ... up to this far off if nothing else on the track comes
 FISH_CLEAR = 7.0                     # within this much of it
 BAR_MAX = 30.0                       # most a bar may be off
@@ -71,6 +73,7 @@ FISH_MAX_FRAMED = 29.0
 PROGRESS_MAX = 34.0
 DARK, SHINE_MAX, SHINE_CLEAR = 60, 170, 40   # an empty part this dark may be see-through, up to this bright
 BAR_MIN_W, BAR_MAX_W = 40, 740
+TONE_ROWS, TONE_CAP = (128, 140), 40.0     # where a sand pile is widest; what one column counts at most
 EVEN_COST = 10.0
 EDGES = 26                           # the sharpest edges looked at when pairing up the bar's ends
 
@@ -104,7 +107,16 @@ class Design:
     fish2_weight: list = field(default_factory=list)
     cover: int = FISH_HALF                           # px on each side of the fish line that hide the bar
     floats: int = 0                                  # px the whole reel can rise up the screen (Floatie Rod)
+    size: float = 1.0                                # how much bigger than the usual reel it is drawn
+    rest: float = REST_TOP                           # the track's top row on screen once it has slid in
+    whole: bool = False                              # the bar can be as wide as the track
+    tones: bool = False                              # an uneven bar of one color on a track of one color
     seen_at: float = 0.0                             # when it was last on screen
+
+    @property
+    def elsewhere(self) -> bool:
+        """Whether this reel isn't where, or as big as, every other one."""
+        return bool(self.floats) or self.size != 1.0 or self.rest != REST_TOP
 
     @property
     def name(self) -> str:
@@ -117,7 +129,9 @@ class Design:
                    _bgr(d["bar_right"]), _bgr(d["track"]), bool(d["solid"]), float(d["texture"]), _bgr(d["fill"]), _bgr(d["empty"]),
                    tuple(int(v) for v in d["progress"]), [_bgr(r) for r in d.get("fish2", ())],
                    [np.array(w, np.float32) for w in d.get("fish2_weight", ())],
-                   int(d.get("cover", FISH_HALF)), int(d.get("floats", 0)))
+                   int(d.get("cover", FISH_HALF)), int(d.get("floats", 0)),
+                   float(d.get("size", 1.0)), float(d.get("rest", REST_TOP)),
+                   bool(d.get("whole", False)), bool(d.get("tones", False)))
 
     def __post_init__(self):
         self._T = np.linspace(0, 1, 2 * BAR_N)
@@ -138,6 +152,21 @@ class Design:
                 self._lines.append(way / max(float(np.linalg.norm(way)), 1.0))
 
     # ---------------------------------------------------------------- the parts
+    def places(self, img: np.ndarray, middle: float, known: Track | None, scale: float, above: float) -> list[float]:
+        """The rows of `img` its track's top can be at: where it was just seen, then where it rests.
+        `above`: how many rows of the game window lie above the picture."""
+        rest = self.rest * scale - above
+        if self.floats:
+            # It has moved a few px since it was last seen, or is anywhere on its way up.
+            first, last = (rest - self.floats * scale, rest + 4) if known is None \
+                else (known.top - 24 * scale, known.top + 24 * scale)
+            top = self.find_top(img, middle, first, last, scale * self.size)
+            return [] if top is None else [top]
+        if known is None:
+            return [rest]
+        near = 2 * scale <= abs(rest - known.top) <= 12 * scale
+        return [known.top, rest] if near else [known.top]
+
     def find_top(self, img: np.ndarray, middle: float, first: float, last: float, scale: float) -> float | None:
         """The top row of a reel that moves up the screen, between two rows: where most of the columns
         have the track's colors over the height of a track."""
@@ -220,6 +249,8 @@ class Design:
         """(left, right, cost) of the bar. `width`: how wide it just was (px). `last`: where its middle
         just was. `hint`: how wide the rod's control makes it, for the first look at a reel: it chooses
         between the places a bar could be, but doesn't count against a bar of another width."""
+        if self.tones:
+            return self._find_by_tone(strip, fish)
         x0, x1 = PAD_X, PAD_X + TRACK_W
         col = np.median(strip[BAR_ROWS[0]:BAR_ROWS[1]], axis=0)
         # Both a step on the track and one just above and below it count: most bars are a little
@@ -253,7 +284,7 @@ class Design:
         ends = np.array(xs)
         i, j = np.triu_indices(len(ends), 1)
         a, z = ends[i], ends[j]
-        ok = (z - a >= BAR_MIN_W) & (z - a <= BAR_MAX_W)
+        ok = (z - a >= BAR_MIN_W) & (z - a <= (TRACK_W if self.whole else BAR_MAX_W))
         a, z = a[ok], z[ok]
         if a.size == 0:
             return None
@@ -298,6 +329,20 @@ class Design:
         k = int(np.argmin(cost))
         off = float(cost[k] - free[k])
         return (int(a[k]), int(z[k]), off) if off <= BAR_MAX else None
+
+    def _find_by_tone(self, strip: np.ndarray, fish: float) -> tuple[int, int, float] | None:
+        """The stretch of the track that is most of all the bar's color and not the track's: for a bar
+        without straight ends, like a pile of sand. What else lies on it may cost a little."""
+        col = np.median(strip[TONE_ROWS[0]:TONE_ROWS[1]], axis=0)[PAD_X:PAD_X + TRACK_W]
+        like = [np.abs(col - np.median(c, axis=0)).max(axis=1) for c in (self.track, self.bar)]
+        gain = np.clip(like[0] - like[1], -TONE_CAP, TONE_CAP)
+        gain[max(0, int(fish) - PAD_X - self.cover):int(fish) - PAD_X + self.cover + 1] = 0
+        total = np.concatenate([[0], np.cumsum(gain)])
+        z = int(np.argmax(total - np.minimum.accumulate(total)))
+        a = int(np.argmin(total[:z + 1]))
+        if not BAR_MIN_W <= z - a <= BAR_MAX_W or total[z] - total[a] < TONE_CAP / 2 * (z - a):
+            return None
+        return PAD_X + a, PAD_X + z, 0.0
 
     def _more(self, col: np.ndarray, end: np.ndarray, inner: np.ndarray, way: int, own: np.ndarray) -> np.ndarray:
         """How much of the 40 px past a bar's end has the color it has just inside that end, or the
@@ -365,8 +410,10 @@ class Design:
         if frame is not None:
             return fish[0], frame[0], frame[1], progress, fish[1]
         bar = self.find_bar(strip, fish[0], progress, width, last_bar, hint)
+        # Mid-reel, a fish line this clear is this rod's even while an effect hides the bar.
+        only_fish = (fish[0], None, None, progress, fish[1]) if width and fish[1] <= FISH_ONLY else None
         if bar is None:
-            return None
+            return only_fish
         off = fish[1] + bar[2]
         if width is None and hint and self._sure < 0.4:
             # A stripe of the scene passes for the end of a bar this dark: less so at the right width.
@@ -379,7 +426,7 @@ class Design:
                 and abs(bar[1] - bar[0] - width) <= 0.08 * width \
                 and abs((bar[0] + bar[1]) / 2 - last_bar) <= TRACKING_STEP
             if not same:
-                return None
+                return only_fish
         return self._both(strip, fish[0], bar[1] - bar[0]), bar[0], bar[1], progress, off
 
     def _both(self, strip: np.ndarray, fish: float, bar_w: int) -> float:
@@ -438,47 +485,43 @@ def read(img: np.ndarray, which: tuple[Design, ...], scale: float = 1.0, origin:
     if not which or scale <= 0:
         return None
     h, w = img.shape[:2]
-    if known is not None:
-        middle, tops = (known.left + known.right) / 2, [known.top, REST_TOP * scale - origin[1]]
-        if abs(tops[1] - tops[0]) < 2 * scale or abs(tops[1] - tops[0]) > 12 * scale:
-            tops = tops[:1]
-    elif origin == (0, 0):
-        middle, tops = w / 2, [REST_TOP * scale]
-    else:
+    if known is None and origin != (0, 0):
         return None
-    floats = max(d.floats for d in which) * scale
-    if floats:
-        # It has moved a few px since it was last seen, or is anywhere on its way up.
-        near = (tops[0] - 24 * scale, tops[0] + 24 * scale) if known is not None else (tops[0] - floats, tops[0] + 4)
-        top = next(d for d in which if d.floats).find_top(img, middle, *near, scale)
-        tops = [] if top is None else [top]
+    middle = w / 2 if known is None else (known.left + known.right) / 2
+    order = sorted(which, key=lambda d: -d.seen_at)
+    places = {id(d): d.places(img, middle, known, scale, origin[1]) for d in order}
     best = None
-    for top in tops:
-        x0, y0 = middle - STRIP_W / 2 * scale, top - PAD_TOP * scale
-        if x0 < -PAD_X * scale or y0 < -PAD_TOP * scale or x0 + (PAD_X + TRACK_W) * scale > w + 1 \
-                or top + TRACK_H * scale > h:
-            continue
-        strip = _cut(img, x0, y0, scale)
+    for k in range(2):                   # where the track was just seen, then where it rests
+        for d in order:
+            if k >= len(places[id(d)]):
+                continue
+            top, own = places[id(d)][k], scale * d.size
+            x0, y0 = middle - STRIP_W / 2 * own, top - PAD_TOP * own
+            if x0 < -PAD_X * own or y0 < -PAD_TOP * own or x0 + (PAD_X + TRACK_W) * own > w + 1 \
+                    or top + TRACK_H * own > h:
+                continue
 
-        def there(x):
-            return None if x is None else (x - x0) / scale
-        for d in sorted(which, key=lambda d: -d.seen_at):
-            r = d.read_strip(strip, None if width is None else width / scale, there(last_fish), there(last_bar),
-                             None if hint is None else hint / scale)
-            if r is not None and (best is None or r[4] < best[0][4]):
+            def there(x):
+                return None if x is None else (x - x0) / own
+            r = d.read_strip(_cut(img, x0, y0, own), None if width is None else width / own, there(last_fish),
+                             there(last_bar), None if hint is None else hint / scale)
+            if r is not None and (best is None or (r[1] is None, r[4]) < (best[0][1] is None, best[0][4])):
                 best = r, d, x0, y0, top
-            if r is not None and last_fish is not None:
+            if r is not None and r[1] is not None and last_fish is not None:
                 break                # mid-reel the skin doesn't change: the others need no look
         if best is not None:
             break
     if best is None:
         return None
     (fish, left, right, progress, _off), d, x0, y0, top = best
+    scale *= d.size
     d.seen_at = time.monotonic()
     t0 = int(round(x0 + PAD_X * scale))
     track = Track(int(round(top)), int(round(top + TRACK_H * scale)), t0, t0 + int(round(TRACK_W * scale)), d.solid)
     if not len(d.fill):
         progress = vision.find_progress(img, track, scale)
+    if left is None:
+        return ReelReading(track, x0 + fish * scale, None, None, progress, exact=True)
     return ReelReading(track, x0 + fish * scale, int(round(x0 + left * scale)), int(round(x0 + right * scale)),
                        progress, exact=True)
 

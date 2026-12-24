@@ -304,7 +304,9 @@ def test_two_fish_are_aimed_at_together_when_the_bar_can_hold_both(other, want):
 
 @pytest.mark.parametrize("rod", ["Santa's Wishkeeper", "Cupid's Bow", "Evil Pitchfork", "Fangsplitter", "Hammyshork",
                                  "Liberty-Line", "Meteoric Rod", "Milk Rod", "Noiseform", "Luminescent Oath",
-                                 "Dutchman's Rod", "D.R.E.D."])
+                                 "Dutchman's Rod", "D.R.E.D.", "Oppressor", "Part", "Pinion's Aria", "Random Rod",
+                                 "Record Breaker", "Rod of the Singularity", "Sand Castle Caster",
+                                 "Soulseamed Felina", "Stellarwave Melody", "Tiki Rod", "Xorcist"])
 def test_the_rods_only_showcase_videos_show_have_designs(rod):
     assert reeldesign.for_rod(rod)
 
@@ -367,3 +369,74 @@ def test_a_bar_that_suddenly_reads_another_size_is_not_believed_right_after_the_
     assert usual(X + 255, X + 622).bar_found            # the size it was: believed
     now[0] += live_engine.DESIGN_BAR_S
     assert usual(X + 560, X + 620).bar_found            # still so after a while: the bar did change
+
+
+# ------------------------------------------------------------------ the second group of showcase rods
+def sized(d, strip):
+    """The strip on a 1920x1080 screen at this design's own size and place."""
+    img = np.full((1080, 1920, 3), SCENE, np.uint8)
+    big = cv2.resize(strip, None, fx=d.size, fy=d.size, interpolation=cv2.INTER_LINEAR)
+    y, x = int(round(d.rest - rd.PAD_TOP * d.size)), int(round(960 - rd.STRIP_W / 2 * d.size))
+    x0, w = max(0, -x), min(1920, x + big.shape[1]) - max(0, x)
+    h = min(1080 - y, big.shape[0])
+    img[y:y + h, max(0, x):max(0, x) + w] = big[:h, x0:x0 + w]
+    return img
+
+
+def test_a_rods_bigger_reel_is_read_at_its_own_size_and_place():
+    """Stellarwave Melody's reel is a quarter bigger than the usual one, and a little lower."""
+    d = one("Stellarwave Melody")
+    assert d.size > 1.2
+    left, right = 120, 800
+    img = sized(d, paint(d, fish=420, left=left, right=right))
+
+    def x(v):
+        return 960 + (v - rd.STRIP_W / 2) * d.size
+    engine = LiveEngine()
+    engine.configure({"rod": {"name": "Stellarwave Melody"}, "detection": {}})
+    r, _ = engine._read_reel(img, 1.0, (0, 0), None, lambda: None, region=[0, 0, 1920, 1080])
+    assert r is not None and abs(r.track.width - rd.TRACK_W * d.size) <= 3
+    for known in (None, r.track):
+        r = reeldesign.read(img, (d,), known=known)
+        assert r is not None and abs(r.fish_x - x(420)) <= 5
+        assert abs(r.bar_left - x(left)) <= 7 and abs(r.bar_right - x(right)) <= 7
+        assert r.progress == pytest.approx(0.4, abs=0.04)
+
+
+def test_a_bar_as_wide_as_the_track_is_read():
+    """The Part's bar covers its whole track, so no end of it shows."""
+    d = one("Part")
+    r = reeldesign.read(screen(paint(d, left=rd.PAD_X, right=rd.PAD_X + rd.TRACK_W)), (d,))
+    assert r is not None and abs(r.fish_x - (X + 420)) <= 4
+    assert abs(r.bar_left - 572) <= 2 and abs(r.bar_right - 1348) <= 2
+
+
+def test_when_an_effect_hides_the_bars_end_the_fish_is_still_the_designs():
+    """The Oppressor's white brackets over the bar's end: the usual reader took a line of the art for the
+    fish, far from the one this rod's design read for certain."""
+    d = one("Oppressor")
+    engine = LiveEngine()
+    engine.configure({"rod": {"name": "Oppressor"}, "detection": {}})
+    known = Track(909, 940, 572, 1348)
+    s = paint(d, fish=420, left=250, right=580)
+    r, _ = engine._read_reel(screen(s), 1.0, (0, 0), known, lambda: None, X + 420, X + 415, [0, 0, 1920, 1080])
+    assert r is not None and r.bar_found
+    s[104:148, 200:640] = (250, 40, 250)                         # nothing of the bar can be seen
+    s[88:160, 410:431] = paint(d, fish=420, left=250, right=580)[88:160, 410:431]
+    wrong = vision.ReelReading(known, X + 80.0, X + 60, X + 390, 0.4)
+    r, _ = engine._read_reel(screen(s), 1.0, (0, 0), known, lambda: wrong, X + 420, X + 415, [0, 0, 1920, 1080])
+    assert r is not None and abs(r.fish_x - (X + 420)) <= 4 and not r.bar_found
+
+
+@pytest.mark.parametrize("fish", [300, 420, 700])
+def test_a_sand_pile_is_read_by_its_color_whatever_lies_on_it(fish):
+    """The Sand Castle Caster's bar has no straight ends, and a red bucket and a blue shovel on it."""
+    d = one("Sand Castle Caster")
+    s = paint(d, fish=fish, left=250, right=590)
+    for i, x in enumerate(range(250, 270)):                       # the pile's sloping ends
+        s[106:140 - i, x] = s[106:140 - i, 589 - x + 250] = np.uint8(rd._along(d.track, rd.TRACK_W)[100])
+    s[104:122, 330:356] = (50, 50, 190)
+    s[100:126, 560:580] = (190, 150, 90)
+    r = d.read_strip(s)
+    assert r is not None and abs(r[0] - fish) <= 4
+    assert abs(r[1] - 250) <= 12 and abs(r[2] - 590) <= 12
