@@ -285,3 +285,59 @@ def test_once_a_skin_is_on_screen_only_it_is_read(monkeypatch):
     monkeypatch.setattr(rd.Design, "read_strip", lambda self, *a: tried.append(self.name) or real(self, *a))
     again = reeldesign.read(img, skins, last_fish=first.fish_x, last_bar=first.bar_center, width=first.bar_width)
     assert again == first and tried == [shown.name]
+
+
+@pytest.mark.parametrize("other, want", [(500, 460), (None, 420), (800, 420)])
+def test_two_fish_are_aimed_at_together_when_the_bar_can_hold_both(other, want):
+    """D.R.E.D. hooks two fish at once: both in the bar fill it twice as fast. Too far apart for the
+    bar, the white one counts."""
+    d = one("D.R.E.D.")
+    s = paint(d)
+    if other:
+        for (y0, y1), colors, w in zip(((88, 106), (106, 146), (146, 160)), d.fish2, d.fish2_weight):
+            for i in np.flatnonzero(w > 0.3):
+                s[y0:y1, other - rd.FISH_HALF + i] = colors[i]
+    r = d.read_strip(s)
+    assert r is not None and abs(r[0] - want) <= 4
+    assert abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
+
+
+@pytest.mark.parametrize("rod", ["Santa's Wishkeeper", "Cupid's Bow", "Evil Pitchfork", "Fangsplitter", "Hammyshork",
+                                 "Liberty-Line", "Meteoric Rod", "Milk Rod", "Noiseform", "Luminescent Oath",
+                                 "Dutchman's Rod", "D.R.E.D."])
+def test_the_rods_only_showcase_videos_show_have_designs(rod):
+    assert reeldesign.for_rod(rod)
+
+
+@pytest.mark.parametrize("up", [0, 60, 250, 420])
+def test_floaties_rising_reel_is_followed(up):
+    """The Floatie Rod's whole reel rises up the screen while the fish is in the bar."""
+    d = one("Floatie Rod")
+    img = screen(paint(d), dy=-up)
+    top = rd.REST_TOP - up
+    for known in (None, Track(top + 5, top + 36, 572, 1348)):        # first seen, or where it was a moment ago
+        r = reeldesign.read(img, (d,), known=known)
+        assert r is not None and abs(r.track.top - top) <= 1
+        assert abs(r.fish_x - (X + 420)) <= 4 and abs(r.bar_left - (X + 250)) <= 6
+    engine = LiveEngine()
+    engine.configure({"rod": {"name": "Floatie Rod"}, "detection": {}})
+    r, _ = engine._read_reel(img, 1.0, (0, 0), None, lambda: None, region=[0, 0, 1920, 1080])
+    assert r is not None
+
+
+def test_other_reels_are_not_looked_for_up_the_screen():
+    d = one("Darkheart")
+    assert reeldesign.read(screen(paint(d), dy=-250), (d,)) is None
+
+
+def test_what_hides_the_fish_is_not_the_bars_end():
+    """The Nutcracker Caster's doll stands on the fish, wider than its line, over the bar."""
+    d = one("Nutcracker Caster (over the fish)")
+    s = paint(d, fish=355)
+    s[106:146, 326:386] = (60, 60, 190)
+    s[112:146, 345 - 14:345 + 34] = (235, 235, 240)
+    for (y0, y1), colors, w in zip(((88, 106), (106, 146), (146, 160)), d.fish, d.fish_weight):
+        for i in np.flatnonzero(w > 0.3):
+            s[y0:y1, 345 + i] = colors[i]
+    r = d.read_strip(s)
+    assert r is not None and abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
