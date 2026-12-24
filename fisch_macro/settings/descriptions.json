@@ -587,7 +587,7 @@
         {
           "key": "refill", "basic": true, "name": "Use relics by itself", "type": "bool", "default": false,
           "summary": "Stops fishing when your rod's power gets low, refills it with your relics, then fishes on.",
-          "details": "Needs the gamepass that puts the Enchant Rod button in your inventory. The macro opens the inventory, searches for the relic you picked below, holds one from the biggest stack it may use (or takes it from the hotbar slot you set), presses Enchant Rod and Confirm, then takes your rod out again (with the key set in Rod hotbar slot, or 1). It reads every button before clicking it, never uses a starred relic or one with a mutation you don't allow, and only does this right after reading the power bar on your rod, because on a rod without a Sovereign enchant a relic would replace the enchant. Fishing waits while it refills. The game has a cooldown between relics: the macro notices when a relic isn't taken yet, waits and tries again. If a refill still doesn't work it goes on fishing and tries again 2 minutes later, and after 3 failed tries it stops refilling until the next start. It also needs the text reader built into Windows."
+          "details": "Needs the gamepass that puts the Enchant Rod button in your inventory. The macro opens the inventory, types the relic you picked below in the search box (your own last search there is erased), and clicks the biggest stack it may use to hold it. With the inventory still open it presses Enchant Rod and Confirm again and again until the power is full, then takes your rod out again (with the key set in Rod hotbar slot, or 1). It can only pick from the first 36 stacks the search shows. It reads every button before clicking it, never uses a starred relic or one with a mutation you don't allow, and only does this right after reading the power bar on your rod, because on a rod without a Sovereign enchant a relic would replace the enchant. Fishing waits while it refills. When the game says The Altar is still recharging, it presses Okay, waits and does that enchant again. If a refill still doesn't work it goes on fishing and tries again 2 minutes later, and after 3 failed tries it stops refilling until the next start. It also needs the text reader built into Windows."
         },
         {
           "key": "relic", "basic": true, "name": "Relic to use", "type": "choice", "default": "enchant",
@@ -607,15 +607,10 @@
           "details": "A relic can carry several words, like Glitched Shiny Big Sovereign: one of them on this list is enough to keep it. With something on this list, a relic is also skipped when a word on it can't be read for sure. With Any relic and an empty list, every relic without a star can be used up."
         },
         {
-          "key": "relic_slot", "basic": true, "name": "Relic hotbar slot", "type": "int", "default": 0, "min": 0, "max": 9, "step": 1,
-          "summary": "The hotbar key (1 to 9) your relics are on. 0 = find them in the inventory.",
-          "details": "With a slot set, a refill presses that key to hold a relic instead of searching the inventory for one. It first checks that the slot holds a relic of the kind you picked that may be used (never a starred one), and looks in the inventory if it doesn't. This is not your rod's slot: that is Rod hotbar slot."
-        },
-        {
           "key": "refill_below", "basic": true, "name": "Refill below", "type": "int", "default": 80,
           "min": 5, "max": 95, "step": 5, "unit": "%",
-          "summary": "The power level that starts a refill. It then fills up as far as it can without wasting part of a relic.",
-          "details": "The bar stops at 100%. At 80% a refill uses 4 Enchant Relics (5% each) or 2 Exalted Relics (10% each). With Exalted Relics it never starts above 90%, because part of the relic would be wasted."
+          "summary": "The power level that starts a refill. It then uses relics until the power is full.",
+          "details": "The bar stops at 100%. At 80% a refill uses 4 Enchant Relics (5% each) or 2 Exalted Relics (10% each). At 78% it uses one more, and the last one adds only what still fits. With Exalted Relics it never starts above 90%, because more of the relic would be wasted."
         },
         {
           "key": "max_relics", "basic": true, "name": "Most relics per session", "type": "int", "default": 20,
