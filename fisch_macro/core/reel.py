@@ -443,6 +443,146 @@ class BellController(SmartController):
         return float(a[int(np.argmin(cost))])
 
 
+# ------------------------------------------------------------------ rods that pay for a well timed release
+CHARGE_RATE = 2.3        # how fast the meter fills until this hold's own speed is known, per second
+CHARGE_AT = 0.90         # let go with it this full: 80 to 100% pays
+CHARGE_LEAD_S = 0.04     # from the picture to the game acting on it (a guess, as skills.PRESS_LEAD_S)
+CHARGE_VALUE = 20.0      # what 100% progress is worth against the cost of a fish out of the bar (CHARGE_OUT a second)
+CHARGE_OUT = 9.0         # what a second with the fish out of the bar costs
+CHARGE_LOST = 0.9        # a fish this many half bars off the middle is about to get out, or is out
+CHARGE_LATER = 0.8       # what the next hold's release counts, against this one's
+PIECE_SPARE_S = 0.06     # held this much longer than a piece takes, to be sure of it
+
+
+class ChargeController(SmartController):
+    """Steers by when to press and let go, so that as many releases as possible come at the moment that pays
+    (Cupid's Bow, Maelstrom: the meter over 80% and the fish in the bar; Santa's Wishkeeper, Lemonade
+    Serenade: after every full half second), without giving up the fish for one.
+
+    Like the bell's, it plays out what the bar does for each choice and picks the best."""
+
+    def __init__(self, model: BarModel | None = None, worth: float = 0.1, piece_s: float | None = None,
+                 most: int = 5, **kw):
+        super().__init__(model, **kw)
+        self.worth, self.piece_s, self.most = worth, piece_s, most
+        self._reads: list[tuple[float, float]] = []      # (seconds held, charge) of this hold
+        self._light = False
+        self.last: float | None = None                   # charge (or pieces) at the last release, for the log
+
+    def note(self, charge: float | None, held: bool, since: float) -> None:
+        """This frame's reading of the meter."""
+        if not held or since < 0.02:
+            self._reads, self._light = [], False
+        elif charge is not None and charge > 0.02 and not self._light:
+            if not self._reads and charge > 0.25 + 4.0 * since:
+                self._light = True                       # full at once: not the meter, something light behind it
+                return
+            if not self._reads or charge <= self._reads[-1][1] + 0.15 + 5.0 * (since - self._reads[-1][0]):
+                self._reads.append((since, charge))
+
+    def _filling(self, since: float) -> tuple[float, float] | None:
+        """(charge now, its speed), or None when the meter isn't read."""
+        r = self._reads
+        if len(r) < 2 or since - r[-1][0] > 0.12:
+            return None
+        if len(r) >= 3 and r[-1][1] < r[-3][1] - 0.03:
+            return 1.1, 0.0                              # past the top already
+        r = r[-6:]
+        ts, cs = np.array([t for t, _ in r]), np.array([c for _, c in r])
+        rate = float(np.polyfit(ts, cs, 1)[0]) if ts[-1] - ts[0] >= 0.03 else CHARGE_RATE
+        rate = min(5.0, max(0.8, rate))
+        return float(cs[-1] + rate * (since - ts[-1])), rate
+
+    def _paid(self, charge: np.ndarray) -> np.ndarray:
+        """How sure a release at this charge is to pay."""
+        return np.interp(charge, [0.80, 0.86, 0.96, 1.04, 1.12], [0.0, 1.0, 1.0, 0.4, 0.0])
+
+    def beat_step(self, now: float, fish: float, bar_left: float, bar_right: float,
+                  held: bool, since: float) -> bool:
+        """held: whether the button is really down; since: seconds since it last changed."""
+        center = (bar_left + bar_right) / 2
+        half = max(0.01, (bar_right - bar_left) / 2)
+        self.held = held
+        plain = super().update(now, fish, bar_left, bar_right)      # what steering alone would do
+        self.held = held
+        self.last = None
+        if since < BELL_MIN_S:
+            return held
+        if abs(fish - center) > CHARGE_LOST * half:
+            self.held = plain                                       # the fish first
+            return plain
+        v, fish_v = self._speeds()
+        push = self.model.push if held else -self.model.fall
+        x = center + v * self.latency + push * self.latency ** 2 / 2
+        change = self._plan(x, v + push * self.latency, half, fish, fish_v, held, since) < 0.009
+        if change and held:
+            if self.piece_s:
+                self.last = min(self.most, since // self.piece_s)
+            else:
+                at = self._filling(since)
+                self.last = None if at is None else at[0]
+        self.held = held != change
+        return self.held
+
+    def _plan(self, x0: float, v0: float, half: float, fish: float, fish_v: float, held: bool,
+              since: float) -> float:
+        """Seconds until the button should change."""
+        first = np.array([0.0, 0.017, 0.035, 0.055, 0.08, 0.11, 0.15, 0.2, 0.27, 0.36, 0.48])
+        gaps = np.array([0.05, 0.1, 0.16, 0.24, 0.34, 0.46, 0.6])
+        filling = None
+        if self.piece_s:
+            whole = self.piece_s + PIECE_SPARE_S
+            due = whole - since if held and since < whole else None
+        else:
+            whole = CHARGE_AT / CHARGE_RATE - CHARGE_LEAD_S
+            filling = self._filling(since) if held else None
+            due = (CHARGE_AT - filling[0]) / filling[1] - CHARGE_LEAD_S if filling and filling[1] else None
+        if due is not None and due > 0:
+            first = np.append(first, due)
+        holds = np.append(np.array([0.05, 0.1, 0.17, 0.25, 0.35]), whole)
+        if held:                                    # let go after `a`, press again after `gap`, hold
+            a, gap, hold = (g.ravel() for g in np.meshgrid(first, gaps, holds, indexing="ij"))
+            ends = np.stack([a, a + gap, a + gap + hold])
+        else:                                       # press after `a`, hold, then a gap
+            a, hold, gap = (g.ravel() for g in np.meshgrid(first, holds, gaps, indexing="ij"))
+            ends = np.stack([a, a + hold, a + hold + gap])
+        # What each release pays, and when.
+        pays = []
+        if held:
+            if self.piece_s:
+                pays.append((a, np.minimum(self.most, np.floor((since + a - PIECE_SPARE_S / 2) / self.piece_s)).clip(0)))
+            elif filling:
+                pays.append((a, self._paid(filling[0] + filling[1] * (a + CHARGE_LEAD_S))))
+        later = hold >= whole - 1e-6
+        pays.append((ends[2] if held else ends[1], CHARGE_LATER * later))
+        cost = np.zeros(a.shape)
+        x, v = np.full(a.shape, x0), np.full(a.shape, v0)
+        dt = 0.05
+        edges = np.concatenate([np.zeros((1, a.size)), ends, np.full((1, a.size), 99.0)])
+        for i in range(18):
+            t = i * dt
+            on = np.zeros(a.shape)
+            for k in range(4):
+                if held != (k % 2 == 1):
+                    on += np.clip(np.minimum(edges[k + 1], t + dt) - np.maximum(edges[k], t), 0, dt) / dt
+            acc = on * self.model.push - (1 - on) * self.model.fall
+            x = x + v * dt + acc * dt * dt / 2
+            v = v + acc * dt
+            hit = (x < half) | (x > 1 - half)
+            x = np.clip(x, min(half, 0.5), max(1 - half, 0.5))
+            v = np.where(hit, 0.0, v)
+            goal = min(1.0, max(0.0, fish + fish_v * min(t + dt + self.latency, 0.25)))
+            near = min(1 - half, max(half, goal))
+            out = np.abs(goal - x) > 0.85 * half
+            cost = cost + (0.8 * ((near - x) / half) ** 2 + CHARGE_OUT * out) * dt
+            for at, paid in pays:
+                now_ = (at >= t) & (at < t + dt)
+                # A meter pays only with the fish in the bar; presents and drops land later anyway.
+                cost = cost - CHARGE_VALUE * self.worth * paid * now_ * (1.0 if self.piece_s else ~out) * (1 - 0.3 * t)
+        cost = cost + 0.02 * ((near - (x + 0.15 * v)) / half) ** 2      # not flung past it at the end
+        return float(a[int(np.argmin(cost))])
+
+
 # ------------------------------------------------------------------ rod quirks and the finish
 FINISH_FILL = 0.99       # progress this full counts as caught: stop pressing and let the reel close
 FINISH_FRAMES = 2        # ... once it reads that full this many frames in a row (one misread is not enough)
