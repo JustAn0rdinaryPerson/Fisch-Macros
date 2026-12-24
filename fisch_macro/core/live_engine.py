@@ -881,16 +881,13 @@ class LiveEngine(FishingEngine):
             if todo <= 0:
                 self._stop_refills(r.power, f"your limit of {limit} relics per session is used up")
                 return
-        slot = int(self._p("power", "relic_slot", 0) or 0)
-        if slot and str(slot) == self._rod_key():
-            self._stop_refills(r.power, f"Relic hotbar slot and Rod hotbar slot are both {slot}")
-            return
+        most = min(limit - self._relics_used, todo + 2) if limit else todo + 2     # a little more if the bar says so
         log.info("Power is at %g%%: refilling with %d %s Relic%s", r.power, todo, kind.capitalize(), "" if todo == 1 else "s")
         self._go(MacroState.REFILLING)
         self.activity.emit()
         used, level, problem, tries, lost, recharging = 0, r.power, "", 0, False, False
         while True:
-            out = self._refill_round(grabber, todo - used, kind, slot)
+            out = self._refill_round(grabber, todo - used, kind)
             self.activity.emit()
             back = self._rod_back(grabber)
             took = out.used
@@ -917,10 +914,11 @@ class LiveEngine(FishingEngine):
             if out.recharging and not lost:
                 recharging = True
                 break
-            if lost or problem or used >= todo or level > 100 - gain + 0.05:
+            if lost or problem or level >= power.FULL or used >= most:
                 break
-            if out.empty:
-                continue                            # that stack is used up: the next one
+            todo = min(most, used + power.relics_for(level, gain))          # what the bar still needs
+            if not out.rejected:
+                continue
             if tries >= len(COOLDOWN_WAITS):
                 problem = "the game didn't take the relic, even after waiting for its cooldown"
                 break
@@ -950,18 +948,24 @@ class LiveEngine(FishingEngine):
             self._refill_fails = 0
         self._go(MacroState.CASTING)
 
-    def _refill_round(self, grabber: Grabber, count: int, kind: str, slot: int) -> refill.Outcome:
+    def _refill_round(self, grabber: Grabber, count: int, kind: str) -> refill.Outcome:
         """Holds a relic and uses up to `count` of them, until the game doesn't take one."""
         rule = relics.Rule.from_settings(self._p("power", "relics", "usual"), self._p("power", "avoid", []))
         if self._enchant_at:
             self._sleep(self._enchant_at + self._enchant_gap - time.monotonic())
         self._refilling = True
-        job = refill.Refiller(self._inventory(grabber), count, kind, slot,
-                              self._enchant_gap, rule)
+        job = refill.Refiller(self._inventory(grabber), count, kind, self._enchant_gap, rule,
+                              stuck=lambda: self._refill_picture(grabber))
         try:
             return job.run()
         finally:
             self._relics_used += job.out.used + job.out.unsure     # also when a pause or Stop came part way
+
+    def _refill_picture(self, grabber: Grabber) -> None:
+        """A picture of the step a refill stopped at, with Save debug screenshots on."""
+        win = self._inventory(grabber).window()
+        if win:
+            self._save_debug("refill stopped", grabber.grab(list(win)))
 
     def _stop_refills(self, level: float, why: str) -> None:
         self._refill_off = why
