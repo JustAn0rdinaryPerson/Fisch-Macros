@@ -824,3 +824,20 @@ def test_a_slow_ordinary_fish_is_no_boss_fight_and_a_listed_boss_is(monkeypatch,
     eng._pending_boss = (_slow_reel_with_a_hit(), None)
     eng._record_boss(None, False)                    # name not read: its speed and attack say boss
     assert sorted(book.names()) == ["Krampus Kraken", bosses.UNKNOWN]
+
+
+def test_the_engine_records_its_casts_and_reels(monkeypatch, tmp_path):
+    from fisch_macro.core import clips, recorder
+    monkeypatch.setenv("FISCH_MACRO_HOME", str(tmp_path))
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"),
+                detection=dict(PROFILE["detection"], debug_screenshots=True))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    script = [(0.1, "none"), (0.3, "bar0.3"), (0.5, "bar0.6"), (0.7, "bar0.99"), (1.1, "none"),
+              (2.0, "reel"), (2.6, "reel_lost")]
+    _eng, catches, _ = run_engine(monkeypatch, script, seconds=6)
+    assert catches and catches[0].reason == "fish escaped"
+    assert recorder.writer().join()
+    r = clips.load()["rods"][""]
+    assert r["cast"] >= 1 and r["reel"] == 1 and r["problems"]["fish escaped"] == 1
+    assert [d for d in clips.folder().iterdir() if d.name.endswith("reel-fish-escaped")]
+    assert not list((tmp_path / "debug_screenshots").glob("*fish-escaped.png"))      # the clip says more

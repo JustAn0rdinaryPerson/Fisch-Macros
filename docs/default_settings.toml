@@ -214,31 +214,34 @@ bestiary_key = "h"
 save_pages = true
 
 [screenshots]
-# SCREENSHOTS: Debug screenshots and each rod's reference shots, kept only on
-# your PC.
+# SCREENSHOTS: Clips of what went wrong and each rod's reference shots, kept
+# only on your PC.
 
-# Clean up automatically: Deletes old debug screenshots by itself when the app
-# starts and after each session. Only loose debug screenshots are deleted: the
-# ones saved when a catch fails and the Freeze screen pictures. Each rod's
-# reference shots (a few pictures calibration keeps of the rod's reel to learn
-# from again later) are always kept while the rod's learned look is kept.
-# Reference shots of rods whose learning you reset are deleted.
+# Clean up automatically: Deletes old clips and debug screenshots by itself
+# while the macro runs and after each session. Clips of problems, debug
+# screenshots and Freeze screen pictures are deleted. The newest and clearest
+# few of each problem are kept, as long as they fit the limits below. Each
+# rod's reference shots (a few pictures calibration keeps of the rod's reel to
+# learn from again later) are always kept while the rod's learned look is
+# kept. Reference shots of rods whose learning you reset are deleted.
 # Default true. true or false.
 auto_clean = true
 
-# Keep screenshots for: Loose debug screenshots older than this are deleted by
-# clean up. 0 keeps them however old. Most debug screenshots are only useful
+# Keep screenshots for: Clips and debug screenshots older than this are
+# deleted by clean up. 0 keeps them however old. Most of them are only useful
 # for a few days, while a problem is fresh. Reference shots of your rods are
 # never deleted by age.
 # Default 7 days. Range 0 days to 365 days.
 keep_days = 7
 
 # Largest folder size: If the screenshots folder grows past this, clean up
-# deletes the oldest loose screenshots first. 0 means no limit. A full-screen
-# PNG is about 2 to 4 MB. Reference shots count toward the size but are never
+# makes room. 0 means no limit. A clip is about 1 to 6 MB, and at most 3 are
+# kept per rod and problem. The oldest debug screenshots go first. Then each
+# kind of problem gets an equal share of the space, and those over their share
+# lose their oldest clips. Reference shots count toward the size but are never
 # deleted to make room.
-# Default 300 MB. Range 0 MB to 20000 MB.
-max_mb = 300
+# Default 200 MB. Range 0 MB to 20000 MB.
+max_mb = 200
 
 [alerts]
 # EVENT ALERTS: Sends a message to your own Discord channel when an event you
@@ -926,12 +929,15 @@ color_tolerance = 25
 # Default 60 fps. Range 15 fps to 144 fps.
 fps = 60
 
-# Save debug screenshots: Saves a picture of the capture region when a catch
-# fails, a reel starts or no bite comes. On by default; switch it off here.
-# Helps you or others fix detection. Pictures are saved only on your PC, in
-# the app's data folder, and never uploaded. They are saved in the background
-# so fishing is never slowed, and Clean up (Screenshots settings) keeps the
-# folder under its size limit, also during long runs.
+# Record problems: Records each cast and reel and keeps a short clip when
+# something went wrong. On by default; switch it off here. A clip shows every
+# frame with what the macro read and pressed, and is named after the problem:
+# a cast that missed Perfect, a fish outside the bar, late clicks, a bar read
+# in the wrong place. Casts and reels that went fine are thrown away. The
+# macro only hands over frames it already took, and sorts them out while it
+# isn't casting or reeling, so fishing isn't slowed. Only the part around the
+# reel or power bar is kept, only on your PC, and never uploaded. While no
+# power bar is found, the clip shows the whole Roblox window.
 # Default true. true or false.
 debug_screenshots = true
 

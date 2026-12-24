@@ -63,6 +63,11 @@ def debug_dir() -> Path:
     return data_dir() / "debug_screenshots"
 
 
+def reports_dir() -> Path:
+    """Problem reports you made to send to someone (core/report.py)."""
+    return data_dir() / "problem_reports"
+
+
 def app_dir() -> Path:
     """Folder the app runs from: the install folder for the installed app, else the source folder."""
     if getattr(sys, "frozen", False):
@@ -120,7 +125,10 @@ def locations() -> list[tuple[str, Path, str]]:
          "Your webhook address (encrypted with your Windows account), if you set one up."),
         ("Logs", logs_dir(), "What the app did, in up to 6 files of 4 MB (about a night of fishing), plus crash.log if the app ever crashed. The oldest is replaced first."),
         ("Debug screenshots", debug_dir(),
-         "Failed catches, Freeze screen pictures and each rod's reference shots. Cleaned up by age and size."),
+         "Short clips of casts and reels that went wrong, Freeze screen pictures and each rod's reference shots. "
+         "Cleaned up by age and size."),
+        ("Problem reports", reports_dir(),
+         "The files Report a problem made for you to send. Only the last 3 are kept, and nothing is uploaded."),
         ("Fish pictures", fish_pictures_dir(),
          "Pictures of fish the Calculators page showed, saved from the Fisch Wiki so they load fast next time."),
         ("Update downloads", updates_dir(),
