@@ -340,7 +340,7 @@
       "title": "Rod minigames",
       "scope": "profile",
       "page": "fishing",
-      "intro": "Some rods play a game of their own on top of the reel: a parry, a spinning record, a rock to get out of the way of, or a whole music game. The macro plays these too.",
+      "intro": "Some rods play a game of their own on top of the reel: a parry, a spinning record, a rock to get out of the way of, or a whole music game. The macro plays these too, and balances the nukes that come up with a fish.",
       "settings": [
         {
           "key": "play", "name": "Play rod minigames", "type": "bool", "default": true, "basic": true,
@@ -352,6 +352,11 @@
           "options": [["space", "Space"], ["shift", "Shift"], ["ctrl", "Ctrl"], ["alt", "Alt"], ["f", "F"], ["right click", "Right click"]],
           "summary": "The key that Special Action is set to in Fisch's own settings.",
           "details": "The Oppressor, Record Breaker, Dutchman's Rod and MiguRod use the game's Special Action key. Pick the same key here as in the game, or their presses do nothing. The game starts out with Shift, and a right click works for most of them too. The Black Fairy's knife is always played with Space."
+        },
+        {
+          "key": "nuke", "name": "Balance nukes", "type": "bool", "default": true, "basic": true,
+          "summary": "When a nuke comes up with a fish, keeps it level with Q and E so it goes into your inventory instead of going off.",
+          "details": "Now and then a nuke comes up with a catch, with any rod. The game turns the camera to your face and shows a dial with a needle that keeps falling to one side; if it reaches the end, the nuke goes off. The macro finds the dial on screen, whatever it is doing, and taps Q or E to bring the needle back to the middle until the countdown is over. Then it zooms and tilts the camera to Camera zoom and Camera tilt (also with Reset camera on start off, since the nuke has moved your camera anyway), turns it until the compass at the top of the screen looks like it did before, and takes your rod out again with Rod hotbar slot. Turn this off to let nukes go off, for example to fish in the Nuclear pool; the camera and the rod are still put back."
         },
         {
           "key": "music_keys", "name": "Music game keys", "type": "text", "default": "DFJK",

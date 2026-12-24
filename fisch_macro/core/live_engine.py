@@ -23,7 +23,7 @@ from datetime import datetime
 
 from fisch_macro import paths
 from fisch_macro.core import bosses, camera, catchinfo, interactions, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
-from fisch_macro.core import blackfairy, musicgame, reeldesign, skills
+from fisch_macro.core import blackfairy, musicgame, nuke, reeldesign, skills
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -49,6 +49,13 @@ FOCUS_POLL_S = 0.25
 
 
 MUSIC_LONGEST_S = 240.0    # a song on a boss fish goes on for minutes
+
+NUKE_LOOK_S = 0.15         # how often to look for a nuke's dial while not reeling (its needle needs 1.2 s to fall)
+NUKE_SURE_S = 0.3          # a dial that is partly covered has to show its needle moving within this long
+NUKE_CLEAR = 60            # ... unless it is as clear as this
+NUKE_DONE_S = 1.5          # from a balanced nuke's dial closing to turning the camera back
+NUKE_BOOM_S = 5.0          # ... and from one that went off: it flies up first
+NUKE_DOUBT_S = 1.0         # not looking again for this long after something that wasn't a dial
 
 # The progress bar fills to the end on a catch; an escape drains it first.
 CAUGHT_PROGRESS = 0.75
@@ -155,6 +162,14 @@ class _Interrupted(Exception):
     """Paused, on a break or Roblox lost focus: start the cycle over afterwards."""
 
 
+class _Nuke(_Interrupted):
+    """A nuke came up with the fish: its dial is on screen."""
+
+    def __init__(self, dial: nuke.Dial):
+        super().__init__("nuke")
+        self.dial = dial
+
+
 def _no_pointer(img, scale: float, whole: bool = False):
     """The frame without the mouse pointer where a reel can be: the middle of the width, and of a whole
     window (not a cut-out around the reel) only the lower part. Elsewhere it does no harm."""
@@ -217,6 +232,13 @@ class LiveEngine(FishingEngine):
         self._equip_presses = 0                 # hotbar key presses since the rod last worked
         self._equip_said = False
         self._camera_due = False                # put the camera in its usual spot before the next cast
+        self._grabber: Grabber | None = None    # the fishing thread's own, only while it runs
+        self._state = MacroState.IDLE
+        self._nuke_next = 0.0                   # not looking for a nuke's dial before this (time.monotonic)
+        self._nuke_blind = False                # not now: its dial can't be up, or it is being balanced
+        self._nuke_after = 0.0                  # a nuke was up: put camera and rod back after this time (0: no)
+        self._compass = None                    # how the compass looks from your fishing spot
+        self._compass_new = None                # ... seen once, not sure yet
         self._power: power.Watcher | None = None   # reads a Sovereign-enchanted rod's power bar
         self._inv: invui.Inventory | None = None
         self._power_catches: int | None = None  # fish caught since the last power reading (None: no reading yet)
@@ -239,6 +261,9 @@ class LiveEngine(FishingEngine):
         self._rod_misses = self._equip_presses = 0
         self._equip_said = False
         self._camera_due = True
+        self._nuke_next = self._nuke_after = 0.0
+        self._nuke_blind = False
+        self._compass = self._compass_new = None
         self._power = self._inv = self._power_catches = None
         self._relics_used, self._refill_off, self._refilling = 0, "", False
         self._power_unread = self._refill_fails = 0
@@ -300,6 +325,7 @@ class LiveEngine(FishingEngine):
                 self.focus_lost.emit()
             raise _Interrupted
         self._focus_reported = False
+        self._watch_for_nuke()
 
     def _sleep(self, seconds: float) -> None:
         end = time.monotonic() + max(0.0, seconds)
@@ -311,13 +337,14 @@ class LiveEngine(FishingEngine):
             time.sleep(min(left, 0.02))
 
     def _go(self, state: MacroState) -> None:
+        self._state = state
         self.state_changed.emit(state)
 
     # ------------------------------------------------------------ main loop
     def _run(self) -> None:
         grabber = None
         try:
-            grabber = Grabber()
+            grabber = self._grabber = Grabber()
             region, scale = watch_region(self._get)
             log.info("Watching the screen at x %d, y %d, %d x %d (sizes scaled x%.2f)", *region, scale)
             self._start_learner()
@@ -341,6 +368,7 @@ class LiveEngine(FishingEngine):
             log.exception("The fishing loop hit an error and stopped")
         finally:
             self.input.release_all()
+            self._grabber = None
             if grabber:
                 grabber.close()
 
@@ -660,6 +688,9 @@ class LiveEngine(FishingEngine):
             log.info("Instant catch: the fish was caught without a reel")
             self._ended_at = time.monotonic()
             self._finish(True, "", 0.0, 0.0)
+        except _Nuke as e:
+            self.input.release_all()
+            self._balance_nuke(grabber, e.dial)
 
     def _watch(self, img, scale: float) -> None:
         """While waiting or shaking: a fresh catch message means an instant catch."""
@@ -715,6 +746,8 @@ class LiveEngine(FishingEngine):
 
     def _cycle_once(self, grabber: Grabber, first: bool) -> None:
         tol, shake_color, fish_color = self._colors()
+        if self._nuke_after:
+            self._recover_from_nuke(grabber)
         if self._refilling:                     # a pause or a lost focus came in the middle of a refill
             self._rod_back(grabber)
 
@@ -1023,10 +1056,131 @@ class LiveEngine(FishingEngine):
             self._sleep(0.25)
         return None
 
-    def _reset_camera(self) -> None:
+    # ------------------------------------------------------------ nukes
+    def _window(self) -> tuple[int, int, int, int] | None:
+        hwnd = win32.foreground_roblox()
+        return win32.client_rect(hwnd) if hwnd else None
+
+    def _watch_for_nuke(self) -> None:
+        """Looks for a nuke's dial now and then, whatever the macro is doing except reeling. Raises _Nuke."""
+        now = time.monotonic()
+        if self._grabber is None or self._nuke_blind or now < self._nuke_next or self._state is MacroState.REELING:
+            return
+        self._nuke_next = now + NUKE_LOOK_S
+        rect = self._window()
+        if not rect:
+            return
+        region, x, top = nuke.area(rect)
+        dial = nuke.look_for(self._grabber.grab(region), x, rect[3], top)
+        if dial is None:
+            return
+        # Look again: a clear dial has to be there twice, one that is partly covered also has to show its
+        # needle moving. A picture on a wall or a snowy roof doesn't.
+        first = last = None
+        while time.monotonic() - now < NUKE_SURE_S:
+            time.sleep(0.03)
+            img = self._grabber.grab(region)
+            again = nuke.look_for(img, x, rect[3], top)
+            if again is None or not nuke.same_dial(dial, again):
+                continue
+            angle = nuke.read_needle(img, again)
+            first = angle if first is None else first
+            last = angle
+            if min(dial.score, again.score) >= NUKE_CLEAR or abs(last - first) >= 4:
+                raise _Nuke(max(dial, again, key=lambda d: d.score))
+        self._nuke_next = time.monotonic() + NUKE_DOUBT_S
+
+    def _balance_nuke(self, grabber: Grabber, dial: nuke.Dial) -> None:
+        """Keeps a nuke's needle upright with Q and E until the dial closes."""
+        self._go(MacroState.NUKE)
+        self._nuke_blind = True
+        start = seen = time.monotonic()
+        self._nuke_after = start                 # also when this is cut short: the camera is turned already
+        play = bool(self._p("skills", "nuke", True))
+        log.info("A nuke came up with the fish: %s", "balancing it with Q and E" if play
+                 else "leaving it alone (Balance nukes is off)")
+        self.activity.emit()
+        self._save_debug("nuke", grabber.grab(watch_region(self._get)[0]))
+        ctl, presses, refit = nuke.Balancer(), {"q": 0, "e": 0}, start
+        try:
+            while True:
+                self._check()
+                now = time.monotonic()
+                rect = self._window()
+                if not rect or now - start > nuke.ENDS_S or now - seen > nuke.GONE_S:
+                    break
+                region, x, top = nuke.area(rect)
+                img = grabber.grab(region)
+                if now >= refit and now - start < 2.0:       # it is often clearest at the start
+                    refit = now + 0.2
+                    better = nuke.find_dial(img, x, rect[3], top)
+                    if better is not None and better.score > dial.score:
+                        dial = better
+                if nuke.still_there(img, dial):
+                    seen = now
+                    key = ctl.look(nuke.read_needle(img, dial), now)
+                    if key and play and self.input.tap_key(key):
+                        presses[key] += 1
+                time.sleep(0.005)
+        finally:
+            self._nuke_blind = False
+        lost = ctl.angle is not None and abs(ctl.angle) >= nuke.LOST_DEG
+        log.info("The nuke's dial closed after %.1f s (Q %d times, E %d times, needle at most %.0f degrees off): %s",
+                 seen - start, presses["q"], presses["e"], ctl.widest,
+                 "it went off" if lost else "it should be in your inventory")
+        self._save_debug("nuke over", grabber.grab(watch_region(self._get)[0]))
+        self._nuke_after = time.monotonic() + (NUKE_BOOM_S if lost else NUKE_DONE_S)
+
+    def _recover_from_nuke(self, grabber: Grabber) -> None:
+        """Takes the rod out again and turns the camera back to the water. A nuke puts the rod away, turns the
+        camera to your face and levels it, and leaves it like that."""
+        self._go(MacroState.CASTING)
+        self._sleep(self._nuke_after - time.monotonic())
+        rect = self._window()
+        if not rect:
+            self._check()
+            return
+        self._reset_camera(True)
+        self._check()
+
+        def look():
+            self._check()
+            return camera.compass_look(grabber.grab(camera.compass_area(rect)))
+        turned = camera.turn_back(self.input, self._compass if self._compass is not None else self._compass_new,
+                                  look, self._sleep)
+        self._check()
+        if turned:
+            log.info("Turned the camera back to where it looked before the nuke")
+        elif turned is None:
+            log.warning("Turned the camera half way round after the nuke, without a compass reading to check it by")
+        else:
+            log.warning("Could not turn the camera back to where it looked before the nuke. Check the game.")
+        key = self._rod_key()
+        if nuke.slot_lit(grabber.grab(nuke.slot_area(rect, int(key)))):
+            log.debug("The rod is still in your hand")
+        else:
+            self.input.tap_key(key)
+            log.info("Pressed hotbar key %s to take the rod out again after the nuke", key)
+            self._sleep(REEQUIP_SETTLE_S)
+        self._rod_ok()
+        self._nuke_after = 0.0
+
+    def _note_compass(self, grabber: Grabber) -> None:
+        """Remembers which way the camera looks from your fishing spot, from two casts in a row that agree."""
+        rect = self._window()
+        now = camera.compass_look(grabber.grab(camera.compass_area(rect))) if rect else None
+        if now is None:
+            return
+        if self._compass_new is not None:
+            alike, shift = camera.compass_shift(self._compass_new, now)
+            if alike >= camera.SAME and abs(shift) <= 3:
+                self._compass = now
+        self._compass_new = now
+
+    def _reset_camera(self, always: bool = False) -> None:
         """Zooms and tilts the camera to the same spot each start, so the power bar is the size it was learned at."""
         self._camera_due = False
-        if not self._p("casting", "camera_reset", True) or (self.calibration and self.calibration.get("watch")):
+        if not (always or self._p("casting", "camera_reset", True)) or (self.calibration and self.calibration.get("watch")):
             return
         hwnd = win32.foreground_roblox()
         rect = win32.client_rect(hwnd) if hwnd else None
@@ -1041,6 +1195,7 @@ class LiveEngine(FishingEngine):
 
     def _cast(self, grabber: Grabber) -> None:
         self._cast_reel = None
+        self._note_compass(grabber)
         mode = self._p("casting", "mode", "perfect")
         hold = self._jitter(self._p("casting", "hold_ms", 900))
         if mode == "quick":
@@ -1146,7 +1301,7 @@ class LiveEngine(FishingEngine):
                         time.sleep(0.002)
                         continue
                     misses = 0
-                    seen = True
+                    seen = self._nuke_blind = True      # no nuke while casting, and every frame counts now
                     if spot is None:
                         spot = self._power_bar_spot(bar)
                     if bar.perfect and rising:
@@ -1174,6 +1329,7 @@ class LiveEngine(FishingEngine):
                 self._sleep(hold / 1000)
         finally:
             self.input.mouse_up()
+            self._nuke_blind = False
         held = (time.monotonic() - start) * 1000
         if self._cast_reel is not None:
             if self.cast_learner is not None and mode == "perfect":
