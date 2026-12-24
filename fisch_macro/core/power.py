@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import re
 import threading
@@ -203,9 +204,12 @@ class Watcher:
         return None
 
 
+FULL = 99.95                 # a reading this high is a full bar
+
+
 def relics_for(power: float, gain: float = 5.0) -> int:
-    """How many relics fit without wasting any of one (at least one)."""
-    return max(1, int((100 - power + 0.05) // gain))
+    """How many relics fill the bar to 100%, at least one. The last one may add less than it could."""
+    return max(1, math.ceil((100 - power - 0.05) / gain))
 
 
 class PowerBook:

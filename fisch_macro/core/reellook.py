@@ -41,6 +41,8 @@ log = logging.getLogger(__name__)
 
 MAX_WIDTHS = 4
 MAX_BAR_SHARE = 0.95     # a bar read this wide was the whole track, not the bar
+MAX_GROWTH = 1.75        # a bar read this many times wider than the rod's stats give, next to one that fits them,
+#                          was the bar and dark track read as one
 WIDTH_TOL = 0.14          # a bar reading may be this much (share of its width) off a learned width
 BG_LEAK = 0.02            # a bar palette may match at most this share of the track around the bar
 MIN_LABELS = 12           # labeled frames needed to learn anything
@@ -333,6 +335,12 @@ class ReelLook:
         widths = [w for w in widths if w < MAX_BAR_SHARE]
         if not widths:
             return None
+        expected = float(num(d.get("expected"), 0.0, 1.0, 0.0))
+        if len(_believable(widths, expected)) < len(widths):
+            # Its colors came from those readings too, so the dark track counts as bar: no use keeping it.
+            log.warning("This rod's learned reel look took part of the dark track for your bar, so it is dropped. "
+                        "The macro reads the reel without it, and Calibrate learns it again.")
+            return None
         return cls(track=tr, solid=d.get("solid") is True, widths=[w for w in widths if w > 0],
                    bar=Palette.from_json(d.get("bar")), fish=fish,
                    bar_on=Palette.from_json(d.get("bar_on")), bar_off=Palette.from_json(d.get("bar_off")),
@@ -344,7 +352,7 @@ class ReelLook:
                    score=float(num(d.get("score"), 0.0, 1.0, 0.0)),
                    centered=float(num(d.get("centered"), 0.0, 1.0, 0.0)),
                    updated_at=float(num(d.get("updated_at"), 0.0, 1e11, 0.0)),
-                   expected=float(num(d.get("expected"), 0.0, 1.0, 0.0)))
+                   expected=expected)
 
     def summary(self) -> str:
         w = ", ".join(f"{v * 100:.0f}%" for v in self.widths)
@@ -606,7 +614,7 @@ def _width_modes(widths: list[float], expected: float | None = None) -> list[flo
         else:
             modes.append([float(v)])
     need = max(3, int(0.1 * len(w)))
-    out = [float(np.median(m)) for m in modes if len(m) >= need]
+    out = _believable([float(np.median(m)) for m in modes if len(m) >= need], expected)
     support = {m: sum(1 for v in w if abs(v - m) / m <= WIDTH_TOL) for m in out}
     out.sort(key=lambda m: -support[m])
     # A second width only with real backing: misreads of one kind can pile up a small peak too.
@@ -614,6 +622,15 @@ def _width_modes(widths: list[float], expected: float | None = None) -> list[flo
     if expected and not any(_near(m, expected) for m in keep):
         keep += [m for m in out if _near(m, expected)][:1]
     return keep[:MAX_WIDTHS]
+
+
+def _believable(widths: list[float], expected: float | None) -> list[float]:
+    """Without the widths far over what the rod's stats give, when another one fits the stats. The Requiem's
+    bar turns as dark as the track with the fish outside it, and a calibration took both together for a second
+    size of the bar, 75% beside the real 42%: from then on the bar was steered around the wrong middle."""
+    if not expected or not any(_near(w, expected) for w in widths):
+        return widths
+    return [w for w in widths if w <= MAX_GROWTH * expected]
 
 
 def _near(width: float, expected: float) -> bool:

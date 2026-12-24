@@ -54,6 +54,7 @@ ERRATIC_TURNS = 1.6             # direction changes per second
 SENS_FACTOR = (0.5, 2.0)
 DEAD_FACTOR = (0.5, 2.0)
 PRED_OFFSET = (-0.2, 0.4)
+SHIFT_S = (-0.05, 0.05)         # Perfect cast: most the worked out moment to let go is moved by results
 PAUSE_S = (0.03, 0.2)           # Perfect cast: how long the fill must stop rising before letting go
 RATES = {"slow": 0.05, "normal": 0.1, "fast": 0.16}
 CALIBRATION_RATE = 0.12
@@ -210,6 +211,7 @@ class CastTune:
     pause_s: float = 0.07
     casts: int = 0
     perfect: int = 0
+    shift_s: float = 0.0           # let go this much later than worked out, from how this rod's casts came out
 
 
 @dataclass
@@ -285,6 +287,8 @@ class RodState:
             from fisch_macro.core.reellook import ReelLook
             look = ReelLook.from_json(d["look"])          # checked value by value
             st.look = look.to_json() if look else {}
+            if look is None and d["look"]:
+                st.bar_colors, st.bar_frac = [], 0.0      # scanned from the same readings
         from fisch_macro.core.castlook import PowerLook, ShakeLook
         power = PowerLook.from_json(d.get("power_look"))      # checked value by value
         st.power_look = power.to_json() if power else {}
@@ -310,6 +314,7 @@ class RodState:
             if not isinstance(t.best, dict):
                 t.best = None
         self.cast.pause_s = _clamp(self.cast.pause_s, *PAUSE_S)
+        self.cast.shift_s = _clamp(self.cast.shift_s, *SHIFT_S)
         for name in ("push", "fall"):
             v = getattr(self, name)
             setattr(self, name, _clamp(v, *PUSH_RANGE) if v else 0.0)
@@ -453,6 +458,22 @@ class RodTuner:
             self.state.updated_at = time.time()
         self.store.save_soon()
         return notes
+
+    def cast_shift(self) -> float:
+        with self.lock:
+            return 0.0 if self.mode == "off" else self.state.cast.shift_s
+
+    def learn_cast_shift(self, late_s: float) -> str:
+        """A cast let go at the worked out moment came out this many seconds late (early: below 0)."""
+        if not self.learning:
+            return ""
+        with self.lock:
+            c = self.state.cast
+            c.shift_s = _clamp(c.shift_s - 0.4 * late_s, *SHIFT_S)
+            shift = c.shift_s
+        self.store.save_soon()
+        return (f"The cast was {abs(late_s) * 1000:.0f} ms {'late' if late_s > 0 else 'early'}: letting go "
+                f"{abs(shift) * 1000:.0f} ms {'later' if shift > 0 else 'sooner'} than worked out from now on")
 
     def learn_cast(self, perfect: bool | None, trigger: str) -> str:
         """trigger: "pause" (let go when the fill stopped rising) or "drop" (let go once it started

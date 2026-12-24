@@ -3,6 +3,8 @@
 Everything is drawn by hand (no game pictures). Each check compares the general finders alone with
 the general finders plus the learned look, on the same pictures: the learned look must see more and
 must never let go of a cast early or see a button that is not there."""
+import random
+
 import cv2
 import numpy as np
 import pytest
@@ -392,3 +394,42 @@ def test_fill_under_catch_lines_never_lets_go_early():
         img, bar = _fischmas_cast(top)
         found = v.find_power_bar(img, whole=True)
         assert not reader.read(img, found or bar), top
+
+
+# ------------------------------------------------------------------ when to let go
+def _fills(rate, fps=22, secs=1.4, noise=0.0, start=0.0):
+    """(time, fill) of a power bar moving up and down at a steady speed."""
+    rnd = random.Random(5)
+    out = []
+    for i in range(int(secs * fps)):
+        t = start + (i + rnd.uniform(-0.15, 0.15)) / fps
+        x = max(0.0, t) * rate % 2
+        out.append((t, min(1.0, max(0.0, min(x, 2 - x) + rnd.gauss(0, noise)))))
+    return out
+
+
+def test_fill_timer_knows_the_top_ahead_of_time():
+    for fps in (15, 22, 60):
+        for rate in (1.2, 1.7, 2.2):                    # Gabriel's recordings: 1.25 to 2.05
+            timer = castlook.FillTimer()
+            for t, fill in _fills(rate, fps, noise=0.006):
+                timer.add(t, fill)
+                if timer.peak is not None and timer.next_top(t) - t < 0.2:      # soon enough to act on
+                    top = timer.next_top(t)
+                    lap = top * rate % 2                # 1: right at the top
+                    assert abs(lap - 1) < 0.07, (fps, rate, t, timer.rate, lap)
+            assert abs(timer.rate - rate) < 0.12, (fps, rate, timer.rate)
+
+
+def test_fill_timer_is_not_fooled_by_a_fill_that_stops_or_jumps():
+    timer = castlook.FillTimer()
+    for i, fill in enumerate((0.3, 0.3, 0.6, 0.6, 0.7, 0.3, 0.68, 0.68, 0.2, 0.6)):
+        timer.add(i * 0.05, fill)
+    assert timer.peak is None and timer.next_top(1.0) is None
+
+
+def test_how_late_a_cast_was_is_told_from_where_the_fill_stopped():
+    assert abs(castlook.late_by([0.97, 1.0, 0.9, 0.9, 0.9], 2.0) - 0.05) < 0.01     # past the top: late
+    assert abs(castlook.late_by([0.8, 0.86, 0.9, 0.9, 0.9], 2.0) + 0.05) < 0.01     # short of it: early
+    assert castlook.late_by([0.9, 0.8, 0.7, 0.6], 2.0) is None                      # still moving
+    assert castlook.late_by([0.3, 0.3, 0.3], 2.0) is None and castlook.late_by([], 2.0) is None
