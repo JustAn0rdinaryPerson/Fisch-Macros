@@ -88,6 +88,14 @@ def _along(profile: np.ndarray, n: int) -> np.ndarray:
     return np.stack([np.interp(x, np.arange(len(profile)), profile[:, c]) for c in range(3)], axis=1)
 
 
+def _off(diff: np.ndarray) -> np.ndarray:
+    """How far apart two colors are: the largest of the three channels' differences (last axis). The same
+    as np.abs(diff).max(axis=-1), which is several times slower on an axis this short. A frame is read
+    many times a second while the bar moves, so this decides how late the steering is."""
+    d = np.abs(diff)
+    return np.maximum(np.maximum(d[..., 0], d[..., 1]), d[..., 2])
+
+
 @dataclass
 class Design:
     rod: str
@@ -195,7 +203,7 @@ class Design:
             use = np.flatnonzero(w > 0)
             cost = np.zeros(STRIP_W, np.float32)
             for i in use:
-                d = np.minimum(np.abs(col - want[i]).max(axis=1), CAP) * w[i]
+                d = np.minimum(_off(col - want[i]), CAP) * w[i]
                 d = np.minimum(d, np.minimum(np.roll(d, 1), np.roll(d, -1)))    # a pixel of play
                 cost += np.roll(d, FISH_HALF - i)
             rows.append(cost / w.sum())
@@ -259,7 +267,7 @@ class Design:
         over = np.median(over, axis=0)
         step = np.zeros(STRIP_W, np.float32)
         for c in (col, over):
-            step[2:-2] += np.abs(c[4:] - c[:-4]).max(axis=1)
+            step[2:-2] += _off(c[4:] - c[:-4])
         step[max(0, int(fish) - self.cover - 2):int(fish) + self.cover + 3] = 0     # the fish line's own edges
         xs, left_over = [], step.copy()
         left_over[:x0 + 4] = left_over[x1 - 3:] = 0
@@ -278,7 +286,7 @@ class Design:
         track = _along(self.track, TRACK_W) if self.solid else None
         out_cost = None
         if track is not None:
-            d = np.minimum(np.abs(col[x0:x1] - track).max(axis=1), CAP)
+            d = np.minimum(_off(col[x0:x1] - track), CAP)
             d[max(0, int(fish) - x0 - FISH_HALF):int(fish) - x0 + FISH_HALF + 1] = 0
             out_cost = np.concatenate([[0], np.cumsum(d)])
         ends = np.array(xs)
@@ -295,7 +303,7 @@ class Design:
         n = np.maximum(seen.sum(axis=1), 1)
 
         def off_by(want):
-            return (np.minimum(np.abs(got - want).max(axis=2), CAP) * seen).sum(axis=1) / n
+            return (np.minimum(_off(got - want), CAP) * seen).sum(axis=1) / n
         left, right = self._end_costs(col)
         share = 0.65 * self._sure
         cost = share * np.maximum(off_by(self._bar_n) - self.texture, 0) + (1 - share) / 2 * (left[a] + right[z])
@@ -303,7 +311,7 @@ class Design:
         # even color will do then, at a price.
         main = np.median(got, axis=1, keepdims=True)
         bare = _along(self.track, TRACK_W)[np.clip(at - x0, 0, TRACK_W - 1)]
-        like_track = np.median(np.abs(main - bare).max(axis=2), axis=1) < 14
+        like_track = np.median(_off(main - bare), axis=1) < 14
         even = off_by(main) + EVEN_COST + np.where(like_track, 20, 0)
         outside = (fish < a - 4) | (fish > z + 4)
         any_color = np.where(outside, np.minimum(off_by(dull(progress)) + 4, even), even + 16)
@@ -334,7 +342,7 @@ class Design:
         """The stretch of the track that is most of all the bar's color and not the track's: for a bar
         without straight ends, like a pile of sand. What else lies on it may cost a little."""
         col = np.median(strip[TONE_ROWS[0]:TONE_ROWS[1]], axis=0)[PAD_X:PAD_X + TRACK_W]
-        like = [np.abs(col - np.median(c, axis=0)).max(axis=1) for c in (self.track, self.bar)]
+        like = [_off(col - np.median(c, axis=0)) for c in (self.track, self.bar)]
         gain = np.clip(like[0] - like[1], -TONE_CAP, TONE_CAP)
         gain[max(0, int(fish) - PAD_X - self.cover):int(fish) - PAD_X + self.cover + 1] = 0
         total = np.concatenate([[0], np.cumsum(gain)])
@@ -350,9 +358,9 @@ class Design:
         at = end[:, None] + way * np.arange(4, 44)
         there = (at >= PAD_X) & (at < PAD_X + TRACK_W)
         past = col[np.clip(at, 0, STRIP_W - 1)]
-        d = np.abs(past - own).max(axis=2)
-        bare = np.abs(past - _along(self.track, TRACK_W)[np.clip(at - PAD_X, 0, TRACK_W - 1)]).max(axis=2)
-        same = (np.abs(past - col[inner][:, None]).max(axis=2) < 9) | ((d < 14) & (d < bare))
+        d = _off(past - own)
+        bare = _off(past - _along(self.track, TRACK_W)[np.clip(at - PAD_X, 0, TRACK_W - 1)])
+        same = (_off(past - col[inner][:, None]) < 9) | ((d < 14) & (d < bare))
         return 40.0 * (same & there).mean(axis=1)
 
     def _end_costs(self, col: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -362,7 +370,7 @@ class Design:
         for want, first, w in ((self.left, 0, self._end_w[0]), (self.right, -END_N, self._end_w[1])):
             c = np.zeros(STRIP_W, np.float32)
             for i in np.flatnonzero(w > 0.05):
-                c += w[i] * np.roll(np.minimum(np.abs(col - want[i]).max(axis=1), CAP), -(first + i))
+                c += w[i] * np.roll(np.minimum(_off(col - want[i]), CAP), -(first + i))
             c /= w.sum()
             way = -1 if first == 0 else 1
             out.append(np.minimum.reduce([np.roll(c, way * d) for d in (-1, 0, 1, 2)]))
@@ -380,7 +388,7 @@ class Design:
         p = np.arange(0, n + 1, 2)
         # The fill's colors stretch with it.
         want = _along(self.fill, n)[np.minimum(at[None] * n // np.maximum(p, 1)[:, None], n - 1)]
-        filled = np.minimum(np.abs(col[None] - want).max(axis=2), CAP) * (at[None] < p[:, None])
+        filled = np.minimum(_off(col[None] - want), CAP) * (at[None] < p[:, None])
         bare = _along(self.empty, n)
         looks = [bare]
         # An empty part that is black over the wiki's black lets the scene through in game. Only asked
@@ -388,10 +396,10 @@ class Design:
         if np.median(bare.max(axis=1)) < DARK:
             shine = np.median(col[-n // 6:] - bare[-n // 6:], axis=0)
             seen = np.median(bare, axis=0) + shine
-            if 0 <= shine.min() and shine.max() <= SHINE_MAX and np.abs(self.fill - seen).max(axis=1).min() > SHINE_CLEAR:
+            if 0 <= shine.min() and shine.max() <= SHINE_MAX and _off(self.fill - seen).min() > SHINE_CLEAR:
                 looks.append(bare + shine)
         for look in looks:
-            empty = np.minimum(np.abs(col - look).max(axis=1), CAP)
+            empty = np.minimum(_off(col - look), CAP)
             right = np.concatenate([np.cumsum(empty[::-1])[::-1], [0]])
             costs = (filled.sum(axis=1) + right[p]) / n
             i = int(np.argmin(costs))
@@ -530,6 +538,8 @@ def _cut(img: np.ndarray, x0: float, y0: float, scale: float) -> np.ndarray:
     """The strip around the track at 1080p size; what lies outside the picture repeats its edge."""
     if abs(scale - 1.0) < 1e-3:
         x, y = int(round(x0)), int(round(y0))
+        if x >= 0 and y >= 0 and x + STRIP_W <= img.shape[1] and y + STRIP_H <= img.shape[0]:
+            return img[y:y + STRIP_H, x:x + STRIP_W, :3]
         rows = np.clip(np.arange(y, y + STRIP_H), 0, img.shape[0] - 1)
         cols = np.clip(np.arange(x, x + STRIP_W), 0, img.shape[1] - 1)
         return img[rows][:, cols, :3]

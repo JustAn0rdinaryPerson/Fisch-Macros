@@ -9,6 +9,7 @@ The goal: make a profile for each rod (with its enchants), press **Calibrate** o
 | Overshooting the fish in the reel | The fish leaves the bar while the bar is moving away from it | Lower sensitivity, more prediction (braking) |
 | Reacting too slowly | The fish leaves the bar while the bar is still catching up | Higher sensitivity |
 | Twitching while on the fish | Many hold/release switches while the fish is already inside the bar | Wider dead zone |
+| How the rod's bar moves | The bar's path on screen compared with the presses made, while it moves freely | How hard holding pushes, how hard letting go pulls, and how late a press shows on screen. The steering plans its presses with these, whatever the frame rate |
 | Perfect cast missed | The power bar does not flash green just after letting go | Let go sooner (if it let go after the fill dropped) or later (if it let go during the pause at the top) |
 
 Fish behave differently, so the reel values are learned separately for **calm**, **fast** and **jumpy** fish. The kind is worked out from how the fish moves in the first 0.8 seconds of the reel (its speed and how often it changes direction), so the right values are used for the rest of that reel even though the fish's name is only known after the catch.

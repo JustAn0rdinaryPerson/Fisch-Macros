@@ -100,6 +100,7 @@ BOSS_RESIZE_S = 0.3          # while a boss attack is on, the bar's read width i
 DESIGN_BAR_S = 0.5            # this long after the rod's reel design last read the bar, another reader must agree on its
 DESIGN_BAR_OFF = 0.25         # ... width to within this share, or only its fish is taken
 FISH_AGREES = 12              # px: this near each other, two readers mean the same fish line
+LOOKAHEAD_MAX_S = 0.12        # aiming further ahead than this sends the bar the wrong way when the fish turns
 
 
 def _bar_mid_reel(r: vision.ReelReading) -> bool:
@@ -113,9 +114,10 @@ def _bar_mid_reel(r: vision.ReelReading) -> bool:
 def _set_smart(ctl: SmartController, params: dict, track_px: float | None) -> None:
     """The profile's reel settings in the smart controller's terms: sensitivity sets how close to
     the fastest safe speed it goes, prediction how far ahead it aims, dead zone how far off center
-    still counts as centered."""
-    ctl.gain = max(0.3, min(1.0, 1.6 * params["sensitivity"]))
-    ctl.lookahead = max(0.0, min(0.6, 0.6 * params["prediction"]))
+    still counts as centered. The controller makes up for the screen's delay by itself, so prediction
+    adds only a little: a fish that turns is then not followed the wrong way."""
+    ctl.gain = max(0.4, min(0.85, 1.6 * params["sensitivity"]))
+    ctl.lookahead = max(0.0, min(LOOKAHEAD_MAX_S, 0.2 * params["prediction"]))
     if track_px:
         ctl._track_px = track_px
     ctl.dead_zone = params["dead_zone_px"] / max(100.0, getattr(ctl, "_track_px", 778.0))
@@ -1399,8 +1401,9 @@ class LiveEngine(FishingEngine):
             knives, presser = blackfairy.SoulJudgement(), blackfairy.Presser(self.input.tap_key)
             log.info("Black Fairy: pressing Space when Soul Judgement's line is on the middle of the knife")
         start = last_seen = last_t = time.monotonic()
-        frames = inside = by_look = 0
+        frames = inside = by_look = looks = 0       # looks: every frame grabbed, read or not
         centered: list[float] = []
+        busy: list[float] = []                      # seconds each frame took to grab, read and act on
         origin = (roi[0] - region[0], roi[1] - region[1])
         learner = self.learner
         recording = learner is not None and learner.wanted and not self._dual()
@@ -1433,6 +1436,7 @@ class LiveEngine(FishingEngine):
                     img = tall[extra:]
                     self._judge(knives, presser, tall, replace(known, top=known.top + extra,
                                                                bottom=known.bottom + extra), scale, fps, fill)
+                looks += 1
                 self._last_frame = img
                 img = _no_pointer(img, scale)
                 bg = background if background is not None and background.shape == img.shape else None
@@ -1444,7 +1448,10 @@ class LiveEngine(FishingEngine):
                     # Not while a boss attack is shrinking or throwing the bar: calibration would
                     # learn that as how this rod's reel looks.
                     learner.record(img, origin, r.track if r is not None else known, scale)
-                    learner.learn_now(scale, region[3], *self._rod_ids())
+                    if r is None or not r.exact:
+                        # Not while the rod's own design reads the reel: a better learned look changes
+                        # nothing then, and learning takes the time the steering needs.
+                        learner.learn_now(scale, region[3], *self._rod_ids())
                     if learner.look is not look_used:
                         look_used = learner.look
                         log.info("Calibration: now reading this reel with what it just learned: %s",
@@ -1605,6 +1612,7 @@ class LiveEngine(FishingEngine):
                             # aim the bar just clear of it instead of at the fish, until it is gone.
                             aim = boss.steer_target(now, est.fish, est.bar_left, est.bar_right)
                     aim_px = t_.left + aim * tw
+                    reversed_ = flip_at is not None and fill >= flip_at     # hold moves the bar left now
                     if rhythm:
                         if ctl.note_progress(now, r.progress if r is not None else None,
                                              left_px <= fish_px <= right_px and not effect):
@@ -1613,11 +1621,14 @@ class LiveEngine(FishingEngine):
                         held = ctl.beat_step(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
                                              now - self.input.changed_at)
                     elif smart:
-                        held = ctl.update(now, aim, est.bar_left, est.bar_right)
+                        # Told what the button really did, and that this press comes later than the frame.
+                        held = ctl.update(now, aim, est.bar_left, est.bar_right,
+                                          held=self.input.mouse_held != reversed_, changed_at=self.input.changed_at,
+                                          acts_at=time.monotonic(), bar_seen=est.bar_seen)
                     else:
                         held = pwm.step(ctl.update(aim_px - last_bar, right_px - left_px, now - last_t, last_bar))
                     # held means "push the bar right"; on a reversed rod that is a release.
-                    want = held != (flip_at is not None and fill >= flip_at)
+                    want = held != reversed_
                     if want and r is None and (not self.input.mouse_held or now - last_seen > BLIND_HOLD_S):
                         # The reel is not on screen in this frame. Never press when it can't be seen:
                         # if it has closed, a click there is a cast, and the macro would be casting
@@ -1631,6 +1642,7 @@ class LiveEngine(FishingEngine):
                             self._use_kind(ctl, watcher.kind, scale)
                 self._view(img, [r], [self.input.mouse_held], guesses=[guess])
                 last_t = now
+                busy.append(time.monotonic() - now)
                 time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
         finally:
             self.input.min_gap = 0.0
@@ -1656,6 +1668,10 @@ class LiveEngine(FishingEngine):
         elif boss_reel is not None and boss_reel.events and boss_reel.verdict == "normal":
             log.info("Effects on the reel (%s) on a fish filling at an ordinary speed (%s): the rod's own "
                      "effects, not a boss", boss_reel.summary(), boss_reel.speed_text())
+        if busy:
+            log.debug("Steering: %.0f frames a second, %.0f ms from seeing the reel to pressing (slowest %.0f ms), "
+                      "button changed %d times on the fish", looks / max(0.1, now - start), 1000 * sorted(busy)[len(busy) // 2],
+                      1000 * max(busy), watcher.toggles)
         log.debug("Progress readings (seconds:percent, ? = not readable): %s", trail.summary())
         if centered:
             how = sum(centered) / len(centered)
@@ -1800,7 +1816,7 @@ class LiveEngine(FishingEngine):
         learned = self.tuner.bar_model() if self.tuner else BarModel()
         ctls = []
         for _ in range(2):
-            ctl = SmartController(BarModel(learned.push, learned.fall))
+            ctl = SmartController(BarModel(learned.push, learned.fall, learned.delay))
             _set_smart(ctl, params, first.track.width)
             ctls.append(ctl)
         presses = (self.input.set_held, self.input.set_right)
@@ -1856,7 +1872,9 @@ class LiveEngine(FishingEngine):
                         continue
                     tw = max(1.0, r.track.width)
                     presses[i](ctls[i].update(now, (r.fish_x - r.track.left) / tw, (r.bar_left - r.track.left) / tw,
-                                              (r.bar_right - r.track.left) / tw))
+                                              (r.bar_right - r.track.left) / tw,
+                                              held=(self.input.mouse_held, self.input.right_held)[i],
+                                              acts_at=time.monotonic()))
                 self._view(img, list(readings), [self.input.mouse_held, self.input.right_held])
                 if frames and frames % max(1, fps // 2) == 0:
                     self.activity.emit()
