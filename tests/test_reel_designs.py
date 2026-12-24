@@ -1,0 +1,195 @@
+"""Each rod's own reel art (data/reel_designs.json): the reader finds the track, bar, fish line and
+progress of a reel drawn that way, and leaves everything else alone. The reels are drawn here from the
+measured numbers; no wiki picture is part of the repository."""
+import cv2
+import numpy as np
+import pytest
+
+from fisch_macro.core import reeldesign, reellook, vision
+from fisch_macro.core import reeldesign as rd
+from fisch_macro.core.calibration import ReelLearner
+from fisch_macro.core.live_engine import LiveEngine
+from fisch_macro.core.vision import Track
+
+ALL = reeldesign.designs()
+SCENE = (70, 78, 74)
+
+
+def one(name):
+    return next(d for d in ALL if d.name == name)
+
+
+def paint(d, fish=420, left=250, right=620, fill=0.4, scene=SCENE):
+    """The strip with a reel in this design's colors: fish and bar ends in strip px."""
+    s = np.full((rd.STRIP_H, rd.STRIP_W, 3), scene, np.float32)
+    x0, x1 = rd.PAD_X, rd.PAD_X + rd.TRACK_W
+    track = rd._along(d.track, rd.TRACK_W)
+    s[110:141, x0:x1] = track if d.solid else 0.3 * np.array(scene) + 0.7 * track
+    bar = rd._along(d.bar, right - left)
+    bar[:rd.END_N], bar[-rd.END_N:] = d.left, d.right
+    s[106:146, left:right] = bar
+    px0, px1, py0, py1 = d.box
+    n = px1 - px0
+    if len(d.fill):
+        cut = int(n * fill)
+        s[py0 - 1:py1 + 1, px0:px1] = rd._along(d.empty, n)
+        s[py0 - 1:py1 + 1, px0:px0 + cut] = rd._along(d.fill, cut)
+    for (y0, y1), colors, w in zip(((88, 106), (106, 146), (146, 160)), d.fish, d.fish_weight):
+        for i in np.flatnonzero(w > 0.3):
+            s[y0:y1, fish - rd.FISH_HALF + i] = colors[i]
+    return s.clip(0, 255).astype(np.uint8)
+
+
+def screen(strip, scale=1.0, dy=0):
+    """The strip where the reel sits on a 1920x1080 screen (scaled to other sizes)."""
+    img = np.full((1080, 1920, 3), SCENE, np.uint8)
+    y, x = rd.REST_TOP - rd.PAD_TOP + dy, 960 - rd.STRIP_W // 2
+    img[y:y + rd.STRIP_H, x:x + rd.STRIP_W] = strip
+    return img if scale == 1.0 else cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+
+
+X = 960 - rd.STRIP_W // 2           # screen x of the strip's first column
+
+
+# ------------------------------------------------------------------ what to look for
+@pytest.mark.parametrize("d", ALL, ids=lambda d: d.name)
+def test_every_design_reads_its_own_reel(d):
+    r = d.read_strip(paint(d, scene=(8, 8, 8)))
+    assert r is not None
+    assert abs(r[0] - 420) <= 4 and abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
+    if len(d.fill):
+        assert r[3] == pytest.approx(0.4, abs=0.04)
+
+
+@pytest.mark.parametrize("d", ALL, ids=lambda d: d.name)
+def test_over_a_brighter_scene_a_design_reads_right_or_not_at_all(d):
+    """Some designs are black on black: when the scene hides the bar's ends, the usual readers must judge."""
+    r = d.read_strip(paint(d))
+    assert r is None or (abs(r[0] - 420) <= 4 and abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6)
+
+
+def test_a_see_through_bar_is_read_by_its_frame_over_a_bright_scene():
+    """Astraeus Serenade in game: the scene shines through its dark bar, which read as bare track."""
+    d = one("Astraeus Serenade")
+    s = paint(d).astype(np.float32)
+    s[108:144, 252:614] += np.linspace(5, 70, 362)[None, :, None]         # the scene shining through
+    s[111:140, 70:250] += 45
+    s[111:140, 620:846] += 30
+    line = np.array([90, 196, 216]), np.array([250, 90, 160])
+    s[106:146, 250:252], s[106:146, 618:620] = line
+    for (y0, y1), colors, w in zip(((88, 106), (106, 146), (146, 160)), d.fish, d.fish_weight):
+        for i in np.flatnonzero(w > 0.3):
+            s[y0:y1, 410 + i] = colors[i]
+    r = d.read_strip(s.clip(0, 255).astype(np.uint8))
+    assert r is not None
+    assert abs(r[0] - 420) <= 4 and abs(r[1] - 250) <= 5 and abs(r[2] - 620) <= 5
+
+
+# ------------------------------------------------------------------ what to leave alone
+@pytest.mark.parametrize("name", ["Onirifalx", "Tryhard Rod", "Fabulous Rod"])
+def test_a_slash_across_the_bar_is_not_the_fish(name):
+    d = one(name)
+    s = paint(d)
+    cv2.line(s, (500, 84), (560, 165), (255, 255, 255), 5)
+    r = d.read_strip(s)
+    assert r is not None and abs(r[0] - 420) <= 4
+    assert abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
+
+
+def test_a_bare_scene_is_no_reel():
+    rng = np.random.default_rng(3)
+    s = cv2.GaussianBlur(rng.integers(0, 255, (rd.STRIP_H, rd.STRIP_W, 3), np.uint8), (0, 0), 6)
+    assert [d.name for d in ALL if d.read_strip(s)] == []
+
+
+def test_another_rods_reel_is_never_read_wrong():
+    """With the wrong rod picked, a design may read a reel it shares its colors with, but only right."""
+    wrong = []
+    for on_screen in ("Onirifalx", "Darkheart", "Lullaby", "Beach Ball Rod"):
+        s = paint(one(on_screen))
+        for d in ALL:
+            r = d.read_strip(s)
+            if r and (abs(r[0] - 420) > 6 or abs(r[1] - 250) > 8 or abs(r[2] - 620) > 8):
+                wrong.append((on_screen, d.name, r))
+    assert wrong == []
+
+
+# ------------------------------------------------------------------ which design, and where
+def test_a_rod_is_found_by_its_name_or_the_profiles():
+    assert {d.name for d in reeldesign.for_rod("fabulous rod")} == {"Fabulous Rod"}
+    assert {d.name for d in reeldesign.for_rod("Flimsy Rod", "Fabulous")} == {"Fabulous Rod"}
+    assert len(reeldesign.for_rod("Lemonade Serenade")) == 3           # and two of its skins
+    assert reeldesign.for_rod("Flimsy Rod", "My profile") == ()
+    assert reeldesign.for_rod("", "") == ()
+
+
+@pytest.mark.parametrize("scale", [1.0, 2 / 3, 4 / 3])
+def test_the_reel_is_read_on_the_whole_screen(scale):
+    d = one("Fabulous Rod")
+    r = reeldesign.read(screen(paint(d), scale), (d,), scale)
+    assert r is not None and r.exact and r.bar_found
+    assert abs(r.fish_x / scale - (X + 420)) <= 5
+    assert abs(r.bar_left / scale - (X + 250)) <= 6 and abs(r.bar_right / scale - (X + 620)) <= 6
+    assert abs(r.track.left / scale - 572) <= 2 and abs(r.track.top / scale - 909) <= 2
+
+
+def test_the_reel_is_read_in_a_cut_out_around_a_known_track():
+    d = one("Fabulous Rod")
+    img = screen(paint(d), dy=4)[820:1000, 520:1400]
+    known = Track(93, 124, 52, 828)
+    r = reeldesign.read(img, (d,), 1.0, (520, 820), known)
+    assert r is not None and abs(r.fish_x - (X + 420 - 520)) <= 4 and abs(r.bar_left - (X + 250 - 520)) <= 6
+
+
+def test_a_picture_without_the_reels_spot_is_no_reel():
+    assert reeldesign.read(np.zeros((50, 60, 3), np.uint8), ALL[:2], 1.0) is None
+
+
+# ------------------------------------------------------------------ the engine and calibration
+def test_the_engine_reads_a_custom_reel_it_could_not_before():
+    d = one("Darkheart")
+    img = screen(paint(d))
+    engine = LiveEngine()
+    engine.configure({"rod": {"name": "Darkheart"}, "detection": {}})
+    r, by_look = engine._read_reel(img, 1.0, (0, 0), None, lambda: None, region=[0, 0, 1920, 1080])
+    assert r is not None and r.exact and not by_look and abs(r.fish_x - (X + 420)) <= 4
+
+
+def test_the_usual_readers_still_judge_when_the_design_is_not_there():
+    engine = LiveEngine()
+    engine.configure({"rod": {"name": "Darkheart"}, "detection": {}})
+    usual = vision.ReelReading(Track(909, 940, 572, 1348), 960.0, 800, 1100, 0.5)
+    r, _ = engine._read_reel(np.full((1080, 1920, 3), SCENE, np.uint8), 1.0, (0, 0), None, lambda: usual,
+                             region=[0, 0, 1920, 1080])
+    assert r is usual
+
+
+def test_calibration_labels_frames_with_the_design():
+    d = one("Darkheart")
+    f = reellook.label(screen(paint(d)), (0, 0), 1.0, designs=(d,))
+    assert f.exact and abs(f.fish - (X + 420)) <= 4
+    assert abs(f.bar[0] - (X + 250)) <= 6 and abs(f.bar[1] - (X + 620)) <= 6
+
+
+def test_the_learner_is_told_the_rods_designs():
+    d = one("Darkheart")
+    learner = ReelLearner(designs=(d,))
+    learner.start_reel()
+    img = screen(paint(d))
+    for _ in range(40):
+        learner.record(img, (0, 0), Track(909, 940, 572, 1348), 1.0)
+    assert learner.end_reel(1.0, 1080, force=True, wait=True)
+    assert learner._pool[0].exact and abs(learner._pool[0].bar[0] + learner._pool[0].origin[0] - (X + 250)) <= 6
+
+
+def test_once_a_skin_is_on_screen_only_it_is_read(monkeypatch):
+    """Three Lemonade skins read on every frame took longer than a frame lasts."""
+    skins = reeldesign.for_rod("Lemonade Serenade")
+    shown = next(d for d in skins if d.skin == "Blueberry Serenade")
+    img = screen(paint(shown, scene=(8, 8, 8)))
+    first = reeldesign.read(img, skins)
+    tried = []
+    real = rd.Design.read_strip
+    monkeypatch.setattr(rd.Design, "read_strip", lambda self, *a: tried.append(self.name) or real(self, *a))
+    again = reeldesign.read(img, skins, last_fish=first.fish_x, last_bar=first.bar_center, width=first.bar_width)
+    assert again == first and tried == [shown.name]

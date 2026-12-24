@@ -23,6 +23,7 @@ from datetime import datetime
 
 from fisch_macro import paths
 from fisch_macro.core import bosses, camera, catchinfo, invui, power, reellook, refill, rods, trackview, vision, win32, worth
+from fisch_macro.core import reeldesign
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -155,6 +156,7 @@ class LiveEngine(FishingEngine):
         self.input = win32.Input(self._may_send)
         self._last_frame = None
         self._bad_reel_region_said = False
+        self._design_width: float | None = None  # width of the bar last read by the rod's design
         self._placed = False                    # the watched region is the whole Roblox window
         self._misplaced_said = 0.0
         # The frame before the latest one, with where and when it was grabbed: the screen just
@@ -315,7 +317,8 @@ class LiveEngine(FishingEngine):
         tol, _shake, fish_color = self._colors()
         bar = rods.combine_profile(self.profile.get("rod", {})).bar
         self.learner = ReelLearner(self.tuner, self._style(), fish_color, tol,
-                                   on_change=lambda info: self.calibration_progress.emit(info), expected_width=bar)
+                                   on_change=lambda info: self.calibration_progress.emit(info), expected_width=bar,
+                                   designs=self._designs())
         look = self.learner.look
         if look is not None and self._style() == "castbound" and look.bar.colors \
                 and vision.castbound_track_color(look.bar.colors[0]):
@@ -344,10 +347,18 @@ class LiveEngine(FishingEngine):
             return "", ""
         return self.tuner.profile_name, self.tuner.state.key
 
+    def _designs(self) -> tuple:
+        """How this rod draws its reel, if the wiki shows it (core/reeldesign.py). Castbound, Nate's
+        Blade and the double reels have readers of their own."""
+        if self._dual() or self._style() == "castbound":
+            return ()
+        return reeldesign.for_rod(str(self._p("rod", "name", "") or ""),
+                                  self.tuner.profile_name if self.tuner is not None else "")
+
     def _read_reel(self, img, scale: float, origin: tuple[int, int], known: vision.Track | None,
                    generic, last_fish: float | None = None, last_bar: float | None = None,
                    region: list[int] | None = None):
-        """The reel through this rod's learned look first; the general reader (generic(), a
+        """The reel by this rod's own design first, then its learned look; the general reader (generic(), a
         callable) when the look finds no bar. Returns (reading or None, read by the look).
         A reading whose track is not where a reel sits in `region` (the watched window) is
         dropped: that is the hotbar or some other strip, not the reel."""
@@ -357,6 +368,16 @@ class LiveEngine(FishingEngine):
             # fills in when it finds nothing (a look learned before Dec 19 took the track for the bar).
             r = generic()
             if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
+                return r, False
+        designs = self._designs()
+        if designs:
+            r = reeldesign.read(img, designs, scale, origin, known, last_fish, last_bar,
+                                self._design_width if last_bar is not None else None)
+            if r is not None and self._in_place(r, origin, region, scale):
+                self._design_width = r.bar_width
+                if self._style() == "requiem":
+                    green = vision.requiem_progress(img, r.track, scale)
+                    r = r if green is None else replace(r, progress=green)
                 return r, False
         if look is not None and not self._dual():
             t = known if known is not None else look.track_at(scale, origin)

@@ -79,3 +79,7 @@ Fishing setup > Rod shows the combined reel bar size (30% of the track plus the 
 ## The Requiem's rhythm
 
 With the Requiem picked, the reel is played in a steady rhythm instead of the chosen reel controller (`RhythmController` in `fisch_macro/core/reel.py`). On this rod every press and every release with the fish in the bar adds progress, and doing it too fast snaps the reel (official wiki). The wiki gives no number; players put the limit at about 0.25 seconds. So the button never changes sooner than 0.30 seconds after its last change (200 beats a minute), or 0.40 seconds on a fish that locks the progress speed, where the wiki says the limit is higher. Each reel starts at 0.40 and goes to 0.30 once the progress fills fast enough to show it is an ordinary fish. To steer, some beats run longer. Stopping, pausing or leaving Roblox still lets go at once.
+
+## Reel designs
+
+`fisch_macro/data/reel_designs.json` says how rods with their own reel art draw the track, bar, fish line and progress bar, as colors measured from the wiki's pictures (no picture is part of the repository). The macro reads those reels with it first, and the usual readers judge when the design isn't on screen. `python tools/reel_designs.py "<folder with the pictures>"` rebuilds it.
