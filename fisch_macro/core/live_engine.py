@@ -23,7 +23,7 @@ from datetime import datetime
 
 from fisch_macro import paths
 from fisch_macro.core import bosses, camera, catchinfo, interactions, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
-from fisch_macro.core import blackfairy, reeldesign
+from fisch_macro.core import blackfairy, musicgame, reeldesign, skills
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -31,8 +31,9 @@ from fisch_macro.core.capture import Grabber, region_is_window, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
 from fisch_macro.core.reeltrack import ReelTracker
-from fisch_macro.core.reel import (NEAR_FULL, BarModel, FinishLine, GlitchFilter, ProgressTrail, Pwm, ReelController, RhythmController,
-                                    SmartController, flip_point, rhythm_rod, RHYTHM_BEAT_S, RHYTHM_SLOW_S)
+from fisch_macro.core.reel import (NEAR_FULL, BarModel, BellController, FinishLine, GlitchFilter, ProgressTrail, Pwm,
+                                    ReelController, RhythmController, SmartController, bell_rod, flip_point, rhythm_rod,
+                                    RHYTHM_BEAT_S, RHYTHM_SLOW_S)
 from fisch_macro.core.state import MacroState
 from fisch_macro.core.stats import CatchRecord
 from fisch_macro.core.tuning import ReelReport, ReelWatcher, RodTuner
@@ -46,8 +47,14 @@ SURE_REEL_GAP_S = 0.03     # a reel must show in two frames this far apart befor
 FOCUS_POLL_S = 0.25
 
 
+MUSIC_LONGEST_S = 240.0    # a song on a boss fish goes on for minutes
+
 # The progress bar fills to the end on a catch; an escape drains it first.
 CAUGHT_PROGRESS = 0.75
+
+
+class MusicGame(vision.ReelReading):
+    """Tranquility's four lanes on screen: a reel without a bar (core/musicgame.py)."""
 
 
 def _pct(share: float | None) -> str:
@@ -569,6 +576,10 @@ class LiveEngine(FishingEngine):
 
     def _find_reel(self, img, fish_color: str, tol: int, scale: float, region: list[int]):
         """A reel on screen (for Bellona's Waraxe, either of its two reels), or None."""
+        if self._music_open(img, scale):
+            h, w = img.shape[:2]
+            y = int(musicgame.RING_Y * scale)
+            return MusicGame(vision.Track(y - 20, y + 20, int(w / 2 - 340 * scale), int(w / 2 + 340 * scale)), None, None, None)
         img = _no_pointer(img, scale, whole=True)
         if self._dual():
             left, right = vision.find_dual_reels(img, fish_color, tol, scale)
@@ -576,6 +587,13 @@ class LiveEngine(FishingEngine):
         r, _by_look = self._read_reel(img, scale, (0, 0), None, lambda: vision.find_reel(
             img, fish_color, tol, scale, self._known(region), style=self._style()), region=region)
         return r
+
+    def _music_open(self, img, scale: float) -> bool:
+        """Tranquility's four lanes are on screen. Looked for with every rod: the picked one is often left
+        on another, and nothing else has four rings in those colors in those places."""
+        if not self._p("skills", "play", True) or img.shape[0] < 1000 * scale:
+            return False                        # (a watched area drawn by hand doesn't show all of it)
+        return musicgame.is_open(musicgame.cut(img, scale))
 
     def _sure_reel(self, grabber: Grabber, reel, fish_color: str, tol: int):
         """A reel read in one frame is only taken as the reel once the next frame shows it too, in
@@ -1329,6 +1347,9 @@ class LiveEngine(FishingEngine):
     def _reel(self, grabber: Grabber, shake_s: float, first: vision.ReelReading,
               region: list[int], scale: float, resumed: int = 0) -> None:
         """Plays the reel minigame. Only the strip around the track is captured, which keeps it fast."""
+        if isinstance(first, MusicGame):
+            self._music(grabber, shake_s, region, scale, resumed)
+            return
         if self._dual():
             self._reel_dual(grabber, shake_s, first, region, scale)
             return
@@ -1344,9 +1365,11 @@ class LiveEngine(FishingEngine):
             "dead_zone_px": self._p("reel", "dead_zone_px", 8)}
         kind = self._p("reel", "controller", "smart")
         rhythm = rhythm_rod(self._p("rod", "name", ""))
-        smart = kind == "smart" or rhythm           # the rhythm has its own controller, whatever is chosen
+        playing = bool(self._p("skills", "play", True))     # the extra games some rods play on the reel
+        bell = playing and bell_rod(self._p("rod", "name", ""))
+        smart = kind == "smart" or rhythm or bell   # these two have their own controller, whatever is chosen
         if smart:
-            ctl = (RhythmController if rhythm else SmartController)(self.tuner.bar_model() if self.tuner else BarModel())
+            ctl = (RhythmController if rhythm else BellController if bell else SmartController)(self.tuner.bar_model() if self.tuner else BarModel())
             _set_smart(ctl, params, first.track.width)
         else:
             ctl = ReelController(kind, params["sensitivity"], params["prediction"], params["dead_zone_px"], scale)
@@ -1400,6 +1423,14 @@ class LiveEngine(FishingEngine):
             extra = max(0, min(int(blackfairy.KNIFE_ABOVE * scale) - above, roi[1] - region[1]))
             knives, presser = blackfairy.SoulJudgement(), blackfairy.Presser(self.input.tap_key)
             log.info("Black Fairy: pressing Space when Soul Judgement's line is on the middle of the knife")
+        skill = skills.for_rod(str(self._p("rod", "name", "") or ""),
+                               self.tuner.profile_name if self.tuner is not None else "") if playing else None
+        taps = skills.Taps()
+        if skill is not None:
+            extra = max(0, min(int(skill.above * scale) - above, roi[1] - region[1]))
+            log.info("Playing this rod's own game too: %s", skill.name)
+        if bell:
+            log.info("Jinglestar: pressing at an even pace to ring the bell")
         start = last_seen = last_t = time.monotonic()
         frames = inside = by_look = looks = 0       # looks: every frame grabbed, read or not
         centered: list[float] = []
@@ -1429,13 +1460,17 @@ class LiveEngine(FishingEngine):
                     self.input.mouse_up()
                     self._finish(False, "reel timeout", now - start, shake_s)
                     return
-                if knives is None:
+                if knives is None and skill is None:
                     img = grabber.grab(roi)
                 else:
                     tall = grabber.grab([roi[0], roi[1] - extra, roi[2], roi[3] + extra])
                     img = tall[extra:]
-                    self._judge(knives, presser, tall, replace(known, top=known.top + extra,
-                                                               bottom=known.bottom + extra), scale, fps, fill)
+                    there = replace(known, top=known.top + extra, bottom=known.bottom + extra)
+                    if knives is not None:
+                        self._judge(knives, presser, tall, there, scale, fps, fill)
+                    # Not once the reel is out of sight or full: a press then would be a cast.
+                    elif now - last_seen <= 0.1 and not finish.done:
+                        skill = self._play(skill, taps, tall, there, scale, fps, (roi[0], roi[1] - extra))
                 looks += 1
                 self._last_frame = img
                 img = _no_pointer(img, scale)
@@ -1462,6 +1497,8 @@ class LiveEngine(FishingEngine):
                 if boss is not None and not floats:
                     # The knife comes and goes by itself: not a boss attack's warning.
                     seen = img if knives is None else blackfairy.without_knife(img, known, scale)
+                    if skill is not None and skill.box is not None:
+                        seen = skills.hidden(img, known, scale, skill.box)
                     boss.look(seen, (known.top, known.bottom), (known.left, known.right), scale, now)
                 if r is None:
                     # Nothing read: keep steering on where the fish and bar were heading for a
@@ -1611,9 +1648,16 @@ class LiveEngine(FishingEngine):
                             # A warning the macro has learned is marking where an attack will land:
                             # aim the bar just clear of it instead of at the fish, until it is gone.
                             aim = boss.steer_target(now, est.fish, est.bar_left, est.bar_right)
+                    if skill is not None:
+                        if smart:
+                            skill.acc = min(ctl.model.push, ctl.model.fall)
+                        aim = skill.steer(now, est.fish, est.bar_left, est.bar_right, aim)
                     aim_px = t_.left + aim * tw
                     reversed_ = flip_at is not None and fill >= flip_at     # hold moves the bar left now
-                    if rhythm:
+                    if bell:
+                        held = ctl.beat_step(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
+                                             now - self.input.changed_at)
+                    elif rhythm:
                         if ctl.note_progress(now, r.progress if r is not None else None,
                                              left_px <= fish_px <= right_px and not effect):
                             self.input.min_gap = ctl.beat
@@ -1649,7 +1693,13 @@ class LiveEngine(FishingEngine):
             self.input.mouse_up()
             if presser is not None:
                 presser.close()
+            taps.close()
             self._view(None, [], [], ended=True)
+        if skill is not None and skill.summary():
+            log.info("This rod's game: %s", skill.summary())
+        if bell and ctl.gaps:
+            log.info("Bell: %d presses, %.0f%% of them in time", len(ctl.gaps) + 1,
+                     100 * sum(0.13 <= g <= 0.42 for g in ctl.gaps) / len(ctl.gaps))
         if knives is not None and knives.shown:
             log.info("Soul Judgement: %s", knives.summary())
         reel_s = last_seen - start
@@ -1748,6 +1798,91 @@ class LiveEngine(FishingEngine):
         part = blackfairy.cut(img, track, scale)
         if part is not None:
             self._save_debug("soul judgement", part)
+
+    def _special_key(self) -> str:
+        """The key the game's Special Action is on."""
+        key = str(self._p("skills", "special_key", "space") or "").lower()
+        return key if key in skills.SPECIAL_KEYS else "space"
+
+    def _play(self, skill: skills.Skill, taps: skills.Taps, img, track: vision.Track, scale: float, fps: int,
+              origin: tuple[int, int]) -> skills.Skill | None:
+        """One frame of this rod's own game: presses what it asks for. Returns the game, or None once it
+        broke down: a game must never stop the reeling."""
+        at = time.monotonic()
+        try:
+            press = skill.look(skills.View(img, track, scale), at, 1 / fps)
+        except Exception:  # noqa: BLE001
+            log.exception("This rod's game (%s) is left alone for this reel", skill.name)
+            return None
+        if press is None:
+            return skill
+        log.debug("%s: %s", skill.name.capitalize(), press.why)
+        if press.key == "click":
+            # The left button also steers, so it is let go first and clicks right here, not on the side.
+            self.input.mouse_up()
+            self.input.click_at(int(round(origin[0] + press.at[0])), int(round(origin[1] + press.at[1])))
+            return skill
+        key = "right click" if press.key == "right" else self._special_key()
+        send = self.input.tap_right if key == "right click" else (lambda: self.input.tap_key(key))
+        taps.at(press.wait - (time.monotonic() - at), send)
+        return skill
+
+    def _music(self, grabber: Grabber, shake_s: float, region: list[int], scale: float, resumed: int = 0) -> None:
+        """Tranquility: no reel bar but four lanes of falling notes, each with its own key."""
+        self._go(MacroState.REELING)
+        keys = musicgame.clean_keys(str(self._p("skills", "music_keys", musicgame.DEFAULT_KEYS) or ""))
+        log.info("Tranquility's music game: playing it with the keys %s", " ".join(keys.upper()))
+        timeout = self._p("reel", "timeout_s", 45)
+        fps = max(60, min(144, self._p("detection", "fps", 60)))        # every note is timed: never fewer
+        player, taps = musicgame.Player(), skills.Taps()
+        # Only the lanes are captured, which keeps it fast.
+        x0, x1, y0, y1 = musicgame.PART
+        left = region[0] + region[2] / 2 + (x0 - 960) * scale
+        area = [int(round(left)), region[1] + int(round(y0 * scale)), int(round((x1 - x0) * scale)),
+                min(int(round((y1 - y0) * scale)), region[3] - int(round(y0 * scale)))]
+        size = (x1 - x0, y1 - y0)
+        progress: list[tuple[float, float]] = []
+        start = last_seen = time.monotonic()
+        frames = 0
+        self.input.mouse_up()
+        try:
+            while True:
+                self._check()
+                now = time.monotonic()
+                if now - start > max(timeout, MUSIC_LONGEST_S):
+                    self._finish(False, "reel timeout", now - start, shake_s)
+                    return
+                img = grabber.grab(area)
+                now = time.monotonic()
+                self._last_frame = img
+                part = musicgame.fit(img, size)
+                if musicgame.is_open(part):
+                    last_seen = now
+                elif now - last_seen >= REEL_GONE_S:
+                    break
+                fill = musicgame.read_progress(part)
+                if fill is not None and now - last_seen < 0.05:
+                    progress.append((now, fill))
+                for hit in player.update(now, part, 1 / fps) if now - last_seen < 0.3 else ():
+                    taps.at(hit.wait - (time.monotonic() - now), lambda k=keys[hit.lane]: self.input.tap_key(k))
+                frames += 1
+                if frames % (fps // 2) == 0:
+                    self.activity.emit()
+                time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
+        finally:
+            taps.close()
+        log.info("Music game over: %d notes played, notes fell at %.0f px a second", player.hits, player.speed or 0)
+        ok, peak = reel_outcome(progress, last_seen)
+        if not ok:
+            ok, back = self._watch_catch_message(grabber, region, scale)
+            if back is not None and resumed < REEL_RESUMES:
+                log.info("Lost sight of the music game for a moment, picking it back up")
+                self._reel(grabber, shake_s, back, region, scale, resumed + 1)
+                return
+        log.debug("The music game's progress peaked at %.0f%% near the end", peak * 100)
+        self.tracker.reel_ended(caught=ok)
+        self._ended_at = time.monotonic()
+        self._finish(ok, "" if ok else "fish escaped", last_seen - start, shake_s, None)
 
     def _boss_watcher(self) -> bosses.BossWatcher | None:
         """Watches this reel for a boss fish's attacks (Fishing setup > Boss fights), or None when

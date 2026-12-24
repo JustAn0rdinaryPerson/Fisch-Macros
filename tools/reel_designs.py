@@ -191,7 +191,10 @@ BOXES["Experimental Rod"] = (254, 663, 180, 185)
 CUTS = {"Sword of Darkness": 320, "Wingripper": 324, "Lemonade Serenade - Lavender Serenade": 290,
         "Lemonade Serenade - Berrynade Serenade": 294, "Verdant Oath": 289, "Verdant Oath - split bar": 355,
         "Webweaver Rod": 272, "Black Fairy": 443}
-NO_PROGRESS = {"Lullaby", "Remembrance", "Sanguine Spire", "Eldritch Rod", "Sword of Light"}
+NO_PROGRESS = {"Lullaby", "Remembrance", "Sanguine Spire", "Eldritch Rod", "Sword of Light",
+               # A gain is drawn in other colors at the fill's end, over changing scenes: read with these
+               # colors, the fill came out nearly empty or not at all. The usual reader reads both right.
+               "Santa's Wishkeeper", "Milk Rod"}
 SYMBOL = {"Boglin Branch", "Soulseamed Felina", "Soulseamed Felina - over the needle"}       # a big mark in the middle of the bar, kept as part of its colors
 OPAQUE = 140          # drawn this bright over the wiki's black, a track mostly hides the scene
 GLASS = {"Lemonade Serenade", "Cerebra"}       # bright, and the scene shows through all the same
