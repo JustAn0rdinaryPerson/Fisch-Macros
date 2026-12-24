@@ -114,7 +114,7 @@ Some rods play a game of their own on top of the reel. With **Play rod minigames
 | Cupid's Bow, Maelstrom | Times each hold so it lets go with the meter at about 90% (80 to 100% pays) and the fish in the bar |
 | Santa's Wishkeeper, Lemonade Serenade | Holds for just over half a second where the fish allows it, so each release sends down a present or a drop |
 | Starshell Rod, Santa's Miracle Rod | Puts the bar under the falling shell or present, never letting go of the fish for it |
-| Halibut Harpoon | Keeps both the fish and the harpoon's round blue mark in the bar until the harpoon has landed |
+| Halibut Harpoon | Keeps both the fish and the round blue mark in the bar until the last of the 15 to 35 harpoons has landed there, about 0.65 s after the mark is gone. It goes along sooner when the fish swims off the other way. A mark too far from the fish is left alone, since harpoons only pay with the fish in the bar |
 | Fruitline | Leans the bar onto fruit near the fish |
 
 **Special Action key** has to be the same key as in Fisch's own settings. A press only goes out while Roblox is in front and the reel is on screen, and an error in a game leaves the reeling alone. The log says what was pressed and why. The timing has not been checked in a live game: `PRESS_LEAD_S` in `skills.py` and `LEAD_S` in `musicgame.py` say how early a key is pressed.

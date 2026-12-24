@@ -1163,9 +1163,9 @@ class Falling(FallingNotes):
         return f"{self.name}: {self.shown} seen" if self.shown else ""
 
 
-def hold_both(spot: float, fish: float, half: float, reach: float = 0.8) -> float:
+def hold_both(spot: float, fish: float, half: float, reach: float = 0.8, margin: float = 0.1) -> float:
     """The bar's middle nearest the fish with `spot` in the bar too, never further off the fish than `reach`."""
-    c = cover(spot, fish, half, 0.1)
+    c = cover(spot, fish, half, margin)
     return min(max(min(max(c, fish - reach * half), fish + reach * half), half), 1 - half)
 
 
@@ -1210,17 +1210,21 @@ class RedPresents(Falling):
 
 
 class Harpoons(Skill):
-    """Halibut Harpoon: a round blue "!" shows above the track for about a second, a harpoon comes down there
-    up to half a second later. The mark and the fish both in the bar then: more progress."""
+    """Halibut Harpoon: every 5 s or sooner a round blue "!" shows above the track for about a second. Then 15 to
+    35 harpoons come down around it, the first 0.15 s after it goes and the last about 0.65 s after. Each one
+    gives +1% progress or more with the fish in the bar, so both are held in it until the last has landed."""
     name = "harpoon marks"
     Y = -37                  # its middle
     R = 21
-    LANDS_S = 0.5            # after the mark is gone
+    LANDS_S = 0.65           # the last one, after the mark is gone
+    AHEAD_S = 0.4            # a fish swimming away from the mark is met where it will be this much later
+    SPREAD = 0.2             # how far inside the bar's end the mark is held: they land up to 27 px beside it
 
     def __init__(self) -> None:
         super().__init__()
         self.shown = 0
         self._marks: list[dict] = []
+        self._swam: list[tuple[float, float]] = []       # (time, where the fish was), the last 0.25 s
 
     @classmethod
     def _sign(cls) -> np.ndarray:
@@ -1232,10 +1236,20 @@ class Harpoons(Skill):
         cv2.circle(sign, (c, c + 14), 2, 0, -1)
         return cv2.GaussianBlur(sign, (0, 0), 1)
 
+    @classmethod
+    def _disc(cls) -> np.ndarray:
+        """The same mark by how blue it is: only its inside, without the "!"."""
+        disc = np.zeros((2 * cls.R + 9,) * 2, np.uint8)
+        cv2.circle(disc, (len(disc) // 2,) * 2, cls.R, 255, -1)
+        return cv2.min(disc, cls._sign())
+
     def find(self, view: View) -> list[float]:
         h, k = view.half, self.R + 4
         part = view.part(-h, h, self.Y - k - 5, self.Y + k + 6)
-        like = cv2.matchTemplate(part.max(axis=2), self._sign(), cv2.TM_CCOEFF_NORMED).max(axis=0)
+        # Its dark ring and "!" stand out on a light scene; on a dark one only its blue does.
+        blue = cv2.subtract(part[:, :, 0], cv2.max(part[:, :, 1], part[:, :, 2]))
+        like = np.maximum(*(cv2.matchTemplate(of, sign, cv2.TM_CCOEFF_NORMED).max(axis=0)
+                            for of, sign in ((part.max(axis=2), self._sign()), (blue, self._disc()))))
         out: list[float] = []
         for i in np.argsort(-like)[:60]:
             if like[i] < 0.5:
@@ -1262,8 +1276,16 @@ class Harpoons(Skill):
         return None
 
     def aim(self, now):
+        self._swam = [(t, x) for t, x in self._swam if now - t <= 0.25] + [(now, self.fish)]
         near = [m for m in self._marks if m["n"] >= 4 and abs(m["x"] - self.fish) <= 1.7 * self.half]
-        return hold_both(near[0]["x"], self.fish, self.half) if near else None      # the one that lands first
+        if not near:
+            return None
+        spot, (t0, x0) = near[0]["x"], self._swam[0]
+        speed = (self.fish - x0) / (now - t0) if now - t0 >= 0.08 else 0.0
+        # The bar at its furthest from the fish can't turn around in time once the fish swims off the other
+        # way, and nothing pays without the fish (it got out for 0.7 s on Dec 24).
+        fish = self.fish + speed * self.AHEAD_S if speed * (self.fish - spot) > 0 else self.fish
+        return hold_both(spot, min(max(fish, 0.0), 1.0), self.half, margin=self.SPREAD)      # the one that lands first
 
     def summary(self):
         return f"harpoon marks: {self.shown} seen" if self.shown else ""

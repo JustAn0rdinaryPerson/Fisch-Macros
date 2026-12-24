@@ -457,3 +457,72 @@ def test_a_gain_drawn_in_color_counts_as_progress(rod, fill, gain):
         img[y:y + 8, a + i * (b - a) // 3:a + (i + 1) * (b - a) // 3] = color
     r = reeldesign.read(img, (one(rod),))
     assert r is not None and r.progress is not None and abs(r.progress - fill - gain) <= 0.02
+
+
+@pytest.mark.parametrize("fish", [300, 420, 458, 700])
+def test_the_halibut_fish_is_found_beside_and_on_the_gold_ornament(fish):
+    """Its wiki picture has the fish on the frame's ornament, which stays in the middle in game: in a video the
+    reader took the ornament for the fish, or read nothing at all."""
+    d = one("Halibut Harpoon")
+    s = paint(d, fish=fish, scene=(210, 205, 200)).astype(np.float32)
+    s[96:106, 70:846] = s[146:154, 70:846] = (60, 160, 200)                  # the gold frame ...
+    s[92:97, 446:471] = s[152:158, 446:471] = (90, 170, 205)                 # ... and its ornament
+    s[90:150, fish - 10:fish + 11] = s[90:150, fish - 24:fish - 3]            # the line alone, thin and black
+    s[90:150, fish - 2:fish + 3] = (10, 8, 8)
+    soft = cv2.resize(cv2.resize(s, None, fx=0.4, fy=0.4, interpolation=cv2.INTER_AREA), (rd.STRIP_W, rd.STRIP_H))
+    for img in (s, soft):                                                     # sharp, and as soft as a video
+        r = d.read_strip(img.clip(0, 255).astype(np.uint8))
+        assert r is not None and abs(r[0] - fish) <= 3
+        assert abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
+
+
+def test_a_nearly_full_progress_bar_over_snow_is_not_full():
+    """The empty part lets the scene through. Too short to learn it from, it passed for filled from 85% on."""
+    d = one("Halibut Harpoon")
+    for fill in (0.3, 0.8, 0.88, 0.93, 1.0):
+        s = paint(d, fill=fill)
+        x0, x1, y0, y1 = d.box
+        s[y0 - 1:y1 + 1, x0 + int((x1 - x0) * fill):x1] = (72, 74, 76)
+        assert d.read_strip(s)[3] == pytest.approx(fill, abs=0.04)
+
+
+def tinted(s):
+    """The strip on the red screen of a player who died (colors of the Dec 24 clip)."""
+    s = s.astype(np.float32)
+    return np.stack([s[..., 0] * 0.87, s[..., 1] * 0.86, s[..., 2] * 0.9 + 22], axis=-1).clip(0, 255).astype(np.uint8)
+
+
+def test_a_slash_over_the_halibut_fish_does_not_hide_it():
+    d = one("Halibut Harpoon")
+    s = paint(d, fish=458, left=308, right=610)
+    cv2.line(s, (434, 162), (482, 86), (235, 235, 240), 3)
+    r = d.read_strip(s, width=302, last_fish=458, last_bar=459)
+    assert r is not None and abs(r[0] - 458) <= 3 and abs(r[1] - 308) <= 6 and abs(r[2] - 610) <= 6
+
+
+def test_the_tinted_track_is_not_learned_as_the_bar():
+    """Dec 24: the player died while calibrating. On the red screen the track beside the bar read as a bar that
+    had lost the fish, and its color was learned as one of the bar's."""
+    d = one("Halibut Harpoon")
+    f = reellook.label(tinted(paint(d, fish=458, left=308, right=610)), (502, 799), 1.0,
+                       known=Track(110, 141, 70, 846), designs=(d,), expected=0.4)
+    assert f.bar is None or (abs(f.bar[0] - 308) <= 8 and abs(f.bar[1] - 610) <= 8)
+    img = tinted(paint(d, fish=458, left=308, right=610))
+    at = Track(110, 141, 70, 846)
+    assert reellook._swapped(img, vision.ReelReading(at, 458, 78, 306, None, exact=True), (d,), 1.0)
+    assert not reellook._swapped(img, vision.ReelReading(at, 458, 308, 610, None, exact=True), (d,), 1.0)
+    outside = tinted(paint(d, fish=700, left=308, right=610))
+    assert not reellook._swapped(outside, vision.ReelReading(at, 700, 308, 610, None, exact=True), (d,), 1.0)
+
+
+def test_a_look_that_learned_the_track_as_the_bar_is_dropped_once():
+    d = one("Halibut Harpoon")
+    look = reellook.ReelLook(track=[572, 909, 1348, 940], widths=[0.39], bar=reellook.Palette([1], ["#5348A0"]),
+                             bar_off=reellook.Palette([1], ["#3E2165"]))
+    assert not look.took_track_for_bar((d,))                                  # learned with the check in place
+    old = look.to_json()
+    del old["labels"]                                                         # saved by an older version
+    old = reellook.ReelLook.from_json(old)
+    assert old.took_track_for_bar((d,)) and not old.took_track_for_bar(())
+    old.bar_off = reellook.Palette([1], ["#5348A0"])
+    assert not old.took_track_for_bar((d,))
