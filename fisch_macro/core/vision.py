@@ -993,8 +993,11 @@ def requiem_progress(img: np.ndarray, track: Track, scale: float) -> float | Non
     if left < 0 or rows.shape[0] < 2 or rows.shape[1] < length:
         return None
     b, g, r = rows[:, :, 0], rows[:, :, 1], rows[:, :, 2]
+    # The passive's orange slash runs along the fill once a reel, with a yellow mark at the fill's end: part of
+    # the fill (it read as 0% there, Dec 24).
+    slash = (r >= 140) & (r - b >= 40)
     # More rows than the outline and a sliver of green scene could make up.
-    green = ((g - r >= 25) & (g > b)).mean(axis=0) >= 0.55
+    green = (((g - r >= 25) & (g > b)) | slash).mean(axis=0) >= 0.55
     first = _runs(green, max_gap=max(2, int(4 * scale)))[:1]
     if not first or first[0][0] > 6 * scale:
         return None
@@ -1864,6 +1867,8 @@ def find_power_bar(img: np.ndarray, color: str = "#81FF75", tolerance: int = 25,
                 continue
             if not _outlined(hi, wx, wy, ww, wh, scale):
                 continue                                # a glowing stripe or a bright edge, not the bar
+            if _bar_goes_on(hi, wx, gy, ww, scale):
+                continue                                # something green behind the see-through bar
             touching = wy <= gy + gh + 3 * scale
             bar = PowerBar(x0 + gx + gw // 2, y0 + gy, y0 + wy + wh, min(1.0, wh / length), touching,
                            _median_rgb(mid[gy:gy + gh, gx:gx + gw][green[gy:gy + gh, gx:gx + gw]]))
@@ -1926,6 +1931,14 @@ def _power_bar_by_outline(mid: np.ndarray, hi: np.ndarray, green: np.ndarray,
             continue
         zbot = top + int(rows[-1])
         ztop, cap = zbot, max(4, int(16 * scale))
+        if _bar_goes_on(hi, wx, zbot - cap, ww, scale):
+            # Something green behind the see-through bar, further down: the zone is the highest green in it.
+            zbot = top + int(rows[0])
+            while zbot + 1 < wy and zbot + 1 - top - int(rows[0]) < cap and green[zbot + 1, cols].mean() >= 0.4:
+                zbot += 1
+            ztop = zbot
+            if _bar_goes_on(hi, wx, top + int(rows[0]), ww, scale):
+                continue                            # cut off by the picture's edge: the zone is not in it
         while ztop - 1 >= top and zbot - ztop < cap and green[ztop - 1, cols].mean() >= 0.4:
             ztop -= 1
         length = wy + wh - ztop
@@ -1937,6 +1950,41 @@ def _power_bar_by_outline(mid: np.ndarray, hi: np.ndarray, green: np.ndarray,
         if best is None or bar.fill > best.fill:
             best = bar
     return best
+
+
+def _bar_goes_on(hi: np.ndarray, x: int, top: int, w: int, scale: float) -> bool:
+    """The bar's outline runs on above `top`, so that is not its upper end. The empty part of the bar is
+    see-through: the Requiem's own green rod behind it was taken for the Perfect zone (Dec 24)."""
+    reach = int(24 * scale)
+    y, side = top - reach - int(4 * scale), max(2, int(round(4 * scale)))
+    if y < 0 or not _outlined(hi, x, y, w, reach, scale):
+        return False
+    # Lighter inside than the outline on both sides, or it is only a dark scene above the bar.
+    rows = hi[y:y + reach].astype(np.int16)
+    inside = np.median(rows[:, x + 1:x + w - 1], axis=1)
+    edge = np.maximum(rows[:, max(0, x - side):x].min(axis=1), rows[:, x + w:x + w + side].min(axis=1))
+    return bool((inside - edge >= 25).mean() >= 0.6)
+
+
+def cast_flash(img: np.ndarray, x: int, top: int, bottom: int, scale: float = 1.0) -> bool | None:
+    """Right after a cast the power bar grows and its fill flashes: green for a Perfect cast (True), pink for
+    any other (False). None: no flash in this picture. x, top, bottom: the bar while the button was held."""
+    y0, y1 = max(0, top + int(0.1 * (bottom - top))), min(img.shape[0], bottom)
+    if y1 - y0 < 80 * scale:
+        return None
+    half, reach = max(2, int(2 * scale)), int(12 * scale)
+    a, z = max(0, x - reach - half), min(img.shape[1], x + reach + half + 1)
+    part = img[y0:y1, a:z, :3].astype(np.int16)
+    b, g, r = part[:, :, 0], part[:, :, 1], part[:, :, 2]
+    green = (g >= 180) & (g - r >= 28) & (g - b >= 22) & (np.minimum(r, b) >= 80)
+    pink = (r >= 180) & (r - g >= 14) & (r - b >= 14) & (np.minimum(g, b) >= 120)
+    low = int(0.6 * (y1 - y0))                          # a miss may have let go low: only the lower rows are sure
+    for flash, mask in ((True, green), (False, pink[low:])):
+        share = mask.mean(axis=0)
+        inside = np.convolve(share >= 0.6, np.ones(2 * half + 1), "valid")
+        if inside.size and inside.max() >= 2 * half + 1:
+            return flash
+    return None
 
 
 def _outlined(hi: np.ndarray, x: int, y: int, w: int, h: int, scale: float) -> bool:

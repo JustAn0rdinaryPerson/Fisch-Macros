@@ -91,6 +91,9 @@ def frame(kind):
         fg.catch_message(img)
     elif kind == "bar_green":                  # a full green bar left on screen from before
         fg.power_bar(img, 1.0, full_green=True)
+    elif kind.startswith("flash"):             # just after letting go: the bar grown, its fill green or pink
+        from test_cast_look import _flash
+        _flash(img, 0.97, (133, 247, 138) if kind == "flash_perfect" else (178, 176, 248))
     elif kind.startswith("hades"):              # Hades' Soul Scythe: its green passive meter left of you
         fg.power_bar(img, 1.0, x=795, top=478, length=244, full_green=True)
         if kind[5:]:
@@ -282,6 +285,18 @@ def test_perfect_cast_counts_when_the_fill_is_at_the_top(monkeypatch, rate):
     the zone, and the fill had left it by the time that counted."""
     eng = _perfect_cast(monkeypatch, [(0.1, "none"), (2.0, f"climb:bar:{rate}:0.1"), (2.4, "reel"), (2.8, "reel_done")])
     assert _let_go_fill(eng, rate, 0.1) >= 0.93
+
+
+@pytest.mark.parametrize("flash, said", [("flash_perfect", "Cast result: Perfect"), ("flash_miss", "Cast result: not Perfect"),
+                                         ("none", "Cast result: not seen")])
+def test_the_game_says_whether_a_cast_was_perfect(monkeypatch, tmp_path, caplog, flash, said):
+    _tuner_engine(monkeypatch, tmp_path)
+    caplog.set_level("DEBUG", logger="fisch_macro")
+    # Let go at about 0.63 s; the bar flashes a moment later.
+    _perfect_cast(monkeypatch, [(0.1, "none"), (0.72, "climb:rbar:1.7:0.1"), (1.3, flash), (2.0, "none"), (2.4, "reel"),
+                                (2.8, "reel_done")], seconds=5)
+    results = [r.getMessage() for r in caplog.records if r.getMessage().startswith("Cast result")]
+    assert results and results[0].startswith(said), results
 
 
 def test_perfect_cast_is_let_go_at_the_top_when_the_fill_cannot_be_timed(monkeypatch):

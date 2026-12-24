@@ -431,3 +431,10 @@ def test_requiem_progress_bar_is_read():
                 img[977 + i, 750:750 + int(420 * share)] = c
             r = vision.find_reel(img, "#454958", 25, style="requiem")
             assert r is not None and r.bar_found and abs(r.progress - share) <= 0.02, (share, r)
+            # The passive's orange slash on its way along the fill: read as 0% at first (Dec 24).
+            for x in (749, 752, 790):
+                hit = img.copy()
+                for i in range(8):
+                    cv2.line(hit, (x + 12 - i, 977 + i), (x + 20 - i, 977 + i), (55, 92, 212), 1)
+                r = vision.find_reel(hit, "#454958", 25, style="requiem")
+                assert abs(r.progress - share) <= 0.02, (share, x, r)

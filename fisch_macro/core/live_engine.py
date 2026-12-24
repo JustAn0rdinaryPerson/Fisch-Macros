@@ -1236,11 +1236,12 @@ class LiveEngine(FishingEngine):
         rising = False      # this cast's own fill was seen below the zone
         stale = False       # a full green bar was already on screen when the cast began
         trigger = ""
+        held_bar: vision.PowerBar | None = None     # this cast's own bar, as last seen
         timer: castlook.FillTimer | None = None     # knows when the fill will be at the top
         # The bar's own fill, and the one read row by row (through the text over your head).
         timers = (castlook.FillTimer(), castlook.FillTimer())
         # From letting go to the picture showing it, as measured on this rod's reels.
-        lead = self.tuner.bar_model().delay - self.tuner.cast_shift() if self.tuner else BarModel().delay
+        lead = self.tuner.bar_model().delay if self.tuner else BarModel().delay
         frame_s = 1 / 30
         color = self._p("casting", "perfect_color", "#81FF75")
         if self.cast_learner is not None and self.cast_learner.zone:
@@ -1273,6 +1274,8 @@ class LiveEngine(FishingEngine):
                     offset = self._spot_offset(spot)
                     if bar is not None and not bar.perfect and bar.fill < RISING_FILL:
                         rising = True
+                    if rising and bar is not None:
+                        held_bar = bar
                     touches = rising and reader is not None and not (bar is not None and bar.perfect) \
                         and reader.read(img, bar, offset)
                     if bar is not None and rising and not bar.perfect:
@@ -1374,21 +1377,15 @@ class LiveEngine(FishingEngine):
             else:
                 self._rod_missing("no power bar")
         perfect = None
-        after: list[float] = []
-        if mode == "perfect" and rising and self.tuner:
-            perfect = self._cast_result(grabber, color, tol, after)
+        if mode == "perfect" and held_bar is not None and self.tuner:
+            perfect = self._cast_result(grabber, color, tol, held_bar)
         self.rec.end_cast(perfect, seen)
-        if mode == "perfect" and rising and self.tuner:
-            if perfect is not None:
-                log.debug("Cast result: %s (let go on %s)", "Perfect" if perfect else "not Perfect", trigger or "timeout")
-                notes = [self.tuner.learn_cast(perfect, trigger)]
-                if trigger == "timing" and not perfect:
-                    log.debug("Fill after letting go: %s", " ".join(f"{f * 100:.0f}" for f in after))
-                    late = castlook.late_by(after, timer.rate)
-                    if late is not None:
-                        notes.append(self.tuner.learn_cast_shift(late))
-                for note in filter(None, notes):
-                    log.info("Learning: %s", note)
+        if mode == "perfect" and held_bar is not None and self.tuner:
+            log.debug("Cast result: %s (let go on %s)", {True: "Perfect", False: "not Perfect"}.get(
+                perfect, "not seen"), trigger or "timeout")
+            note = self.tuner.learn_cast(perfect, trigger)
+            if note:
+                log.info("Learning: %s", note)
 
     # ------------------------------------------------------------ rod in hand
     def _rod_ok(self) -> None:
@@ -1456,24 +1453,22 @@ class LiveEngine(FishingEngine):
         self.rec.cast_frame(img, (spot[0] - region[0], spot[1] - region[1]), bar)
         return bar, img
 
-    def _cast_result(self, grabber: Grabber, color: str, tol: int, fills: list[float] | None = None) -> bool | None:
-        """Watches the power bar just after letting go: it flashes green on a Perfect cast.
-        None when the bar could not be seen at all. `fills` gets each fill read."""
+    def _cast_result(self, grabber: Grabber, color: str, tol: int, held: vision.PowerBar) -> bool | None:
+        """Watches the power bar just after letting go: it grows and its fill flashes green on a Perfect cast,
+        pink on any other. None when neither was seen, so it can't be told. held: the bar before letting go."""
         end = time.monotonic() + PERFECT_CHECK_S
-        seen = False
         while time.monotonic() < end:
             self._check()
             img, _region, scale = self._frame(grabber)
             bar = vision.find_power_bar(img, color, tol, scale)
             self.rec.cast_frame(img, (0, 0), bar, after=True)
-            if bar is not None:
-                seen = True
-                if fills is not None:
-                    fills.append(bar.fill)
-                if bar.green and bar.fill >= 0.99:
-                    return True
+            if bar is not None and bar.green and bar.fill >= 0.99:
+                return True
+            flash = vision.cast_flash(img, held.x, held.top, held.bottom, scale)
+            if flash is not None:
+                return flash
             time.sleep(0.01)
-        return False if seen else None
+        return None
 
     def _shake_by_keyboard(self, grabber: Grabber):
         """Navigation shake: presses Enter until the reel shows up. Enter presses the shake button in
