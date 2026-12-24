@@ -865,8 +865,7 @@ def test_the_engine_records_its_casts_and_reels(monkeypatch, tmp_path):
     prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"),
                 detection=dict(PROFILE["detection"], debug_screenshots=True))
     monkeypatch.setitem(globals(), "PROFILE", prof)
-    script = [(0.1, "none"), (0.3, "bar0.3"), (0.5, "bar0.6"), (0.7, "bar0.99"), (1.1, "none"),
-              (2.0, "reel"), (2.6, "reel_lost")]
+    script = [(0.1, "none"), (2.0, "climb:bar:1.5:0.1"), (2.6, "reel"), (3.2, "reel_lost")]
     _eng, catches, _ = run_engine(monkeypatch, script, seconds=6)
     assert catches and catches[0].reason == "fish escaped"
     assert recorder.writer().join()
