@@ -141,6 +141,22 @@ class _Interrupted(Exception):
     """Paused, on a break or Roblox lost focus: start the cycle over afterwards."""
 
 
+def _no_pointer(img, scale: float, whole: bool = False):
+    """The frame without the mouse pointer where a reel can be: the middle of the width, and of a whole
+    window (not a cut-out around the reel) only the lower part. Elsewhere it does no harm."""
+    h, w = img.shape[:2]
+    y0 = int(h * 0.65) if whole else 0
+    half = int(520 * scale)
+    x0, x1 = max(0, w // 2 - half), min(w, w // 2 + half)
+    part = img[y0:, x0:x1]
+    clean = vision.without_pointer(part)
+    if clean is part:
+        return img
+    out = img.copy()
+    out[y0:, x0:x1] = clean
+    return out
+
+
 class LiveEngine(FishingEngine):
     demo = False
 
@@ -372,7 +388,8 @@ class LiveEngine(FishingEngine):
         designs = self._designs()
         if designs:
             r = reeldesign.read(img, designs, scale, origin, known, last_fish, last_bar,
-                                self._design_width if last_bar is not None else None)
+                                self._design_width if last_bar is not None else None,
+                                hint=rods.combine_profile(self.profile.get("rod", {})).bar * reeldesign.TRACK_W * scale)
             if r is not None and self._in_place(r, origin, region, scale):
                 self._design_width = r.bar_width
                 if self._style() == "requiem":
@@ -417,6 +434,7 @@ class LiveEngine(FishingEngine):
             self._check_watch()
             img, region, scale = self._frame(grabber)
             now = time.monotonic()
+            img = _no_pointer(img, scale, whole=True)
             r, _by_look = self._read_reel(img, scale, (0, 0), None,
                                           lambda: vision.find_reel(img, fish_color, tol, scale, style=self._style()),
                                           region=region)
@@ -532,6 +550,7 @@ class LiveEngine(FishingEngine):
 
     def _find_reel(self, img, fish_color: str, tol: int, scale: float, region: list[int]):
         """A reel on screen (for Bellona's Waraxe, either of its two reels), or None."""
+        img = _no_pointer(img, scale, whole=True)
         if self._dual():
             left, right = vision.find_dual_reels(img, fish_color, tol, scale)
             return left or right
@@ -1380,6 +1399,7 @@ class LiveEngine(FishingEngine):
                     return
                 img = grabber.grab(roi)
                 self._last_frame = img
+                img = _no_pointer(img, scale)
                 bg = background if background is not None and background.shape == img.shape else None
                 r, looked = self._read_reel(img, scale, origin, known, lambda: vision.find_reel(
                     img, fish_color, tol, scale, known, hint, style=style, background=bg), last_fish, last_bar,

@@ -4,12 +4,13 @@ fisch_macro/data/reel_designs.json (see fisch_macro/core/reeldesign.py for what 
 Only numbers are kept: colors along the bar, the fish line, the track and the progress bar. The
 pictures are not part of the repository; point this at the folder they were saved in:
 
-    python tools/reel_designs.py "<folder with 'still pictures', 'skins', 'animated' and 'fandom'>"
+    python tools/reel_designs.py "<folder with 'still pictures', 'skins', 'animated', 'fandom' and 'in game'>"
 
 PARTS says where the reel's parts are in each picture (px in the picture): the track's left and
 right end and middle row, the bar's left and right end, and the middle of the fish line. They were
 marked by hand (a round tip is left out: the track shows beside it) and checked by drawing them over the pictures. The official wiki's pictures (Fischipedia)
-come first; FANDOM lists the reels only the Fandom wiki shows, or shows better. The wikis show most reels at their
+come first; FANDOM lists the reels only the Fandom wiki shows, or shows better, and GAME those only our
+own screenshots show. The wikis show most reels at their
 1920x1080 size; the few smaller pictures are scaled up to it.
 """
 from __future__ import annotations
@@ -93,6 +94,20 @@ FANDOM = {
     "Webweaver Rod": (85, 861, 137, 339, 592, 474),
 }
 
+# Reels neither wiki shows, cut out of our own screenshots.
+GAME = {
+    "Boglin Branch": (92, 868, 164.5, 360, 596, 479),
+    "Chasm-Stalker": (92, 868, 164, 227, 731, 480),
+}
+# Where a reel starts with the fish line on top of a symbol: another picture of it, with the two apart
+# (its track's left and right end and middle row, and the middle of the fish line).
+FISH_FROM = {
+    "Boglin Branch": ("Boglin Branch (2)", (92, 868, 164.5), 718),
+    "Chasm-Stalker": ("Chasm-Stalker (2)", (92, 868, 164), 355.5),
+}
+# A fill whose colors are better seen on another picture, where the progress is full.
+FULL_IN = {"Boglin Branch": "Boglin Branch (2)"}
+
 # Rods the wiki only shows in motion: a frame of the clip where the reel just began.
 FRAMES = {"Tryhard Rod": "Reel - 000 start.png", "Lullaby": "Prismatic Sinfonia - 000 upright.png"}
 
@@ -113,6 +128,7 @@ CUTS = {"Sword of Darkness": 320, "Wingripper": 324, "Lemonade Serenade - Lavend
         "Lemonade Serenade - Berrynade Serenade": 294, "Verdant Oath": 289, "Verdant Oath - split bar": 355,
         "Webweaver Rod": 272}
 NO_PROGRESS = {"Lullaby", "Remembrance", "Sanguine Spire", "Eldritch Rod", "Sword of Light"}
+SYMBOL = {"Boglin Branch"}       # a big mark in the middle of the bar, kept as part of its colors
 OPAQUE = 140          # drawn this bright over the wiki's black, a track mostly hides the scene
 GLASS = {"Lemonade Serenade", "Cerebra"}       # bright, and the scene shows through all the same
 LINE_HALF = 7         # px: no fish line is wider than twice this
@@ -151,6 +167,26 @@ def hexes(cols: np.ndarray) -> list[str]:
     return ["#%02X%02X%02X" % tuple(int(round(v)) for v in c[::-1]) for c in np.clip(cols, 0, 255)]
 
 
+def fish_line(img: np.ndarray, fish: int) -> tuple[list, list]:
+    """The colors across the fish line at each height, and how much each column is the line's."""
+    s = img.astype(np.float32)
+    h = rd.FISH_HALF
+    fish_cols, weights = [], []
+    for y0, y1 in rd.FISH_ROWS:
+        rows = np.median(s[y0:y1], axis=0)
+        mine = rows[fish - h:fish + h + 1]
+        side = np.median(np.concatenate([rows[fish - h - 8:fish - h], rows[fish + h + 1:fish + h + 9]]), axis=0)
+        fish_cols.append(hexes(mine))
+        w = np.clip((np.abs(mine - side).max(axis=1) - 12) / 30, 0, 1)
+        w[np.abs(np.arange(2 * h + 1) - h) > LINE_HALF] = 0
+        weights.append(w)
+    # A column is the fish line's when it stands out at two heights or more: a symbol or a stripe of
+    # the bar beside the line stands out at one.
+    line = np.sort(np.stack(weights), axis=0)[1]
+    weights = [[round(float(v), 2) for v in np.minimum(line, w + 0.3)] for w in weights]
+    return fish_cols, weights
+
+
 def measure(img: np.ndarray, a: int, z: int, fish: int, name: str) -> dict:
     """The numbers of one picture, already in place (see strip)."""
     s = img.astype(np.float32)
@@ -166,19 +202,7 @@ def measure(img: np.ndarray, a: int, z: int, fish: int, name: str) -> dict:
         half = len(bar) // 2
         bar[-half:] = bar[:half][::-1]
         band[a:z] = bar
-    fish_cols, weights = [], []
-    for y0, y1 in rd.FISH_ROWS:
-        rows = np.median(s[y0:y1], axis=0)
-        mine = rows[fish - h:fish + h + 1]
-        side = np.median(np.concatenate([rows[fish - h - 8:fish - h], rows[fish + h + 1:fish + h + 9]]), axis=0)
-        fish_cols.append(hexes(mine))
-        w = np.clip((np.abs(mine - side).max(axis=1) - 12) / 30, 0, 1)
-        w[np.abs(np.arange(2 * h + 1) - h) > LINE_HALF] = 0
-        weights.append(w)
-    # A column is the fish line's when it stands out at two heights or more: a symbol or a stripe of
-    # the bar beside the line stands out at one.
-    line = np.sort(np.stack(weights), axis=0)[1]
-    weights = [[round(float(v), 2) for v in np.minimum(line, w + 0.3)] for w in weights]
+    fish_cols, weights = fish_line(img, fish)
     track = band[x0:x1].copy()
     track[max(0, a - 8 - x0):z + 8 - x0] = np.nan
     ok = np.flatnonzero(~np.isnan(track[:, 0]))
@@ -191,7 +215,7 @@ def measure(img: np.ndarray, a: int, z: int, fish: int, name: str) -> dict:
     empty = prog.copy()
     empty[:cut + 3] = prog[cut + 3]
     n = rd.END_N
-    even = smooth(bar)
+    even = smooth(bar, 9 if name in SYMBOL else SMOOTH)
     texture = np.minimum(np.abs(bar - even).max(axis=1), rd.CAP).mean()
     return {"texture": round(float(texture), 1), "solid": bool(name not in GLASS and np.median(track.max(axis=1)) >= OPAQUE), "fish": fish_cols, "fish_weight": weights,
             "bar": hexes(pick(even, rd.BAR_N)), "bar_left": hexes(band[a:a + n]),
@@ -209,24 +233,34 @@ def split(prog: np.ndarray) -> int:
 
 def main(folder: Path) -> None:
     designs = []
-    for name, parts in {**PARTS, **FANDOM}.items():
+    for name, parts in {**PARTS, **FANDOM, **GAME}.items():
         if name in SKIP:
             continue
         rod, _, skin = name.partition(" - ")
         path = folder / ("skins" if skin else "still pictures") / f"{name}.png"
         if name in FANDOM:
             path = folder / "fandom" / f"{name}.png"
+        elif name in GAME:
+            path = folder / "in game" / f"{name}.png"
         elif name in FRAMES:
             path = folder / "animated" / name / "key frames" / FRAMES[name]
         s = rd.TRACK_W / (parts[1] - parts[0])
         a, z, f = (int(round(rd.PAD_X + (x - parts[0]) * s)) for x in parts[3:6])
         d = measure(strip(load(path), parts), a, z, f, name)
+        if name in FISH_FROM:
+            other, place, x = FISH_FROM[name]
+            x = int(round(rd.PAD_X + (x - place[0]) * rd.TRACK_W / (place[1] - place[0])))
+            d["fish"], d["fish_weight"] = fish_line(strip(load(path.with_name(f"{other}.png")), place), x)
+        if name in FULL_IN:
+            full = strip(load(path.with_name(f"{FULL_IN[name]}.png")), FISH_FROM[name][1]).astype(np.float32)
+            x0, x1, y0, y1 = d["progress"]
+            d["fill"] = hexes(pick(np.median(full[y0:y1], axis=0)[x0 + 2:x1 - 2], rd.PROGRESS_N))
         cut = d.pop("_cut")
         print(f"{name}: fill ends at x {cut + d['progress'][0]}, solid {d['solid']}, fish weights "
               f"{[round(sum(w), 1) for w in d['fish_weight']]}")
         designs.append({"rod": rod, "skin": skin, **d})
     data = {"_about": "How each rod draws its reel: colors measured from the reel pictures on the "
-                      "official wiki (Fischipedia) and the Fandom wiki, read 2026-12-23, by tools/reel_designs.py, at 1920x1080. See "
+                      "official wiki (Fischipedia) and the Fandom wiki, read 2026-12-23, and from our own screenshots, by tools/reel_designs.py, at 1920x1080. See "
                       "core/reeldesign.py.", "designs": designs}
     text = json.dumps(data, indent=None, separators=(",", ":"))
     rd.DATA.write_text(text.replace('{"rod"', '\n{"rod"') + "\n", encoding="utf-8")

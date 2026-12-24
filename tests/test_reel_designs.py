@@ -20,11 +20,13 @@ def one(name):
 
 
 def paint(d, fish=420, left=250, right=620, fill=0.4, scene=SCENE):
-    """The strip with a reel in this design's colors: fish and bar ends in strip px."""
-    s = np.full((rd.STRIP_H, rd.STRIP_W, 3), scene, np.float32)
+    """The strip with a reel in this design's colors: fish and bar ends in strip px. `scene`: one color,
+    or a picture of the strip's size."""
+    s = np.empty((rd.STRIP_H, rd.STRIP_W, 3), np.float32)
+    s[:] = scene
     x0, x1 = rd.PAD_X, rd.PAD_X + rd.TRACK_W
     track = rd._along(d.track, rd.TRACK_W)
-    s[110:141, x0:x1] = track if d.solid else 0.3 * np.array(scene) + 0.7 * track
+    s[110:141, x0:x1] = track if d.solid else 0.3 * s[110:141, x0:x1] + 0.7 * track
     bar = rd._along(d.bar, right - left)
     bar[:rd.END_N], bar[-rd.END_N:] = d.left, d.right
     s[106:146, left:right] = bar
@@ -90,6 +92,38 @@ def test_a_see_through_bar_is_read_by_its_frame_over_a_bright_scene():
     ("Verdant Oath", 2), ("Lemonade Serenade", 5)])
 def test_the_rods_only_the_fandom_wiki_shows_have_designs(rod, count):
     assert len(reeldesign.for_rod(rod)) >= count
+
+
+def test_a_symbol_on_the_bar_is_not_the_fish():
+    """Boglin Branch wraps a grey X around the bar's middle, which starts right behind the fish line."""
+    d = one("Boglin Branch")
+    s = paint(d, fish=560)
+    r = d.read_strip(s)
+    assert r is not None and abs(r[0] - 560) <= 4
+    assert abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
+
+
+def test_a_full_progress_bar_that_ends_like_an_empty_one_is_full():
+    """Boglin Branch: white to purple when full, black to the same purple when empty."""
+    d = one("Boglin Branch")
+    for fill in (0.15, 0.5, 0.9, 1.0):
+        assert d.read_strip(paint(d, fill=fill))[3] == pytest.approx(fill, abs=0.04)
+    assert np.abs(d.fill[-1] - d.empty[-1]).max() < 25
+
+
+def test_a_whirlpool_over_the_bars_end_does_not_move_it():
+    """Chasm-Stalker's whirlpool washes the bar's end out in pale blue, and the track beside it. It
+    comes mid-reel, when the bar's width is known."""
+    d = one("Chasm-Stalker")
+    s = paint(d, fish=360).astype(np.float32)
+    for x in range(480, 680):
+        k = max(0.0, 1 - abs(x - 580) / 100)
+        s[112:140, x] = s[112:140, x] * (1 - 0.75 * k) + np.array([225, 200, 190]) * 0.75 * k
+    s = s.clip(0, 255).astype(np.uint8)
+    cv2.ellipse(s, (575, 126), (22, 18), 20, 0, 300, (245, 225, 215), 5)
+    r = d.read_strip(s, width=370, last_fish=355, last_bar=430)
+    assert r is not None and abs(r[0] - 360) <= 4
+    assert abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 8
 
 
 def test_the_bar_of_a_split_verdant_oath_is_its_green_middle():

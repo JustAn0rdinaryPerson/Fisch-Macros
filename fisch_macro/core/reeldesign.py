@@ -61,6 +61,7 @@ FISH_CLEAR = 7.0                     # within this much of it
 BAR_MAX = 30.0                       # most a bar may be off
 TOTAL_MAX = 14.0                     # most the fish and the bar may be off together ...
 BAR_SURE = 3.0                       # ... unless the bar itself is this clearly this rod's ...
+TOTAL_MAX_DARK = (7.0, 10.0)         # most for a very dark bar: of another width than the rod's control gives, or of it
 TRACKING_MAX = 40.0                  # ... or it is where, and as wide as, it just was
 TRACKING_STEP = 60                   # px a bar moves between two frames at most
 LINE_MIN = 40.0                      # a see-through bar's frame stands out from both its sides this much
@@ -189,9 +190,11 @@ class Design:
         return PAD_X + float(near.mean()), float(cost[i])
 
     def find_bar(self, strip: np.ndarray, fish: float, progress: float | None = None,
-                 width: float | None = None, last: float | None = None) -> tuple[int, int, float] | None:
-        """(left, right, cost) of the bar. `width`: how wide it is expected to be (px), from the last
-        frames or the rod's stats. `last`: where its middle just was."""
+                 width: float | None = None, last: float | None = None,
+                 hint: float | None = None) -> tuple[int, int, float] | None:
+        """(left, right, cost) of the bar. `width`: how wide it just was (px). `last`: where its middle
+        just was. `hint`: how wide the rod's control makes it, for the first look at a reel: it chooses
+        between the places a bar could be, but doesn't count against a bar of another width."""
         x0, x1 = PAD_X, PAD_X + TRACK_W
         col = np.median(strip[BAR_ROWS[0]:BAR_ROWS[1]], axis=0)
         # Both a step on the track and one just above and below it count: most bars are a little
@@ -210,8 +213,9 @@ class Design:
             xs.append(int(round(flat.mean())))
             left_over[max(0, x - 3):x + 4] = 0
         # A learned width gives one end from the other when a glow or an effect hides it.
-        if width:
-            w = int(round(width))
+        guess = width or hint
+        if guess:
+            w = int(round(guess))
             xs = sorted(set(xs) | {x + w for x in xs if x + w <= x1} | {x - w for x in xs if x - w >= x0})
         xs = [x0] + sorted(xs) + [x1]
         off = dull(progress)
@@ -257,12 +261,18 @@ class Design:
         sharp = np.maximum.reduce([np.roll(step, k) for k in (-2, -1, 0, 1, 2)])
         for x in (a, z):
             cost = cost - np.where((x == x0) | (x == x1), -4, 0.06 * np.minimum(sharp[np.minimum(x, STRIP_W - 1)], CAP))
-        if width:
-            cost = cost + np.minimum(np.abs(z - a - width) / width * 60, 8)
+        free = np.zeros_like(cost)
+        if guess:
+            # A dark bar's end is easily lost in the scene, so the width counts for more there.
+            most = 8 / max(self._sure, 0.4)
+            other = np.minimum(np.maximum(np.abs(z - a - guess) - (0 if width else 3), 0) * 0.4, most)
+            cost = cost + other
+            free = other if width is None else np.maximum(other - 8, 0)
         if last is not None:
             cost = cost + np.minimum(np.abs((a + z) / 2 - last) * 0.03, 6)
         k = int(np.argmin(cost))
-        return (int(a[k]), int(z[k]), float(cost[k])) if cost[k] <= BAR_MAX else None
+        off = float(cost[k] - free[k])
+        return (int(a[k]), int(z[k]), off) if off <= BAR_MAX else None
 
     def _more(self, col: np.ndarray, end: np.ndarray, inner: np.ndarray, way: int, own: np.ndarray) -> np.ndarray:
         """How much of the 40 px past a bar's end has the color it has just inside that end, or the
@@ -319,7 +329,7 @@ class Design:
                 return min(1.0, float(p[i]) / n)
         return None
 
-    def read_strip(self, strip: np.ndarray, width=None, last_fish=None, last_bar=None):
+    def read_strip(self, strip: np.ndarray, width=None, last_fish=None, last_bar=None, hint=None):
         """(fish, bar left, bar right, progress, cost) in the strip, or None if this isn't the reel."""
         strip = strip.astype(np.float32)
         frame = self.find_frame(strip)
@@ -329,10 +339,14 @@ class Design:
         progress = self.find_progress(strip)
         if frame is not None:
             return fish[0], frame[0], frame[1], progress, fish[1]
-        bar = self.find_bar(strip, fish[0], progress, width, last_bar)
+        bar = self.find_bar(strip, fish[0], progress, width, last_bar, hint)
         if bar is None:
             return None
         off = fish[1] + bar[2]
+        if width is None and hint and self._sure < 0.4:
+            # A stripe of the scene passes for the end of a bar this dark: less so at the right width.
+            if off > TOTAL_MAX_DARK[abs(bar[1] - bar[0] - hint) <= 0.06 * hint]:
+                return None
         if off > TOTAL_MAX and bar[2] > BAR_SURE:
             # Each near enough, too far off together: another rod's reel, unless it carries on from
             # what was just read.
@@ -384,11 +398,11 @@ def for_rod(rod: str, profile: str = "") -> tuple[Design, ...]:
 
 def read(img: np.ndarray, which: tuple[Design, ...], scale: float = 1.0, origin: tuple[int, int] = (0, 0),
          known: Track | None = None, last_fish: float | None = None, last_bar: float | None = None,
-         width: float | None = None) -> ReelReading | None:
+         width: float | None = None, hint: float | None = None) -> ReelReading | None:
     """The reel in `img`, if it is drawn like one of these designs. `origin`: where the picture's
     top-left sits in the game window. `known`: where the track is, once seen; without it the reel is
     looked for where every reel rests, which needs the whole window. last_fish, last_bar (middle) and
-    width are the last reading's, in the picture's px."""
+    width are the last reading's, in the picture's px, and hint is the width the rod's control gives."""
     if not which or scale <= 0:
         return None
     h, w = img.shape[:2]
@@ -411,7 +425,8 @@ def read(img: np.ndarray, which: tuple[Design, ...], scale: float = 1.0, origin:
         def there(x):
             return None if x is None else (x - x0) / scale
         for d in sorted(which, key=lambda d: -d.seen_at):
-            r = d.read_strip(strip, None if width is None else width / scale, there(last_fish), there(last_bar))
+            r = d.read_strip(strip, None if width is None else width / scale, there(last_fish), there(last_bar),
+                             None if hint is None else hint / scale)
             if r is not None and (best is None or r[4] < best[0][4]):
                 best = r, d, x0, y0, top
             if r is not None and last_fish is not None:

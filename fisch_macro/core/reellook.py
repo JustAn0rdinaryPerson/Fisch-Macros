@@ -543,6 +543,9 @@ class Frame:
     exact: bool = False    # read by the rod's own fixed colors (vision.find_blade_reel): trusted as it is
     effect: bool = False   # an effect covers part of the bar or fish: not used to learn colors from
 
+    def __post_init__(self):
+        self.img = vision.without_pointer(self.img)     # the mouse is no part of a rod's look
+
 
 def label(img: np.ndarray, origin: tuple[int, int], scale: float, fish_color: str = "#454958",
           tolerance: int = 25, style: str = "", known: Track | None = None, designs: tuple = ()) -> Frame:
@@ -550,6 +553,7 @@ def label(img: np.ndarray, origin: tuple[int, int], scale: float, fish_color: st
     was seen while reeling; the track search alone can miss it in a small cut-out over a busy scene.
     `designs`: how this rod draws its reel, when known (core/reeldesign.py): that goes first."""
     f = Frame(img, origin)
+    img = f.img
     try:
         r = reeldesign.read(img, designs, scale, origin, known) if designs else None
         if r is None:
