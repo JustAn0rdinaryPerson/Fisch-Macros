@@ -763,6 +763,47 @@ calibration_streak = 10
 # Default 3 in a row. Range 1 in a row to 10 in a row.
 preset_check_streak = 3
 
+[profiles.Default.skills]
+# ROD MINIGAMES: Some rods play a game of their own on top of the reel: a
+# parry, a spinning record, a rock to get out of the way of, or a whole music
+# game. The macro plays these too.
+
+# Play rod minigames: Plays the extra game of rods that have one, while it
+# reels. With this on, the macro presses the right key at the right moment for
+# the Oppressor's parry, the Record Breaker's record, the Xorcist's static,
+# the Dutchman's Rod's ghost fish and the MiguRod's counterattack, clicks the
+# Stellarwave Melody's zodiac signs in order, rings the Jinglestar's bell in
+# time, and plays the Tranquility Rod's four lanes of music notes. It also
+# moves your bar for the Meteoric Rod's rock, the Nutcracker Caster's bite,
+# the Noiseform's shapes, the MiguRod's slashes and the Pinion's Aria's
+# falling notes, catches the Starshell Rod's shells, the Santa's Miracle Rod's
+# presents and the Fruitline's fruit, and keeps the Halibut Harpoon's marks in
+# the bar. With Cupid's Bow and Maelstrom it lets go when the charge meter is
+# over 80%, and with Santa's Wishkeeper and Lemonade Serenade it holds long
+# enough for each present or drop. It goes by the rod picked under Your rod,
+# or by a rod's name in the profile's name. Nothing is pressed unless the game
+# itself is on screen, except the ghost fish, which show nothing until they
+# are sent out. Turn this off to only keep the bar on the fish.
+# Default true. true or false.
+play = true
+
+# Special Action key: The key that Special Action is set to in Fisch's own
+# settings. The Oppressor, Record Breaker, Dutchman's Rod and MiguRod use the
+# game's Special Action key. Pick the same key here as in the game, or their
+# presses do nothing. The game starts out with Shift, and a right click works
+# for most of them too. The Black Fairy's knife is always played with Space.
+# Default "space". Options: "space" (Space), "shift" (Shift), "ctrl" (Ctrl),
+# "alt" (Alt), "f" (F), "right click" (Right click).
+special_key = "space"
+
+# Music game keys: The four keys of the Tranquility Rod's lanes, from left to
+# right. Type them without spaces, the same as under the lanes in the game,
+# for example DFJK, ASDF or QWOP. Only letters, numbers, comma and full stop
+# work, so not the arrow keys. The macro plays the lanes with the rings at the
+# bottom; the option that turns them upside down is not supported.
+# Default "DFJK".
+music_keys = "DFJK"
+
 [profiles.Default.bosses]
 # BOSS FIGHTS: Boss fish that attack while you reel: the macro spots their
 # attacks, learns their warnings and steers around them. Fishing setup > Boss
@@ -1006,19 +1047,20 @@ discord = "off"
 
 # Use relics by itself: Stops fishing when your rod's power gets low, refills
 # it with your relics, then fishes on. Needs the gamepass that puts the
-# Enchant Rod button in your inventory. The macro opens the inventory,
-# searches for the relic you picked below, holds one from the biggest stack it
-# may use (or takes it from the hotbar slot you set), presses Enchant Rod and
-# Confirm, then takes your rod out again (with the key set in Rod hotbar slot,
-# or 1). It reads every button before clicking it, never uses a starred relic
+# Enchant Rod button in your inventory. The macro opens the inventory, types
+# the relic you picked below in the search box (your own last search there is
+# erased), and clicks the biggest stack it may use to hold it. With the
+# inventory still open it presses Enchant Rod and Confirm again and again
+# until the power is full, then takes your rod out again (with the key set in
+# Rod hotbar slot, or 1). It can only pick from the first 36 stacks the search
+# shows. It reads every button before clicking it, never uses a starred relic
 # or one with a mutation you don't allow, and only does this right after
 # reading the power bar on your rod, because on a rod without a Sovereign
 # enchant a relic would replace the enchant. Fishing waits while it refills.
-# The game has a cooldown between relics: the macro notices when a relic isn't
-# taken yet, waits and tries again. If a refill still doesn't work it goes on
-# fishing and tries again 2 minutes later, and after 3 failed tries it stops
-# refilling until the next start. It also needs the text reader built into
-# Windows.
+# When the game says The Altar is still recharging, it presses Okay, waits and
+# does that enchant again. If a refill still doesn't work it goes on fishing
+# and tries again 2 minutes later, and after 3 failed tries it stops refilling
+# until the next start. It also needs the text reader built into Windows.
 # Default false. true or false.
 refill = false
 
@@ -1103,20 +1145,11 @@ relics = "usual"
 # Wonderstruck, Wrath, xperimental, Yellow, Zeus's Infliction, Zeus's Storm.
 avoid = []
 
-# Relic hotbar slot: The hotbar key (1 to 9) your relics are on. 0 = find them
-# in the inventory. With a slot set, a refill presses that key to hold a relic
-# instead of searching the inventory for one. It first checks that the slot
-# holds a relic of the kind you picked that may be used (never a starred one),
-# and looks in the inventory if it doesn't. This is not your rod's slot: that
-# is Rod hotbar slot.
-# Default 0. Range 0 to 9.
-relic_slot = 0
-
-# Refill below: The power level that starts a refill. It then fills up as far
-# as it can without wasting part of a relic. The bar stops at 100%. At 80% a
-# refill uses 4 Enchant Relics (5% each) or 2 Exalted Relics (10% each). With
-# Exalted Relics it never starts above 90%, because part of the relic would be
-# wasted.
+# Refill below: The power level that starts a refill. It then uses relics
+# until the power is full. The bar stops at 100%. At 80% a refill uses 4
+# Enchant Relics (5% each) or 2 Exalted Relics (10% each). At 78% it uses one
+# more, and the last one adds only what still fits. With Exalted Relics it
+# never starts above 90%, because more of the relic would be wasted.
 # Default 80 %. Range 5 % to 95 %.
 refill_below = 80
 

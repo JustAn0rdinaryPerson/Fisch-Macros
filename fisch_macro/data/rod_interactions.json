@@ -1,0 +1,1118 @@
+{
+ "_about": "Rod interactions: what each rod itself does on the reel (kind, what it does, the progress it gives or takes, and what it does to the bar), written from the official wiki's ability notes (Fischipedia, read 2026-12-24) and game pictures. gain and lose are shares of the progress bar; causes are the boss tracker's event kinds the interaction can look like; looks are colors (OpenCV hue 0-180, saturation, value) it shows around the reel. See core/interactions.py.",
+ "rods": {
+  "Acidgrinder": [
+   {
+    "kind": "charge meter",
+    "does": "A charge meter above the reel fills while the click is held."
+   }
+  ],
+  "Ancient Idol Rod": [
+   {
+    "kind": "charge meter",
+    "does": "A petrification bar shows above the reel."
+   }
+  ],
+  "Apollo's Sunshot": [
+   {
+    "kind": "charge meter",
+    "does": "A charge meter above the reel fills while the click is held; using it gives +9% progress.",
+    "gain": [
+     0.09
+    ]
+   }
+  ],
+  "Artisan Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +2% progress.",
+    "gain": [
+     0.02
+    ]
+   }
+  ],
+  "Astraeus Serenade": [
+   {
+    "kind": "falling stars",
+    "does": "A flurry of 10 stars falls on the reel for +3% progress each.",
+    "gain": [
+     0.03
+    ]
+   }
+  ],
+  "Azure Of Lagoon": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +6% progress.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Bellona's Waraxe": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +10% progress.",
+    "gain": [
+     0.1
+    ]
+   }
+  ],
+  "Black Fairy": [
+   {
+    "kind": "knife minigame",
+    "does": "A knife with a moving line shows above the reel: +55% progress for the center, +10% elsewhere, and the fish is stunned.",
+    "gain": [
+     0.55,
+     0.1
+    ]
+   }
+  ],
+  "Blade Of Glorp": [
+   {
+    "kind": "laser",
+    "does": "A laser strikes after its warning pulses and shrinks the bar for a moment; +10% progress if the fish stays in.",
+    "gain": [
+     0.1
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "Bloomspire: Blooming Splendor": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +1.5% progress.",
+    "gain": [
+     0.015
+    ]
+   }
+  ],
+  "Bloomspire: Slumbering Elegance": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +10% progress.",
+    "gain": [
+     0.1
+    ]
+   }
+  ],
+  "Bloomspire: Twisted Toxins": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +10% progress.",
+    "gain": [
+     0.1
+    ]
+   }
+  ],
+  "Boglin Branch": [
+   {
+    "kind": "trap",
+    "does": "A trap drops on the reel and holds the fish back for 4 seconds; if it hits, +30% progress.",
+    "gain": [
+     0.3
+    ]
+   }
+  ],
+  "Bone Blade": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +4% progress.",
+    "gain": [
+     0.04
+    ]
+   }
+  ],
+  "Breeze Caster": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +1.5% progress.",
+    "gain": [
+     0.015
+    ]
+   }
+  ],
+  "Candy Cane-Clobber": [
+   {
+    "kind": "hammer",
+    "does": "An axe slams the fish, then breaks into pieces worth +4% progress each.",
+    "gain": [
+     0.04
+    ]
+   }
+  ],
+  "Castbound": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +5% progress.",
+    "gain": [
+     0.05
+    ]
+   }
+  ],
+  "Cerebra": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +6% progress.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Cerulean Fang Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +8% progress.",
+    "gain": [
+     0.08
+    ]
+   }
+  ],
+  "Chasm-Stalker": [
+   {
+    "kind": "whirlpool",
+    "does": "A whirlpool sits on the reel for 2 seconds, pulls the fish in and shrinks a bar that is on it.",
+    "causes": [
+     "squeeze",
+     "lock"
+    ],
+    "looks": [
+     [
+      105,
+      70,
+      210
+     ]
+    ]
+   }
+  ],
+  "Crimsonwrath": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +1% progress.",
+    "gain": [
+     0.01
+    ]
+   }
+  ],
+  "Crowbar": [
+   {
+    "kind": "hammer",
+    "does": "A crowbar strikes the fish 3 times for +5, +5 and +15% progress.",
+    "gain": [
+     0.05,
+     0.15,
+     0.1,
+     0.2
+    ]
+   }
+  ],
+  "Cupid's Bow": [
+   {
+    "kind": "charge meter",
+    "does": "A charge meter above the reel fills while the click is held; using it gives +7% progress.",
+    "gain": [
+     0.07
+    ]
+   }
+  ],
+  "Cupid's Embrace": [
+   {
+    "kind": "hearts",
+    "does": "Pink hearts drift up from the fish; decoration only."
+   }
+  ],
+  "Cusk Purger": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +5% progress.",
+    "gain": [
+     0.05
+    ]
+   }
+  ],
+  "D.R.E.D.": [
+   {
+    "kind": "lights",
+    "does": "With both fish in the bar a light turns on every 4 seconds for +10% progress; all three give +30% and lock both fish.",
+    "gain": [
+     0.1,
+     0.3
+    ]
+   }
+  ],
+  "Darkheart": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +7% progress.",
+    "gain": [
+     0.07
+    ]
+   }
+  ],
+  "Dead Man's Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes Atlantean fish for +6% progress.",
+    "gain": [
+     0.06
+    ]
+   },
+   {
+    "kind": "tentacles",
+    "does": "Tentacles strike the fish above 50% progress for +40%.",
+    "gain": [
+     0.4
+    ]
+   }
+  ],
+  "Doomsekkar Rod": [
+   {
+    "kind": "bombs",
+    "does": "Pumpkin bombs sit on the reel and go off when the fish moves into them; after 6, a slash gives +50% progress.",
+    "gain": [
+     0.5
+    ]
+   }
+  ],
+  "Dreambreaker": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +5% progress.",
+    "gain": [
+     0.05
+    ]
+   },
+   {
+    "kind": "inverted input",
+    "does": "Past 40% progress the screen dims and the click works the other way round.",
+    "causes": [
+     "lock"
+    ]
+   }
+  ],
+  "Dusekkar Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +12% progress.",
+    "gain": [
+     0.12
+    ]
+   }
+  ],
+  "Dutchman's Rod": [
+   {
+    "kind": "ghost walls",
+    "does": "Green see-through walls grow in from both ends of the reel and keep the fish between them."
+   }
+  ],
+  "Eldritch Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +15% progress.",
+    "gain": [
+     0.15
+    ]
+   }
+  ],
+  "Evil Pitchfork": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +6% progress.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Fabulous Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +3% progress.",
+    "gain": [
+     0.03
+    ]
+   }
+  ],
+  "Fallen Divinity": [
+   {
+    "kind": "falling feathers",
+    "does": "Feathers fall across the reel, +5% progress on the bar and +2% beside it; the fish freezes now and then.",
+    "gain": [
+     0.05,
+     0.02
+    ]
+   }
+  ],
+  "Fangsplitter": [
+   {
+    "kind": "bats",
+    "does": "Small red bats gather around the bar with every perfect catch, and each makes it a little smaller.",
+    "causes": [
+     "squeeze"
+    ]
+   },
+   {
+    "kind": "slash",
+    "does": "Slashes cross the reel."
+   }
+  ],
+  "Floatie Rod": [
+   {
+    "kind": "rising reel",
+    "does": "The whole reel rises up the screen while the fish is in the bar, and sinks when it is not."
+   }
+  ],
+  "Free Spirit Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +6% progress.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Fruitline": [
+   {
+    "kind": "falling fruit",
+    "does": "Fruit drops on the reel, +1.2% progress each.",
+    "gain": [
+     0.012
+    ]
+   }
+  ],
+  "Hades' Soul-Scythe": [
+   {
+    "kind": "wisps",
+    "does": "A flurry of wisps strikes the fish for +4 to 6% progress each.",
+    "gain": [
+     0.04,
+     0.06
+    ]
+   }
+  ],
+  "Halibut Harpoon": [
+   {
+    "kind": "harpoons",
+    "does": "Harpoons strike spots on the reel marked with an exclamation mark."
+   }
+  ],
+  "Hammyshork": [
+   {
+    "kind": "bite",
+    "does": "Two rows of teeth close over the fish for +5% progress and pull it to the middle of the bar.",
+    "gain": [
+     0.05
+    ]
+   }
+  ],
+  "Heaven's Rod": [
+   {
+    "kind": "light beam",
+    "does": "A heavenly beam hits the fish for +20% progress.",
+    "gain": [
+     0.2
+    ]
+   }
+  ],
+  "Jinglestar Rod": [
+   {
+    "kind": "minigame",
+    "does": "A small minigame shows during the reel, worth +20% progress.",
+    "gain": [
+     0.2
+    ]
+   }
+  ],
+  "Katana Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +6% progress.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Krampus-Kutter": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +5% or +10% progress.",
+    "gain": [
+     0.05,
+     0.1
+    ]
+   },
+   {
+    "kind": "present",
+    "does": "A present lands on the reel; opening it with the bar changes the bar's size or the progress by 10%.",
+    "gain": [
+     0.1
+    ],
+    "lose": [
+     0.1
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "Lemonade Serenade": [
+   {
+    "kind": "falling drops",
+    "does": "Holding the click squeezes the bar smaller; letting go rains lemon drops, +5% progress each on the bar.",
+    "gain": [
+     0.05,
+     0.01
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "Leviathan's Fang Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +3% progress.",
+    "gain": [
+     0.03
+    ]
+   }
+  ],
+  "Liberty-Line": [
+   {
+    "kind": "fireworks",
+    "does": "Fireworks go off for +30% progress at the start and +5% now and then.",
+    "gain": [
+     0.3,
+     0.05
+    ]
+   }
+  ],
+  "Lullaby": [
+   {
+    "kind": "light beam",
+    "does": "A moonlight ray flings the fish to the center for +5% progress, in time with its metronome.",
+    "gain": [
+     0.05
+    ]
+   }
+  ],
+  "Luminescent Oath": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +1% progress, more often the longer the reel is perfect.",
+    "gain": [
+     0.01
+    ]
+   },
+   {
+    "kind": "shrinking bar",
+    "does": "The bar slowly shrinks while the catch is perfect.",
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "Maelstrom": [
+   {
+    "kind": "charge meter",
+    "does": "A charge meter above the reel fills while the click is held; using it gives +15% progress.",
+    "gain": [
+     0.15
+    ]
+   }
+  ],
+  "Masterline Rod": [
+   {
+    "kind": "light beam",
+    "does": "A ray blasts the fish for +7.5% progress.",
+    "gain": [
+     0.075
+    ]
+   }
+  ],
+  "Merlin's Staff": [
+   {
+    "kind": "shrinking bar",
+    "does": "The bar shrinks while the fish is inside, then snaps back for +30% progress.",
+    "gain": [
+     0.3
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "Meteoric Rod": [
+   {
+    "kind": "meteor",
+    "does": "A rock lands on the reel when its small timer runs out: -15% progress if the bar is under it, +10% if it is not.",
+    "gain": [
+     0.1
+    ],
+    "lose": [
+     0.15
+    ]
+   }
+  ],
+  "MiguRod": [
+   {
+    "kind": "slash",
+    "does": "3 slashes cross the reel: +4% progress for each one dodged, and the bar is cut where one hits. Dodging all of them brings up a counterattack to press for.",
+    "gain": [
+     0.04
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "Milk Rod": [
+   {
+    "kind": "start boost",
+    "does": "Starts the reel with +30% progress.",
+    "gain": [
+     0.3
+    ]
+   }
+  ],
+  "Nates Blade": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +6% progress.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Nevermoor": [
+   {
+    "kind": "icicles",
+    "does": "Icicles strike the reel and freeze the fish for a moment."
+   }
+  ],
+  "No-Life Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +6% progress.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Noiseform": [
+   {
+    "kind": "zones",
+    "does": "3 boxes with symbols show on the reel, then light beams strike them: +20% progress with the bar on the one the warning sign shows, a smaller bar on a wrong one.",
+    "gain": [
+     0.2
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   },
+   {
+    "kind": "falling arrows",
+    "does": "Yellow arrows fall on the reel, +2% progress each when caught.",
+    "gain": [
+     0.02
+    ]
+   }
+  ],
+  "North Pole": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +12% progress.",
+    "gain": [
+     0.12
+    ]
+   }
+  ],
+  "Nutcracker Caster": [
+   {
+    "kind": "bite",
+    "does": "A nutcracker doll stands on the fish, winds up for 1.5 seconds and bites: +15% progress, or a smaller bar if the bar is on the fish.",
+    "gain": [
+     0.15
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "Olympian Godbreaker": [
+   {
+    "kind": "black hole",
+    "does": "Pulls the fish towards the bar for +3% progress; its cry shrinks the bar.",
+    "gain": [
+     0.03
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   },
+   {
+    "kind": "meteors",
+    "does": "12 meteors strike the fish for +6% progress each.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Omniscient Spinecaster": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +5% progress.",
+    "gain": [
+     0.05
+    ]
+   },
+   {
+    "kind": "pull",
+    "does": "Pulls the fish into the bar for +10% or +4% progress.",
+    "gain": [
+     0.1,
+     0.04
+    ]
+   }
+  ],
+  "Oppressor": [
+   {
+    "kind": "projectile",
+    "does": "A projectile flies at a spot on the reel. Parried: +25%, then +10% progress. Missed: progress lost, a smaller bar, and the bar stunned for 2 seconds.",
+    "gain": [
+     0.25,
+     0.1
+    ],
+    "lose": [
+     0.12
+    ],
+    "causes": [
+     "squeeze",
+     "lock"
+    ]
+   },
+   {
+    "kind": "slash",
+    "does": "Ghosts slash the fish for +2.5% or +10% progress.",
+    "gain": [
+     0.025,
+     0.1
+    ]
+   }
+  ],
+  "Paper Fan Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +1.5% progress.",
+    "gain": [
+     0.015
+    ]
+   }
+  ],
+  "Pen Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +5.2% progress.",
+    "gain": [
+     0.052
+    ]
+   }
+  ],
+  "Pinion's Aria": [
+   {
+    "kind": "falling notes",
+    "does": "Music notes fall on the track: +3% progress for each one the bar catches, -10% progress and a smaller bar for each one missed.",
+    "gain": [
+     0.03
+    ],
+    "lose": [
+     0.1
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "Plaguereaver": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +20% progress.",
+    "gain": [
+     0.2
+    ]
+   }
+  ],
+  "Poseidon Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +6% progress.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Poseidon's Lance": [
+   {
+    "kind": "stab",
+    "does": "Impales the fish in the middle of the bar for +2% progress and a long stun.",
+    "gain": [
+     0.02
+    ]
+   }
+  ],
+  "Record Breaker": [
+   {
+    "kind": "sound blast",
+    "does": "A sound blast hits the fish for +7% progress.",
+    "gain": [
+     0.07
+    ]
+   },
+   {
+    "kind": "record check",
+    "does": "A record spins above the reel every 10 seconds. The Special Action key on its mark gives +15% or +10% progress; a miss takes 9%.",
+    "gain": [
+     0.15,
+     0.1
+    ],
+    "lose": [
+     0.09
+    ]
+   }
+  ],
+  "Requiem": [
+   {
+    "kind": "rhythm",
+    "does": "Each start and end of a click with the fish in the bar gives +5% progress (+2% on progress-locked fish).",
+    "gain": [
+     0.05,
+     0.02
+    ]
+   }
+  ],
+  "Rod Of The Zenith": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +3% progress.",
+    "gain": [
+     0.03
+    ]
+   }
+  ],
+  "Rod of the Singularity": [
+   {
+    "kind": "heavy bar",
+    "does": "The bar moves much slower while the fish is inside it, and faster while it is outside.",
+    "causes": [
+     "lock"
+    ]
+   }
+  ],
+  "Rose Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +1% progress.",
+    "gain": [
+     0.01
+    ]
+   }
+  ],
+  "Ruinous Oath": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +2% progress, more often the longer the reel is perfect.",
+    "gain": [
+     0.02
+    ]
+   },
+   {
+    "kind": "shrinking bar",
+    "does": "The bar slowly shrinks while the catch is perfect.",
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "SOULREAPER": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +3% progress.",
+    "gain": [
+     0.03
+    ]
+   }
+  ],
+  "Sand Castle Caster": [
+   {
+    "kind": "charge meter",
+    "does": "A charge meter above the reel fills while the click is held."
+   },
+   {
+    "kind": "sand castle",
+    "does": "When the charge meter is full, a sand castle covers the fish and holds it still."
+   }
+  ],
+  "Sanguine Spire": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +2% progress.",
+    "gain": [
+     0.02
+    ]
+   }
+  ],
+  "Santa's Miracle Rod": [
+   {
+    "kind": "falling presents",
+    "does": "Presents fall across the reel; each one caught gives +10% progress.",
+    "gain": [
+     0.1
+    ]
+   }
+  ],
+  "Santa's Wishkeeper": [
+   {
+    "kind": "falling presents",
+    "does": "Holding the click squeezes the bar smaller; letting go rains presents, +5% progress each on the bar.",
+    "gain": [
+     0.05,
+     0.02
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "Silly Fun Happy Rod": [
+   {
+    "kind": "erratic bar",
+    "does": "The bar spins, jumps around or shrinks.",
+    "causes": [
+     "squeeze",
+     "lock"
+    ]
+   }
+  ],
+  "Snowman Rod": [
+   {
+    "kind": "charge meter",
+    "does": "A charge meter above the reel fills while the click is held."
+   }
+  ],
+  "Soulseamed Felina": [
+   {
+    "kind": "stitches",
+    "does": "Stitches on the reel snap for -4% progress each; the bar repairs them for +10%.",
+    "gain": [
+     0.1,
+     0.4
+    ],
+    "lose": [
+     0.04
+    ]
+   }
+  ],
+  "Spirit of the Forest": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +1% progress.",
+    "gain": [
+     0.01
+    ]
+   }
+  ],
+  "Spooky Rod": [
+   {
+    "kind": "scare",
+    "does": "Scares the fish for +4% progress.",
+    "gain": [
+     0.04
+    ]
+   }
+  ],
+  "Starshell Rod": [
+   {
+    "kind": "falling shells",
+    "does": "Shells fall on the reel; each one caught gives +6% progress.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Steampunk Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +5% progress.",
+    "gain": [
+     0.05
+    ]
+   }
+  ],
+  "Stellarwave Melody": [
+   {
+    "kind": "zodiac signs",
+    "does": "12 zodiac signs show above and on the reel, +2% progress for each right one.",
+    "gain": [
+     0.02
+    ]
+   }
+  ],
+  "Sweet-Stinger": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +2% progress.",
+    "gain": [
+     0.02
+    ]
+   }
+  ],
+  "Sword of Darkness": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +3% progress.",
+    "gain": [
+     0.03
+    ]
+   }
+  ],
+  "Sword of Light": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +3% progress.",
+    "gain": [
+     0.03
+    ]
+   }
+  ],
+  "Terrotrapper": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish every 10 to 20 seconds for +10 to 15% progress.",
+    "gain": [
+     0.1,
+     0.15
+    ]
+   }
+  ],
+  "Thalassar's Ruin": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +1% progress.",
+    "gain": [
+     0.01
+    ]
+   }
+  ],
+  "Tidemourner": [
+   {
+    "kind": "hammer",
+    "does": "A hammer slams the fish for +8% progress.",
+    "gain": [
+     0.08
+    ]
+   }
+  ],
+  "Tiki Rod": [
+   {
+    "kind": "tiki mask",
+    "does": "A mask sits in the middle of the reel; the fish passing under it gives +15% progress.",
+    "gain": [
+     0.15
+    ]
+   }
+  ],
+  "Titanium Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +5% progress.",
+    "gain": [
+     0.05
+    ]
+   }
+  ],
+  "Tranquility Rod": [
+   {
+    "kind": "rhythm",
+    "does": "The reel is a 4 lane rhythm game, a key for each lane (D F J K)."
+   }
+  ],
+  "Trident Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +6% progress.",
+    "gain": [
+     0.06
+    ]
+   }
+  ],
+  "Turkey-Leg Line": [
+   {
+    "kind": "falling leaves",
+    "does": "Autumn leaves fall on the reel, +2% progress each.",
+    "gain": [
+     0.02
+    ]
+   }
+  ],
+  "Verdant Oath": [
+   {
+    "kind": "split bar",
+    "does": "The bar breaks and only the green middle counts; the fish touching the brown sides costs 20% progress.",
+    "lose": [
+     0.2
+    ],
+    "causes": [
+     "squeeze"
+    ]
+   }
+  ],
+  "Vinefang Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +1% progress.",
+    "gain": [
+     0.01
+    ]
+   }
+  ],
+  "Wicked Fang Rod": [
+   {
+    "kind": "slash",
+    "does": "Slashes the fish for +10% progress.",
+    "gain": [
+     0.1
+    ]
+   }
+  ],
+  "Xorcist": [
+   {
+    "kind": "charge meter",
+    "does": "A static bar above the reel fills up; a right click spends 25% of it for +8% progress.",
+    "gain": [
+     0.08
+    ]
+   },
+   {
+    "kind": "bite",
+    "does": "At 100% static the jaw bites by itself for +40% progress, and the bar is stunned for 0.8 seconds.",
+    "gain": [
+     0.4
+    ],
+    "causes": [
+     "lock"
+    ]
+   }
+  ],
+  "Zeus's Thundermaul": [
+   {
+    "kind": "lightning",
+    "does": "Lightning strikes for +2% or +4% progress.",
+    "gain": [
+     0.02,
+     0.04
+    ]
+   }
+  ]
+ }
+}

@@ -32,12 +32,14 @@ LEARN_GOOD = 0.9        # a look that reads this share of the frames needs no mo
 
 class ReelLearner:
     def __init__(self, tuner=None, style: str = "", fish_color: str = "#454958", tolerance: int = 25,
-                 on_change: Callable[[dict], None] | None = None, expected_width: float | None = None):
+                 on_change: Callable[[dict], None] | None = None, expected_width: float | None = None,
+                 designs: tuple = ()):
         self.tuner = tuner
         # The bar width the rod's combined stats give (rod + enchants + affixes): a reference point for
         # the bar sizes calibration learns.
         self.expected_width = expected_width
         self.style = style
+        self.designs = designs           # how the wiki shows this rod's reel (core/reeldesign.py)
         self.fish_color = fish_color
         self.tolerance = tolerance
         self.on_change = on_change or (lambda info: None)
@@ -156,7 +158,7 @@ class ReelLearner:
             return False
         # Reference shots are few: each counts as several frames.
         frames = [f for f in frames for _ in range(3)]
-        self._thread = threading.Thread(target=self._learn, args=(frames, scale, None, profile, key, False),
+        self._thread = threading.Thread(target=self._learn, args=(frames, scale, None, profile, key, False, True),
                                         name="reel-learning", daemon=True)
         self._thread.start()
         if wait:
@@ -195,7 +197,7 @@ class ReelLearner:
         self.on_change(info)
 
     def _learn(self, pool: list[Frame], scale: float, screen_h: int | None, profile: str, key: str,
-               save_refs: bool = True) -> None:
+               save_refs: bool = True, relabel: bool = False) -> None:
         self.learning = True
         self.on_change(self.info())
         started = time.monotonic()
@@ -203,9 +205,16 @@ class ReelLearner:
             for f in pool:
                 if f.track is None and f.bar is None and f.fish is None and not getattr(f, "_labeled", False):
                     lab = reellook.label(f.img, f.origin, scale, self.fish_color, self.tolerance, self.style,
-                                         f.known)
-                    f.track, f.bar, f.fish = lab.track, lab.bar, lab.fish
+                                         f.known, self.designs)
+                    f.track, f.bar, f.fish, f.exact, f.effect = lab.track, lab.bar, lab.fish, lab.exact, lab.effect
                     f._labeled = True
+                elif relabel:
+                    # Saved shots can carry wrong readings from an older version (Nate's Blade's bar border
+                    # taken for the fish): where the rod's own reader knows the reel, read them again.
+                    lab = reellook.label(f.img, f.origin, scale, self.fish_color, self.tolerance, self.style,
+                                         f.known or f.track, self.designs)
+                    if lab.exact and lab.bar is not None:
+                        f.track, f.bar, f.fish, f.exact, f.effect = lab.track, lab.bar, lab.fish, True, lab.effect
             old = self.look
             new = reellook.learn(pool, scale, old=old, screen_h=screen_h, expected=self.expected_width)
             if new is None:

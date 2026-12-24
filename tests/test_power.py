@@ -1,7 +1,6 @@
 """Rod power: reading the bar, what is kept per rod, and refilling only with plain relics, step by step."""
 import time
 from pathlib import Path
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -108,7 +107,7 @@ def test_without_a_text_reader_the_same_bar_twice_will_do():
 
 
 def test_relics_never_waste_part_of_one():
-    assert [power.relics_for(p) for p in (99, 95, 92, 90, 80, 3)] == [1, 1, 1, 2, 4, 19]
+    assert [power.relics_for(p) for p in (99, 95, 92, 90, 80, 3)] == [1, 1, 2, 2, 4, 20]
 
 
 def test_book_learns_the_cost_and_survives_a_restart(tmp_path):
@@ -150,15 +149,15 @@ class Game:
 
     slot = "1"                  # the hotbar key the rod is on
 
-    def __init__(self, level=80.0, relics=50, answer=True, plain=True, typing=True, gamepass=True, title=None,
-                 kind="Enchant", gain=5, hotbar=None, starred=False, cooldown=0, prompt=""):
+    def __init__(self, level=80.0, relics=50, answer=True, plain=True, typing=True, gamepass=True, held=(7, 2),
+                 kind="Enchant", gain=5, cooldown=0, prompt="", search=""):
         self.prompt, self.altar = prompt, False      # "early"/"late": the recharging box comes instead of the question / after Confirm
         self.clock, self.cooldown, self.ready, self.silent = 0.0, cooldown, 0.0, 0
         self.level, self.relics, self.answer, self.typing, self.gamepass = level, relics, answer, typing, gamepass
-        self.plain, self.title, self.relic, self.gain = plain, title, f"{kind} Relic", gain
-        self.hotbar, self.starred = hotbar, starred         # {slot: the lines on it}, a star on them
+        self.plain, self.held, self.relic, self.gain = plain, held, f"{kind} Relic", gain   # held: the tile a click picks up
         self.open = self.box = self.focus = False
-        self.hand, self.search, self.message = "rod", "", 0
+        self.hand, self.search, self.message = "rod", search, 0      # the box keeps the last search
+        self.cursor, self.toggles = 0, 0
         self.taps, self.clicks, self.used, self.wrong = [], [], 0, 0
 
     def grid(self):
@@ -170,18 +169,23 @@ class Game:
             words += tile(7, 2, self.relic, count=f"x{self.relics}")
         return words
 
+    def box_words(self):
+        out, at = [], 0
+        for part in self.search.split():
+            at = self.search.index(part, at)
+            out.append((part, 970 + 8 * at, 680, 8 * len(part), 16))
+            at += len(part)
+        return out or [("Search", 970, 680, 52, 16)]
+
     def screen(self):
         words = []
         if self.message:
             self.message -= 1
             words += [(t, 600 + 70 * i, 534, 60, 18) for i, t in enumerate(
                 f"Successfully refilled the Power Level for Olympian Godbreaker by {self.gain}%!".split())]
-        if not self.open:
-            for slot, lines in (self.hotbar or {}).items():
-                words += [(t, x, y - 716 + 1010, w, h) for t, x, y, w, h in tile(slot - 1, 0, *lines, count="x9")]
         if self.hand == "relic":
-            title = self.title or self.relic
-            words += [(t, 850 + 130 * i, 594, 110, 24) for i, t in enumerate(title.split())]
+            words += [(t, 850 + 130 * i, 594, 110, 24) for i, t in enumerate(self.relic.split())]
+            words += [("21Kg", 975, 695, 30, 14)]           # its weight shines through the panel
         if self.open and self.altar:
             words += [("The", 857, 796, 28, 16), ("Altar", 890, 796, 38, 16), ("is", 932, 796, 12, 16), ("still", 948, 796, 28, 16),
                       ("recharging...", 980, 796, 84, 16), ("Okay", 942, 840, 37, 18)]
@@ -193,7 +197,7 @@ class Game:
             words += [("Appraise", 655, 632, 50, 18), ("Sell", 965, 632, 25, 18)]
             if self.gamepass:
                 words += [("Enchant", 805, 632, 50, 18), ("Rod", 860, 632, 25, 18)]
-            words += [(t, 970 + 60 * i, 680, 55, 16) for i, t in enumerate(self.search.split() or ["Search"])]
+            words += self.box_words()
             words += self.grid()
         return words
 
@@ -201,10 +205,10 @@ class Game:
         img = fg.dark_scene()
         if self.hand == "rod" and not self.open:
             power_bar(img, self.level)
-        if self.starred:
-            for slot in self.hotbar:
-                cx = round(651.5 + (slot - 0.5) * P)
-                img[1011:1018, cx - 4:cx + 5] = (150, 240, 250)
+        if self.open and self.hand == "relic":               # the white frame of the item you hold
+            left, top = round(651.5 + self.held[0] * P), round(716 + self.held[1] * P)
+            img[top:top + 69, left:left + 69] = 200
+            img[top + 1:top + 68, left + 1:left + 68] = 30
         x, y, w, h = rect
         self.rect = rect
         return img[y:y + h, x:x + w]
@@ -221,13 +225,13 @@ class Game:
         if key == "enter":
             self.focus = False
         elif self.focus:
-            self.search = self.search[:-1] if key == "backspace" else self.search + {"space": " "}.get(key, key)
+            before, after = self.search[:self.cursor], self.search[self.cursor:]
+            before = before[:-1] if key == "backspace" else before + {"space": " "}.get(key, key)
+            self.search, self.cursor = before + after, len(before)
         elif key == "grave":
-            self.open, self.search = not self.open, ""
+            self.open = not self.open
         elif key == self.slot:
             self.hand = "none" if self.hand == "rod" else "rod"
-        elif self.hotbar and key.isdigit() and int(key) in self.hotbar:
-            self.hand = "relic"
         else:
             self.wrong += 1                              # typed at the game instead of the search box
         return True
@@ -255,10 +259,11 @@ class Game:
         elif 850 <= x <= 890 and 620 <= y <= 660:
             self.altar = self.prompt == "early" and self.clock < self.ready
             self.box = not self.altar
-        elif 960 <= x <= 1040 and 670 <= y <= 705:
-            self.focus = self.typing
-        elif x > 651 + 7 * P and x < 651 + 8 * P and y > 716 + 2 * P:
-            self.hand = "relic"
+        elif 960 <= x <= 1240 and 670 <= y <= 705:
+            self.focus, self.cursor = self.typing, min(len(self.search), max(0, round((x - 970) / 8)))
+        elif x > 651 + 7 * P and x < 651 + 8 * P and 716 + 2 * P < y < 716 + 3 * P:
+            self.hand = "none" if self.hand == "relic" else "relic"      # a second click puts it away
+            self.toggles += 1
         return True
 
     def inventory(self):
@@ -273,6 +278,42 @@ def test_refills_with_the_plain_stack():
     game = Game()
     out = run(game)
     assert (out.used, out.gained, out.problem, out.rejected, out.unsure) == (4, 20.0, "", False, 0) and game.level == 100 and game.used == 4 and game.wrong == 0
+
+
+@pytest.mark.parametrize("old", ("exal", "a very long old search text", "enchant relic", "relic", "enchant"))
+def test_an_old_search_left_in_the_box_is_replaced(old):
+    """The box keeps the last search. The macro once only knew an empty one, so no refill got past it."""
+    game = Game(search=old)
+    out = run(game)
+    assert (out.used, out.problem, game.search, game.wrong) == (4, "", "enchant relic", 0)
+
+
+def test_the_inventory_stays_open_and_the_relic_in_hand_until_it_is_full(monkeypatch, qapp):
+    game = Game(level=42.8)
+    eng, sent = engine(monkeypatch, game)
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert game.level == 100 and game.used == 12 and sent[-1]["relics"] == 12      # 11 would stop at 97.8%
+    assert game.taps.count("grave") == 2 and game.toggles == 1 and game.hand == "rod"
+
+
+def test_only_the_framed_tile_is_held():
+    img = np.full((1080, 1920, 3), 30, np.uint8)
+    img[300:369, 500:569] = 180
+    img[301:368, 501:568] = 30
+    assert refill.framed(img, 500, 300, P)
+    for dx, dy in ((-P, 0), (P, 0), (0, -P), (0, P)):      # a neighbour shares one side of it
+        assert not refill.framed(img, 500 + dx, 300 + dy, P)
+    img[300:369, 500:569][[0, -1]] = (0, 220, 250)         # a favourite's yellow edge isn't white
+    assert not refill.framed(img, 500, 300, P)
+
+
+def test_the_picture_of_a_stopped_refill_is_taken_before_anything_is_closed(monkeypatch, qapp):
+    game = Game(level=80, plain=False)
+    eng, _sent = engine(monkeypatch, game)
+    shots = []
+    monkeypatch.setattr(eng, "_save_debug", lambda why, img=None: shots.append((why, game.open, img.shape)))
+    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
+    assert shots == [("refill stopped", True, (1080, 1920, 3))]
 
 
 def test_only_the_plain_tile_counts():
@@ -342,20 +383,8 @@ def test_a_mutation_the_reader_missed_is_noticed():
     assert not spread("Wqzzkf", "Exalted Relic").usable("exalted", careful)        # not readable: kept to be safe
 
 
-def test_a_starred_relic_in_the_hotbar_slot_is_left_alone(monkeypatch, qapp):
-    game = Game(level=80, hotbar={5: ("Enchant Relic",)}, starred=True)
-    eng, _sent = engine(monkeypatch, game, relic_slot=5, relics="any")
-    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
-    assert "5" not in game.taps
-
-
-def test_a_glitched_stack_in_the_hotbar_slot_is_used_up_then_the_next(monkeypatch, qapp):
-    game = Game(level=60, hotbar={5: ("Glitched", "Enchant Relic")}, title="Glitched Enchant Relic")
-    eng, sent = engine(monkeypatch, game, relic_slot=5)
-    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
-    assert game.level == 100 and game.used == 8 and "5" in game.taps and game.hand == "rod"
-    game = Game(level=60)
-    game.relics = 3                                        # the stack ends part way: the next search finds another
+def test_the_next_stack_is_used_when_one_runs_out(monkeypatch, qapp):
+    game = Game(level=60, relics=3)                        # the stack ends part way
 
     def refilled_stack():
         if not game.relics:
@@ -364,7 +393,7 @@ def test_a_glitched_stack_in_the_hotbar_slot_is_used_up_then_the_next(monkeypatc
     game.grid = refilled_stack
     eng, sent = engine(monkeypatch, game)
     eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
-    assert game.level == 100 and game.used == 8 and not any("problem" in i for i in sent)
+    assert game.level == 100 and game.used == 8 and game.taps.count("grave") == 2 and not any("problem" in i for i in sent)
 
 
 def test_a_favourites_star_is_seen():
@@ -376,7 +405,7 @@ def test_a_favourites_star_is_seen():
 
 def test_stops_without_using_anything_when_a_step_looks_wrong():
     for game, why in ((Game(plain=False), "no Enchant Relic that may be used"), (Game(typing=False), "typing"), (Game(gamepass=False), "gamepass"),
-                      (Game(title="Noxious Relic"), "wasn't an Enchant Relic")):
+                      (Game(held=(0, 0)), "wasn't an Enchant Relic")):
         out = run(game)
         assert why in out.problem and out.used == 0 and game.used == 0
     game = Game(typing=False)
@@ -389,7 +418,7 @@ def test_stops_when_the_game_does_not_confirm_or_relics_run_out():
     out = run(game)
     assert out.used == 0 and out.unsure == 1 == game.used and out.rejected
     out = run(Game(relics=2))
-    assert out.used == 2 and out.empty and not out.problem
+    assert out.used == 2 and "no Enchant Relic" in out.problem
 
 
 def test_other_boxes_are_never_confirmed():
@@ -441,8 +470,8 @@ def test_exalted_relics_add_ten_percent_each(monkeypatch, qapp):
     game = Game(level=75, kind="Exalted", gain=10)
     eng, sent = engine(monkeypatch, game, relic="exalted")
     eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
-    assert game.level == 95 and game.used == 2 and game.hand == "rod" and not game.open
-    assert sent[-1]["relics"] == 2
+    assert game.level == 100 and game.used == 3 and game.hand == "rod" and not game.open     # the last one only half
+    assert sent[-1]["relics"] == 3
     game = Game(level=92, kind="Exalted", gain=10)         # a refill now would waste part of one
     eng, _sent = engine(monkeypatch, game, relic="exalted", refill_below=95)
     eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
@@ -456,16 +485,9 @@ def test_only_the_picked_relic_is_ever_used():
         game.grid = lambda g=game: tile(7, 2, g.relic, count="x50")          # the search shows the other kind
         out = run(game, kind=picked)
         assert f"no {picked.capitalize()} Relic that may be used" in out.problem and game.used == 0
-        game = Game(kind=picked.capitalize(), title=f"{other} Relic")          # picked up the other kind
+        game = Game(kind=picked.capitalize(), held=(0, 0))          # picked up something else
         out = run(game, kind=picked)
         assert "that may be used" in out.problem and game.used == 0 and not game.box
-
-
-def test_names_floating_in_the_world_are_not_the_held_item():
-    game = Game()
-    screen = game.screen
-    game.screen = lambda: screen() + [("[Holiday", 690, 566, 280, 50), ("Relic]", 985, 566, 170, 50), ("[AFK]", 905, 600, 112, 24)]
-    assert run(game).used == 4 and game.level == 100
 
 
 def test_another_box_over_relic_tiles_is_not_confirmed():
@@ -474,31 +496,6 @@ def test_another_box_over_relic_tiles_is_not_confirmed():
     game.screen = lambda: [w for w in screen() if w[0] != "holding"] + tile(3, 1, "Enchant Relic")
     out = run(game)
     assert "asking about a relic" in out.problem and game.used == 0 and not game.box
-
-
-def test_a_plain_relic_on_the_hotbar_is_used_without_searching(monkeypatch, qapp):
-    game = Game(level=80, hotbar={5: ["Enchant Relic"], 2: ["Stable", "Biter"]})
-    eng, _sent = engine(monkeypatch, game, relic_slot=5)
-    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
-    assert game.level == 100 and game.used == 4 and game.hand == "rod" and not game.open
-    assert "5" in game.taps and "backspace" not in game.taps
-
-
-@pytest.mark.parametrize("hotbar, starred", [({5: ["Big Gravitas", "Enchant Relic"]}, False), ({5: ["Enchant Relic"]}, True),
-                                             ({5: ["Exalted Relic"]}, False), ({4: ["Enchant Relic"]}, False)])
-def test_a_hotbar_relic_gets_the_same_checks(monkeypatch, qapp, hotbar, starred):
-    game = Game(level=80, hotbar=hotbar, starred=starred)
-    eng, _sent = engine(monkeypatch, game, relic_slot=5)
-    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
-    assert "5" not in game.taps and game.used == 4 and game.level == 100     # the plain stack in the inventory instead
-
-
-def test_the_rod_and_the_relic_cannot_share_a_slot(monkeypatch, qapp):
-    game = Game(level=80, hotbar={5: ["Enchant Relic"]})
-    eng, sent = engine(monkeypatch, game, relic_slot=5)
-    eng.profile["casting"]["rod_slot"] = 5
-    eng._refill_if_low(Screen(game), eng._read_power(Screen(game)))
-    assert not game.taps and "both 5" in sent[-1]["problem"]
 
 
 def test_engine_uses_the_chosen_hotbar_key(monkeypatch, qapp):
@@ -741,18 +738,6 @@ def test_windows_reads_the_word_power(qapp, windows_reader, level):
     assert r is not None and r.named and abs(r.power - level) <= 2.5, (r, read)
 
 
-def test_the_held_relics_own_words_are_not_a_mutation_above_it():
-    """Windows read "Relic" a pixel higher than "Enchant" beside it."""
-    def holding(*more):
-        words = [invui.Word("Enchant", 882, 597, 95, 18), invui.Word("Relic", 984, 596, 52, 19), *more]
-        screen = SimpleNamespace(window=lambda: WINDOW, words=lambda area: words)
-        return refill.Refiller(screen, 1, slot=5)._holding()
-
-    assert holding()
-    assert holding(invui.Word("Glitched", 900, 570, 100, 18))
-    assert not holding(invui.Word("Noxious", 900, 570, 100, 18))
-
-
 def test_big_is_known_when_a_letter_is_misread():
     usual, no_big = relics.Rule(), relics.Rule(True, ("Big",))
     for text in ("Big", "Biq", "8ig", "Blg"):
@@ -760,25 +745,37 @@ def test_big_is_known_when_a_letter_is_misread():
         assert not no_big.allows(text), text
 
 
-def test_windows_reads_the_enchant_box_and_a_hotbar_relic(qapp, windows_reader):
-    img = painted(1920, 1080, [("Enchant your Rod? (Must be holding a Relic)", 960, 804, 16), ("Cancel", 886, 848, 17),
-                               ("Confirm", 1034, 848, 17), ("Enchant", 960, 1038, 13), ("Relic", 960, 1053, 13),
-                               ("x1101", 977, 1020, 11), ("21Kg", 980, 1069, 11),
-                               ("Glitched Big", 1029, 1038, 12), ("Enchant Relic", 1029, 1051, 12), ("x2", 1053, 1020, 11), ("Enchant Relic", 960, 606, 24)],
-                  np.full((1080, 1920, 3), 25, np.uint8))
-    altar = painted(1920, 1080, [("The Altar is still recharging...", 960, 804, 16), ("Okay", 960, 848, 17)],
-                    np.full((1080, 1920, 3), 25, np.uint8))
-    pressed = []
-    box = invui.Inventory(lambda r: altar[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], windows_reader.words, lambda: WINDOW,
-                          lambda key: True, lambda x, y: pressed.append((x, y)) or True, sleep=lambda s: None)
-    asks = [w.text for w in box.words("confirm")]
-    assert refill.recharging(asks) and refill.dismiss(box) and abs(pressed[0][0] - 960) < 25, asks
+def test_windows_reads_the_enchant_box_and_the_relic_tiles(qapp, windows_reader):
+    def inventory(*lines, clicks, frame=False):
+        img = np.full((1080, 1920, 3), 25, np.uint8)
+        if frame:                                           # the tile in column 4 is the one in hand
+            img[716:785, 927:996] = 200
+            img[717:784, 928:995] = 25
+        img = painted(1920, 1080, lines, img)
+        return invui.Inventory(lambda r: img[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], windows_reader.words, lambda: WINDOW,
+                               lambda key: True, lambda x, y: clicks.append((x, y)) or True, sleep=lambda s: None)
+
     clicks = []
-    inv = invui.Inventory(lambda r: img[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], windows_reader.words, lambda: WINDOW,
-                          lambda key: True, lambda x, y: clicks.append((x, y)) or True, sleep=lambda s: None)
+    box = inventory(("The Altar is still recharging...", 960, 804, 16), ("Okay", 960, 848, 17), clicks=clicks)
+    asks = [w.text for w in box.words("confirm")]
+    assert refill.recharging(asks) and refill.dismiss(box) and abs(clicks[0][0] - 960) < 25, asks
+    clicks = []
+    inv = inventory(("Enchant your Rod? (Must be holding a Relic)", 960, 804, 16), ("Cancel", 886, 848, 17),
+                    ("Confirm", 1034, 848, 17), clicks=clicks)
     asks = [w.text for w in inv.words("confirm")]
     assert all(any(refill.like(t, word) for t in asks) for word in ("enchant", "holding", "relic")), asks
     assert inv.press("confirm", "Confirm") and abs(clicks[0][0] - 1034) < 25 and abs(clicks[0][1] - 848) < 12
-    job = refill.Refiller(inv, 1, slot=5)
-    tiles = job.tiles("hotbar", refill.HOTBAR_Y, 1)
-    assert [t.col for t, _at in tiles if t.usable()] == [4, 5] and job._holding(), (tiles, inv.words("holding"))
+    inv = inventory(("Enchant", 961, 744, 13), ("Relic", 961, 759, 13), ("x1101", 978, 726, 11), ("21Kg", 981, 775, 11),
+                    ("Glitched Big", 1030, 744, 12), ("Enchant Relic", 1030, 757, 12), ("x2", 1054, 726, 11), clicks=[], frame=True)
+    tiles = [t for t, _at in refill.Refiller(inv, 1).tiles()]
+    assert [t.col for t in tiles if t.usable()] == [4, 5] and [t.col for t in tiles if t.held] == [4], tiles
+
+
+@pytest.mark.parametrize("typed", ("Search", "exal", "enchant relic", "exalted relic", "relic", "exalrelic"))
+def test_windows_reads_the_search_box(qapp, windows_reader, typed):
+    img = painted(1920, 1080, [(typed, 972 + 4 * len(typed), 688, 18), ("25.2Kg", 960, 704, 14)], np.full((1080, 1920, 3), 12, np.uint8))
+    inv = invui.Inventory(lambda r: img[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], windows_reader.words, lambda: WINDOW,
+                          lambda key: True, lambda x, y: True, sleep=lambda s: None)
+    want = "" if typed == "Search" else typed.replace(" ", "")
+    read = refill.Refiller(inv, 1)._searched()
+    assert read == want, (read, inv.words("search"))

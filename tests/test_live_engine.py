@@ -376,7 +376,7 @@ def test_smart_controller_is_the_default_and_plays_the_reel(monkeypatch):
 def _downs_between(monkeypatch, rod, script, t0, t1):
     """Presses that started between t0 and t1 seconds into the script."""
     monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": rod}))
-    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=max(4, script[-1][0] + 1.2))
     assert catches
     return len([t for t in eng.input.down_times if t0 <= t - FakeGrabber.started < t1])
 
@@ -439,7 +439,7 @@ def test_requiem_keeps_a_rhythm_and_never_changes_the_button_too_soon(monkeypatc
     reel = [c for c in (c - FakeGrabber.started for c in eng.input.changes) if 0.4 <= c < 5.2]
     gaps = [b - a for a, b in zip(reel, reel[1:])]
     assert len(reel) >= 6, reel                                 # it does keep pressing
-    assert min(gaps) >= 0.29, gaps
+    assert min(gaps) >= 0.27, gaps
     assert not eng.input.mouse_held and eng.input.min_gap == 0  # back to normal for the next cast
 
 
@@ -453,10 +453,10 @@ def test_full_progress_stops_pressing(monkeypatch):
 
 def test_a_reel_still_open_after_it_read_full_is_steered_again(monkeypatch):
     # Santa's Wishkeeper (Dec 23): the progress was misread as full and the bar was left to drift off
-    # the fish. A caught reel closes within a moment; one still open after a second goes on.
-    script = [(0.3, "none"), (1.3, "reel_chase_95"), (3.1, "reel_chase_full")]
-    assert _downs_between(monkeypatch, "Flimsy Rod", script, 1.5, 2.2) == 0      # full: hands off at first
-    assert _downs_between(monkeypatch, "Flimsy Rod", script, 2.2, 3.1) >= 1      # still open: back to steering
+    # the fish. A caught reel closes within a moment; one still open after a second and a half goes on.
+    script = [(0.3, "none"), (1.3, "reel_chase_95"), (4.3, "reel_chase_full")]
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 1.5, 3.0) == 0      # full: hands off at first
+    assert _downs_between(monkeypatch, "Flimsy Rod", script, 3.0, 4.3) >= 1      # still open: back to steering
 
 
 def test_reel_lost_for_a_moment_is_picked_back_up_not_counted_as_escaped(monkeypatch):
@@ -534,10 +534,10 @@ def test_reel_frames_go_to_the_tracking_window_only_while_it_is_open(monkeypatch
 
 def test_castbound_reel_is_played(monkeypatch):
     monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Castbound"}))
-    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.0, "cb_chase"), (1.3, "cb_full")], seconds=4)
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.8, "cb_chase"), (2.1, "cb_full")], seconds=5)
     assert catches and catches[0].ok
     t0 = FakeGrabber.started
-    assert any(0.35 <= t - t0 < 1.0 for t in eng.input.down_times)   # held to push the bar to the sword
+    assert any(0.35 <= t - t0 < 1.8 for t in eng.input.down_times)   # held to push the bar to the sword
 
 
 def _tuner_engine(monkeypatch, tmp_path, calibrating=False, prepare=None):

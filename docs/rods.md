@@ -50,9 +50,19 @@ The Statue of Sovereignty's affix pillars (Keeper Level 4) each hold one relic, 
 
 Fishing setup > Rod shows the secondary picker for a normal rod and the three affix pickers for a Keeperbound one, so every valid setup can be picked and nothing else. If the settings file names an impossible setup, `combine()` leaves out what doesn't fit and says why. The stats assume the Sovereign enchant works at full power. Home > Auto Relic tracks the real power level (see `fisch_macro/core/power.py`).
 
+## Rod passives
+
+[`fisch_macro/data/rod_passives.json`](../fisch_macro/data/rod_passives.json) holds what each rod's own passive does, as numbers. It is built from `tools/wiki-data/rod_passives.psv` (`python tools/import_wiki_data.py passives`), which is filled in from the Ability box on each rod's wiki page; the notes at the top of that file explain every effect. `fisch_macro/core/passives.py` reads it. It is used by:
+
+- **Enchant finder**: the passive counts for the bare rod and for every setup. A fish has one mutation, so mutation enchants add little on a rod that already mutates every fish (the wiki's priority rule decides which one wins); Fischmas enchants are 1.5 times as strong on Santa's Wishkeeper, and so on.
+- **Combined rod stats**: only passives that always change stats or enchants (Santa's Wishkeeper, Pinion's Aria, Marrow Rod, Duskwire, Cinder Block Rod, Nevermoor with Sub-Zero).
+- **Catch chance**: luck, weight limits, and rods that change which fish bite.
+
+A passive that is only on some of the time counts at an estimated share of the time. What can't be turned into a number is written in the last column and shown in the app instead of being guessed. Rod Mastery rewards aren't counted.
+
 ## Adding a new rod
 
-1. Add a line to `tools/wiki-data/rods.psv` with the stats from the rod's wiki page, then run `python tools/import_wiki_data.py`. Or edit `rods.json` directly: copy an entry and change the values.
+1. Add a line to `tools/wiki-data/rods.psv` with the stats from the rod's wiki page, and one or more lines to `rod_passives.psv` for its passive, then run `python tools/import_wiki_data.py`. Or edit `rods.json` directly: copy an entry and change the values.
 2. Restart the app. The new rod appears in the picker.
 
 The test suite checks that names are unique, so run `python -m pytest` before opening a pull request.
@@ -78,4 +88,47 @@ Fishing setup > Rod shows the combined reel bar size (30% of the track plus the 
 
 ## The Requiem's rhythm
 
-With the Requiem picked, the reel is played in a steady rhythm instead of the chosen reel controller (`RhythmController` in `fisch_macro/core/reel.py`). On this rod every press and every release with the fish in the bar adds progress, and doing it too fast snaps the reel (official wiki). The wiki gives no number; players put the limit at about 0.25 seconds. So the button never changes sooner than 0.30 seconds after its last change (200 beats a minute), or 0.40 seconds on a fish that locks the progress speed, where the wiki says the limit is higher. Each reel starts at 0.40 and goes to 0.30 once the progress fills fast enough to show it is an ordinary fish. To steer, some beats run longer. Stopping, pausing or leaving Roblox still lets go at once.
+With the Requiem picked, the reel is played in a steady rhythm instead of the chosen reel controller (`RhythmController` in `fisch_macro/core/reel.py`). On this rod every press and every release with the fish in the bar adds progress, and doing it too fast snaps the reel (official wiki). The wiki gives no number; players put the limit at about 0.25 seconds. So the button never changes sooner than 0.28 seconds after its last change (a full click takes a little over half a second), or 0.40 seconds on a fish that locks the progress speed, where the wiki says the limit is higher. Each reel starts at 0.40 and goes to 0.28 once the progress gained per press and release shows it is an ordinary fish. To keep the bar centered, some beats run a little longer. Each change is timed to its exact moment instead of waiting for the next frame. Stopping, pausing or leaving Roblox still lets go at once.
+
+## The Black Fairy's knife
+
+Every 5 to 8 seconds the Black Fairy shows Soul Judgement: a knife above the reel with a Space icon under it, and a thin line crossing the blade. Space while the line is on the hole in the middle gives +55% progress and holds the fish still for 4 seconds; anywhere else gives +10% (official wiki). With this rod picked (or a profile named after it), the macro follows the line, which crosses once from either side at about 335 px a second, works out its speed and presses Space once per knife so the press lands on the hole, while reeling goes on (`fisch_macro/core/blackfairy.py`). It only presses when both the Space icon and the blade are on screen in that frame. The line is on the hole for about 0.09 seconds; `PRESS_LEAD_S` is how long before its middle the key is pressed. The game's special action key has to be Space. The log says where the line was at each press and how much progress it gave.
+
+## Rod minigames
+
+Some rods play a game of their own on top of the reel. With **Play rod minigames** on (Fishing setup, on by default), the macro plays them while it reels (`fisch_macro/core/skills.py`; Tranquility is in `fisch_macro/core/musicgame.py`, the bell in `core/reel.py`). It goes by the rod picked, or by a rod's name in the profile's name. What each game does comes from the official wiki; sizes, colors and timing were measured on showcase videos and in-game pictures.
+
+| Rod | What the macro does |
+| --- | --- |
+| Tranquility Rod | Plays the four lanes of music notes: each lane's key (D F J K unless changed) when a note is on its ring. Found by its four rings with any rod picked. |
+| Oppressor | Special Action while the parry brackets are lit |
+| Record Breaker | Special Action when the needle is on the record's mark |
+| Dutchman's Rod | Special Action once a second to send out the ghost fish, for as long as the walls keep growing |
+| Xorcist | Right click when enough static is stored |
+| Stellarwave Melody | Clicks the zodiac signs in the order shown |
+| MiguRod | Keeps the bar out of the slashes, and Special Action for the counterattack |
+| Jinglestar Rod | Presses at an even pace so the bell counts ten in time, and steers by how long each press is |
+| Meteoric Rod, Nutcracker Caster | Moves the bar away from the rock or the bite, then back to the fish |
+| Noiseform | Puts the bar on the box with the warning sign's shape |
+| Pinion's Aria | Catches the falling notes, as long as the fish can stay in the bar |
+| Cupid's Bow, Maelstrom | Times each hold so it lets go with the meter at about 90% (80 to 100% pays) and the fish in the bar |
+| Santa's Wishkeeper, Lemonade Serenade | Holds for just over half a second where the fish allows it, so each release sends down a present or a drop |
+| Starshell Rod, Santa's Miracle Rod | Puts the bar under the falling shell or present, never letting go of the fish for it |
+| Halibut Harpoon | Keeps both the fish and the harpoon's round blue mark in the bar until the harpoon has landed |
+| Fruitline | Leans the bar onto fruit near the fish |
+
+**Special Action key** has to be the same key as in Fisch's own settings. A press only goes out while Roblox is in front and the reel is on screen, and an error in a game leaves the reeling alone. The log says what was pressed and why. The timing has not been checked in a live game: `PRESS_LEAD_S` in `skills.py` and `LEAD_S` in `musicgame.py` say how early a key is pressed.
+
+The charge rods have their own controller (`ChargeController` in `core/reel.py`), whatever reel controller is chosen. The meter fills at another speed on every hold, so it is read in each frame and the speed is worked out from that. In simulated reels it made 0.5 to 1.2 paid releases a second, with the fish in the bar 0 to 10% less of the time than plain steering.
+
+Nothing extra is needed for the Snowman Rod, Sand Castle Caster, Apollo's Sunshot and Acidgrinder, whose charge adds up over ordinary holds, or for Astraeus Serenade, whose stars fall where the bar already is.
+
+Not played: the Turkey-Leg Line's leaves, the Fallen Divinity's feathers and the Noiseform's arrows (no picture shows them falling clearly enough to measure), the Soulseamed Felina's stitches (a snapped one can't be told apart reliably behind the clouds and glow), the Krampus-Kutter's presents (as likely bad as good), and Tranquility with arrow keys or lanes turned upside down.
+
+## Reel designs
+
+`fisch_macro/data/reel_designs.json` says how rods with their own reel art draw the track, bar, fish line and progress bar, as colors measured from the reel pictures on the official wiki, the Fandom wiki, showcase videos and in game (no picture is part of the app). The macro reads those reels with it first, and the usual readers judge when the design isn't on screen. `python tools/reel_designs.py "<folder with the pictures>"` rebuilds it.
+
+## Rod interactions
+
+`fisch_macro/data/rod_interactions.json` lists what each rod itself does on the reel, by kind: slash, whirlpool, black hole, falling stars, charge meter and so on, with the progress it gives (`gain`) or takes (`lose`) at once, what it does to the bar (`causes`: `squeeze`, `lock`), and any colors it shows around the reel (`looks`). The boss tracker logs these as "Rod interaction: <kind>" and never counts them as a boss's attack. A drop of another size, or an effect the rod doesn't have, still counts as an attack.

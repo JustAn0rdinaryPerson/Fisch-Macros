@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog, QGridLayout, QHBoxLayout, QMessageBox, QPushButton
 
-from fisch_macro.core import presets, rods, tuning
+from fisch_macro.core import passives, presets, rods, tuning
 from fisch_macro.ui.calibration import open_calibration
 from fisch_macro.ui.pages.base import Page, SettingsBlock
 from fisch_macro.ui.widgets import Card, connect_alive, label, safe_wiki_link
@@ -95,6 +95,7 @@ class RodPanel(Card):
         for e in c.enchants:
             if not e.affects_reel:
                 notes.append(html.escape(f"{e.name}: {e.effect}"))
+        notes += [html.escape(f"Passive. {line}") for line in passives.describe(c.rod.name, c.rod.progress_speed)]
         link = safe_wiki_link(c.rod.wiki, f"{c.rod.name} on the Fisch Wiki")
         if link:
             notes.append(f"{link} (abilities, how to get it)")
@@ -358,7 +359,7 @@ class TuningPage(Page):
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "Cast, shake & reel", "How the macro casts, shakes and reels. Most of these tune "
                          "themselves from your rod; the i button explains each one.", max_width=980, parent=parent)
-        self.block = SettingsBlock(ctx, ["casting", "shake", "reel"])
+        self.block = SettingsBlock(ctx, ["casting", "shake", "reel", "skills"])
         self.content.addWidget(self.block)
         self.add_view_toggle()
         self.content.addStretch(1)

@@ -70,8 +70,8 @@ Sub-Zero|sovereign|0|0|0|0|0|0|+32% fish weight; x1.1 final weight; 9.6% chance 
 Frightful (affix)|affix|0|0|0|-10|20|0|+20% Progress Speed; -10% Resilience; 10% chance for Frightful
 Spooky (affix)|affix|0|0|0.05|0|0|0|+0.05 Control; 10% chance for Spooky
 Eerie (affix)|affix|0|0|0|0|5|0|+5% Progress Speed; +5% fish weight; 10% chance for Eerie
-Festive|affix|10|10|0|0|0|0|+10% Lure Speed; +10% Luck; +5% fish weight; 10% chance for a Fischmas mutation
-Santa (affix)|affix|0|0|0|0|15|0|+10% fish weight; +15% Progress Speed; 10% chance for a Fischmas mutation
+Festive|affix|10|10|0|0|0|0|+10% Lure Speed; +10% Luck; +5% fish weight; 10% chance for Merry, Gingerbread or Peppermint
+Santa (affix)|affix|0|0|0|0|15|0|+10% fish weight; +15% Progress Speed; 10% chance for Santa, Jingle Bell, Merry, Gingerbread or Peppermint
 Cupid (affix)|affix|5|0|0|0|5|0|+5% Progress Speed; +5% Lure Speed; 10% chance for Sweet
 Valentine's (affix)|affix|0|0|0|5|15|0|+15% Progress Speed; +5% Resilience; 10% chance for Lovely, Sweet or Candy
 Paradise (affix)|affix|0|15|0|0|0|0|+15% Luck; +5% fish weight; 10% chance for Paradise
@@ -91,12 +91,12 @@ Paradise|limited|0|60|0|0|0|0|10% chance for Paradise; +40% fish weight; +60% Lu
 Beached|limited|0|0|0|0|10|0|10% chance for Beached; +10% Progress Speed
 Valentine's|limited|0|0|0|10|30|0|+10% Resilience; +30% Progress Speed; 45% chance for Lovely, Sweet or Candy
 Cupid|limited|25|0|0|0|30|0|10% chance for Sweet; +25% Lure Speed; +30% Progress Speed
-Santa|limited|0|0|0|0|30|0|+30% fish weight; +30% Progress Speed; 30% chance for a Fischmas mutation
+Santa|limited|0|0|0|0|30|0|+30% fish weight; +30% Progress Speed; 30% chance for Santa, Jingle Bell, Merry, Gingerbread or Peppermint
 Gingerbread|limited|0|0|0|0|10|0|10% chance for Gingerbread; +40% fish weight; +10% Progress Speed
 Merry|limited|35|0|0|0|35|0|10% chance for Merry; +35% Progress Speed; +35% Lure Speed
-Peppermint|limited|0|25|0|0|0|1|10% chance for Peppermint; slashes for +1% progress; +25% Luck
+Peppermint|limited|0|25|0|0|0|1|10% chance for Peppermint; 40% chance per fish movement to slash for +1% progress; +25% Luck
 Frightful|limited|0|0|0|-20|50|0|10% chance for Frightful; +50% Progress Speed; -20% Resilience
-Spooky|limited|0|0|0.1|0|0|1|10% chance for Spooky; +0.1 Control; slashes for +3% progress
+Spooky|limited|0|0|0.1|0|0|1|10% chance for Spooky; +0.1 Control; 30% chance per fish movement to slash for +3% progress
 Eerie|limited|0|0|0|0|10|0|10% chance for Eerie; +10% Progress Speed; +10% fish weight
 Holiday|limited|0|0|0|0|0|0|+40% Agility; +40% fish weight; 20% chance for Holiday or Holly
 Northstar|limited|0|0|0|0|0|1|+9% Shiny/Sparkling chance; 10% chance to duplicate with Northstar; drops 3-4 stars on the fish for +5% progress each (+2% if the fish is off the bar)

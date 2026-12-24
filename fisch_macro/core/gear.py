@@ -7,9 +7,13 @@ numbers in rods.json and enchants.json, so it stays right whenever that data is 
 
 How a setup is scored
 ---------------------
+The rod's own passive is part of the sum, for the bare rod and for every setup (core/passives.py), so an enchant
+only gets credit for what it really adds: a mutation enchant does little on a rod whose passive already mutates every
+fish, and Fischmas enchants are 50% stronger on Santa's Wishkeeper.
+
 Each setup is turned into a handful of "gains" over the bare rod, all in plain units:
 
-    speed      % faster per catch, from lure speed (capped at 99%, like the game) and progress speed,
+    speed      % faster per catch, from lure speed (capped at 99%, like the game), progress speed and slashes,
                using a simple catch-cycle model (see cycle_seconds)
     luck       added Luck %
     weight     added fish weight %
@@ -36,6 +40,7 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from fisch_macro.core import passives as P
 from fisch_macro.core import rods as R
 from fisch_macro.paths import resource_dir
 
@@ -133,6 +138,7 @@ AVERAGED = {
     "Grim": {"progress": 15},                                          # +15% starting progress
     "Crested": {"resilience": 30},                                     # -30% fish movement speed
     "Crested (affix)": {"resilience": 15},
+    "Northstar": {"tick": 2.8},                                        # 3-4 stars every 4-6 s, +5% on the bar, +2% off
 }
 
 _PCT = r"([+-]?\d+(?:\.\d+)?)%"
@@ -141,6 +147,7 @@ _PCT = r"([+-]?\d+(?:\.\d+)?)%"
 # GENERIC_SHARE of X as a direct chance. GUESS_MULT stands in for a mutation the effect doesn't name.
 GENERIC_SHARE = 0.1
 GUESS_MULT = 5.0
+SLASH_TICK = 0.9        # progress in % per second from slashes whose numbers the wiki doesn't give
 
 
 @lru_cache(maxsize=1)
@@ -149,13 +156,44 @@ def _mutation_table() -> dict[str, float]:
     return {n.casefold(): m for n, m in worth.mutations("mutation")}
 
 
-def _mutation_mult(names: str) -> float:
-    """The average sell multiplier of the mutations an effect names ('Lovely, Sweet or Candy')."""
-    words = re.sub(r"^(?:one of |a |an )", "", names.strip())
-    parts = [p.strip() for p in re.split(r", | or ", words) if p.strip()]
-    table = _mutation_table()
-    found = [table[p.casefold()] for p in parts if p.casefold() in table]
-    return sum(found) / len(found) if found else GUESS_MULT
+@lru_cache(maxsize=1)
+def _priorities() -> dict[str, float]:
+    from fisch_macro.core import worth
+    return worth.mutation_priorities()
+
+
+ANY = "any mutation"        # stands in for the natural mutations a "+X% mutation chance" effect raises
+
+
+@lru_cache(maxsize=1024)
+def _mutation_mult(name: str) -> float:
+    """A mutation's sell multiplier (GUESS_MULT for one the data doesn't have)."""
+    return _mutation_table().get(name.casefold(), GUESS_MULT)
+
+
+@lru_cache(maxsize=1024)
+def _priority(name: str) -> float:
+    return _priorities().get(name.casefold(), 0)
+
+
+@lru_cache(maxsize=512)
+def effect_mutations(text: str) -> list[tuple[list[str], float]]:
+    """The mutations an effect text gives: [([names it picks one of], chance %), ...]."""
+    t = text.replace("−", "-")
+    out: list[tuple[list[str], float]] = []
+    for pattern in (r" (?:natural |universal )?mutation chance", r" chance to all mutations"):
+        for m in re.finditer(_PCT + pattern, t, re.I):
+            out.append(([ANY], float(m.group(1)) * GENERIC_SHARE))
+    # "10% chance for Doomed", "45% chance for Lovely, Sweet or Candy", "25% Electric": one mutation's chance
+    for m in re.finditer(r"\+?(\d+(?:\.\d+)?)% (?:base )?chance for (?!\+)((?:one of |a |an )?[A-Z][\w' ]*"
+                         r"(?:, [A-Z][\w' ]*)*(?: or [A-Z][\w' ]*)?)", t):
+        if "progress" in m.group(2).lower():
+            continue
+        words = re.sub(r"^(?:one of |a |an )", "", m.group(2).strip())
+        out.append(([p.strip() for p in re.split(r", | or ", words) if p.strip()], float(m.group(1))))
+    for m in re.finditer(r"(\d+(?:\.\d+)?)% (Electric)\b", t):
+        out.append(([m.group(2)], float(m.group(1))))
+    return out
 
 
 def effect_gains(text: str) -> dict[str, float]:
@@ -169,23 +207,9 @@ def effect_gains(text: str) -> dict[str, float]:
 
     for m in re.finditer(_PCT + r" fish weight", t):
         add("weight", float(m.group(1)))
-    for m in re.finditer(_PCT + r" (?:natural |universal )?mutation chance", t, re.I):
-        add("mutation", float(m.group(1)) * GENERIC_SHARE)
-        add("mut_value", float(m.group(1)) * GENERIC_SHARE * (GUESS_MULT - 1))
-    for m in re.finditer(_PCT + r" chance to all mutations", t, re.I):
-        add("mutation", float(m.group(1)) * GENERIC_SHARE)
-        add("mut_value", float(m.group(1)) * GENERIC_SHARE * (GUESS_MULT - 1))
-    # "10% chance for Doomed", "45% chance for Lovely, Sweet or Candy", "25% Electric": one mutation's chance
-    for m in re.finditer(r"\+?(\d+(?:\.\d+)?)% (?:base )?chance for (?!\+)((?:one of |a |an )?[A-Z][\w' ]*"
-                         r"(?:, [A-Z][\w' ]*)*(?: or [A-Z][\w' ]*)?)", t):
-        if "progress" in m.group(2).lower():
-            continue
-        chance = float(m.group(1))
+    for names, chance in effect_mutations(text):
         add("mutation", chance)
-        add("mut_value", chance * (_mutation_mult(m.group(2)) - 1))
-    for m in re.finditer(r"(\d+(?:\.\d+)?)% (Electric)\b", t):
-        add("mutation", float(m.group(1)))
-        add("mut_value", float(m.group(1)) * (_mutation_mult(m.group(2)) - 1))
+        add("mut_value", chance * (sum(_mutation_mult(n) for n in names) / len(names) - 1))
     for m in re.finditer(_PCT + r" Shiny/Sparkling", t, re.I):
         add("shiny", float(m.group(1)))
     for m in re.finditer(r"x(\d+(?:\.\d+)?) XP", t):
@@ -198,6 +222,7 @@ def effect_gains(text: str) -> dict[str, float]:
         add("progress", float(m.group(1)) * 0.5)     # counted at half: on top of normal progress
     if "slash" in low:
         out["slash"] = 1.0
+        out["tick"] = P.slash_tick(t) or SLASH_TICK
     if "freeze" in low:
         out["freeze"] = 1.0
     if "infinite max kg" in low:
@@ -238,9 +263,10 @@ def reel_factor(progress: float) -> float:
     return 1 / max(0.33, 1 + progress / 100)
 
 
-def cycle_seconds(lure: float, progress: float, slash: bool = False) -> float:
-    """A rough length of one catch: wait for the bite, reel it in, and the cast and shake."""
-    reel = REEL_S * reel_factor(progress) * (0.85 if slash else 1.0)
+def cycle_seconds(lure: float, progress: float, tick: float = 0.0, start: float = 0.0) -> float:
+    """A rough length of one catch: wait for the bite, reel it in, and the cast and shake. tick is progress in %
+    per second from slashes and the like, start is one-time progress in %. A plain reel fills in REEL_S."""
+    reel = REEL_S * reel_factor(progress + max(0.0, tick) * REEL_S) * (1 - min(max(start, 0.0), 90.0) / 100)
     return BITE_S * lure_factor(lure) + reel + OTHER_S
 
 
@@ -250,6 +276,7 @@ def cycle_seconds(lure: float, progress: float, slash: bool = False) -> float:
 class Setup:
     names: list[str]                 # main (or Sovereign) first, then secondary or affixes
     combined: R.Combined
+    outcome: Outcome
     gains: dict[str, float]
     points: dict[str, float] = field(default_factory=dict)
     score: float = 0.0
@@ -273,40 +300,116 @@ def _finite_delta(new: float, old: float) -> float:
     return new - old
 
 
-def _gains(rod: R.Rod, combined: R.Combined, enchants: list[R.Enchant]) -> dict[str, float]:
-    extra: dict[str, float] = {}
+@dataclass
+class Outcome:
+    """What an average catch is like with one setup on the rod, its passive included."""
+    lure: float
+    luck: float
+    control: float
+    resilience: float
+    progress: float
+    seconds: float           # length of one catch
+    weight: float            # fish weight multiplier
+    mutated: float           # chance in % of any mutation
+    mut_value: float         # average sell multiplier from mutations (1 = none)
+    shiny: float
+    xp: float                # XP multiplier
+    fish: float              # fish per catch
+    slash: bool
+    freeze: bool
+    max_kg: bool             # no weight limit
+
+
+def _times(value: float, by: float) -> float:
+    return value if math.isinf(value) else value * by
+
+
+def outcome(combined: R.Combined, enchants: list[R.Enchant], state: str = "") -> Outcome:
+    rod = combined.rod
+    p = P.active(rod.name, state, tuple(e.name for e in enchants))
+    lure, luck, control = combined.lure_speed, combined.luck, combined.control
+    res, progress = combined.resilience, combined.progress_speed
+    # Passives that multiply the rod's own base stats (Sub-Zero on Nevermoor is in `combined` already).
+    more = p.get("statsx") / P.enchant_stats(rod.name, tuple(e.name for e in enchants)) - 1
+    if abs(more) > 1e-9:
+        base = [R.infuse(getattr(rod, k), combined.infusion) for k in R.STAT_KEYS]
+        base = [0.0 if math.isinf(b) else b * more for b in base]
+        lure, luck, control = lure + base[0], luck + base[1], control + base[2]
+        res, progress = res + base[3], progress + base[4]
+    weight = p.get("weight")
+    tick, start = p.tick, p.start
+    xp, dup, shiny = p.get("xpx") * (1 + p.get("xp") / 100), p.get("dup"), (p.get("shiny") + p.get("sparkling")) / 2
+    muts = dict(p.muts)
+    slash, freeze = "slash" in p.flags or rod.slashes, "freeze" in p.flags
+    max_kg = p.kg_inf or combined.max_kg is None
     for e in enchants:
-        for k, v in enchant_extra(e.name).items():
-            if k == "xp_mult":
-                extra[k] = extra.get(k, 1.0) * v
-            elif k in ("slash", "freeze", "max_kg"):
-                extra[k] = max(extra.get(k, 0.0), v)
-            else:
-                extra[k] = extra.get(k, 0.0) + v
-    lure = combined.lure_speed + extra.get("lure", 0.0)
-    prog = combined.progress_speed + extra.get("progress", 0.0)
-    slash = bool(extra.get("slash")) and not rod.slashes
-    base = cycle_seconds(rod.lure_speed, rod.progress_speed, rod.slashes)
-    new = cycle_seconds(lure, prog, slash or rod.slashes)
+        power = R.strength(rod.name, e)
+        x = enchant_extra(e.name)
+        lure += x.get("lure", 0.0) * power
+        res += x.get("resilience", 0.0) * power
+        progress += x.get("progress", 0.0) * power
+        tick += x.get("tick", 0.0) * power * p.rules.get("slashx", 1.0)
+        shiny += x.get("shiny", 0.0) * power
+        dup += x.get("duplicate", 0.0) * power
+        xp *= x.get("xp_mult", 1.0)
+        slash, freeze = slash or bool(x.get("slash")), freeze or bool(x.get("freeze"))
+        max_kg = max_kg or bool(x.get("max_kg"))
+        if P.replaces_enchant(rod.name, e.name):
+            continue                    # the rod has its own version of this enchant's weight and mutations
+        weight += x.get("weight", 0.0) * power
+        for names, chance in effect_mutations(e.effect):
+            for n in names:
+                muts[n] = muts.get(n, 0.0) + chance * power / len(names)
+    if "noslash" in p.flags:
+        slash, tick = False, p.tick
+    if "noshiny" in p.flags:
+        shiny = 0.0
+    luck = _times(luck + p.get("luck"), p.get("luckx"))
+    lure += p.get("lure")
+    control = min(control + p.get("control"), p.rules.get("control_max", math.inf))
+    res += p.get("resilience")
+    progress += p.get("progress") + p.get("forced") + p.get("true")
+    if "set_progress" in p.rules:
+        progress = p.rules["set_progress"]
+    if math.isnan(res):
+        res = combined.resilience
+    if p.get("timed"):          # fish that come by the clock: as many as in one catch with the bare rod
+        dup += 100 * p.get("timed") * cycle_seconds(R.infuse(rod.lure_speed, combined.infusion), rod.progress_speed,
+                                                    p.tick, p.start)
+    got = P.share_out(muts, _mutation_mult, _priority)
+    mutated = sum(got.values())
+    value = 1 + sum(c / 100 * (_mutation_mult(n) - 1) for n, c in got.items()) + p.get("basevalue") / 100
+    return Outcome(lure, luck, control, res, progress, cycle_seconds(lure, progress, tick, start),
+                   max(0.05, 1 + weight / 100) * p.get("weightx"), mutated, max(0.01, value), shiny, xp,
+                   1 + dup / 100, slash, freeze, max_kg)
+
+
+def _gains(bare: Outcome, new: Outcome) -> dict[str, float]:
     g = {
-        "speed": (base / new - 1) * 100,
-        "luck": _finite_delta(combined.luck, rod.luck),
-        "weight": extra.get("weight", 0.0),
-        "mutation": min(100.0, extra.get("mutation", 0.0)),
-        "mut_value": extra.get("mut_value", 0.0) * min(1.0, 100.0 / max(100.0, extra.get("mutation", 0.0))),
-        "shiny": extra.get("shiny", 0.0),
-        "xp": (extra.get("xp_mult", 1.0) - 1) * 100,
-        "duplicate": extra.get("duplicate", 0.0),
-        "control": R.bar_fraction(combined.control) - R.bar_fraction(rod.control),
-        "resilience": _finite_delta(combined.resilience + extra.get("resilience", 0.0), rod.resilience),
-        "slash": 1.0 if slash else 0.0,
-        "freeze": extra.get("freeze", 0.0),
-        "max_kg": 1.0 if extra.get("max_kg") and rod.max_kg is not None else 0.0,
-        "_progress_extra": extra.get("progress", 0.0),
+        "speed": (bare.seconds / new.seconds - 1) * 100,
+        "luck": _finite_delta(new.luck, bare.luck),
+        "weight": (new.weight / bare.weight - 1) * 100,
+        "mutation": new.mutated - bare.mutated,
+        "mut_value": (new.mut_value / bare.mut_value - 1) * 100,
+        "shiny": new.shiny - bare.shiny,
+        "xp": (new.xp / bare.xp - 1) * 100,
+        "duplicate": (new.fish / bare.fish - 1) * 100,
+        "control": R.bar_fraction(new.control) - R.bar_fraction(bare.control),
+        # Nevermoor's resilience is minus millions, so anything past -200 counts as the same.
+        "resilience": _finite_delta(max(-200.0, new.resilience), max(-200.0, bare.resilience)),
+        "slash": 1.0 if new.slash and not bare.slash else 0.0,
+        "freeze": 1.0 if new.freeze and not bare.freeze else 0.0,
+        "max_kg": 1.0 if new.max_kg and not bare.max_kg else 0.0,
     }
+    g = {k: 0.0 if abs(v) < 1e-9 else v for k, v in g.items()}
     g["resilience"] = max(-100.0, min(100.0, g["resilience"]))
     g["luck"] = max(-200.0, min(400.0, g["luck"]))
     return g
+
+
+def bare(rod_name: str, infusion: float = 0, state: str = "") -> Outcome:
+    """The rod without enchants."""
+    return outcome(R.combine(rod_name, infusion=infusion), [], state)
 
 
 def score(gains: dict[str, float], weights: dict[str, float]) -> tuple[float, dict[str, float]]:
@@ -356,9 +459,11 @@ def setups(rod_name: str, infusion: float = 0, include_limited: bool = False,
 
 
 def rank(rod_name: str, weights: dict[str, float], infusion: float = 0, include_limited: bool = False,
-         include_sovereign: bool = True, top: int = 10) -> list[Setup]:
-    """The best enchant setups for this rod and these goal weights, best first."""
+         include_sovereign: bool = True, top: int = 10, state: str = "") -> list[Setup]:
+    """The best enchant setups for this rod and these goal weights, best first. state picks one state of the rod's
+    passive (see core/passives.py); without it the passive counts at its average."""
     rod = R.find_rod(rod_name)
+    plain = bare(rod.name, infusion, state)
     results: list[Setup] = []
     for names, picked in setups(rod_name, infusion, include_limited, include_sovereign):
         main = names[0] if names else ""
@@ -366,9 +471,10 @@ def rank(rod_name: str, weights: dict[str, float], infusion: float = 0, include_
             combined = R.combine(rod.name, main, "", infusion, names[1:])
         else:
             combined = R.combine(rod.name, main, names[1] if len(names) > 1 else "", infusion)
-        gains = _gains(rod, combined, picked)
+        result = outcome(combined, picked, state)
+        gains = _gains(plain, result)
         total, points = score(gains, weights)
-        results.append(Setup(names, combined, gains, points, total, bool(picked) and picked[0].sovereign,
+        results.append(Setup(names, combined, result, gains, points, total, bool(picked) and picked[0].sovereign,
                              any(_is_limited(e) for e in picked)))
     results.sort(key=lambda s: (-s.score, len(s.names), s.title))
     return varied(results, top)
@@ -397,7 +503,8 @@ def varied(results: list[Setup], top: int, per_main: int = 2) -> list[Setup]:
     return kept
 
 
-def evaluate(rod_name: str, names: list[str], weights: dict[str, float], infusion: float = 0) -> Setup:
+def evaluate(rod_name: str, names: list[str], weights: dict[str, float], infusion: float = 0,
+             state: str = "") -> Setup:
     """Scores one particular setup (for example the enchants already on the player's rod)."""
     rod = R.find_rod(rod_name)
     main = names[0] if names else ""
@@ -407,9 +514,10 @@ def evaluate(rod_name: str, names: list[str], weights: dict[str, float], infusio
     else:
         combined = R.combine(rod.name, main, names[1] if len(names) > 1 else "", infusion)
     picked = combined.enchants
-    gains = _gains(rod, combined, picked)
+    result = outcome(combined, picked, state)
+    gains = _gains(bare(rod.name, infusion, state), result)
     total, points = score(gains, weights)
-    return Setup([e.name for e in picked], combined, gains, points, total, combined.keeperbound,
+    return Setup([e.name for e in picked], combined, result, gains, points, total, combined.keeperbound,
                  any(_is_limited(e) for e in picked))
 
 
@@ -521,6 +629,7 @@ def fishing_gains(a: Accessory) -> dict[str, float]:
     if "progress" in g:
         g["speed"] = (cycle_seconds(0, 0) / cycle_seconds(0, g.pop("progress")) - 1) * 100
     g.pop("xp_mult", None)
+    g.pop("tick", None)
     return {k: v for k, v in g.items() if v}
 
 

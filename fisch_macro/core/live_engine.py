@@ -22,7 +22,8 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import bosses, camera, catchinfo, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
+from fisch_macro.core import bosses, camera, catchinfo, interactions, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
+from fisch_macro.core import blackfairy, musicgame, reeldesign, skills
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -30,8 +31,9 @@ from fisch_macro.core.capture import Grabber, region_is_window, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
 from fisch_macro.core.reeltrack import ReelTracker
-from fisch_macro.core.reel import (NEAR_FULL, BarModel, FinishLine, GlitchFilter, ProgressTrail, Pwm, ReelController, RhythmController,
-                                    SmartController, flip_point, rhythm_rod, RHYTHM_BEAT_S, RHYTHM_SLOW_S)
+from fisch_macro.core.reel import (NEAR_FULL, BarModel, BellController, ChargeController, FinishLine, GlitchFilter, ProgressTrail, Pwm,
+                                    ReelController, RhythmController, SmartController, bell_rod, flip_point, rhythm_rod,
+                                    RHYTHM_BEAT_S, RHYTHM_SLOW_S)
 from fisch_macro.core.state import MacroState
 from fisch_macro.core.stats import CatchRecord
 from fisch_macro.core.tuning import ReelReport, ReelWatcher, RodTuner
@@ -45,8 +47,14 @@ SURE_REEL_GAP_S = 0.03     # a reel must show in two frames this far apart befor
 FOCUS_POLL_S = 0.25
 
 
+MUSIC_LONGEST_S = 240.0    # a song on a boss fish goes on for minutes
+
 # The progress bar fills to the end on a catch; an escape drains it first.
 CAUGHT_PROGRESS = 0.75
+
+
+class MusicGame(vision.ReelReading):
+    """Tranquility's four lanes on screen: a reel without a bar (core/musicgame.py)."""
 
 
 def _pct(share: float | None) -> str:
@@ -96,6 +104,10 @@ LEARN_MIN_FRAMES = 25        # a reel read in fewer frames teaches the rod nothi
 SCAN_FRAMES = (12, 24, 36)   # reel frames on which the bar is scanned (colors and width) for this rod
 BOSS_SHOTS = 3               # debug pictures saved per boss fight (one per attack, the first few)
 BOSS_RESIZE_S = 0.3          # while a boss attack is on, the bar's read width is believed this long
+DESIGN_BAR_S = 0.5            # this long after the rod's reel design last read the bar, another reader must agree on its
+DESIGN_BAR_OFF = 0.25         # ... width to within this share, or only its fish is taken
+FISH_AGREES = 12              # px: this near each other, two readers mean the same fish line
+LOOKAHEAD_MAX_S = 0.12        # aiming further ahead than this sends the bar the wrong way when the fish turns
 
 
 def _bar_mid_reel(r: vision.ReelReading) -> bool:
@@ -109,9 +121,10 @@ def _bar_mid_reel(r: vision.ReelReading) -> bool:
 def _set_smart(ctl: SmartController, params: dict, track_px: float | None) -> None:
     """The profile's reel settings in the smart controller's terms: sensitivity sets how close to
     the fastest safe speed it goes, prediction how far ahead it aims, dead zone how far off center
-    still counts as centered."""
-    ctl.gain = max(0.3, min(1.0, 1.6 * params["sensitivity"]))
-    ctl.lookahead = max(0.0, min(0.6, 0.6 * params["prediction"]))
+    still counts as centered. The controller makes up for the screen's delay by itself, so prediction
+    adds only a little: a fish that turns is then not followed the wrong way."""
+    ctl.gain = max(0.4, min(0.85, 1.6 * params["sensitivity"]))
+    ctl.lookahead = max(0.0, min(LOOKAHEAD_MAX_S, 0.2 * params["prediction"]))
     if track_px:
         ctl._track_px = track_px
     ctl.dead_zone = params["dead_zone_px"] / max(100.0, getattr(ctl, "_track_px", 778.0))
@@ -140,6 +153,22 @@ class _Interrupted(Exception):
     """Paused, on a break or Roblox lost focus: start the cycle over afterwards."""
 
 
+def _no_pointer(img, scale: float, whole: bool = False):
+    """The frame without the mouse pointer where a reel can be: the middle of the width, and of a whole
+    window (not a cut-out around the reel) only the lower part. Elsewhere it does no harm."""
+    h, w = img.shape[:2]
+    y0 = int(h * 0.65) if whole else 0
+    half = int(520 * scale)
+    x0, x1 = max(0, w // 2 - half), min(w, w // 2 + half)
+    part = img[y0:, x0:x1]
+    clean = vision.without_pointer(part)
+    if clean is part:
+        return img
+    out = img.copy()
+    out[y0:, x0:x1] = clean
+    return out
+
+
 class LiveEngine(FishingEngine):
     demo = False
 
@@ -155,6 +184,8 @@ class LiveEngine(FishingEngine):
         self.input = win32.Input(self._may_send)
         self._last_frame = None
         self._bad_reel_region_said = False
+        self._design_width: float | None = None  # width of the bar last read by the rod's design
+        self._design_at = 0.0                   # ... and when that was
         self._placed = False                    # the watched region is the whole Roblox window
         self._misplaced_said = 0.0
         # The frame before the latest one, with where and when it was grabbed: the screen just
@@ -315,7 +346,8 @@ class LiveEngine(FishingEngine):
         tol, _shake, fish_color = self._colors()
         bar = rods.combine_profile(self.profile.get("rod", {})).bar
         self.learner = ReelLearner(self.tuner, self._style(), fish_color, tol,
-                                   on_change=lambda info: self.calibration_progress.emit(info), expected_width=bar)
+                                   on_change=lambda info: self.calibration_progress.emit(info), expected_width=bar,
+                                   designs=self._designs())
         look = self.learner.look
         if look is not None and self._style() == "castbound" and look.bar.colors \
                 and vision.castbound_track_color(look.bar.colors[0]):
@@ -344,10 +376,18 @@ class LiveEngine(FishingEngine):
             return "", ""
         return self.tuner.profile_name, self.tuner.state.key
 
+    def _designs(self) -> tuple:
+        """How this rod draws its reel, if the wiki shows it (core/reeldesign.py). Castbound, Nate's
+        Blade and the double reels have readers of their own."""
+        if self._dual() or self._style() == "castbound":
+            return ()
+        return reeldesign.for_rod(str(self._p("rod", "name", "") or ""),
+                                  self.tuner.profile_name if self.tuner is not None else "")
+
     def _read_reel(self, img, scale: float, origin: tuple[int, int], known: vision.Track | None,
                    generic, last_fish: float | None = None, last_bar: float | None = None,
                    region: list[int] | None = None):
-        """The reel through this rod's learned look first; the general reader (generic(), a
+        """The reel by this rod's own design first, then its learned look; the general reader (generic(), a
         callable) when the look finds no bar. Returns (reading or None, read by the look).
         A reading whose track is not where a reel sits in `region` (the watched window) is
         dropped: that is the hotbar or some other strip, not the reel."""
@@ -358,6 +398,21 @@ class LiveEngine(FishingEngine):
             r = generic()
             if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
                 return r, False
+        designs = self._designs()
+        only_fish = None                 # the fish this rod's design is sure of while the bar is hidden
+        if designs:
+            r = reeldesign.read(img, designs, scale, origin, known, last_fish, last_bar,
+                                self._design_width if last_bar is not None else None,
+                                hint=rods.combine_profile(self.profile.get("rod", {})).bar * reeldesign.TRACK_W * scale)
+            if r is not None and not (any(d.elsewhere for d in designs) or self._in_place(r, origin, region, scale)):
+                r = None
+            only_fish = r if r is not None and not r.bar_found else None
+            if r is not None and r.bar_found:
+                self._design_width, self._design_at = r.bar_width, time.monotonic()
+                if self._style() == "requiem":
+                    green = vision.requiem_progress(img, r.track, scale)
+                    r = r if green is None else replace(r, progress=green)
+                return r, False
         if look is not None and not self._dual():
             t = known if known is not None else look.track_at(scale, origin)
             r = look.read(img, t, scale, last_fish, last_bar)
@@ -367,6 +422,15 @@ class LiveEngine(FishingEngine):
             if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
                 return r, True
         r = generic()
+        if only_fish is not None and (r is None or r.fish_x is None
+                                      or abs(r.fish_x - only_fish.fish_x) > FISH_AGREES * scale):
+            return only_fish, False      # the usual reader took something else for the fish
+        if r is not None and r.bar_found and designs and last_bar is not None and self._design_width \
+                and time.monotonic() - self._design_at < DESIGN_BAR_S \
+                and abs(r.bar_width - self._design_width) > DESIGN_BAR_OFF * self._design_width:
+            # Something hides the bar this rod's design read a moment ago, and what the usual reader
+            # took for it is another size: keep the fish, and carry the bar on from where it was.
+            r = replace(r, bar_left=None, bar_right=None)
         return (r if self._in_place(r, origin, region, scale) else None), False
 
     def _in_place(self, r, origin: tuple[int, int], region: list[int] | None, scale: float) -> bool:
@@ -396,6 +460,7 @@ class LiveEngine(FishingEngine):
             self._check_watch()
             img, region, scale = self._frame(grabber)
             now = time.monotonic()
+            img = _no_pointer(img, scale, whole=True)
             r, _by_look = self._read_reel(img, scale, (0, 0), None,
                                           lambda: vision.find_reel(img, fish_color, tol, scale, style=self._style()),
                                           region=region)
@@ -511,12 +576,24 @@ class LiveEngine(FishingEngine):
 
     def _find_reel(self, img, fish_color: str, tol: int, scale: float, region: list[int]):
         """A reel on screen (for Bellona's Waraxe, either of its two reels), or None."""
+        if self._music_open(img, scale):
+            h, w = img.shape[:2]
+            y = int(musicgame.RING_Y * scale)
+            return MusicGame(vision.Track(y - 20, y + 20, int(w / 2 - 340 * scale), int(w / 2 + 340 * scale)), None, None, None)
+        img = _no_pointer(img, scale, whole=True)
         if self._dual():
             left, right = vision.find_dual_reels(img, fish_color, tol, scale)
             return left or right
         r, _by_look = self._read_reel(img, scale, (0, 0), None, lambda: vision.find_reel(
             img, fish_color, tol, scale, self._known(region), style=self._style()), region=region)
         return r
+
+    def _music_open(self, img, scale: float) -> bool:
+        """Tranquility's four lanes are on screen. Looked for with every rod: the picked one is often left
+        on another, and nothing else has four rings in those colors in those places."""
+        if not self._p("skills", "play", True) or img.shape[0] < 1000 * scale:
+            return False                        # (a watched area drawn by hand doesn't show all of it)
+        return musicgame.is_open(musicgame.cut(img, scale))
 
     def _sure_reel(self, grabber: Grabber, reel, fish_color: str, tol: int):
         """A reel read in one frame is only taken as the reel once the next frame shows it too, in
@@ -804,16 +881,13 @@ class LiveEngine(FishingEngine):
             if todo <= 0:
                 self._stop_refills(r.power, f"your limit of {limit} relics per session is used up")
                 return
-        slot = int(self._p("power", "relic_slot", 0) or 0)
-        if slot and str(slot) == self._rod_key():
-            self._stop_refills(r.power, f"Relic hotbar slot and Rod hotbar slot are both {slot}")
-            return
+        most = min(limit - self._relics_used, todo + 2) if limit else todo + 2     # a little more if the bar says so
         log.info("Power is at %g%%: refilling with %d %s Relic%s", r.power, todo, kind.capitalize(), "" if todo == 1 else "s")
         self._go(MacroState.REFILLING)
         self.activity.emit()
         used, level, problem, tries, lost, recharging = 0, r.power, "", 0, False, False
         while True:
-            out = self._refill_round(grabber, todo - used, kind, slot)
+            out = self._refill_round(grabber, todo - used, kind)
             self.activity.emit()
             back = self._rod_back(grabber)
             took = out.used
@@ -840,10 +914,11 @@ class LiveEngine(FishingEngine):
             if out.recharging and not lost:
                 recharging = True
                 break
-            if lost or problem or used >= todo or level > 100 - gain + 0.05:
+            if lost or problem or level >= power.FULL or used >= most:
                 break
-            if out.empty:
-                continue                            # that stack is used up: the next one
+            todo = min(most, used + power.relics_for(level, gain))          # what the bar still needs
+            if not out.rejected:
+                continue
             if tries >= len(COOLDOWN_WAITS):
                 problem = "the game didn't take the relic, even after waiting for its cooldown"
                 break
@@ -873,18 +948,24 @@ class LiveEngine(FishingEngine):
             self._refill_fails = 0
         self._go(MacroState.CASTING)
 
-    def _refill_round(self, grabber: Grabber, count: int, kind: str, slot: int) -> refill.Outcome:
+    def _refill_round(self, grabber: Grabber, count: int, kind: str) -> refill.Outcome:
         """Holds a relic and uses up to `count` of them, until the game doesn't take one."""
         rule = relics.Rule.from_settings(self._p("power", "relics", "usual"), self._p("power", "avoid", []))
         if self._enchant_at:
             self._sleep(self._enchant_at + self._enchant_gap - time.monotonic())
         self._refilling = True
-        job = refill.Refiller(self._inventory(grabber), count, kind, slot,
-                              self._enchant_gap, rule)
+        job = refill.Refiller(self._inventory(grabber), count, kind, self._enchant_gap, rule,
+                              stuck=lambda: self._refill_picture(grabber))
         try:
             return job.run()
         finally:
             self._relics_used += job.out.used + job.out.unsure     # also when a pause or Stop came part way
+
+    def _refill_picture(self, grabber: Grabber) -> None:
+        """A picture of the step a refill stopped at, with Save debug screenshots on."""
+        win = self._inventory(grabber).window()
+        if win:
+            self._save_debug("refill stopped", grabber.grab(list(win)))
 
     def _stop_refills(self, level: float, why: str) -> None:
         self._refill_off = why
@@ -1270,6 +1351,9 @@ class LiveEngine(FishingEngine):
     def _reel(self, grabber: Grabber, shake_s: float, first: vision.ReelReading,
               region: list[int], scale: float, resumed: int = 0) -> None:
         """Plays the reel minigame. Only the strip around the track is captured, which keeps it fast."""
+        if isinstance(first, MusicGame):
+            self._music(grabber, shake_s, region, scale, resumed)
+            return
         if self._dual():
             self._reel_dual(grabber, shake_s, first, region, scale)
             return
@@ -1285,9 +1369,18 @@ class LiveEngine(FishingEngine):
             "dead_zone_px": self._p("reel", "dead_zone_px", 8)}
         kind = self._p("reel", "controller", "smart")
         rhythm = rhythm_rod(self._p("rod", "name", ""))
-        smart = kind == "smart" or rhythm           # the rhythm has its own controller, whatever is chosen
+        playing = bool(self._p("skills", "play", True))     # the extra games some rods play on the reel
+        bell = playing and bell_rod(self._p("rod", "name", ""))
+        skill = skills.for_rod(str(self._p("rod", "name", "") or ""),
+                               self.tuner.profile_name if self.tuner is not None else "") if playing else None
+        charge = isinstance(skill, skills.Charge) and not (rhythm or bell)
+        smart = kind == "smart" or rhythm or bell or charge   # these have their own controller, whatever is chosen
         if smart:
-            ctl = (RhythmController if rhythm else SmartController)(self.tuner.bar_model() if self.tuner else BarModel())
+            bar = self.tuner.bar_model() if self.tuner else BarModel()
+            if charge:
+                ctl = ChargeController(bar, skill.WORTH, skill.PIECE_S, getattr(skill, "MOST", 1))
+            else:
+                ctl = (RhythmController if rhythm else BellController if bell else SmartController)(bar)
             _set_smart(ctl, params, first.track.width)
         else:
             ctl = ReelController(kind, params["sensitivity"], params["prediction"], params["dead_zone_px"], scale)
@@ -1325,13 +1418,34 @@ class LiveEngine(FishingEngine):
         # The full width: the track found first (or a Reel bar area drawn by hand) can be narrower
         # than the real track, and the fish must stay in view when it swims past its ends.
         above, below = int(220 * scale), int(140 * scale)
-        roi = [region[0], region[1] + max(0, t.top - above), region[2], t.bottom - t.top + above + below]
+        floats = max((d.floats for d in self._designs()), default=0)      # a reel that rises up the screen
+        above = max(above, int((floats + 40) * scale) if floats else 0)
+        roi = [region[0], region[1] + max(0, t.top - above), region[2],
+               t.bottom - max(0, t.top - above) + below]
         known = vision.Track(t.top - (roi[1] - region[1]), t.bottom - (roi[1] - region[1]),
                              t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]), t.solid)
         background = None if resumed or style not in ("", "requiem") or known.solid else self._background(region, roi, scale)
+        # The Black Fairy plays a knife well above the reel now and then (Soul Judgement): grab that
+        # part too, and cut it off again for everything that reads the reel.
+        knives = presser = None
+        extra = 0
+        if blackfairy.is_black_fairy(str(self._p("rod", "name", "") or ""),
+                                     self.tuner.profile_name if self.tuner is not None else ""):
+            extra = max(0, min(int(blackfairy.KNIFE_ABOVE * scale) - above, roi[1] - region[1]))
+            knives, presser = blackfairy.SoulJudgement(), blackfairy.Presser(self.input.tap_key)
+            log.info("Black Fairy: pressing Space when Soul Judgement's line is on the middle of the knife")
+        taps = skills.Taps()
+        if skill is not None:
+            extra = max(0, min(int(skill.above * scale) - above, roi[1] - region[1]))
+            log.info("Playing this rod's own game too: %s", skill.name)
+        if bell:
+            log.info("Jinglestar: pressing at an even pace to ring the bell")
         start = last_seen = last_t = time.monotonic()
-        frames = inside = by_look = 0
+        frames = inside = by_look = looks = 0       # looks: every frame grabbed, read or not
         centered: list[float] = []
+        gaps: list[float] = []                      # rhythm rods: seconds the last frames took, one to the next
+        waited = 0.0                                # ... without this wait for the right moment to press
+        busy: list[float] = []                      # seconds each frame took to grab, read and act on
         origin = (roi[0] - region[0], roi[1] - region[1])
         learner = self.learner
         recording = learner is not None and learner.wanted and not self._dual()
@@ -1357,8 +1471,20 @@ class LiveEngine(FishingEngine):
                     self.input.mouse_up()
                     self._finish(False, "reel timeout", now - start, shake_s)
                     return
-                img = grabber.grab(roi)
+                if knives is None and skill is None:
+                    img = grabber.grab(roi)
+                else:
+                    tall = grabber.grab([roi[0], roi[1] - extra, roi[2], roi[3] + extra])
+                    img = tall[extra:]
+                    there = replace(known, top=known.top + extra, bottom=known.bottom + extra)
+                    if knives is not None:
+                        self._judge(knives, presser, tall, there, scale, fps, fill)
+                    # Not once the reel is out of sight or full: a press then would be a cast.
+                    elif now - last_seen <= 0.1 and not finish.done:
+                        skill = self._play(skill, taps, tall, there, scale, fps, (roi[0], roi[1] - extra))
+                looks += 1
                 self._last_frame = img
+                img = _no_pointer(img, scale)
                 bg = background if background is not None and background.shape == img.shape else None
                 r, looked = self._read_reel(img, scale, origin, known, lambda: vision.find_reel(
                     img, fish_color, tol, scale, known, hint, style=style, background=bg), last_fish, last_bar,
@@ -1368,7 +1494,10 @@ class LiveEngine(FishingEngine):
                     # Not while a boss attack is shrinking or throwing the bar: calibration would
                     # learn that as how this rod's reel looks.
                     learner.record(img, origin, r.track if r is not None else known, scale)
-                    learner.learn_now(scale, region[3], *self._rod_ids())
+                    if r is None or not r.exact:
+                        # Not while the rod's own design reads the reel: a better learned look changes
+                        # nothing then, and learning takes the time the steering needs.
+                        learner.learn_now(scale, region[3], *self._rod_ids())
                     if learner.look is not look_used:
                         look_used = learner.look
                         log.info("Calibration: now reading this reel with what it just learned: %s",
@@ -1376,8 +1505,12 @@ class LiveEngine(FishingEngine):
                 est = None
                 guess = None
                 raw = (None, None, None)                # this frame's fish, bar left, bar right (track shares)
-                if boss is not None:
-                    boss.look(img, (known.top, known.bottom), (known.left, known.right), scale, now)
+                if boss is not None and not floats:
+                    # The knife comes and goes by itself: not a boss attack's warning.
+                    seen = img if knives is None else blackfairy.without_knife(img, known, scale)
+                    if skill is not None and skill.box is not None:
+                        seen = skills.hidden(img, known, scale, skill.box)
+                    boss.look(seen, (known.top, known.bottom), (known.left, known.right), scale, now)
                 if r is None:
                     # Nothing read: keep steering on where the fish and bar were heading for a
                     # moment (a flash or effect), then let go.
@@ -1467,6 +1600,8 @@ class LiveEngine(FishingEngine):
                     if r.progress is not None:
                         fill = r.progress
                     trail.add(now - start, r.progress)
+                    if knives is not None:
+                        knives.note_progress(now, r.progress)
                     tw = max(1.0, r.track.width)
                     share = (lambda v: None if v is None else (v - r.track.left) / tw)
                     fish_s, left_s, right_s = share(r.fish_x), share(r.bar_left), share(r.bar_right)
@@ -1524,20 +1659,48 @@ class LiveEngine(FishingEngine):
                             # A warning the macro has learned is marking where an attack will land:
                             # aim the bar just clear of it instead of at the fish, until it is gone.
                             aim = boss.steer_target(now, est.fish, est.bar_left, est.bar_right)
+                    if skill is not None:
+                        if smart:
+                            skill.acc = min(ctl.model.push, ctl.model.fall)
+                        aim = skill.steer(now, est.fish, est.bar_left, est.bar_right, aim)
                     aim_px = t_.left + aim * tw
-                    if rhythm:
+                    reversed_ = flip_at is not None and fill >= flip_at     # hold moves the bar left now
+                    if charge:
+                        since = now - self.input.changed_at
+                        ctl.note(skill.read(est.bar_left, est.bar_right) if skill is not None else None,
+                                 self.input.mouse_held, since)
+                        held = ctl.beat_step(now, aim, est.bar_left, est.bar_right, self.input.mouse_held, since,
+                                             acts_at=time.monotonic())
+                        if ctl.last is not None and skill is not None:
+                            skill.released(ctl.last)
+                            log.debug("%s: letting go at %.2f after %.2f s", skill.name.capitalize(), ctl.last, since)
+                    elif bell:
+                        held = ctl.beat_step(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
+                                             now - self.input.changed_at)
+                    elif rhythm:
                         if ctl.note_progress(now, r.progress if r is not None else None,
                                              left_px <= fish_px <= right_px and not effect):
                             self.input.min_gap = ctl.beat
                             log.debug("Not a progress locked fish: a beat every %.2f s from here", ctl.beat)
-                        held = ctl.beat_step(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
-                                             now - self.input.changed_at)
+                        change_at = ctl.next_change(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
+                                                    self.input.changed_at, acts_at=time.monotonic(),
+                                                    bar_seen=est.bar_seen)
+                        # Due before the next frame can be acted on: wait for the exact moment.
+                        held = self.input.mouse_held
+                        wait = max(0.0, change_at - time.monotonic())
+                        if wait <= (sum(gaps) / len(gaps) if gaps else 1 / fps):
+                            time.sleep(wait)
+                            waited = wait
+                            held = not held
                     elif smart:
-                        held = ctl.update(now, aim, est.bar_left, est.bar_right)
+                        # Told what the button really did, and that this press comes later than the frame.
+                        held = ctl.update(now, aim, est.bar_left, est.bar_right,
+                                          held=self.input.mouse_held != reversed_, changed_at=self.input.changed_at,
+                                          acts_at=time.monotonic(), bar_seen=est.bar_seen)
                     else:
                         held = pwm.step(ctl.update(aim_px - last_bar, right_px - left_px, now - last_t, last_bar))
                     # held means "push the bar right"; on a reversed rod that is a release.
-                    want = held != (flip_at is not None and fill >= flip_at)
+                    want = held != reversed_
                     if want and r is None and (not self.input.mouse_held or now - last_seen > BLIND_HOLD_S):
                         # The reel is not on screen in this frame. Never press when it can't be seen:
                         # if it has closed, a click there is a cast, and the macro would be casting
@@ -1551,17 +1714,34 @@ class LiveEngine(FishingEngine):
                             self._use_kind(ctl, watcher.kind, scale)
                 self._view(img, [r], [self.input.mouse_held], guesses=[guess])
                 last_t = now
+                busy.append(time.monotonic() - now)
+                if rhythm:
+                    gaps = (gaps + [max(1 / fps, busy[-1] - waited)])[-9:]
+                    waited = 0.0
                 time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
         finally:
             self.input.min_gap = 0.0
             self.input.mouse_up()
+            if presser is not None:
+                presser.close()
+            taps.close()
             self._view(None, [], [], ended=True)
+        if skill is not None and skill.summary():
+            log.info("This rod's game: %s", skill.summary())
+        if bell and ctl.gaps:
+            log.info("Bell: %d presses, %.0f%% of them in time", len(ctl.gaps) + 1,
+                     100 * sum(0.13 <= g <= 0.42 for g in ctl.gaps) / len(ctl.gaps))
+        if knives is not None and knives.shown:
+            log.info("Soul Judgement: %s", knives.summary())
         reel_s = last_seen - start
         ok, peak = reel_outcome(progress, last_seen)
         boss_reel = boss.finish(time.monotonic()) if boss is not None else None
         fought = boss_reel is not None and boss_reel.is_boss
         if boss_reel is not None:
             log.debug("Reel: %s", boss_reel.speed_text())
+            if boss_reel.interactions:
+                log.info("Rod interactions this reel: %s",
+                         ", ".join(f"{n} {k}" for k, n in boss_reel.interactions.items()))
         if fought:
             log.info("Boss fight (%s): %s", boss_reel.speed_text(), boss_reel.summary())
             for shot in boss_shots:
@@ -1569,6 +1749,10 @@ class LiveEngine(FishingEngine):
         elif boss_reel is not None and boss_reel.events and boss_reel.verdict == "normal":
             log.info("Effects on the reel (%s) on a fish filling at an ordinary speed (%s): the rod's own "
                      "effects, not a boss", boss_reel.summary(), boss_reel.speed_text())
+        if busy:
+            log.debug("Steering: %.0f frames a second, %.0f ms from seeing the reel to pressing (slowest %.0f ms), "
+                      "button changed %d times on the fish", looks / max(0.1, now - start), 1000 * sorted(busy)[len(busy) // 2],
+                      1000 * max(busy), watcher.toggles)
         log.debug("Progress readings (seconds:percent, ? = not readable): %s", trail.summary())
         if centered:
             how = sum(centered) / len(centered)
@@ -1633,6 +1817,104 @@ class LiveEngine(FishingEngine):
                      centered=sum(centered) / len(centered) if centered else None,
                      boss=(boss_reel, boss.spotter) if boss is not None else None)
 
+    def _judge(self, knives: blackfairy.SoulJudgement, presser: blackfairy.Presser, img, track: vision.Track,
+               scale: float, fps: int, fill: float) -> None:
+        """One frame of the Black Fairy's knife: presses Space when its line is about to be on the middle."""
+        at = time.monotonic()
+        wait = knives.update(at, blackfairy.find_knife(img, track, scale), 1 / fps)
+        if wait is None:
+            return
+        presser.press_in(wait - (time.monotonic() - at))
+        knives.note_press(at, fill)
+        part = blackfairy.cut(img, track, scale)
+        if part is not None:
+            self._save_debug("soul judgement", part)
+
+    def _special_key(self) -> str:
+        """The key the game's Special Action is on."""
+        key = str(self._p("skills", "special_key", "space") or "").lower()
+        return key if key in skills.SPECIAL_KEYS else "space"
+
+    def _play(self, skill: skills.Skill, taps: skills.Taps, img, track: vision.Track, scale: float, fps: int,
+              origin: tuple[int, int]) -> skills.Skill | None:
+        """One frame of this rod's own game: presses what it asks for. Returns the game, or None once it
+        broke down: a game must never stop the reeling."""
+        at = time.monotonic()
+        try:
+            press = skill.look(skills.View(img, track, scale), at, 1 / fps)
+        except Exception:  # noqa: BLE001
+            log.exception("This rod's game (%s) is left alone for this reel", skill.name)
+            return None
+        if press is None:
+            return skill
+        log.debug("%s: %s", skill.name.capitalize(), press.why)
+        if press.key == "click":
+            # The left button also steers, so it is let go first and clicks right here, not on the side.
+            self.input.mouse_up()
+            self.input.click_at(int(round(origin[0] + press.at[0])), int(round(origin[1] + press.at[1])))
+            return skill
+        key = "right click" if press.key == "right" else self._special_key()
+        send = self.input.tap_right if key == "right click" else (lambda: self.input.tap_key(key))
+        taps.at(press.wait - (time.monotonic() - at), send)
+        return skill
+
+    def _music(self, grabber: Grabber, shake_s: float, region: list[int], scale: float, resumed: int = 0) -> None:
+        """Tranquility: no reel bar but four lanes of falling notes, each with its own key."""
+        self._go(MacroState.REELING)
+        keys = musicgame.clean_keys(str(self._p("skills", "music_keys", musicgame.DEFAULT_KEYS) or ""))
+        log.info("Tranquility's music game: playing it with the keys %s", " ".join(keys.upper()))
+        timeout = self._p("reel", "timeout_s", 45)
+        fps = max(60, min(144, self._p("detection", "fps", 60)))        # every note is timed: never fewer
+        player, taps = musicgame.Player(), skills.Taps()
+        # Only the lanes are captured, which keeps it fast.
+        x0, x1, y0, y1 = musicgame.PART
+        left = region[0] + region[2] / 2 + (x0 - 960) * scale
+        area = [int(round(left)), region[1] + int(round(y0 * scale)), int(round((x1 - x0) * scale)),
+                min(int(round((y1 - y0) * scale)), region[3] - int(round(y0 * scale)))]
+        size = (x1 - x0, y1 - y0)
+        progress: list[tuple[float, float]] = []
+        start = last_seen = time.monotonic()
+        frames = 0
+        self.input.mouse_up()
+        try:
+            while True:
+                self._check()
+                now = time.monotonic()
+                if now - start > max(timeout, MUSIC_LONGEST_S):
+                    self._finish(False, "reel timeout", now - start, shake_s)
+                    return
+                img = grabber.grab(area)
+                now = time.monotonic()
+                self._last_frame = img
+                part = musicgame.fit(img, size)
+                if musicgame.is_open(part):
+                    last_seen = now
+                elif now - last_seen >= REEL_GONE_S:
+                    break
+                fill = musicgame.read_progress(part)
+                if fill is not None and now - last_seen < 0.05:
+                    progress.append((now, fill))
+                for hit in player.update(now, part, 1 / fps) if now - last_seen < 0.3 else ():
+                    taps.at(hit.wait - (time.monotonic() - now), lambda k=keys[hit.lane]: self.input.tap_key(k))
+                frames += 1
+                if frames % (fps // 2) == 0:
+                    self.activity.emit()
+                time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
+        finally:
+            taps.close()
+        log.info("Music game over: %d notes played, notes fell at %.0f px a second", player.hits, player.speed or 0)
+        ok, peak = reel_outcome(progress, last_seen)
+        if not ok:
+            ok, back = self._watch_catch_message(grabber, region, scale)
+            if back is not None and resumed < REEL_RESUMES:
+                log.info("Lost sight of the music game for a moment, picking it back up")
+                self._reel(grabber, shake_s, back, region, scale, resumed + 1)
+                return
+        log.debug("The music game's progress peaked at %.0f%% near the end", peak * 100)
+        self.tracker.reel_ended(caught=ok)
+        self._ended_at = time.monotonic()
+        self._finish(ok, "" if ok else "fish escaped", last_seen - start, shake_s, None)
+
     def _boss_watcher(self) -> bosses.BossWatcher | None:
         """Watches this reel for a boss fish's attacks (Fishing setup > Boss fights), or None when
         that is switched off."""
@@ -1646,9 +1928,10 @@ class LiveEngine(FishingEngine):
             except Exception:  # noqa: BLE001 - an unknown rod is +0%
                 speed = 0.0
             # What this rod draws around its own reel: seen on its ordinary reels, and its wiki bar picture.
-            own = book.rod_looks(rod) + bosses.wiki_rod_looks(rod)
+            own = book.rod_looks(rod) + bosses.wiki_rod_looks(rod) + interactions.looks(rod)
             return bosses.BossWatcher(bosses.WarningSpotter(book.warnings(), own),
-                                      rod_speed=speed, fill_k=book.rod_rate(rod))
+                                      rod_speed=speed, fill_k=book.rod_rate(rod),
+                                      interactions=interactions.for_rod(rod))
         except Exception:  # noqa: BLE001 - boss learning must never stop fishing
             log.exception("Could not start watching for boss attacks")
             return None
@@ -1699,7 +1982,7 @@ class LiveEngine(FishingEngine):
         learned = self.tuner.bar_model() if self.tuner else BarModel()
         ctls = []
         for _ in range(2):
-            ctl = SmartController(BarModel(learned.push, learned.fall))
+            ctl = SmartController(BarModel(learned.push, learned.fall, learned.delay))
             _set_smart(ctl, params, first.track.width)
             ctls.append(ctl)
         presses = (self.input.set_held, self.input.set_right)
@@ -1755,7 +2038,9 @@ class LiveEngine(FishingEngine):
                         continue
                     tw = max(1.0, r.track.width)
                     presses[i](ctls[i].update(now, (r.fish_x - r.track.left) / tw, (r.bar_left - r.track.left) / tw,
-                                              (r.bar_right - r.track.left) / tw))
+                                              (r.bar_right - r.track.left) / tw,
+                                              held=(self.input.mouse_held, self.input.right_held)[i],
+                                              acts_at=time.monotonic()))
                 self._view(img, list(readings), [self.input.mouse_held, self.input.right_held])
                 if frames and frames % max(1, fps // 2) == 0:
                     self.activity.emit()
