@@ -391,6 +391,12 @@ class LiveEngine(FishingEngine):
             self.learner.look = look = None
             if self.tuner is not None:
                 self.tuner.drop_look()
+        if look is not None and look.took_track_for_bar(self._designs()):
+            log.warning("This rod's learned reel look has the track's color as one of your bar's, so it is learned "
+                        "again from the saved reference shots.")
+            self.learner.look = look = None
+            if self.tuner is not None:
+                self.tuner.drop_look()
         if look is not None:
             look.expected = bar    # the rod's enchants may have changed since it was learned
             log.info("Using this rod's learned reel look: %s", look.summary())

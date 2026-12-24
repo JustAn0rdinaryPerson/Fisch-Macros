@@ -205,14 +205,14 @@ class ReelLearner:
             for f in pool:
                 if f.track is None and f.bar is None and f.fish is None and not getattr(f, "_labeled", False):
                     lab = reellook.label(f.img, f.origin, scale, self.fish_color, self.tolerance, self.style,
-                                         f.known, self.designs)
+                                         f.known, self.designs, self.expected_width)
                     f.track, f.bar, f.fish, f.exact, f.effect = lab.track, lab.bar, lab.fish, lab.exact, lab.effect
                     f._labeled = True
                 elif relabel:
                     # Saved shots can carry wrong readings from an older version (Nate's Blade's bar border
                     # taken for the fish): where the rod's own reader knows the reel, read them again.
                     lab = reellook.label(f.img, f.origin, scale, self.fish_color, self.tolerance, self.style,
-                                         f.known or f.track, self.designs)
+                                         f.known or f.track, self.designs, self.expected_width)
                     if lab.exact and lab.bar is not None:
                         f.track, f.bar, f.fish, f.exact, f.effect = lab.track, lab.bar, lab.fish, True, lab.effect
             old = self.look

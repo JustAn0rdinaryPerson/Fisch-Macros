@@ -202,6 +202,7 @@ OPAQUE = 140          # drawn this bright over the wiki's black, a track mostly 
 GLASS = {"Lemonade Serenade", "Cerebra"}       # bright, and the scene shows through all the same
 TONES = {"Sand Castle Caster"}     # an uneven bar of one color on a track of one color
 THIN = {"Xorcist", "Xorcist - orange fish"}     # thin fish lines that end at the track's bottom
+DARK = {"Halibut Harpoon"}         # a black fish line, on the frame's gold ornament in the only picture
 LINE_HALF = 7         # px: no fish line is wider than twice this
 SMOOTH = 61           # px: arrows and symbols on the bar are narrower than half of this
 
@@ -336,6 +337,8 @@ def main(folder: Path) -> None:
             d["tones"] = True
             for part in ("bar", "bar_left", "bar_right", "track"):      # one color, whatever lies on it
                 d[part] = hexes(np.median(rd._bgr(d["bar" if "bar" in part else part]), axis=0)[None]) * len(d[part])
+        if name in DARK:
+            d["dark"] = True
         if name in COVER:
             d["cover"] = COVER[name]
         if name in FLOATS:

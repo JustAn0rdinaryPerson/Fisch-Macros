@@ -37,6 +37,7 @@ from fisch_macro.core import reeldesign, vision
 from fisch_macro.core.vision import ReelReading, Track, _runs
 
 VERSION = 1
+LABELS = 2                  # how the frames a look is learned from are read; 1: a tinted track could pass for the bar
 log = logging.getLogger(__name__)
 
 MAX_WIDTHS = 4
@@ -279,6 +280,7 @@ class ReelLook:
     score: float = 0.0     # share of reel frames the learned reader could read (last check)
     centered: float = 0.0  # how centered the fish sat in the bar (1 = dead center), last check
     updated_at: float = 0.0
+    labels: int = LABELS   # the LABELS it was learned with
     expected: float = 0.0  # bar width the rod's combined stats give (30% + control), 0 if unknown
 
     @property
@@ -287,6 +289,17 @@ class ReelLook:
         if not self.expected or not self.widths:
             return None
         return any(abs(w - self.expected) / self.expected <= WIDTH_TOL for w in self.widths)
+
+    def took_track_for_bar(self, designs: tuple) -> bool:
+        """Whether an older version learned the track's color as the bar's with the fish outside it. Seen on a
+        reel whose screen turned red because the player died: the tinted track read as the bar."""
+        if self.labels >= LABELS or not self.bar_off.colors:
+            return False
+        off = np.array(vision.hex_to_bgr(self.bar_off.colors[0]), np.float32)
+
+        def far(part: str) -> float:
+            return min((float(np.abs(np.median(getattr(d, part), axis=0) - off).max()) for d in designs), default=0.0)
+        return far("track") <= 30 and far("bar") >= 45
 
     @property
     def ready(self) -> bool:
@@ -301,7 +314,7 @@ class ReelLook:
                 "bar_symbol": self.bar_symbol.to_json() if self.bar_symbol else None,
                 "fish_symbol": self.fish_symbol.to_json() if self.fish_symbol else None,
                 "score": round(self.score, 4), "centered": round(self.centered, 4),
-                "updated_at": self.updated_at, "expected": round(self.expected, 4)}
+                "updated_at": self.updated_at, "labels": self.labels, "expected": round(self.expected, 4)}
 
     @classmethod
     def from_json(cls, d) -> ReelLook | None:
@@ -352,7 +365,7 @@ class ReelLook:
                    score=float(num(d.get("score"), 0.0, 1.0, 0.0)),
                    centered=float(num(d.get("centered"), 0.0, 1.0, 0.0)),
                    updated_at=float(num(d.get("updated_at"), 0.0, 1e11, 0.0)),
-                   expected=expected)
+                   labels=int(num(d.get("labels"), 1, 1000, 1)), expected=expected)
 
     def summary(self) -> str:
         w = ", ".join(f"{v * 100:.0f}%" for v in self.widths)
@@ -556,14 +569,17 @@ class Frame:
 
 
 def label(img: np.ndarray, origin: tuple[int, int], scale: float, fish_color: str = "#454958",
-          tolerance: int = 25, style: str = "", known: Track | None = None, designs: tuple = ()) -> Frame:
+          tolerance: int = 25, style: str = "", known: Track | None = None, designs: tuple = (),
+          expected: float | None = None) -> Frame:
     """A frame labeled by the general reader (whatever it can read of it). `known`: where the track
     was seen while reeling; the track search alone can miss it in a small cut-out over a busy scene.
-    `designs`: how this rod draws its reel, when known (core/reeldesign.py): that goes first."""
+    `designs`: how this rod draws its reel, when known (core/reeldesign.py): that goes first.
+    `expected`: the share of the track the rod's stats give the bar."""
     f = Frame(img, origin)
     img = f.img
     try:
-        r = reeldesign.read(img, designs, scale, origin, known) if designs else None
+        r = reeldesign.read(img, designs, scale, origin, known,
+                            hint=expected * reeldesign.TRACK_W * scale if expected else None) if designs else None
         if r is None:
             r = vision.find_reel(img, fish_color, tolerance, scale, known, style=style)
     except (ValueError, IndexError):
@@ -574,7 +590,28 @@ def label(img: np.ndarray, origin: tuple[int, int], scale: float, fish_color: st
         f.track, f.fish, f.exact, f.effect = r.track, r.fish_x, r.exact, r.effect
         if r.bar_found:
             f.bar = (int(r.bar_left), int(r.bar_right))
+            if designs and r.exact and _swapped(img, r, designs, scale):
+                f.bar = None
     return f
+
+
+def _swapped(img: np.ndarray, r: ReelReading, designs: tuple, scale: float) -> bool:
+    """Whether the track beside the bar was read as a bar that lost the fish. When a red or dark screen tints
+    the reel (the player died), neither has the design's colors any more, but what is around the fish still
+    differs from the rest the way the bar differs from the track."""
+    if r.bar_left <= r.fish_x <= r.bar_right:
+        return False
+    t = r.track
+    q = (t.bottom - t.top) // 4
+    row = np.median(img[t.top + q:t.bottom - q, :, :3], axis=0).astype(np.float32)
+    x, near, far = int(r.fish_x), int(12 * scale), int(34 * scale)
+    around = np.concatenate([row[max(t.left, x - far):max(t.left, x - near)], row[x + near:min(t.right, x + far)]])
+    bar = row[int(r.bar_left) + near // 2:int(r.bar_right) - near // 2]
+    if not len(around) or not len(bar):
+        return False
+    step = np.median(bar, axis=0) - np.median(around, axis=0)
+    ways = [np.median(d.bar, axis=0) - np.median(d.track, axis=0) for d in designs]
+    return all(float(way @ way) >= 30 ** 2 and float(step @ way) < -0.2 * float(way @ way) for way in ways)
 
 
 def _base_box(t: Track, origin: tuple[int, int], scale: float) -> list[float]:

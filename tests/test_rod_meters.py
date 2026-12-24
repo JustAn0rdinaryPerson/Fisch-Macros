@@ -170,8 +170,35 @@ def test_the_bar_waits_where_the_harpoon_lands(scale):
         game.look(view(img, scale), t, 1 / 60)
         aims.append(game.steer(t, 0.5, 0.35, 0.65, 0.5))
     assert game.shown == 1
-    assert all(abs(a - 0.3) <= 0.15 and abs(a - 0.5) <= 0.15 for a in aims[10:85])
-    assert aims[100] == 0.5
+    # From soon after it shows until the last harpoon is down, 0.65 s after it is gone; they land up to 0.035
+    # beside it.
+    assert all(abs(a - 0.3) <= 0.15 - 0.025 and abs(a - 0.5) <= 0.15 for a in aims[10:97])
+    assert aims[110] == 0.5
+
+
+def test_a_mark_on_a_dark_screen_is_seen():
+    """Dec 24: with the player dying on a dark red screen, the mark's dark ring didn't stand out."""
+    game = skills.Harpoons()
+    for i in range(12):
+        fill = (140, 49, 51) if i % 2 else (211, 70, 59)
+        game.look(view(mark(scene((24, 26, 44)), px(0.67), fill)), i / 20, 1 / 20)
+    assert game.shown == 1 and len(game._marks) == 1 and abs(game._marks[0]["x"] - 0.67) < 0.01
+
+
+def test_the_bar_goes_along_with_a_fish_that_leaves_the_mark():
+    """Dec 24: the bar stayed at the mark as the fish swam off, and the fish got out for 0.7 s."""
+    def aims(speed):
+        game = skills.Harpoons()
+        for i in range(20):
+            t = i / 20
+            game.look(view(mark(scene((150, 90, 70)), px(0.25), (235, 85, 75))), t, 1 / 20)
+            fish = 0.5 + speed * max(0.0, t - 0.6)
+            aim = game.steer(t, fish, fish - 0.2, fish + 0.2, fish)
+        return aim, fish
+    aim, fish = aims(0.0)
+    assert fish - aim > 0.08                             # at rest: the mark is in the bar as well
+    aim, fish = aims(0.3)
+    assert abs(fish - aim) < 0.08                        # swimming off: the bar is nearly back on it
 
 
 def test_the_bar_touches_the_fruit_near_the_fish():

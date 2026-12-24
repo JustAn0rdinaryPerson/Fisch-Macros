@@ -64,6 +64,7 @@ BAR_MAX = 30.0                       # most a bar may be off
 TOTAL_MAX = 14.0                     # most the fish and the bar may be off together ...
 BAR_SURE = 3.0                       # ... unless the bar itself is this clearly this rod's ...
 TOTAL_MAX_DARK = (7.0, 10.0)         # most for a very dark bar: of another width than the rod's control gives, or of it
+TOTAL_MAX_LINE = 7.0                 # most with a black fish line, whose cost says little about whose reel it is
 TRACKING_MAX = 40.0                  # ... or it is where, and as wide as, it just was
 TRACKING_STEP = 60                   # px a bar moves between two frames at most
 LINE_MIN = 40.0                      # a see-through bar's frame stands out from both its sides this much
@@ -73,6 +74,11 @@ FISH_MAX_FRAMED = 29.0
 PROGRESS_MAX = 34.0
 DARK, SHINE_MAX, SHINE_CLEAR = 60, 170, 40   # an empty part this dark may be see-through, up to this bright
 BAR_MIN_W, BAR_MAX_W = 40, 740
+DARK_ROWS = ((114, 121), (121, 128), (128, 135))
+DARK_SIDE, DARK_FAR = 13, 20         # a black fish line: px from its middle to what is beside it; most looked at
+DARK_END = 9                         # ... and px at the track's ends that aren't searched
+DARK_COLOR = 50                      # ... and how far off the rod's own bar or track the color there may be
+DARK_LINE, DARK_COST = 0.35, 40.0    # ... it is this dark next to that or darker; what being lighter costs
 TONE_ROWS, TONE_CAP = (128, 140), 40.0     # where a sand pile is widest; what one column counts at most
 EVEN_COST = 10.0
 EDGES = 26                           # the sharpest edges looked at when pairing up the bar's ends
@@ -119,6 +125,7 @@ class Design:
     rest: float = REST_TOP                           # the track's top row on screen once it has slid in
     whole: bool = False                              # the bar can be as wide as the track
     tones: bool = False                              # an uneven bar of one color on a track of one color
+    dark: bool = False                               # the fish line is found by being dark, not by its colors
     seen_at: float = 0.0                             # when it was last on screen
 
     @property
@@ -139,7 +146,7 @@ class Design:
                    [np.array(w, np.float32) for w in d.get("fish2_weight", ())],
                    int(d.get("cover", FISH_HALF)), int(d.get("floats", 0)),
                    float(d.get("size", 1.0)), float(d.get("rest", REST_TOP)),
-                   bool(d.get("whole", False)), bool(d.get("tones", False)))
+                   bool(d.get("whole", False)), bool(d.get("tones", False)), bool(d.get("dark", False)))
 
     def __post_init__(self):
         self._T = np.linspace(0, 1, 2 * BAR_N)
@@ -194,6 +201,8 @@ class Design:
     def fish_costs(self, strip: np.ndarray, second: bool = False) -> np.ndarray:
         """How far each column of the strip is from being the middle of the fish line. The worst of the
         three heights is left out: a slash or a spark may cross one of them."""
+        if self.dark:
+            return self._dark_costs(strip)
         rows = []
         line = (self.fish2, self.fish2_weight) if second else (self.fish, self.fish_weight)
         for (y0, y1), want, w in zip(FISH_ROWS, *line):
@@ -211,6 +220,29 @@ class Design:
             return np.full(STRIP_W, CAP, np.float32)
         r = np.sort(np.stack(rows), axis=0)
         return r[0] if len(r) == 1 else r[:2].mean(axis=0)
+
+    def _dark_costs(self, strip: np.ndarray) -> np.ndarray:
+        """The same for a black line: how dark the middle of each column is next to both its sides, on the
+        track only. Above and below it the line lies on whatever the reel's frame or the scene shows there.
+        The middle one of three heights counts: a slash over the fish crosses the line at one of them."""
+        at = np.arange(DARK_FAR, STRIP_W + DARK_FAR)
+        costs = []
+        for y0, y1 in DARK_ROWS:
+            light = np.pad(np.median(strip[y0:y1], axis=0).max(axis=1), DARK_FAR, mode="edge")
+            mean = np.convolve(light, np.full(5, 0.2), "same")
+            side = np.convolve(light, np.full(7, 1 / 7), "same")
+            beside = np.minimum(side[at - DARK_SIDE], side[at + DARK_SIDE])
+            c = np.clip((mean[at] / np.maximum(beside, 1) - DARK_LINE) * DARK_COST, 0, CAP)
+            c[beside < DARK] = CAP
+            costs.append(c)
+        cost = np.sort(np.stack(costs), axis=0)[1]
+        # ... and with this rod's bar or track beside it: a dark line on another reel is not its fish.
+        col = np.median(strip[FISH_ROWS[1][0]:FISH_ROWS[1][1]], axis=0)
+        mine = np.minimum(_off(col - np.median(self.bar, axis=0)), _off(col - np.median(self.track, axis=0)))
+        there = np.pad(np.convolve(mine < DARK_COLOR, np.ones(7), "same") >= 4, DARK_FAR, mode="edge")
+        cost[~(there[at - DARK_SIDE] | there[at + DARK_SIDE])] = CAP
+        cost[:PAD_X + DARK_END] = cost[PAD_X + TRACK_W - DARK_END:] = CAP      # the frame's own dark rim
+        return cost.astype(np.float32)
 
     def find_frame(self, strip: np.ndarray) -> tuple[int, int] | None:
         """(left, right) of a see-through bar by the bright line at each of its ends, which stands out
@@ -391,20 +423,31 @@ class Design:
         filled = np.minimum(_off(col[None] - want), CAP) * (at[None] < p[:, None])
         bare = _along(self.empty, n)
         looks = [bare]
+        end = None
         # An empty part that is black over the wiki's black lets the scene through in game. Only asked
         # when the plain look doesn't fit: a full bar has no empty part to learn the scene from.
         if np.median(bare.max(axis=1)) < DARK:
-            shine = np.median(col[-n // 6:] - bare[-n // 6:], axis=0)
-            seen = np.median(bare, axis=0) + shine
-            if 0 <= shine.min() and shine.max() <= SHINE_MAX and _off(self.fill - seen).min() > SHINE_CLEAR:
-                looks.append(bare + shine)
-        for look in looks:
+            def through(last):
+                shine = np.median(col[-last:] - bare[-last:], axis=0)
+                seen = np.median(bare, axis=0) + shine
+                ok = 0 <= shine.min() and shine.max() <= SHINE_MAX and _off(self.fill - seen).min() > SHINE_CLEAR
+                return bare + shine if ok else None
+            looks += [look for look in [through(n // 6)] if look is not None]
+            end = through(n // 26)       # nearly full: only its last few px are still empty
+
+        def fit(look):
             empty = np.minimum(_off(col - look), CAP)
             right = np.concatenate([np.cumsum(empty[::-1])[::-1], [0]])
             costs = (filled.sum(axis=1) + right[p]) / n
             i = int(np.argmin(costs))
-            if costs[i] <= PROGRESS_MAX:
-                return min(1.0, float(p[i]) / n)
+            return float(costs[i]), min(1.0, float(p[i]) / n)
+        for look in looks:
+            cost, full = fit(look)
+            if cost <= PROGRESS_MAX:
+                if full >= 0.8 and end is not None:
+                    # A short empty part costs little, so a bar at 90% passes for a full one.
+                    cost, full = min((cost, full), fit(end))
+                return full
         return None
 
     def read_strip(self, strip: np.ndarray, width=None, last_fish=None, last_bar=None, hint=None):
@@ -427,7 +470,7 @@ class Design:
             # A stripe of the scene passes for the end of a bar this dark: less so at the right width.
             if off > TOTAL_MAX_DARK[abs(bar[1] - bar[0] - hint) <= 0.06 * hint]:
                 return None
-        if off > TOTAL_MAX and bar[2] > BAR_SURE:
+        if off > (TOTAL_MAX_LINE if self.dark else TOTAL_MAX) and bar[2] > BAR_SURE:
             # Each near enough, too far off together: another rod's reel, unless it carries on from
             # what was just read.
             same = width and last_bar is not None and off <= TRACKING_MAX \
