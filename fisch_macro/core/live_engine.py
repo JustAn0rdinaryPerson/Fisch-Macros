@@ -22,7 +22,8 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import bosses, camera, catchinfo, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
+from fisch_macro.core import bosses, camera, catchinfo, interactions, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
+from fisch_macro.core import reeldesign
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -140,6 +141,22 @@ class _Interrupted(Exception):
     """Paused, on a break or Roblox lost focus: start the cycle over afterwards."""
 
 
+def _no_pointer(img, scale: float, whole: bool = False):
+    """The frame without the mouse pointer where a reel can be: the middle of the width, and of a whole
+    window (not a cut-out around the reel) only the lower part. Elsewhere it does no harm."""
+    h, w = img.shape[:2]
+    y0 = int(h * 0.65) if whole else 0
+    half = int(520 * scale)
+    x0, x1 = max(0, w // 2 - half), min(w, w // 2 + half)
+    part = img[y0:, x0:x1]
+    clean = vision.without_pointer(part)
+    if clean is part:
+        return img
+    out = img.copy()
+    out[y0:, x0:x1] = clean
+    return out
+
+
 class LiveEngine(FishingEngine):
     demo = False
 
@@ -155,6 +172,7 @@ class LiveEngine(FishingEngine):
         self.input = win32.Input(self._may_send)
         self._last_frame = None
         self._bad_reel_region_said = False
+        self._design_width: float | None = None  # width of the bar last read by the rod's design
         self._placed = False                    # the watched region is the whole Roblox window
         self._misplaced_said = 0.0
         # The frame before the latest one, with where and when it was grabbed: the screen just
@@ -315,7 +333,8 @@ class LiveEngine(FishingEngine):
         tol, _shake, fish_color = self._colors()
         bar = rods.combine_profile(self.profile.get("rod", {})).bar
         self.learner = ReelLearner(self.tuner, self._style(), fish_color, tol,
-                                   on_change=lambda info: self.calibration_progress.emit(info), expected_width=bar)
+                                   on_change=lambda info: self.calibration_progress.emit(info), expected_width=bar,
+                                   designs=self._designs())
         look = self.learner.look
         if look is not None and self._style() == "castbound" and look.bar.colors \
                 and vision.castbound_track_color(look.bar.colors[0]):
@@ -344,10 +363,18 @@ class LiveEngine(FishingEngine):
             return "", ""
         return self.tuner.profile_name, self.tuner.state.key
 
+    def _designs(self) -> tuple:
+        """How this rod draws its reel, if the wiki shows it (core/reeldesign.py). Castbound, Nate's
+        Blade and the double reels have readers of their own."""
+        if self._dual() or self._style() == "castbound":
+            return ()
+        return reeldesign.for_rod(str(self._p("rod", "name", "") or ""),
+                                  self.tuner.profile_name if self.tuner is not None else "")
+
     def _read_reel(self, img, scale: float, origin: tuple[int, int], known: vision.Track | None,
                    generic, last_fish: float | None = None, last_bar: float | None = None,
                    region: list[int] | None = None):
-        """The reel through this rod's learned look first; the general reader (generic(), a
+        """The reel by this rod's own design first, then its learned look; the general reader (generic(), a
         callable) when the look finds no bar. Returns (reading or None, read by the look).
         A reading whose track is not where a reel sits in `region` (the watched window) is
         dropped: that is the hotbar or some other strip, not the reel."""
@@ -357,6 +384,17 @@ class LiveEngine(FishingEngine):
             # fills in when it finds nothing (a look learned before Dec 19 took the track for the bar).
             r = generic()
             if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
+                return r, False
+        designs = self._designs()
+        if designs:
+            r = reeldesign.read(img, designs, scale, origin, known, last_fish, last_bar,
+                                self._design_width if last_bar is not None else None,
+                                hint=rods.combine_profile(self.profile.get("rod", {})).bar * reeldesign.TRACK_W * scale)
+            if r is not None and self._in_place(r, origin, region, scale):
+                self._design_width = r.bar_width
+                if self._style() == "requiem":
+                    green = vision.requiem_progress(img, r.track, scale)
+                    r = r if green is None else replace(r, progress=green)
                 return r, False
         if look is not None and not self._dual():
             t = known if known is not None else look.track_at(scale, origin)
@@ -396,6 +434,7 @@ class LiveEngine(FishingEngine):
             self._check_watch()
             img, region, scale = self._frame(grabber)
             now = time.monotonic()
+            img = _no_pointer(img, scale, whole=True)
             r, _by_look = self._read_reel(img, scale, (0, 0), None,
                                           lambda: vision.find_reel(img, fish_color, tol, scale, style=self._style()),
                                           region=region)
@@ -511,6 +550,7 @@ class LiveEngine(FishingEngine):
 
     def _find_reel(self, img, fish_color: str, tol: int, scale: float, region: list[int]):
         """A reel on screen (for Bellona's Waraxe, either of its two reels), or None."""
+        img = _no_pointer(img, scale, whole=True)
         if self._dual():
             left, right = vision.find_dual_reels(img, fish_color, tol, scale)
             return left or right
@@ -1359,6 +1399,7 @@ class LiveEngine(FishingEngine):
                     return
                 img = grabber.grab(roi)
                 self._last_frame = img
+                img = _no_pointer(img, scale)
                 bg = background if background is not None and background.shape == img.shape else None
                 r, looked = self._read_reel(img, scale, origin, known, lambda: vision.find_reel(
                     img, fish_color, tol, scale, known, hint, style=style, background=bg), last_fish, last_bar,
@@ -1562,6 +1603,9 @@ class LiveEngine(FishingEngine):
         fought = boss_reel is not None and boss_reel.is_boss
         if boss_reel is not None:
             log.debug("Reel: %s", boss_reel.speed_text())
+            if boss_reel.interactions:
+                log.info("Rod interactions this reel: %s",
+                         ", ".join(f"{n} {k}" for k, n in boss_reel.interactions.items()))
         if fought:
             log.info("Boss fight (%s): %s", boss_reel.speed_text(), boss_reel.summary())
             for shot in boss_shots:
@@ -1646,9 +1690,10 @@ class LiveEngine(FishingEngine):
             except Exception:  # noqa: BLE001 - an unknown rod is +0%
                 speed = 0.0
             # What this rod draws around its own reel: seen on its ordinary reels, and its wiki bar picture.
-            own = book.rod_looks(rod) + bosses.wiki_rod_looks(rod)
+            own = book.rod_looks(rod) + bosses.wiki_rod_looks(rod) + interactions.looks(rod)
             return bosses.BossWatcher(bosses.WarningSpotter(book.warnings(), own),
-                                      rod_speed=speed, fill_k=book.rod_rate(rod))
+                                      rod_speed=speed, fill_k=book.rod_rate(rod),
+                                      interactions=interactions.for_rod(rod))
         except Exception:  # noqa: BLE001 - boss learning must never stop fishing
             log.exception("Could not start watching for boss attacks")
             return None

@@ -60,6 +60,9 @@ LOCK_OFF = 0.07          # the bar this far (track widths) short of where the cl
 LOCK_SHARE = 0.6         # ... and more than this share of what the clicks alone should have moved it
 REVERSE_MIN_S = 0.5      # progress falling this long with the fish in the bar is a reversal
 REVERSE_DROP = 0.03
+GAIN_MIN = 0.03          # a rod's interaction giving less progress than this can't be told from filling
+GAIN_OFF = 0.015         # ... and what it gives is read this closely
+GAIN_BACK = 0.01
 EFFECT_GRACE_S = 0.4     # learning stays paused this long after an effect ends
 RECENT_HIT_S = 0.4       # a big drop this soon after a hit is the hit, not a new reel
 CLOSING_FROM, CLOSING_TO = 0.75, 0.15  # nearly full to empty is the reel closing on a catch, not an attack
@@ -130,6 +133,7 @@ class BossReel:
     fill_k: float | None = None       # fill per second per 1.0 of total progress speed (the rod's normal)
     verdict: str = "unsure"   # boss, normal (an ordinary fish) or unsure (not enough of the reel to tell)
     seen: list["Warning"] = field(default_factory=list)       # everything that showed around the reel
+    interactions: dict[str, int] = field(default_factory=dict)   # the rod's own doing, by kind (core/interactions.py)
 
     @property
     def slow(self) -> bool:
@@ -166,8 +170,11 @@ class BossWatcher:
     """Watches one reel for a boss's attacks. Feed it every frame's readings (track shares)."""
 
     def __init__(self, spotter: "WarningSpotter | None" = None, rod_speed: float = 0.0,
-                 fill_k: float | None = None):
+                 fill_k: float | None = None, interactions: tuple = ()):
         self.spotter = spotter
+        self.interactions = tuple(interactions)     # what this rod itself does (core/interactions.py)
+        self._pending_gain: tuple[float, float, float, int] | None = None   # (t, before, after, agree)
+        self._rod_hit: float | None = None          # when the rod itself last took progress
         self.reel = BossReel()
         # The rod's own progress speed (+0.15 = +15%) and how fast progress fills per 1.0 of total
         # progress speed (learned for this rod, or the wiki's 1 / 6.8 s).
@@ -222,6 +229,7 @@ class BossWatcher:
                     self._pending_hit = (t0, before, after, agree)
             else:
                 self._pending_hit = None          # it came back: a misread
+        self._gain(now, progress)
         recent = [(t, p) for t, p in self._prog if now - t <= HIT_WITHIN_S]
         if recent and self._pending_hit is None and now - self._start >= START_QUIET_S:
             top = max(p for _, p in recent)
@@ -230,6 +238,44 @@ class BossWatcher:
                 self._prog = []
         self._prog.append((now, progress))
         self._prog = [(t, p) for t, p in self._prog if now - t <= 1.0]
+
+    def _gain(self, now: float, progress: float) -> None:
+        """A rise in a blink of the size one of the rod's interactions gives (a slash's +6%), that the
+        next frames agree with."""
+        sizes = [g for i in self.interactions for g in i.gain if g >= GAIN_MIN]
+        if not sizes:
+            return
+        if self._pending_gain is not None:
+            t0, before, after, agree = self._pending_gain
+            if progress < after - GAIN_BACK:
+                self._pending_gain = None         # it went back: a misread
+            elif agree + 1 >= HIT_CONFIRM:
+                self._pending_gain = None
+                self._rod_did(lambda i: any(abs(after - before - g) <= GAIN_OFF for g in i.gain),
+                              f"gave {(after - before) * 100:.0f}% progress at {before * 100:.0f}%")
+            else:
+                self._pending_gain = (t0, before, after, agree + 1)
+            return
+        last = self._prog[-1] if self._prog else None
+        if last is not None and now - last[0] <= HIT_WITHIN_S and progress - last[1] >= min(sizes) - GAIN_OFF:
+            self._pending_gain = (now, last[1], progress, 0)
+
+    def _rod_did(self, matches, what: str) -> bool:
+        """Names something the rod itself did by its kind. False: none of its interactions do that."""
+        i = next((i for i in self.interactions if matches(i)), None)
+        if i is None:
+            return False
+        self.reel.interactions[i.kind] = self.reel.interactions.get(i.kind, 0) + 1
+        log.info("Rod interaction: %s (%s)", i.kind, what)
+        return True
+
+    def _event(self, ev: BossEvent) -> bool:
+        """Counts something done to the reel: as the rod's interaction when it does that, else as an
+        attack. True: an attack."""
+        if self._rod_did(lambda i: i.explains(ev.kind, ev.amount), ev.describe()):
+            return False
+        self.reel.events.append(ev)
+        return True
 
     def _hit(self, at: float, before: float, amount: float, bar: tuple[float, float] | None) -> None:
         """A drop the next frames agreed with. It waits (see _settle) before it counts."""
@@ -253,9 +299,11 @@ class BossWatcher:
         self._unsettled = keep
 
     def _commit(self, at: float, before: float, amount: float, bar: tuple[float, float] | None) -> None:
-        self._last_hit = at
         ev = BossEvent("hit", at, before, amount, bar_span=bar)
-        self.reel.events.append(ev)
+        if not self._event(ev):
+            self._rod_hit = at
+            return
+        self._last_hit = at
         if self._ordinary():
             log.debug("Progress drop on a fish filling at an ordinary speed (the rod's effect, not a boss): %s",
                       ev.describe())
@@ -268,6 +316,12 @@ class BossWatcher:
 
     def recent_hit(self, now: float) -> bool:
         """A hit (or a drop that is turning into one) just now: a big drop is the boss, not a new reel."""
+        drops = [(b, a) for _t, b, a, _bar in self._unsettled]
+        if self._pending_hit is not None:
+            drops.append(self._pending_hit[1:3])
+        if self._rod_hit is not None and now - self._rod_hit <= RECENT_HIT_S \
+                or any(i.explains("hit", b - a) for b, a in drops for i in self.interactions):
+            return True           # the rod itself takes this much at once, whatever the fish
         if self._ordinary():
             return False          # an ordinary fish: a big drop means what it always did
         if self._pending_hit is not None and now - self._pending_hit[0] <= RECENT_HIT_S:
@@ -420,8 +474,8 @@ class BossWatcher:
             sq.amount = 1 - self._squeeze_low
             self._squeeze = None
             if sq.duration >= SQUEEZE_MIN_S:
-                self.reel.events.append(sq)
-                self._note(sq)
+                if self._event(sq):
+                    self._note(sq)
 
     def _lock(self, now: float) -> None:
         """The bar not doing what the clicks should make it do: flung, staggered or frozen.
@@ -458,8 +512,8 @@ class BossWatcher:
         dur = now - self._lock_from
         if dur >= LOCK_MIN_S:
             ev = BossEvent("lock", self._lock_from, duration=dur)
-            self.reel.events.append(ev)
-            self._note(ev)
+            if self._event(ev):
+                self._note(ev)
         self._lock_from = None
 
     def _reverse(self, now: float, progress: float) -> None:
@@ -493,12 +547,12 @@ class BossWatcher:
             return
         t0, p0 = self._rev_from
         self._rev_from, self._rev_low = None, 1.0
-        hit_in_it = self._last_hit is not None and self._last_hit >= t0 - 0.05
+        hit_in_it = any(h is not None and h >= t0 - 0.05 for h in (self._last_hit, self._rod_hit))
         if p0 - progress >= REVERSE_DROP and now - t0 >= REVERSE_MIN_S and not hit_in_it \
                 and self._pending_hit is None:
             ev = BossEvent("reverse", t0, p0, p0 - progress, duration=now - t0)
-            self.reel.events.append(ev)
-            self._note(ev)
+            if self._event(ev):
+                self._note(ev)
 
     # ------------------------------------------------------------ what the engine asks
     @property

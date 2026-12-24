@@ -7,7 +7,7 @@ import html
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QMessageBox, QPushButton
 
-from fisch_macro.core import bosses
+from fisch_macro.core import bosses, interactions
 from fisch_macro.ui.pages.base import Page, SettingsBlock
 from fisch_macro.ui.widgets import Card, label
 
@@ -16,6 +16,14 @@ REFRESH_MS = 5000      # the learned lines are re-read this often while the tab 
 
 def _para(title: str, text: str) -> str:
     return f"<b>{html.escape(title)}</b> {html.escape(text)}"
+
+
+def rod_interactions_text(rod: str) -> str:
+    """What the picked rod itself does on the reel, one line per kind."""
+    items = interactions.for_rod(rod)
+    if not items:
+        return html.escape(f"{rod or 'This rod'} does nothing to the reel that the macro knows of.")
+    return "<br>".join([html.escape(rod)] + [_para(i.kind[:1].upper() + i.kind[1:] + ":", i.does) for i in items])
 
 
 class BossCard(Card):
@@ -61,6 +69,13 @@ class BossesPage(Page):
         learned.body.addLayout(row)
         self.content.addWidget(learned)
 
+        own = Card("Rod interactions")
+        own.body.addWidget(label("What the picked rod itself does on the reel. The macro logs these as rod "
+                                 "interactions and never counts them as a boss's attack.", "Faint", wrap=True))
+        self.rod_text = label("", "", wrap=True)
+        own.body.addWidget(self.rod_text)
+        self.content.addWidget(own)
+
         self.search = QLineEdit()
         self.search.setPlaceholderText("Search bosses, for example: Megalodon, laser, Kraken")
         self.search.setClearButtonEnabled(True)
@@ -105,6 +120,7 @@ class BossesPage(Page):
     def refresh(self) -> None:
         book = bosses.book()
         names = book.names()
+        self.rod_text.setText(rod_interactions_text(self.ctx.get("rod.name") or ""))
         for c in self.cards:
             c.show_learned(self._entry_for(book, c.boss))
         if not names:

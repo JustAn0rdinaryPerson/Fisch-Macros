@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
-from fisch_macro.core import vision
+from fisch_macro.core import reeldesign, vision
 from fisch_macro.core.vision import ReelReading, Track, _runs
 
 VERSION = 1
@@ -543,14 +543,21 @@ class Frame:
     exact: bool = False    # read by the rod's own fixed colors (vision.find_blade_reel): trusted as it is
     effect: bool = False   # an effect covers part of the bar or fish: not used to learn colors from
 
+    def __post_init__(self):
+        self.img = vision.without_pointer(self.img)     # the mouse is no part of a rod's look
+
 
 def label(img: np.ndarray, origin: tuple[int, int], scale: float, fish_color: str = "#454958",
-          tolerance: int = 25, style: str = "", known: Track | None = None) -> Frame:
+          tolerance: int = 25, style: str = "", known: Track | None = None, designs: tuple = ()) -> Frame:
     """A frame labeled by the general reader (whatever it can read of it). `known`: where the track
-    was seen while reeling; the track search alone can miss it in a small cut-out over a busy scene."""
+    was seen while reeling; the track search alone can miss it in a small cut-out over a busy scene.
+    `designs`: how this rod draws its reel, when known (core/reeldesign.py): that goes first."""
     f = Frame(img, origin)
+    img = f.img
     try:
-        r = vision.find_reel(img, fish_color, tolerance, scale, known, style=style)
+        r = reeldesign.read(img, designs, scale, origin, known) if designs else None
+        if r is None:
+            r = vision.find_reel(img, fish_color, tolerance, scale, known, style=style)
     except (ValueError, IndexError):
         r = None
     if r is not None and not box_in_place(_base_box(r.track, origin, scale)):

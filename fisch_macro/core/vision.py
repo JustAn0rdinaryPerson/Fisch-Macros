@@ -1285,6 +1285,44 @@ def blade_progress(img: np.ndarray, track: Track, scale: float = 1.0) -> float |
     return min(1.0, start / length)
 
 
+POINTER_W, POINTER_H = (7, 34), (11, 40)     # px: Roblox's hand, arrow and aiming ring on any screen size
+
+
+def without_pointer(img: np.ndarray) -> np.ndarray:
+    """The picture with the mouse pointer wiped off: over the reel it hides a bar's end or passes for
+    a mark on the bar. Roblox draws it plain white with a black outline all around, which nothing on a
+    reel has at that size. Each of its columns takes the colors just above and below it, because a reel
+    looks the same all the way down. Returns `img` itself when there is no pointer."""
+    white = cv2.inRange(img, (200,) * img.shape[2], (255,) * img.shape[2])
+    n, labels, stats, _mid = cv2.connectedComponentsWithStats(white, connectivity=8)
+    out = None
+    fits = np.flatnonzero((stats[:, 2] >= POINTER_W[0]) & (stats[:, 2] <= POINTER_W[1])
+                          & (stats[:, 3] >= POINTER_H[0]) & (stats[:, 3] <= POINTER_H[1]) & (stats[:, 4] >= 30))
+    for i in fits:
+        if i == 0:
+            continue
+        x, y, w, h = (int(v) for v in stats[i, :4])
+        m = 4
+        y0, y1, x0, x1 = max(0, y - m), min(img.shape[0], y + h + m), max(0, x - m), min(img.shape[1], x + w + m)
+        mine = (labels[y0:y1, x0:x1] == i).astype(np.uint8)
+        # The pixel next to the white may be half white, half black: the darker of the two around it counts.
+        dark = cv2.erode(img[y0:y1, x0:x1, :3].max(axis=2), np.ones((3, 3), np.uint8))
+        ring = (cv2.dilate(mine, np.ones((3, 3), np.uint8)) - mine).astype(bool)
+        if (dark[ring] < 70).mean() < 0.85:
+            continue
+        if out is None:
+            out = img.copy()
+        gone = cv2.dilate(mine, np.ones((5, 5), np.uint8)).astype(bool)
+        patch = out[y0:y1, x0:x1]
+        for c in np.flatnonzero(gone.any(axis=0)):
+            keep = np.flatnonzero(~gone[:, c])
+            if keep.size:
+                rows = np.flatnonzero(gone[:, c])
+                near = keep[np.abs(rows[:, None] - keep[None]).argmin(axis=1)]
+                patch[rows, c] = patch[near, c]
+    return img if out is None else out
+
+
 def find_reel(img: np.ndarray, fish_color: str, tolerance: int, scale: float = 1.0,
               known: Track | None = None, bar_hint: list[str] | None = None,
               style: str = "", background: np.ndarray | None = None) -> ReelReading | None:
