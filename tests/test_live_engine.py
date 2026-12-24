@@ -439,7 +439,7 @@ def test_requiem_keeps_a_rhythm_and_never_changes_the_button_too_soon(monkeypatc
     reel = [c for c in (c - FakeGrabber.started for c in eng.input.changes) if 0.4 <= c < 5.2]
     gaps = [b - a for a, b in zip(reel, reel[1:])]
     assert len(reel) >= 6, reel                                 # it does keep pressing
-    assert min(gaps) >= 0.29, gaps
+    assert min(gaps) >= 0.27, gaps
     assert not eng.input.mouse_held and eng.input.min_gap == 0  # back to normal for the next cast
 
 

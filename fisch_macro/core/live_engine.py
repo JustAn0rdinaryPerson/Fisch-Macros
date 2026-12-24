@@ -1403,6 +1403,8 @@ class LiveEngine(FishingEngine):
         start = last_seen = last_t = time.monotonic()
         frames = inside = by_look = looks = 0       # looks: every frame grabbed, read or not
         centered: list[float] = []
+        gaps: list[float] = []                      # rhythm rods: seconds the last frames took, one to the next
+        waited = 0.0                                # ... without this wait for the right moment to press
         busy: list[float] = []                      # seconds each frame took to grab, read and act on
         origin = (roi[0] - region[0], roi[1] - region[1])
         learner = self.learner
@@ -1618,8 +1620,16 @@ class LiveEngine(FishingEngine):
                                              left_px <= fish_px <= right_px and not effect):
                             self.input.min_gap = ctl.beat
                             log.debug("Not a progress locked fish: a beat every %.2f s from here", ctl.beat)
-                        held = ctl.beat_step(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
-                                             now - self.input.changed_at)
+                        change_at = ctl.next_change(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
+                                                    self.input.changed_at, acts_at=time.monotonic(),
+                                                    bar_seen=est.bar_seen)
+                        # Due before the next frame can be acted on: wait for the exact moment.
+                        held = self.input.mouse_held
+                        wait = max(0.0, change_at - time.monotonic())
+                        if wait <= (sum(gaps) / len(gaps) if gaps else 1 / fps):
+                            time.sleep(wait)
+                            waited = wait
+                            held = not held
                     elif smart:
                         # Told what the button really did, and that this press comes later than the frame.
                         held = ctl.update(now, aim, est.bar_left, est.bar_right,
@@ -1643,6 +1653,9 @@ class LiveEngine(FishingEngine):
                 self._view(img, [r], [self.input.mouse_held], guesses=[guess])
                 last_t = now
                 busy.append(time.monotonic() - now)
+                if rhythm:
+                    gaps = (gaps + [max(1 / fps, busy[-1] - waited)])[-9:]
+                    waited = 0.0
                 time.sleep(max(0.0, 1 / fps - (time.monotonic() - now)))
         finally:
             self.input.min_gap = 0.0
