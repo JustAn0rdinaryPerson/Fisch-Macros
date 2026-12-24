@@ -217,7 +217,8 @@ def test_requiem_clicks_are_short_and_even_and_keep_the_bar_on_the_fish():
                 gaps, late = sorted(r.ctl.gaps), beat - RHYTHM_BEAT_S
                 where = (fps, delay, calm, beat, r)
                 assert gaps[0] >= beat - 0.002, where           # never fast enough to snap the reel
-                assert sum(gaps) / len(gaps) <= (0.4 if calm else 0.5) + late, where
+                # The middle one: with the fish right at an end of the track the bar rests there for a while.
+                assert gaps[len(gaps) // 2] <= 0.4 + late, where
                 assert gaps[int(0.9 * len(gaps))] <= longest + late, where
                 assert r.off <= off + late / 4 and r.inside >= inside - late / 2, where
 
