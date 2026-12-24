@@ -433,6 +433,89 @@ class PowerReader:
         return out
 
 
+# ------------------------------------------------------------------ when to let go
+FILL_RANGE = (0.06, 0.72)  # fills used to time it: higher up, the shadow behind text over your head hides the top
+FILL_RATES = (0.5, 6.0)    # bars per second it can move at (1.2 to 2.0 on Gabriel's recordings)
+FILL_POINTS = 4            # readings one way needed to know its speed ...
+FILL_SPAN_S = 0.09         # ... over at least this long
+FILL_OFF = 0.025           # ... and this close to a straight line on average
+
+
+class FillTimer:
+    """Works out when the power bar's fill is at the very top.
+
+    The fill moves at one steady speed: up to the top, straight back down to the bottom, and up again
+    (Gabriel's recordings, frame by frame). The speed differs from cast to cast. At 1.7 bars a second it is
+    in the Perfect zone for only about 0.07 s, and a release reaches the game about as long after the picture
+    it was decided on, so letting go on seeing it there comes too late for most casts (Dec 20-24: 12% Perfect
+    of 10,000). A few readings on the way up say when it will be at the top, and the button can be let go
+    ahead of that."""
+
+    def __init__(self):
+        self._run: list[tuple[float, float]] = []       # (time, fill) of the stretch being read
+        self._way = 0                                   # 1: up, -1: down
+        self.rate: float | None = None                  # bars per second
+        self.peak: float | None = None                  # a time the fill is at the top
+        self.off = 1.0                                  # how far the readings were from a straight line
+
+    def add(self, now: float, fill: float) -> None:
+        """A frame's reading. now: when the frame was taken."""
+        lo, hi = FILL_RANGE
+        if not lo <= fill <= hi:
+            self._run, self._way = [], 0
+            return
+        if self._run:
+            t, f = self._run[-1]
+            way = 1 if fill > f else -1
+            if now <= t or abs(fill - f) < 0.002:
+                return                                  # the same picture again
+            if now - t > 0.15 or (self._way and way != self._way):
+                self._run, self._way = [], 0            # turned round, or not seen for too long
+            else:
+                self._way = way
+        self._run.append((now, fill))
+        self._fit()
+
+    def _fit(self) -> None:
+        run = self._run
+        if len(run) < FILL_POINTS or run[-1][0] - run[0][0] < FILL_SPAN_S:
+            return
+        t0 = run[-1][0]
+        ts, fs = np.array([t - t0 for t, _ in run]), np.array([f for _, f in run])
+        slope, level = np.polyfit(ts, fs, 1)
+        off = float(np.sqrt(np.mean((fs - level - slope * ts) ** 2)))
+        rate = abs(float(slope))
+        if off > FILL_OFF or not FILL_RATES[0] <= rate <= FILL_RATES[1]:
+            return
+        self.rate, self.off = rate, off
+        if slope > 0:
+            self.peak = t0 + (1 - float(level)) / rate
+        else:                                           # down to the bottom and all the way up again
+            self.peak = t0 + (float(level) + 1) / rate
+
+    def next_top(self, after: float) -> float | None:
+        """The first time from `after` on that the fill is at the top, or None while its speed isn't known."""
+        if self.peak is None or not self.rate:
+            return None
+        lap = 2 / self.rate
+        return self.peak + max(0, int(np.ceil((after - self.peak) / lap))) * lap
+
+
+def late_by(fills: list[float], rate: float) -> float | None:
+    """How late (early: below 0) a cast was let go, in seconds, from the fills read after letting go, in order.
+    The fill still moves on screen for a moment and then stands still where the cast ended. None: can't tell."""
+    if len(fills) < 3 or not rate:
+        return None
+    end = fills[-1]
+    if not 0.6 <= end < 0.99 or any(abs(f - end) > 0.02 for f in fills[-3:]):
+        return None                                     # it never stood still, or something hid it
+    seen_higher = max(fills) > end + 0.03               # it had been at the top and was on its way down
+    late = (1 - end) / rate
+    if late > 0.12:
+        return None
+    return late if seen_higher else -late
+
+
 # ------------------------------------------------------------------ shake button
 def _light(img: np.ndarray) -> np.ndarray:
     """The thin light parts of a picture (rings, writing), as 0/1 floats."""

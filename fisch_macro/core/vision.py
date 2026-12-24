@@ -647,6 +647,35 @@ def reel_in_place(track: Track, origin: tuple[int, int], window: tuple[int, int]
         and REEL_REST_Y[0] * window[1] <= cy <= REEL_REST_Y[1] * window[1]
 
 
+# The hotbar, measured on Gabriel's 1920x1080 pictures (2026-12): square slots side by side, centered along the
+# bottom of the window. The game hides it for as long as a reel is on and brings it back in the very frame the
+# reel is decided, while the caught (or lost) reel itself stays on screen for up to a second more.
+HOTBAR_SLOT = 68.9           # px at 1080p from one slot to the next
+HOTBAR_ROWS = (68, 10)       # px at 1080p above the bottom of the window: the slots' rows, without their edges
+HOTBAR_SLOTS = range(9, 3, -1)
+HOTBAR_EDGES = 0.6           # this share of the slots' side edges must show (the closing reel slides across some)
+
+
+def hotbar_shown(img: np.ndarray, origin: tuple[int, int], window: tuple[int, int], scale: float = 1.0) -> bool:
+    """Whether the hotbar is on screen, told by the sides of its slots: upright lines at the same distance
+    from each other. `img` starts at `origin` inside the game window, which is `window` (width, height) big."""
+    y0, y1 = (window[1] - int(v * scale) - origin[1] for v in HOTBAR_ROWS)
+    y0, y1 = max(0, y0), min(img.shape[0], y1)
+    cx, reach = window[0] / 2 - 0.4 * scale - origin[0], int((4.5 * HOTBAR_SLOT + 6) * scale)
+    x0, x1 = max(0, int(cx) - reach), min(img.shape[1], int(cx) + reach + 1)
+    if y1 - y0 < 30 * scale or x1 - x0 < 4 * HOTBAR_SLOT * scale:
+        return False
+    gray = cv2.cvtColor(np.ascontiguousarray(img[y0:y1, x0:x1, :3]), cv2.COLOR_BGR2GRAY).astype(np.int16)
+    step = np.diff(gray, axis=1)
+    edge = np.maximum((step >= 8).mean(axis=0), (step <= -8).mean(axis=0)) >= 0.7
+    near = max(1, int(round(4 * scale)))
+    for n in HOTBAR_SLOTS:
+        at = [int(round(cx - x0 + (k - n / 2) * HOTBAR_SLOT * scale)) for k in range(n + 1)]
+        if sum(bool(edge[max(0, x - near): max(0, x + near + 1)].any()) for x in at) >= max(4, HOTBAR_EDGES * (n + 1)):
+            return True
+    return False
+
+
 def _standard_spot(img: np.ndarray, track: Track, scale: float) -> bool:
     """True for a see-through track of the usual size in the usual place. The color-free fish
     finder is only trusted there, as a busy scene has plenty of thin upright things in it."""
