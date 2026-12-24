@@ -68,6 +68,11 @@ def frame(kind):
         fg.reel(img, 600, 1240, progress=0.97)
     elif kind.startswith("reel_closing"):        # caught: the bar empties as the reel slides down
         fg.reel(img, 600, 1240, progress=0.0, top=909 + int(kind[len("reel_closing"):] or 0))
+    elif kind.startswith("caught:"):            # decided: the reel stands still at this fill, and the hotbar is back
+        fg.reel(img, 600, 1240, progress=float(kind[7:]))
+        fg.hotbar(img)
+    elif kind == "hotbar":
+        fg.hotbar(img)
     elif kind == "reel_hit":                    # a boss rampage: most of the progress gone in a blink
         fg.reel(img, 851, 1240, progress=0.1)    # (bar near the middle, so not set aside as a misread)
     elif kind.startswith("rf:"):                # rf:<bar left>:<fish x>:<progress>
@@ -449,6 +454,20 @@ def test_full_progress_stops_pressing(monkeypatch):
     script = [(0.3, "none"), (1.3, "reel_chase_95"), (2.1, "reel_chase_full")]
     assert _downs_between(monkeypatch, "Flimsy Rod", script, 0.35, 1.3) >= 1     # still chasing
     assert _downs_between(monkeypatch, "Flimsy Rod", script, 1.4, 2.1) == 0      # full: hands off
+
+
+@pytest.mark.parametrize("fill", ["0.97", "0.88", "0.26"])
+def test_no_click_on_a_caught_reel_that_is_still_on_screen(monkeypatch, fill):
+    # Olympian Godbreaker (Dec 24): the caught reel stood still for up to a second with its progress misread,
+    # and the clicks on it cast the rod in 3 of 10 reels. The hotbar comes back when the fish is caught.
+    script = [(0.3, "none"), (1.8, "reel_chase"), (3.2, f"caught:{fill}"), (4.0, "hotbar")]
+    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, casting=dict(PROFILE["casting"], delay_before_ms=2500)))
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
+    late = [t - FakeGrabber.started for t in eng.input.down_times if 1.9 <= t - FakeGrabber.started < 3.2]
+    assert not late, late
+    let_go = [t - FakeGrabber.started for t in eng.input.times[1::2]]        # down, up, down, ...
+    assert any(1.7 <= t < 2.3 for t in let_go), let_go
+    assert len(catches) == 1, catches                  # and it is not played as a second reel
 
 
 def test_a_reel_still_open_after_it_read_full_is_steered_again(monkeypatch):
