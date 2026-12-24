@@ -1,14 +1,16 @@
 """Debug screenshots: each rod's reference shots, and keeping the folder small.
 
-Two kinds of pictures live in the app's debug_screenshots folder, on your PC only:
+Three kinds of pictures live in the app's debug_screenshots folder, on your PC only:
 
-- loose shots: saved when a catch fails (with Save debug screenshots on) and with Freeze screen;
+- recordings/: short clips of casts and reels that went wrong (core/recorder.py, core/clips.py);
+- loose shots: whole pictures of a few other problems (no bite seen, a boss attack), and Freeze screen;
 - rods/<rod>/: a few reference shots of each rod's reel, saved by calibration, with what was read
   on each (where the track, bar and fish were). Calibration learns from them again later, so these
   are kept by clean up for as long as the rod's learned look is kept.
 
-Clean up deletes loose shots older than a number of days, then the oldest ones until the folder fits
-its size limit, and reference folders of rods that nothing has been learned for any more.
+Clean up keeps the newest few loose shots of each problem, deletes loose shots and clips older than a
+number of days, then the oldest ones until the folder fits its size limit, and reference folders of rods
+that nothing has been learned for any more. Freeze screen pictures only go by age and size.
 Nothing here goes over the network.
 """
 from __future__ import annotations
@@ -24,11 +26,13 @@ from pathlib import Path
 import numpy as np
 
 from fisch_macro import paths
+from fisch_macro.core import clips
 
 log = logging.getLogger("fisch_macro")
 
 ROD_DIR = "rods"
 INDEX = "index.json"
+KEEP_SAME = 3                 # loose shots kept of each problem
 MAX_REFS = 10                 # reference shots kept per rod
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".bmp")
 
@@ -120,14 +124,16 @@ class Usage:
     rods: int = 0               # rods with reference shots
     ref_files: int = 0
     ref_bytes: int = 0
+    clips: int = 0              # recordings of problems
+    clip_bytes: int = 0
 
     @property
     def files(self) -> int:
-        return self.loose + self.ref_files
+        return self.loose + self.ref_files + self.clips
 
     @property
     def bytes(self) -> int:
-        return self.loose_bytes + self.ref_bytes
+        return self.loose_bytes + self.ref_bytes + self.clip_bytes
 
 
 def _images(folder: Path) -> list[Path]:
@@ -142,6 +148,7 @@ def usage(root: Path | None = None) -> Usage:
     for p in _images(root):
         u.loose += 1
         u.loose_bytes += p.stat().st_size
+    u.clips, u.clip_bytes = clips.usage(root)
     rods = root / ROD_DIR
     if rods.is_dir():
         for d in rods.iterdir():
@@ -180,6 +187,15 @@ def clean_up(keep_days: float, max_mb: float, keep_rods: set[str] | None = None,
             if now - p.stat().st_mtime > keep_days * 86400:
                 drop(p)
                 loose.remove(p)
+    same: dict[str, int] = {}
+    for p in reversed(list(loose)):                     # newest first
+        kind = re.fullmatch(r"\d{8}-\d{6}-(.+)", p.stem)
+        if kind is None or kind[1] == "frozen":
+            continue                                    # yours: only age and size count
+        same[kind[1]] = same.get(kind[1], 0) + 1
+        if same[kind[1]] > KEEP_SAME:
+            drop(p)
+            loose.remove(p)
     rods = root / ROD_DIR
     if keep_rods is not None and rods.is_dir():
         for d in rods.iterdir():
@@ -200,7 +216,10 @@ def clean_up(keep_days: float, max_mb: float, keep_rods: set[str] | None = None,
             size = p.stat().st_size if p.exists() else 0
             drop(p)
             total -= size
-    return deleted, freed
+    u = usage(root)
+    room = max(0, max_mb * 1024 * 1024 - (u.bytes - u.clip_bytes)) if max_mb > 0 else None
+    n, more = clips.clean(keep_days, room, root, now)
+    return deleted + n, freed + more
 
 
 def human_size(n: int) -> str:

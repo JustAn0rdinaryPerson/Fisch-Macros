@@ -21,8 +21,8 @@ import threading
 import time
 from datetime import datetime
 
-from fisch_macro import paths
-from fisch_macro.core import bosses, camera, catchinfo, interactions, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
+from fisch_macro import __version__, paths
+from fisch_macro.core import bosses, camera, catchinfo, interactions, invui, power, recorder, reellook, refill, relics, rods, trackview, vision, win32, worth
 from fisch_macro.core import blackfairy, musicgame, nuke, reeldesign, skills
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
@@ -97,7 +97,6 @@ RISING_FILL = 0.9           # Perfect cast: a fill below this shows the bar belo
 CAST_TIMED_S = 2.6           # Perfect cast: let go on seeing the fill at the top if its speed isn't known by now
 CAST_REEL_CHECK_S = 0.6      # Perfect cast with no power bar this long: check for a reel ...
 CAST_REEL_EVERY_S = 0.25     # ... this often
-CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing: save a debug picture
 BACKGROUND_MAX_AGE_S = 1.5   # older than this, the frame before the reel is not trusted as its background
 REEL_RESUMES = 3             # times one reel may be lost for a moment and picked back up
 CATCH_LOOK_S = 1.2           # after a reel, look this long for "You just caught a ..."
@@ -199,6 +198,7 @@ class LiveEngine(FishingEngine):
         self._paused = threading.Event()
         self._running = threading.Event()
         self.input = win32.Input(self._may_send)
+        self.rec = recorder.Recorder()          # records casts and reels (Save debug screenshots)
         self._last_frame = None
         self._bad_reel_region_said = False
         self._design_width: float | None = None  # width of the bar last read by the rod's design
@@ -345,6 +345,7 @@ class LiveEngine(FishingEngine):
         grabber = None
         try:
             grabber = self._grabber = Grabber()
+            self.rec.on = bool(self._p("detection", "debug_screenshots", False))
             region, scale = watch_region(self._get)
             log.info("Watching the screen at x %d, y %d, %d x %d (sizes scaled x%.2f)", *region, scale)
             self._start_learner()
@@ -360,6 +361,7 @@ class LiveEngine(FishingEngine):
                     first = False
                 except _Interrupted:
                     self.input.release_all()
+                    self.rec.stop()
                     self._camera_due = True     # you may have moved the camera while away
                     time.sleep(FOCUS_POLL_S)
         except _Stopped:
@@ -368,6 +370,7 @@ class LiveEngine(FishingEngine):
             log.exception("The fishing loop hit an error and stopped")
         finally:
             self.input.release_all()
+            self.rec.stop()
             self._grabber = None
             if grabber:
                 grabber.close()
@@ -583,7 +586,9 @@ class LiveEngine(FishingEngine):
 
     def _view(self, img, readings: list, held: list, ended: bool = False, guesses: list | None = None) -> None:
         """Sends a reel frame to the Reel tracking window and the live overlay, if either is open
-        (a few dozen a second)."""
+        (a few dozen a second), and to the recording of this reel."""
+        if not ended:
+            self.rec.reel_frame(img, readings, held, guesses, getattr(self.input, "changed_at", 0.0), self._rec_info)
         if not self.view_on or not (ended or self._view_gate.ready()):
             return
         small, rs = trackview.shrink(img, readings) if img is not None else (None, list(readings))
@@ -595,6 +600,14 @@ class LiveEngine(FishingEngine):
             r, _scale = watch_region(self._get)
             region = (r[0], r[1], img.shape[1], img.shape[0])
         self.reel_sample.emit(trackview.ReelSample(time.monotonic(), small, rs, list(held), ended, region, gs))
+
+    def _rec_info(self) -> dict:
+        """What a recording says about the rod and the settings it was made with."""
+        rod = self.profile.get("rod", {})
+        return {"rod": str(rod.get("name", "") or ""), "enchants": rods.enchant_names(rod),
+                "bar_share": round(rods.combine_profile(rod).bar, 3) if rod.get("name") else None,
+                "version": __version__, "capture_rate": self._p("detection", "fps", 60),
+                "controller": self._p("reel", "controller", "smart")}
 
     def _style(self) -> str:
         """Rods whose reel looks nothing like the usual one get their own reader."""
@@ -690,6 +703,7 @@ class LiveEngine(FishingEngine):
             self._finish(True, "", 0.0, 0.0)
         except _Nuke as e:
             self.input.release_all()
+            self.rec.stop()
             self._balance_nuke(grabber, e.dial)
 
     def _watch(self, img, scale: float) -> None:
@@ -797,7 +811,6 @@ class LiveEngine(FishingEngine):
         reel, self._cast_reel = self._cast_reel, None
         if reel is not None:
             log.info("A reel came up while casting: let go and reeling it")
-            self._save_debug("reel start")
             region, scale = watch_region(self._get)
             self._reel(grabber, 0.0, reel, region, scale)
             return
@@ -831,7 +844,6 @@ class LiveEngine(FishingEngine):
                 self._watch(img, scale)
             if reel:
                 log.info("Bite, straight to reeling (no shake needed)")
-                self._save_debug("reel start", img)
                 self.activity.emit()
                 self._reel(grabber, 0.0, reel, region, scale)
                 return
@@ -1195,6 +1207,7 @@ class LiveEngine(FishingEngine):
 
     def _cast(self, grabber: Grabber) -> None:
         self._cast_reel = None
+        self.rec.cast_made()
         self._note_compass(grabber)
         mode = self._p("casting", "mode", "perfect")
         hold = self._jitter(self._p("casting", "hold_ms", 900))
@@ -1210,11 +1223,12 @@ class LiveEngine(FishingEngine):
         if not self.input.mouse_down():
             raise _Interrupted
         start = time.monotonic()
+        if mode == "perfect":
+            self.rec.begin_cast(self._rec_info)
         green = False
         seen = False
         rising = False      # this cast's own fill was seen below the zone
         stale = False       # a full green bar was already on screen when the cast began
-        saved = False
         trigger = ""
         timer: castlook.FillTimer | None = None     # knows when the fill will be at the top
         # The bar's own fill, and the one read row by row (through the text over your head).
@@ -1295,9 +1309,6 @@ class LiveEngine(FishingEngine):
                             if found is not None:
                                 self._cast_reel = found
                                 break
-                        if not seen and not saved and time.monotonic() - start >= CAST_BAR_WAIT_S:
-                            saved = True
-                            self._save_debug("power bar not found", img)
                         time.sleep(0.002)
                         continue
                     misses = 0
@@ -1329,9 +1340,11 @@ class LiveEngine(FishingEngine):
                 self._sleep(hold / 1000)
         finally:
             self.input.mouse_up()
+            self.rec.let_go(trigger)
             self._nuke_blind = False
         held = (time.monotonic() - start) * 1000
         if self._cast_reel is not None:
+            self.rec.stop()
             if self.cast_learner is not None and mode == "perfect":
                 self.cast_learner.end_cast(watch_region(self._get)[1])
             log.info("Let go of the cast after %d ms: a reel is on screen (the fish was still on the line)", held)
@@ -1354,9 +1367,12 @@ class LiveEngine(FishingEngine):
                 self._rod_ok()
             else:
                 self._rod_missing("no power bar")
+        perfect = None
+        after: list[float] = []
         if mode == "perfect" and rising and self.tuner:
-            after: list[float] = []
             perfect = self._cast_result(grabber, color, tol, after)
+        self.rec.end_cast(perfect, seen)
+        if mode == "perfect" and rising and self.tuner:
             if perfect is not None:
                 log.debug("Cast result: %s (let go on %s)", "Perfect" if perfect else "not Perfect", trigger or "timeout")
                 notes = [self.tuner.learn_cast(perfect, trigger)]
@@ -1421,7 +1437,9 @@ class LiveEngine(FishingEngine):
         searched; the reading comes back in the watched region's coordinates."""
         if spot is None:
             img, _region, scale = self._frame(grabber)
-            return vision.find_power_bar(img, color, tol, scale), img
+            bar = vision.find_power_bar(img, color, tol, scale)
+            self.rec.cast_frame(img, (0, 0), bar)
+            return bar, img
         region, scale = watch_region(self._get)
         img = grabber.grab(spot)
         self._last_frame = img
@@ -1429,6 +1447,7 @@ class LiveEngine(FishingEngine):
         if bar is not None:
             dx, dy = spot[0] - region[0], spot[1] - region[1]
             bar = replace(bar, x=bar.x + dx, top=bar.top + dy, bottom=bar.bottom + dy)
+        self.rec.cast_frame(img, (spot[0] - region[0], spot[1] - region[1]), bar)
         return bar, img
 
     def _cast_result(self, grabber: Grabber, color: str, tol: int, fills: list[float] | None = None) -> bool | None:
@@ -1440,6 +1459,7 @@ class LiveEngine(FishingEngine):
             self._check()
             img, _region, scale = self._frame(grabber)
             bar = vision.find_power_bar(img, color, tol, scale)
+            self.rec.cast_frame(img, (0, 0), bar, after=True)
             if bar is not None:
                 seen = True
                 if fills is not None:
@@ -1473,7 +1493,6 @@ class LiveEngine(FishingEngine):
             reel = self._find_reel(img, fish_color, tol, scale, region)
             if reel:
                 log.info("Shake done (%d presses)", presses)
-                self._save_debug("reel start", img)
                 self.activity.emit()
                 return (now - first_seen if first_seen else 0.0), reel, region, scale
             self._watch(img, scale)
@@ -1517,7 +1536,6 @@ class LiveEngine(FishingEngine):
             reel = self._find_reel(img, fish_color, tol, scale, region)
             if reel:
                 log.info("Shake done (%d %s)", clicks, "presses" if nav else "clicks")
-                self._save_debug("reel start", img)
                 return time.monotonic() - start, reel, region, scale
             self._watch(img, scale)
             buttons = vision.find_shake_buttons(img, shake_color, tol, scale)
@@ -1696,6 +1714,7 @@ class LiveEngine(FishingEngine):
                     elif now - last_seen <= 0.1 and not finish.done:
                         skill = self._play(skill, taps, tall, there, scale, fps, (roi[0], roi[1] - extra))
                 looks += 1
+                self.rec.grabbed()
                 self._last_frame = img
                 img = _no_pointer(img, scale)
                 bg = background if background is not None and background.shape == img.shape else None
@@ -1881,6 +1900,7 @@ class LiveEngine(FishingEngine):
                         aim = skill.steer(now, est.fish, est.bar_left, est.bar_right, aim)
                     aim_px = t_.left + aim * tw
                     reversed_ = flip_at is not None and fill >= flip_at     # hold moves the bar left now
+                    self.rec.note(aim=aim, reversed=reversed_, beat=ctl.beat if rhythm else None)
                     if charge:
                         since = now - self.input.changed_at
                         ctl.note(skill.read(est.bar_left, est.bar_right) if skill is not None else None,
@@ -1927,6 +1947,7 @@ class LiveEngine(FishingEngine):
                         if watcher.kind and not kind_applied:
                             kind_applied = True
                             self._use_kind(ctl, watcher.kind, scale)
+                self.rec.note(done=finish.done)
                 self._view(img, [r], [self.input.mouse_held], guesses=[guess])
                 last_t = now
                 busy.append(time.monotonic() - now)
@@ -2422,6 +2443,8 @@ class LiveEngine(FishingEngine):
     def _finish(self, ok: bool, reason: str, reel_s: float, shake_s: float,
                 report: ReelReport | None = None, centered: float | None = None,
                 boss: tuple[bosses.BossReel, bosses.WarningSpotter | None] | None = None) -> None:
+        recorded = self.rec.end_reel(ok, reason, rhythm_hits=boss[0].interactions.get("rhythm", 0)
+                                     if boss is not None and boss[0] is not None else None)
         self._settle(force=True)              # the catch before this one goes first
         self._rod_ok()                        # a bite came, so the rod is in hand
         if ok and self._power_catches is not None:
@@ -2430,7 +2453,7 @@ class LiveEngine(FishingEngine):
             log.info("Reel complete, fish caught (%.1f s)", reel_s)
         else:
             log.warning("Catch failed: %s", reason)
-            if self._p("detection", "debug_screenshots", False):
+            if not recorded:                  # a reel's recording shows more than one picture can
                 self._save_debug(reason)
         rec = CatchRecord(
             time.time(), ok, reel_s=reel_s, shake_s=shake_s, reason=reason,

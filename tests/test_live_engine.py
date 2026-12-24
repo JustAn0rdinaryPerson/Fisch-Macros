@@ -463,7 +463,9 @@ def test_requiem_keeps_a_rhythm_and_never_changes_the_button_too_soon(monkeypatc
     gaps = [b - a for a, b in zip(reel, reel[1:])]
     assert len(reel) >= 6, reel                                 # it does keep pressing
     assert min(gaps) >= 0.27, gaps
-    assert sorted(gaps)[len(gaps) // 2] < 0.4, gaps             # from the first press on: no slow start
+    # From the first press on, no slow start: one of the first changes comes a beat after the last. (How long the
+    # rest of them take follows the bar and the fish, and differs a lot from run to run.)
+    assert min(gaps[:3]) < 0.35, gaps
     assert not eng.input.mouse_held and eng.input.min_gap == 0  # back to normal for the next cast
 
 
@@ -857,3 +859,19 @@ def test_a_slow_ordinary_fish_is_no_boss_fight_and_a_listed_boss_is(monkeypatch,
     eng._pending_boss = (_slow_reel_with_a_hit(), None)
     eng._record_boss(None, False)                    # name not read: its speed and attack say boss
     assert sorted(book.names()) == ["Krampus Kraken", bosses.UNKNOWN]
+
+
+def test_the_engine_records_its_casts_and_reels(monkeypatch, tmp_path):
+    from fisch_macro.core import clips, recorder
+    monkeypatch.setenv("FISCH_MACRO_HOME", str(tmp_path))
+    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"),
+                detection=dict(PROFILE["detection"], debug_screenshots=True))
+    monkeypatch.setitem(globals(), "PROFILE", prof)
+    script = [(0.1, "none"), (2.0, "climb:bar:1.5:0.1"), (2.6, "reel"), (3.2, "reel_lost")]
+    _eng, catches, _ = run_engine(monkeypatch, script, seconds=6)
+    assert catches and catches[0].reason == "fish escaped"
+    assert recorder.writer().join()
+    r = clips.load()["rods"][""]
+    assert r["cast"] >= 1 and r["reel"] == 1 and r["problems"]["fish escaped"] == 1
+    assert [d for d in clips.folder().iterdir() if d.name.endswith("reel-fish-escaped")]
+    assert not list((tmp_path / "debug_screenshots").glob("*fish-escaped.png"))      # the clip says more

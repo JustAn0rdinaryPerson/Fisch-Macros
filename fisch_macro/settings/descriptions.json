@@ -449,9 +449,9 @@
           "details": "60 matches the frame rate Roblox draws at unless you raised its frame cap, so the macro sees every new frame of the reel minigame without reading the same frame twice. Higher only helps if you raised Roblox's frame cap and your PC keeps up; it uses more CPU. Lower it if the game stutters while the macro runs."
         },
         {
-          "key": "debug_screenshots", "name": "Save debug screenshots", "type": "bool", "default": true,
-          "summary": "Saves a picture of the capture region when a catch fails, a reel starts or no bite comes. On by default; switch it off here.",
-          "details": "Helps you or others fix detection. Pictures are saved only on your PC, in the app's data folder, and never uploaded. They are saved in the background so fishing is never slowed, and Clean up (Screenshots settings) keeps the folder under its size limit, also during long runs."
+          "key": "debug_screenshots", "name": "Record problems", "type": "bool", "default": true,
+          "summary": "Records each cast and reel and keeps a short clip when something went wrong. On by default; switch it off here.",
+          "details": "A clip shows every frame with what the macro read and pressed, and is named after the problem: a cast that missed Perfect, a fish outside the bar, late clicks, a bar read in the wrong place. Casts and reels that went fine are thrown away. The macro only hands over frames it already took, and sorts them out while it isn't casting or reeling, so fishing isn't slowed. Only the part around the reel or power bar is kept, only on your PC, and never uploaded. While no power bar is found, the clip shows the whole Roblox window."
         }
       ]
     },
@@ -656,22 +656,22 @@
       "title": "Screenshots",
       "scope": "global",
       "page": "screenshots",
-      "intro": "Debug screenshots and each rod's reference shots, kept only on your PC.",
+      "intro": "Clips of what went wrong and each rod's reference shots, kept only on your PC.",
       "settings": [
         {
           "key": "auto_clean", "basic": true, "name": "Clean up automatically", "type": "bool", "default": true,
-          "summary": "Deletes old debug screenshots by itself when the app starts and after each session.",
-          "details": "Only loose debug screenshots are deleted: the ones saved when a catch fails and the Freeze screen pictures. Each rod's reference shots (a few pictures calibration keeps of the rod's reel to learn from again later) are always kept while the rod's learned look is kept. Reference shots of rods whose learning you reset are deleted."
+          "summary": "Deletes old clips and debug screenshots by itself while the macro runs and after each session.",
+          "details": "Clips of problems, debug screenshots and Freeze screen pictures are deleted. The newest and clearest few of each problem are kept, as long as they fit the limits below. Each rod's reference shots (a few pictures calibration keeps of the rod's reel to learn from again later) are always kept while the rod's learned look is kept. Reference shots of rods whose learning you reset are deleted."
         },
         {
           "key": "keep_days", "name": "Keep screenshots for", "type": "int", "default": 7, "min": 0, "max": 365, "step": 1, "unit": "days",
-          "summary": "Loose debug screenshots older than this are deleted by clean up. 0 keeps them however old.",
-          "details": "Most debug screenshots are only useful for a few days, while a problem is fresh. Reference shots of your rods are never deleted by age."
+          "summary": "Clips and debug screenshots older than this are deleted by clean up. 0 keeps them however old.",
+          "details": "Most of them are only useful for a few days, while a problem is fresh. Reference shots of your rods are never deleted by age."
         },
         {
-          "key": "max_mb", "name": "Largest folder size", "type": "int", "default": 300, "min": 0, "max": 20000, "step": 50, "unit": "MB",
-          "summary": "If the screenshots folder grows past this, clean up deletes the oldest loose screenshots first. 0 means no limit.",
-          "details": "A full-screen PNG is about 2 to 4 MB. Reference shots count toward the size but are never deleted to make room."
+          "key": "max_mb", "name": "Largest folder size", "type": "int", "default": 200, "min": 0, "max": 20000, "step": 50, "unit": "MB",
+          "summary": "If the screenshots folder grows past this, clean up makes room. 0 means no limit.",
+          "details": "A clip is about 1 to 6 MB, and at most 3 are kept per rod and problem. The oldest debug screenshots go first. Then each kind of problem gets an equal share of the space, and those over their share lose their oldest clips. Reference shots count toward the size but are never deleted to make room."
         }
       ]
     },

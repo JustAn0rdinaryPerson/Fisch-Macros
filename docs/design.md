@@ -179,7 +179,7 @@ Added during the build: pick the equipped rod, its enchant and secondary enchant
 | Fish marker color | From preset | Color picker | The color of the fish icon the bar has to follow. |
 | Color tolerance | 20 | 0–100 | How close a pixel must be to the chosen color to count. Raise it if detection misses things in different lighting; lower it if it detects wrong objects. |
 | Capture rate | 60 fps | 15–144 | How many times per second the macro takes a screenshot. Higher reacts faster in the reel game but uses more CPU. |
-| Save debug screenshots on failure | Off | On / Off | Saves a picture of the capture region whenever a catch fails, to help you or others fix detection. Saved only on your PC. |
+| Record problems | On | On / Off | Records each cast and reel and keeps a short clip when something went wrong. Saved only on your PC. |
 
 ### Safety
 
@@ -236,7 +236,7 @@ The repo contains no personal data, and the app collects none: no telemetry, no 
 - `.gitignore` excludes `settings.toml`, `history.db`, `debug_screenshots/`, `.env`, and build output.
 - Example screenshots in the README are taken on a clean test account with names cropped.
 - The future Discord webhook URL is stored only in the local settings file, masked in the UI, and never written to logs.
-- Debug screenshots are off by default and saved only locally.
+- Clips of problems (Record problems, on by default) and debug screenshots are saved only locally.
 - Commits use a GitHub no-reply email so your personal address is not in the git history.
 - License: MIT is the simplest choice and compatible with PySide6 (LGPL) when distributed as a normal .exe.
 
