@@ -217,58 +217,55 @@ def test_glitch_filter_skips_one_off_jumps_only():
     assert g.ok(0.55, 0.0, 0.3)                          # the bar growing is fine
 
 
-def play_requiem(push=2.2, fall=2.2, fish_speed=0.0, fast_fish=False, fps=60, seed=1, bar=0.4, secs=None):
-    """The Requiem's reel: progress from the fish being in the bar plus every press and release there.
-    Returns (times the button changed, share of time on the fish, the controller, seconds to fill)."""
-    rnd = random.Random(seed)
-    dt, half = 1 / fps, bar / 2
-    x, v, fish, target, change = 0.5, 0.0, 0.5, 0.5, 0.0
-    swim = 0.45 if fast_fish else 0.15
-    ctl, held, changed, fill, on, i = RhythmController(BarModel()), False, -9.0, 0.2, 0, 0
-    changes, queue = [], [False] * 3        # a press shows in the game about 50 ms later
-    while (fill < 1 if secs is None else i * dt < secs) and i * dt < 60:
-        t = i * dt
-        i += 1
-        if t >= change:
-            target, change = rnd.uniform(0.05, 0.95), t + rnd.uniform(0.8, 2.0)
-        fish += max(-swim * dt, min(swim * dt, target - fish))
-        queue.append(held)
-        v += (push if queue.pop(0) else -fall) * dt
-        x += v * dt
-        if not half <= x <= 1 - half:
-            x, v = min(1 - half, max(half, x)), -0.2 * v
-        inside = abs(fish - x) <= half
-        on += inside
-        fill += (1 + fish_speed) / 6.8 * dt * (1 if inside else -1)
-        ctl.note_progress(t, fill if secs is None else None, inside)
-        new = ctl.beat_step(t, fish, x - half, x + half, held, t - changed)
-        if new != held:
-            changes.append(t)
-            held, changed = new, t
-            fill += (0.02 if fish_speed <= -0.5 else 0.05) * inside
-    return changes, on / i, ctl, i * dt
+def requiem(beat=RHYTHM_BEAT_S):
+    ctl = RhythmController(BarModel(1.35, 1.4))
+    ctl.beat = beat
+    return ctl
 
 
-def test_requiem_rhythm_is_steady_and_never_too_fast():
+def test_requiem_clicks_are_short_and_even_and_keep_the_bar_on_the_fish():
+    # Live on Dec 23 (0.2.264) the macro read about 15 frames a second and only changed the button when a
+    # frame came in: it held for most of a second at a time and the bar was off the fish half the time.
     assert rhythm_rod("Requiem") and not rhythm_rod("Remembrance") and not rhythm_rod("")
-    assert RHYTHM_LIMIT_S + 0.04 <= RHYTHM_BEAT_S < RHYTHM_SLOW_S
-    for push, fall in ((1.0, 1.0), (1.3, 1.3), (2.2, 2.2)):       # what real rods measure, and the default
-        for fast, least in ((False, 0.95), (True, 0.8)):
-            for seed in range(4):
-                changes, on, ctl, _ = play_requiem(push, fall, fast_fish=fast, seed=seed, secs=15)
-                gaps = [b - a for a, b in zip(changes, changes[1:])]
-                assert min(gaps) >= ctl.beat - 1e-6
-                assert sum(gaps) / len(gaps) <= ctl.beat + 0.35, (push, fall, fast)    # and it keeps going
-                assert on >= least, (push, fall, fast, seed, on)
+    assert RHYTHM_LIMIT_S + 0.02 <= RHYTHM_BEAT_S < RHYTHM_SLOW_S
+    for fps, read_s, delay in ((15, 0.05, 0.1), (15, 0.05, 0.06), (40, 0.015, 0.06)):
+        for calm, off, inside, longest in ((True, 0.035, 0.99, 0.5), (False, 0.075, 0.88, 0.75)):
+            for beat in (RHYTHM_BEAT_S, RHYTHM_SLOW_S):
+                r = steerbench.play(requiem(beat), fps=fps, read_s=read_s, delay=delay, push=1.35, fall=1.4,
+                                    bar=0.42, secs=15, rhythm=True, calm=calm)
+                gaps, late = sorted(r.ctl.gaps), beat - RHYTHM_BEAT_S
+                where = (fps, delay, calm, beat, r)
+                assert gaps[0] >= beat - 0.002, where           # never fast enough to snap the reel
+                # The middle one: with the fish right at an end of the track the bar rests there for a while.
+                assert gaps[len(gaps) // 2] <= 0.4 + late, where
+                assert gaps[int(0.9 * len(gaps))] <= longest + late, where
+                assert r.off <= off + late / 4 and r.inside >= inside - late / 2, where
+
+
+def fill_requiem(per_change, own_rate, secs=8, flash=True):
+    """Feeds the controller a reel's fill: its own rate plus a step for every press and release."""
+    rnd = random.Random(3)
+    ctl, held, changed, fill, t = RhythmController(BarModel()), False, -9.0, 0.05, 0.0
+    while t < secs:
+        at = ctl.next_change(t, 0.5, 0.29, 0.71, held, changed)
+        if at < t + 1 / 20:
+            held, changed = not held, at
+            fill += per_change
+        t += 1 / 20
+        fill += own_rate / 20
+        seen = fill - 0.12 if flash and 0.9 < t % 2 < 1.0 else fill + rnd.gauss(0, 0.004)  # a flash hides part
+        if ctl.note_progress(t, seen, True):
+            return t
+    return None
 
 
 def test_requiem_speeds_up_only_when_the_fish_does_not_lock_the_progress():
-    changes, _on, ctl, secs = play_requiem(fish_speed=0.0)
-    assert ctl.beat == RHYTHM_BEAT_S and secs < 5
-    for speed in (-0.5, -0.9):
-        changes, _on, ctl, _ = play_requiem(fish_speed=speed)
-        assert ctl.beat == RHYTHM_SLOW_S
-        assert min(b - a for a, b in zip(changes, changes[1:])) >= RHYTHM_SLOW_S - 1e-6
+    for own_rate in (0.035, 0.1, 0.2):                  # an ordinary fish: +5% per press and release
+        t = fill_requiem(0.05, own_rate)
+        assert t is not None and t < 5, own_rate
+    assert fill_requiem(0.05, 0.035, flash=False) < 2.5
+    for own_rate in (0.007, 0.03, 0.5 / 6.8):           # one that locks it: +2%
+        assert fill_requiem(0.02, own_rate, secs=20) is None, own_rate
 
 
 # ------------------------------------------------------------------ steering on a late, uneven picture

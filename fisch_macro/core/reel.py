@@ -227,7 +227,7 @@ class SmartController:
     gain: how late it dares to brake (1: as late as the bar can still stop on the fish; lower is calmer).
     lookahead: seconds to aim ahead of where the fish is heading.
     dead_zone: how far the bar may swing past the fish before the button changes (track widths).
-    latency: only for rods played in a rhythm, which plan their presses themselves."""
+    latency: only for BellController, which plans its presses itself."""
 
     def __init__(self, model: BarModel | None = None, gain: float = 0.8, lookahead: float = 0.12,
                  dead_zone: float = 0.01, latency: float = 0.05):
@@ -299,12 +299,10 @@ class SmartController:
                 x, v = min(1 - half, max(half, x)), 0.0
         return x, v
 
-    def update(self, now: float, fish: float, bar_left: float, bar_right: float, held: bool | None = None,
-               changed_at: float | None = None, acts_at: float | None = None, bar_seen: bool = True) -> bool:
-        """All positions in track widths (0 = left end, 1 = right end), read from the frame grabbed at
-        `now`. held, changed_at: whether the button really is down, and when it last changed (without
-        them: what this last returned). acts_at: when the answer is acted on. bar_seen: False when the bar
-        could not be read in this frame and bar_left, bar_right are a guess. Returns: hold the button?"""
+    def _follow(self, now: float, fish: float, bar_left: float, bar_right: float, held: bool | None,
+                changed_at: float | None, bar_seen: bool) -> tuple[float, float, float, float]:
+        """Takes in a frame (see update). Returns the bar's middle and speed, when that was, and half
+        the bar's width."""
         center = (bar_left + bar_right) / 2
         half = min(0.5, max(0.01, (bar_right - bar_left) / 2))
         self._note_button(now, self.held if held is None else held, changed_at)
@@ -313,7 +311,6 @@ class SmartController:
         at_wall = bar_left <= WALL or bar_right >= 1 - WALL
         if at_wall:
             self._free_since = now
-        gap = now - self._hist[-1][0] if self._hist else 0.0
         self._hist = [h for h in self._hist if now - h[0] <= HISTORY_S] + [(now, center if bar_seen else None, fish)]
         if bar_seen:
             self._learn_bar()
@@ -323,6 +320,16 @@ class SmartController:
         else:                       # an unread bar is carried on from where it was last seen
             start = seen[0]
             x, v = self._bar_at(start, seen[1], half)
+        return x, v, start, half
+
+    def update(self, now: float, fish: float, bar_left: float, bar_right: float, held: bool | None = None,
+               changed_at: float | None = None, acts_at: float | None = None, bar_seen: bool = True) -> bool:
+        """All positions in track widths (0 = left end, 1 = right end), read from the frame grabbed at
+        `now`. held, changed_at: whether the button really is down, and when it last changed (without
+        them: what this last returned). acts_at: when the answer is acted on. bar_seen: False when the bar
+        could not be read in this frame and bar_left, bar_right are a guess. Returns: hold the button?"""
+        gap = now - self._hist[-1][0] if self._hist else 0.0
+        x, v, start, half = self._follow(now, fish, bar_left, bar_right, held, changed_at, bar_seen)
         # When a press made now takes effect; half a frame more, because the next chance is a frame away.
         self._acted = now if acts_at is None else max(now, acts_at)
         end = self._acted + self.model.delay + min(gap, 0.06) / 2
@@ -396,14 +403,15 @@ def _slope(ts: list[float], vals: list[float]) -> float:
 # ------------------------------------------------------------------ rods played in a rhythm (Requiem)
 RHYTHM_RODS = ("requiem",)
 RHYTHM_LIMIT_S = 0.25    # a press or release this soon after the last one snaps the reel (players' number)
-RHYTHM_BEAT_S = 0.30     # so never change the button sooner than this: 200 beats a minute
+RHYTHM_BEAT_S = 0.28     # so never change the button sooner than this: a full click every 0.56 s
 RHYTHM_SLOW_S = 0.40     # ... or this, on a fish that locks the progress speed (it raises the limit)
-RHYTHM_SURE_S = 0.8      # fish in the bar this long before the fill rate tells which kind of fish it is
-RHYTHM_NORMAL_RATE = 0.18   # fill per second at the slow beat: locked fish stay near 0.12, others pass 0.2
-OVERDUE = 0.06           # how much a late beat counts against keeping the bar centered
-_PLAN_STEP = 0.05
-_PLAN_WAITS = np.array([0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6])
-_PLAN_EXTRA = np.array([0.0, 0.05, 0.1, 0.2, 0.35])
+RHYTHM_CHANGES = 3       # presses and releases watched to tell which kind of fish it is
+LOCKED_RATE = 0.5 / 6.8  # the most a locked fish (-50% or less) fills on its own, per second (official wiki)
+ORDINARY_GAIN = 0.03     # added per press or release: 0.05 on an ordinary fish, 0.02 on a locked one
+OVERDUE = 1.0            # how much a late beat counts against keeping the bar centered
+_PLAN_STEP = 0.04
+_PLAN_WAITS = np.array([0.0, 0.02, 0.04, 0.06, 0.08, 0.11, 0.15, 0.2, 0.28, 0.4])
+_PLAN_EXTRA = np.array([0.0, 0.04, 0.1, 0.2])
 
 
 def rhythm_rod(rod_name: str) -> bool:
@@ -414,89 +422,88 @@ def rhythm_rod(rod_name: str) -> bool:
 
 
 class RhythmController(SmartController):
-    """Keeps the fish in the bar with a steady press, release, press, release.
+    """Keeps the fish in the middle of the bar with a steady press, release, press, release.
 
-    The button never changes sooner than `beat` seconds after its last change. When a beat is due, it
-    plays out changing now, or a little later, with the bar's learned push and fall, and picks what
-    keeps the fish nearest the middle of the bar. So it steers by letting some beats run longer, and
-    keeps the rhythm going while the bar is on the fish.
+    The button never changes sooner than `beat` seconds after its last change. Each frame it plays out
+    changing the button on the next beat, or a little later, from where the bar will be by then (see
+    SmartController), and picks the moment that keeps the fish nearest the middle of the bar. So it
+    steers by letting some beats run a little longer. The moment is a time, not a frame: with few
+    frames a second, changing only when a frame comes in made every beat late and swung the bar off.
 
     Every reel starts at the slow beat: a fish that locks the progress speed needs it, and which kind
-    of fish it is only shows in how fast the progress fills."""
+    of fish it is only shows in how much the progress gains per press and release."""
 
     def __init__(self, model: BarModel | None = None, **kw):
         super().__init__(model, **kw)
         self.beat = RHYTHM_SLOW_S
-        self._inside_s = self._gained = 0.0
-        self._last_fill: tuple[float, float] | None = None
+        self._fills: list[tuple[float, float]] = []     # (time, fill) while the fish stayed in the bar
 
     def note_progress(self, now: float, progress: float | None, inside: bool) -> bool:
         """Call each frame with the fill read. True once, when the fish turns out to be an ordinary
         one and the beat goes up to normal speed."""
-        last, self._last_fill = self._last_fill, None
-        if progress is None or not inside:
+        if self.beat == RHYTHM_BEAT_S or progress is None:
             return False
-        self._last_fill = (now, progress)
-        if last is None or self.beat == RHYTHM_BEAT_S:
+        fills = self._fills
+        if not inside or (fills and (now - fills[-1][0] > 0.3 or not -0.03 <= progress - fills[-1][1] <= 0.09)):
+            self._fills = [(now, progress)] if inside else []       # it slipped out, or a flash over the bar
             return False
-        dt, gain = now - last[0], progress - last[1]
-        if dt > 0.2 or not -0.02 <= gain <= 0.12:
-            return False                                # a gap or a misread, not the rhythm
-        self._inside_s += dt
-        self._gained += gain
-        if self._inside_s < RHYTHM_SURE_S:
+        fills.append((now, progress))
+        # The fill moves a moment after the button, as the bar does.
+        changes = [at for at, _ in self._presses[1:] if fills[0][0] < at + self.model.delay < now - 0.1]
+        if len(changes) < RHYTHM_CHANGES or len(fills) < 6:
             return False
-        if self._gained / self._inside_s >= RHYTHM_NORMAL_RATE:
+        first, last = (sorted(f for _, f in part)[1] for part in (fills[:3], fills[-3:]))
+        each = (last - first - LOCKED_RATE * (now - fills[0][0])) / len(changes)
+        if each >= ORDINARY_GAIN:
             self.beat = RHYTHM_BEAT_S
             return True
-        self._inside_s /= 2                             # keep watching, the latest frames count most
-        self._gained /= 2
+        self._fills = fills[len(fills) // 2:]           # keep watching
         return False
 
-    def beat_step(self, now: float, fish: float, bar_left: float, bar_right: float,
-                  held: bool, since: float) -> bool:
-        """Like update(), given whether the button is really down and how long ago it last changed."""
-        center = (bar_left + bar_right) / 2
-        half = max(0.01, (bar_right - bar_left) / 2)
-        at_wall = bar_left <= WALL or bar_right >= 1 - WALL
-        if self.learn:
-            self.model.observe(now, center, held, at_wall)
-        else:
-            self.model.forget_run()
-        self.held = held
-        self._hist = (self._hist + [(now, center, fish)])[-12:]
-        if since < self.beat:
-            return held
-        v, fish_v = self._speeds()
-        push = self.model.push if held else -self.model.fall
-        x = center + v * self.latency + push * self.latency ** 2 / 2        # when a change now takes effect
-        v += push * self.latency
-        self.held = held != (self._best_wait(x, v, half, fish, fish_v, held, since - self.beat) == 0.0)
-        return self.held
+    def next_change(self, now: float, fish: float, bar_left: float, bar_right: float, held: bool,
+                    changed_at: float, acts_at: float | None = None, bar_seen: bool = True) -> float:
+        """When to change the button next (a time like `now`), as far as this frame tells. Asked again
+        with every frame, so only a time that comes before the next frame needs acting on. For the
+        arguments see update()."""
+        x, v, start, half = self._follow(now, fish, bar_left, bar_right, held, changed_at, bar_seen)
+        soonest = max(now if acts_at is None else acts_at, changed_at + self.beat)
+        shows = soonest + self.model.delay              # when a change on that beat moves the bar
+        x, v = self._carry_on(x, v, start, shows, half)
+        fish_v = self._fish_speed(now)
 
-    def _best_wait(self, x0: float, v0: float, half: float, fish: float, fish_v: float, held: bool,
-                   late: float) -> float:
-        """Seconds to wait before the next change, now `late` seconds overdue. Each plan is three stretches with a change after
-        each; the best one strays least from the fish."""
+        def fish_at(t: float) -> float:                 # a darting fish slows down on its way
+            went = fish_v * FISH_SLOWS_S * (1 - math.exp(-(t - now) / FISH_SLOWS_S))
+            return min(1.0, max(0.0, fish + went))
+
+        return soonest + self._best_wait(x, v, half, lambda t: fish_at(shows + t), held,
+                                         soonest - changed_at - self.beat)
+
+    def _best_wait(self, x0: float, v0: float, half: float, fish_at, held: bool, late: float) -> float:
+        """Seconds to let the beat, now `late` seconds overdue, run on. Each plan is three stretches with
+        a change after each; the best one strays least from the fish."""
         wait, second, third = (g.ravel() for g in np.meshgrid(
             _PLAN_WAITS, self.beat + _PLAN_EXTRA, self.beat + _PLAN_EXTRA, indexing="ij"))
         ends = np.stack([wait, wait + second, wait + second + third])
         x, v = np.full(wait.shape, x0), np.full(wait.shape, v0)
-        cost = OVERDUE * (late + wait) ** 2             # the longer overdue, the more waiting costs
+        cost = OVERDUE * (max(0.0, min(late, 1.0)) + wait) ** 2     # the longer overdue, the more waiting costs
         dt = _PLAN_STEP
-        for i in range(round((2 * self.beat + 0.6) / dt)):      # every plan is judged over the same time
+        push, fall = self.model.push, self.model.fall
+        lo, hi = min(half, 0.5), max(1 - half, 0.5)
+        for i in range(round((2 * self.beat + 0.6) / dt)):          # every plan is judged over the same time
             t = i * dt
-            pushing = held != ((t >= ends - 1e-9).sum(axis=0) % 2 == 1)
-            acc = np.where(pushing, self.model.push, -self.model.fall)
+            # The share of this step after each change: a change can fall in the middle of a step.
+            after = np.clip((t + dt - ends) / dt, 0.0, 1.0)
+            turned = after[0] - after[1] + after[2]
+            down = 1 - turned if held else turned
+            acc = down * (push + fall) - fall
             x = x + v * dt + acc * dt * dt / 2
             v = v + acc * dt
-            hit = (x < half) | (x > 1 - half)
-            x = np.clip(x, min(half, 0.5), max(1 - half, 0.5))
+            hit = (x < lo) | (x > hi)
+            x = np.clip(x, lo, hi)
             v = np.where(hit, 0.0, v)
-            # The fish is taken to keep its way only for a moment: it turns often.
-            aim = min(1.0, max(0.0, fish + fish_v * min(t + dt + self.latency, 0.25)))
+            aim = fish_at(t + dt)
             # An end of the track keeps the bar from centering on a fish there: that costs nothing extra.
-            near = min(1 - half, max(half, aim))
+            near = min(hi, max(lo, aim))
             cost += (((near - x) / half) ** 2 + 4.0 * (np.abs(aim - x) > 0.9 * half)) * dt
         return float(wait[int(np.argmin(cost))])
 
