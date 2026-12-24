@@ -80,9 +80,13 @@ Fishing setup > Rod shows the combined reel bar size (30% of the track plus the 
 
 With the Requiem picked, the reel is played in a steady rhythm instead of the chosen reel controller (`RhythmController` in `fisch_macro/core/reel.py`). On this rod every press and every release with the fish in the bar adds progress, and doing it too fast snaps the reel (official wiki). The wiki gives no number; players put the limit at about 0.25 seconds. So the button never changes sooner than 0.30 seconds after its last change (200 beats a minute), or 0.40 seconds on a fish that locks the progress speed, where the wiki says the limit is higher. Each reel starts at 0.40 and goes to 0.30 once the progress fills fast enough to show it is an ordinary fish. To steer, some beats run longer. Stopping, pausing or leaving Roblox still lets go at once.
 
+## The Black Fairy's knife
+
+Every 5 to 8 seconds the Black Fairy shows Soul Judgement: a knife above the reel with a Space icon under it, and a thin line crossing the blade. Space while the line is on the hole in the middle gives +55% progress and holds the fish still for 4 seconds; anywhere else gives +10% (official wiki). With this rod picked (or a profile named after it), the macro follows the line, works out its speed and presses Space once per knife so the press lands on the hole, while reeling goes on (`fisch_macro/core/blackfairy.py`). It only presses when both the Space icon and the blade are on screen in that frame. `PRESS_LEAD_S` is how long before the line gets there it presses; it is a starting value, and the log says where the line was at each press and how much progress it gave.
+
 ## Reel designs
 
-`fisch_macro/data/reel_designs.json` says how rods with their own reel art draw the track, bar, fish line and progress bar, as colors measured from the reel pictures on the official wiki, the Fandom wiki, showcase videos and in game (no picture is part of the repository). The macro reads those reels with it first, and the usual readers judge when the design isn't on screen. `python tools/reel_designs.py "<folder with the pictures>"` rebuilds it.
+`fisch_macro/data/reel_designs.json` says how rods with their own reel art draw the track, bar, fish line and progress bar, as colors measured from the reel pictures on the official wiki, the Fandom wiki, showcase videos and in game (no picture is part of the app). The macro reads those reels with it first, and the usual readers judge when the design isn't on screen. `python tools/reel_designs.py "<folder with the pictures>"` rebuilds it.
 
 ## Rod interactions
 

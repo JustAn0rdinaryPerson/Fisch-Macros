@@ -96,6 +96,7 @@ FANDOM = {
 
 # Reels neither wiki shows, cut out of our own screenshots.
 GAME = {
+    "Black Fairy": (157, 933, 201.5, 187, 579, 343.5),
     "Boglin Branch": (92, 868, 164.5, 360, 596, 479),
     "Chasm-Stalker": (92, 868, 164, 227, 731, 480),
 }
@@ -161,7 +162,7 @@ BOXES["Webweaver Rod"] = (250, 666, 249, 254)
 BOXES["Experimental Rod"] = (254, 663, 180, 185)
 CUTS = {"Sword of Darkness": 320, "Wingripper": 324, "Lemonade Serenade - Lavender Serenade": 290,
         "Lemonade Serenade - Berrynade Serenade": 294, "Verdant Oath": 289, "Verdant Oath - split bar": 355,
-        "Webweaver Rod": 272}
+        "Webweaver Rod": 272, "Black Fairy": 443}
 NO_PROGRESS = {"Lullaby", "Remembrance", "Sanguine Spire", "Eldritch Rod", "Sword of Light"}
 SYMBOL = {"Boglin Branch"}       # a big mark in the middle of the bar, kept as part of its colors
 OPAQUE = 140          # drawn this bright over the wiki's black, a track mostly hides the scene

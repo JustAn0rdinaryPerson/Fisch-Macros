@@ -23,7 +23,7 @@ from datetime import datetime
 
 from fisch_macro import paths
 from fisch_macro.core import bosses, camera, catchinfo, interactions, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
-from fisch_macro.core import reeldesign
+from fisch_macro.core import blackfairy, reeldesign
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -1381,6 +1381,15 @@ class LiveEngine(FishingEngine):
         known = vision.Track(t.top - (roi[1] - region[1]), t.bottom - (roi[1] - region[1]),
                              t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]), t.solid)
         background = None if resumed or style not in ("", "requiem") or known.solid else self._background(region, roi, scale)
+        # The Black Fairy plays a knife well above the reel now and then (Soul Judgement): grab that
+        # part too, and cut it off again for everything that reads the reel.
+        knives = presser = None
+        extra = 0
+        if blackfairy.is_black_fairy(str(self._p("rod", "name", "") or ""),
+                                     self.tuner.profile_name if self.tuner is not None else ""):
+            extra = max(0, min(int(blackfairy.KNIFE_ABOVE * scale) - above, roi[1] - region[1]))
+            knives, presser = blackfairy.SoulJudgement(), blackfairy.Presser(self.input.tap_key)
+            log.info("Black Fairy: pressing Space when Soul Judgement's line is on the middle of the knife")
         start = last_seen = last_t = time.monotonic()
         frames = inside = by_look = 0
         centered: list[float] = []
@@ -1409,7 +1418,13 @@ class LiveEngine(FishingEngine):
                     self.input.mouse_up()
                     self._finish(False, "reel timeout", now - start, shake_s)
                     return
-                img = grabber.grab(roi)
+                if knives is None:
+                    img = grabber.grab(roi)
+                else:
+                    tall = grabber.grab([roi[0], roi[1] - extra, roi[2], roi[3] + extra])
+                    img = tall[extra:]
+                    self._judge(knives, presser, tall, replace(known, top=known.top + extra,
+                                                               bottom=known.bottom + extra), scale, fps, fill)
                 self._last_frame = img
                 img = _no_pointer(img, scale)
                 bg = background if background is not None and background.shape == img.shape else None
@@ -1430,7 +1445,9 @@ class LiveEngine(FishingEngine):
                 guess = None
                 raw = (None, None, None)                # this frame's fish, bar left, bar right (track shares)
                 if boss is not None and not floats:
-                    boss.look(img, (known.top, known.bottom), (known.left, known.right), scale, now)
+                    # The knife comes and goes by itself: not a boss attack's warning.
+                    seen = img if knives is None else blackfairy.without_knife(img, known, scale)
+                    boss.look(seen, (known.top, known.bottom), (known.left, known.right), scale, now)
                 if r is None:
                     # Nothing read: keep steering on where the fish and bar were heading for a
                     # moment (a flash or effect), then let go.
@@ -1520,6 +1537,8 @@ class LiveEngine(FishingEngine):
                     if r.progress is not None:
                         fill = r.progress
                     trail.add(now - start, r.progress)
+                    if knives is not None:
+                        knives.note_progress(now, r.progress)
                     tw = max(1.0, r.track.width)
                     share = (lambda v: None if v is None else (v - r.track.left) / tw)
                     fish_s, left_s, right_s = share(r.fish_x), share(r.bar_left), share(r.bar_right)
@@ -1608,7 +1627,11 @@ class LiveEngine(FishingEngine):
         finally:
             self.input.min_gap = 0.0
             self.input.mouse_up()
+            if presser is not None:
+                presser.close()
             self._view(None, [], [], ended=True)
+        if knives is not None and knives.shown:
+            log.info("Soul Judgement: %s", knives.summary())
         reel_s = last_seen - start
         ok, peak = reel_outcome(progress, last_seen)
         boss_reel = boss.finish(time.monotonic()) if boss is not None else None
@@ -1688,6 +1711,19 @@ class LiveEngine(FishingEngine):
         self._finish(ok, "" if ok else "fish escaped", reel_s, shake_s, report,
                      centered=sum(centered) / len(centered) if centered else None,
                      boss=(boss_reel, boss.spotter) if boss is not None else None)
+
+    def _judge(self, knives: blackfairy.SoulJudgement, presser: blackfairy.Presser, img, track: vision.Track,
+               scale: float, fps: int, fill: float) -> None:
+        """One frame of the Black Fairy's knife: presses Space when its line is about to be on the middle."""
+        at = time.monotonic()
+        wait = knives.update(at, blackfairy.find_knife(img, track, scale), 1 / fps)
+        if wait is None:
+            return
+        presser.press_in(wait - (time.monotonic() - at))
+        knives.note_press(at, fill)
+        part = blackfairy.cut(img, track, scale)
+        if part is not None:
+            self._save_debug("soul judgement", part)
 
     def _boss_watcher(self) -> bosses.BossWatcher | None:
         """Watches this reel for a boss fish's attacks (Fishing setup > Boss fights), or None when
