@@ -122,10 +122,18 @@ def _judge_cast(rows: list[dict], info: dict) -> list[Problem]:
         gap = go - before[-1]["t"]
         if gap > 0.05:
             text += f" ({gap * 1000:.0f} ms earlier)"
-    if after:
-        text += f", and it stopped at {after[-1]['fill'] * 100:.0f}%"
-    miss = 1 - after[-1]["fill"] if after else 0.0
-    return [Problem("not perfect", text, after[-1]["t"] if after else go, 90, min(1.0, 0.5 + miss))]
+    # The fill stands still soon after the button is let go. The game's text drawn over the bar makes it read
+    # far lower, so those readings don't count.
+    top = max((r["fill"] for r in after), default=0)
+    stop = next((r for r in reversed(after) if r["fill"] > top - 0.25), None)
+    if stop:
+        text += f", and it stopped at {stop['fill'] * 100:.0f}%"
+    miss = 1 - stop["fill"] if stop else 0.0
+    return [Problem("not perfect", text, stop["t"] if stop else go, 90, min(1.0, 0.5 + miss))]
+
+
+def _times(n: int) -> str:
+    return "once" if n == 1 else f"{n} times"
 
 
 def _runs(flags: list[bool], times: list[float], least: float) -> list[tuple[float, float]]:
@@ -154,7 +162,7 @@ def _judge_reel(rows: list[dict], info: dict, second) -> list[Problem]:
         late = [t for t in press_times(rows) if full is not None and t > full]
         text = "The next fish was on without the macro casting for it: a click went through as an instant cast"
         if late:
-            text += f" (it clicked {len(late)} more times once this reel was full)"
+            text += f" (it clicked {_times(len(late))} more after this reel was full)"
         out.append(Problem("instant cast after a catch", text, late[0] if late else times[-1], 95, 1.0 if late else 0.5))
     one = all(len(r["read"]) == 1 for r in rows)
     # Once the bar is full the macro lets go on purpose and waits for the reel to close.
@@ -172,8 +180,8 @@ def _judge_reel(rows: list[dict], info: dict, second) -> list[Problem]:
     lost = _runs([p is None and on for p, on in zip(pos, playing)], times, 0.3) if one else []
     if lost:
         out.append(Problem("reel lost", f"The reel wasn't found for {sum(b - a for a, b in lost):.1f} s "
-                           f"({len(lost)} times)", lost[0][0], 60))
-    out += _clicks(rows, info, times)
+                           f"({_times(len(lost))})", lost[0][0], 60))
+    out += _clicks(rows, pos, times)
     gaps = [b - a for a, b in zip(times, times[1:])]
     if len(gaps) >= MIN_FRAMES:
         slow = max(gaps)
@@ -210,7 +218,7 @@ def _off_the_fish(rows, pos, whole, playing, times) -> list[Problem]:
     away = _runs(outside, times, 0.25)
     if away:
         longest = max(away, key=lambda r: r[1] - r[0])
-        out.append(Problem("fish outside the bar", f"The fish was outside the bar {len(away)} times, for "
+        out.append(Problem("fish outside the bar", f"The fish was outside the bar {_times(len(away))}, for "
                            f"{sum(b - a for a, b in away):.1f} s in all", sum(longest) / 2, 70,
                            min(1.0, sum(b - a for a, b in away) / 3)))
     wrong = []
@@ -244,12 +252,12 @@ def _size(pos, whole, info, times, second) -> list[Problem]:
              and abs((pos[i][2] - pos[i][1]) - (pos[i - 1][2] - pos[i - 1][1])) > 0.25 * usual]
     if len(jumps) < 3:
         return []
-    return [Problem("bar size jumping", f"The bar's size jumped {len(jumps)} times from one frame to the next, so it "
+    return [Problem("bar size jumping", f"The bar's size jumped {_times(len(jumps))} from one frame to the next, so it "
                     "was probably misread", times[jumps[0]], 55)]
 
 
-def _clicks(rows, info, times) -> list[Problem]:
-    """Rods played in a rhythm: were the clicks on time, and did they set off the passive?"""
+def _clicks(rows, pos, times) -> list[Problem]:
+    """Rods played in a rhythm: were the clicks on time, and was the fish in the bar?"""
     beat = next((r["beat"] for r in reversed(rows) if r.get("beat")), None)
     if not beat:
         return []
@@ -262,11 +270,20 @@ def _clicks(rows, info, times) -> list[Problem]:
         out.append(Problem("clicks too slow", f"{len(late)} of {len(gaps)} presses and releases came late (every "
                            f"{sum(g for g, _ in gaps) / len(gaps):.2f} s on average, meant to be {beat:.2f} s, "
                            f"slowest {slowest[0]:.2f} s)", slowest[1], 72, len(late) / len(gaps)))
-    hits = info.get("rhythm_hits")
-    if hits is not None and len(changes) >= 4 and hits < 0.5 * len(changes):
-        out.append(Problem("passive rarely set off", f"The passive showed on the progress bar {hits} times in "
-                           f"{len(changes)} presses and releases", None, 50))
+    # The passive answers every press and release with the fish in the bar. Counting its jumps on the progress
+    # bar doesn't work: the bar glides, and at one click a beat they run together.
+    on = [p[1] <= p[0] <= p[2] for t in changes for p in [_nearest(t, times, pos)] if p is not None]
+    if len(on) >= 4 and sum(on) < 0.7 * len(on):
+        out.append(Problem("clicks off the fish", f"Only {sum(on)} of {len(on)} presses and releases came with the "
+                           "fish in the bar, and only those set off the passive", None, 50, 1 - sum(on) / len(on)))
     return out
+
+
+def _nearest(t: float, times: list[float], pos: list) -> tuple | None:
+    """Fish and bar in the frame closest to a moment, or None if they weren't read there."""
+    i = min(range(len(times)), key=lambda i: abs(times[i] - t))
+    p = pos[i]
+    return None if p is None or None in p or abs(times[i] - t) > 0.2 else p
 
 
 def click_times(rows: list[dict]) -> list[float]:

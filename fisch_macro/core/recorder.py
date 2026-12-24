@@ -154,9 +154,11 @@ class Recorder:
         spot = None
         if bar is not None:
             x, y = bar.x - offset[0], bar.top - offset[1]
-            t.info["bar_at"] = [bar.x, bar.top, bar.bottom]
             spot = (x, y, bar.bottom - bar.top)
-        elif t.info.get("bar_at"):
+            if not after:
+                t.info["bar_at"] = [bar.x, bar.top, bar.bottom]
+        if t.info.get("bar_at") and (bar is None or after):
+            # Once let go, the bar stays where it was: something else read as one must not move the picture.
             x, top, bottom = t.info["bar_at"]
             spot = (x - offset[0], top - offset[1], bottom - top)
         if now - t.last_at < 1 / (CAST_FPS if spot else CAST_WHOLE_FPS):
@@ -574,9 +576,11 @@ def _chart(area, take: Take, second) -> None:
     for s in range(int(end) + 1):
         _text(area, f"{s}s", X(s) - 6, area.shape[0] - 6, GREY, 0.36)
     times = [r["t"] for r in take.rows] + [end]
+    go = take.info.get("let_go") if take.kind == "cast" else None
     for i, r in enumerate(take.rows):
         if r["held"] is True or (isinstance(r["held"], list) and any(r["held"])):
-            cv2.rectangle(area, (X(times[i]), y1 + 6), (max(X(times[i]), X(times[i + 1]) - 1), y1 + 18), GREEN, -1)
+            until = times[i + 1] if go is None else max(times[i], min(times[i + 1], go))
+            cv2.rectangle(area, (X(times[i]), y1 + 6), (max(X(times[i]), X(until) - 1), y1 + 18), GREEN, -1)
     _text(area, "button", 6, y1 + 17, GREEN, 0.36)
     if take.kind == "cast":
         Y = lambda v: int(y1 - (y1 - y0) * min(1.0, max(0.0, v)))     # noqa: E731
