@@ -348,6 +348,101 @@ class RhythmController(SmartController):
         return float(wait[int(np.argmin(cost))])
 
 
+# ------------------------------------------------------------------ the Jinglestar's bell
+BELL_RODS = ("jinglestar",)
+BELL_BEATS = np.array([0.20, 0.24, 0.28, 0.32, 0.36])   # seconds from press to press that count as good timing:
+#                          0.13 to 0.42 s did in a video, 0.10 s didn't, and over 0.65 s starts the count again
+BELL_HOLDS = np.array([0.05, 0.08, 0.11, 0.14, 0.17, 0.21, 0.25, 0.30])
+BELL_MIN_S = 0.04        # a press or a pause shorter than this may be missed by the game
+BELL_LATE_S = 0.42       # later than this the count is lost anyway
+BELL_BREAK = 0.10        # how much losing the count weighs against keeping the fish in the bar
+
+
+def bell_rod(rod_name: str) -> bool:
+    """The Jinglestar: every press rings a bell, and ten in a row with good timing give +20%."""
+    name = (rod_name or "").strip().lower()
+    return any(key in name for key in BELL_RODS)
+
+
+class BellController(SmartController):
+    """Presses at an even pace all the time and steers by how long each press is held.
+
+    Every frame it plays out the rest of this press and the next one with the bar's learned push and fall,
+    and picks what keeps the fish nearest the middle. Only a fish that would get away breaks the pace."""
+
+    def __init__(self, model: BarModel | None = None, **kw):
+        super().__init__(model, **kw)
+        self._pressed_at: float | None = None
+        self.gaps: list[float] = []                 # seconds between presses, for the log
+
+    def beat_step(self, now: float, fish: float, bar_left: float, bar_right: float,
+                  held: bool, since: float) -> bool:
+        """held: whether the button is really down; since: seconds since it last changed."""
+        center = (bar_left + bar_right) / 2
+        half = max(0.01, (bar_right - bar_left) / 2)
+        if self.learn:
+            self.model.observe(now, center, held, bar_left <= WALL or bar_right >= 1 - WALL)
+        else:
+            self.model.forget_run()
+        self._hist = (self._hist + [(now, center, fish)])[-12:]
+        if self._pressed_at is None or now - self._pressed_at > 1.0:
+            phase = BELL_BEATS[-1]
+        else:
+            phase = now - self._pressed_at
+        self.held = held
+        if since < BELL_MIN_S:
+            return held
+        v, fish_v = self._speeds()
+        push = self.model.push if held else -self.model.fall
+        x = center + v * self.latency + push * self.latency ** 2 / 2
+        change = self._plan(x, v + push * self.latency, half, fish, fish_v, held, phase) < 0.009
+        if change and not held:
+            if self._pressed_at is not None:
+                self.gaps.append(now - self._pressed_at)
+            self._pressed_at = now
+        self.held = held != change
+        return self.held
+
+    def _plan(self, x0: float, v0: float, half: float, fish: float, fish_v: float, held: bool,
+              phase: float) -> float:
+        """Seconds until the button should change, `phase` seconds after the last press."""
+        first = np.array([0.0, 0.02, 0.05, 0.08, 0.12, 0.17, 0.23, 0.30, 0.45])
+        late = 0.0
+        if held:                                    # let go after `a`, press again a beat after the last press
+            a, beat, hold = (g.ravel() for g in np.meshgrid(first, BELL_BEATS, BELL_HOLDS, indexing="ij"))
+            again = np.maximum(beat - phase, a + BELL_MIN_S)
+            ends = np.stack([a, again, again + hold])
+            late = np.maximum(0.0, again + phase - BELL_LATE_S) > 0
+        else:                                       # press after `a`, hold, press again a beat later
+            a, hold, beat = (g.ravel() for g in np.meshgrid(first, BELL_HOLDS, BELL_BEATS, indexing="ij"))
+            hold = np.minimum(hold, beat - BELL_MIN_S)
+            ends = np.stack([a, a + hold, a + beat])
+            gap = a + phase
+            late = (gap > BELL_LATE_S) | (gap < BELL_BEATS[0] - 0.005)
+        cost = BELL_BREAK * late.astype(float)
+        x, v = np.full(a.shape, x0), np.full(a.shape, v0)
+        dt = 0.04
+        for i in range(14):
+            t = i * dt
+            # A change part way through a step counts for its share of it.
+            on = np.zeros(a.shape)
+            edges = np.concatenate([np.zeros((1, a.size)), ends, np.full((1, a.size), 9.0)])
+            for k in range(4):
+                if held != (k % 2 == 1):
+                    on += np.clip(np.minimum(edges[k + 1], t + dt) - np.maximum(edges[k], t), 0, dt) / dt
+            acc = on * self.model.push - (1 - on) * self.model.fall
+            x = x + v * dt + acc * dt * dt / 2
+            v = v + acc * dt
+            hit = (x < half) | (x > 1 - half)
+            x = np.clip(x, min(half, 0.5), max(1 - half, 0.5))
+            v = np.where(hit, 0.0, v)
+            goal = min(1.0, max(0.0, fish + fish_v * min(t + dt + self.latency, 0.25)))
+            near = min(1 - half, max(half, goal))
+            cost = cost + (((near - x) / half) ** 2 + 4.0 * (np.abs(goal - x) > 0.9 * half)) * dt
+        cost = cost + 0.02 * ((near - (x + 0.15 * v)) / half) ** 2      # not flung past it at the end
+        return float(a[int(np.argmin(cost))])
+
+
 # ------------------------------------------------------------------ rod quirks and the finish
 FINISH_FILL = 0.99       # progress this full counts as caught: stop pressing and let the reel close
 FINISH_FRAMES = 2        # ... once it reads that full this many frames in a row (one misread is not enough)
