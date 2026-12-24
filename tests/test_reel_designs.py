@@ -341,3 +341,29 @@ def test_what_hides_the_fish_is_not_the_bars_end():
             s[y0:y1, 345 + i] = colors[i]
     r = d.read_strip(s)
     assert r is not None and abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
+
+
+def test_a_bar_that_suddenly_reads_another_size_is_not_believed_right_after_the_design(monkeypatch):
+    """Noiseform's symbol boxes hide the bar for a moment: the design finds none, and the usual reader took
+    a box for the bar. The fish is kept, and the bar is carried on from where it was."""
+    from fisch_macro.core import live_engine
+    d = one("Darkheart")
+    engine = LiveEngine()
+    engine.configure({"rod": {"name": "Darkheart"}, "detection": {}})
+    track, where = Track(909, 940, 572, 1348), {"region": [0, 0, 1920, 1080]}
+    now = [100.0]
+    monkeypatch.setattr(live_engine.time, "monotonic", lambda: now[0])
+    r, _ = engine._read_reel(screen(paint(d)), 1.0, (0, 0), track, lambda: None, **where)
+    assert r.bar_found
+    bare = np.full((1080, 1920, 3), SCENE, np.uint8)
+    seen = X + 420.0, X + 435.0
+
+    def usual(left, right):
+        reading = vision.ReelReading(track, X + 424.0, left, right, 0.5)
+        return engine._read_reel(bare, 1.0, (0, 0), track, lambda: reading, *seen, **where)[0]
+    now[0] += 0.1
+    box = usual(X + 560, X + 620)
+    assert box.fish_x == X + 424.0 and not box.bar_found and box.progress == 0.5
+    assert usual(X + 255, X + 622).bar_found            # the size it was: believed
+    now[0] += live_engine.DESIGN_BAR_S
+    assert usual(X + 560, X + 620).bar_found            # still so after a while: the bar did change
