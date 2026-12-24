@@ -336,6 +336,31 @@
       ]
     },
     {
+      "key": "skills",
+      "title": "Rod minigames",
+      "scope": "profile",
+      "page": "fishing",
+      "intro": "Some rods play a game of their own on top of the reel: a parry, a spinning record, a rock to get out of the way of, or a whole music game. The macro plays these too.",
+      "settings": [
+        {
+          "key": "play", "name": "Play rod minigames", "type": "bool", "default": true, "basic": true,
+          "summary": "Plays the extra game of rods that have one, while it reels.",
+          "details": "With this on, the macro presses the right key at the right moment for the Oppressor's parry, the Record Breaker's record, the Xorcist's static, the Dutchman's Rod's ghost fish and the MiguRod's counterattack, clicks the Stellarwave Melody's zodiac signs in order, rings the Jinglestar's bell in time, and plays the Tranquility Rod's four lanes of music notes. It also moves your bar for the Meteoric Rod's rock, the Nutcracker Caster's bite, the Noiseform's shapes, the MiguRod's slashes and the Pinion's Aria's falling notes. It goes by the rod picked under Your rod, or by a rod's name in the profile's name. Nothing is pressed unless the game itself is on screen, except the ghost fish, which show nothing until they are sent out. Turn this off to only keep the bar on the fish."
+        },
+        {
+          "key": "special_key", "name": "Special Action key", "type": "choice", "default": "space", "basic": true,
+          "options": [["space", "Space"], ["shift", "Shift"], ["ctrl", "Ctrl"], ["alt", "Alt"], ["f", "F"], ["right click", "Right click"]],
+          "summary": "The key that Special Action is set to in Fisch's own settings.",
+          "details": "The Oppressor, Record Breaker, Dutchman's Rod and MiguRod use the game's Special Action key. Pick the same key here as in the game, or their presses do nothing. The game starts out with Shift, and a right click works for most of them too. The Black Fairy's knife is always played with Space."
+        },
+        {
+          "key": "music_keys", "name": "Music game keys", "type": "text", "default": "DFJK",
+          "summary": "The four keys of the Tranquility Rod's lanes, from left to right.",
+          "details": "Type them without spaces, the same as under the lanes in the game, for example DFJK, ASDF or QWOP. Only letters, numbers, comma and full stop work, so not the arrow keys. The macro plays the lanes with the rings at the bottom; the option that turns them upside down is not supported."
+        }
+      ]
+    },
+    {
       "key": "bosses",
       "title": "Boss fights",
       "scope": "profile",

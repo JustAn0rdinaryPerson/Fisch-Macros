@@ -358,7 +358,7 @@ class TuningPage(Page):
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "Cast, shake & reel", "How the macro casts, shakes and reels. Most of these tune "
                          "themselves from your rod; the i button explains each one.", max_width=980, parent=parent)
-        self.block = SettingsBlock(ctx, ["casting", "shake", "reel"])
+        self.block = SettingsBlock(ctx, ["casting", "shake", "reel", "skills"])
         self.content.addWidget(self.block)
         self.add_view_toggle()
         self.content.addStretch(1)
