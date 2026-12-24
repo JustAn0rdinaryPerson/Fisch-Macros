@@ -1,9 +1,11 @@
 """The Black Fairy: its reel's see-through bar, and Soul Judgement, the knife it plays above the reel.
 
 Every 5 to 8 seconds (official wiki) a big knife shows above the reel, with a Space key icon in a
-diamond under it, and a thin upright line crosses the blade. Pressing Space while the line is on the
-hole in the middle of the blade gives +55% progress and holds the fish still for 4 seconds; anywhere
-else on the blade gives +10%. The fish goes on moving meanwhile, so reeling never stops for it.
+diamond under it, and a thin upright line crosses the blade once, from either side, at a steady 335 px a
+second (measured on videos of game versions 2.08 and 2.12). It reaches the hole in the middle of the
+blade about 0.7 s after the knife shows and is on it for about 0.09 s. Pressing Space then gives +55%
+progress and holds the fish still for 4 seconds; anywhere else on the blade gives +10%. The fish goes on
+moving meanwhile, so reeling never stops for it.
 
 Nothing is pressed unless both the Space icon and the blade are on screen in that very frame, and only
 once per knife. All measures are px at 1920x1080, taken from real screenshots (Dec 24).
@@ -194,11 +196,13 @@ def _find_line(light: np.ndarray, back: np.ndarray, hole: int, x0: int, x1: int)
 
 
 # ------------------------------------------------------------------ when to press
-PRESS_LEAD_S = 0.04      # from seeing a frame to the game acting on a key press after it. A guess until
-#                          a live run shows it: the log says where the line was at every press.
+PRESS_LEAD_S = 0.04      # from seeing a frame to the game acting on a key press after it. A guess, but the
+#                          line is on the hole from 0.045 s before its middle to 0.045 s after it, so anything
+#                          from 0 to 0.08 s hits. The log says where the line was at every press.
 TRAIL_S = 0.15           # the line's speed is measured over this long
 GONE_S = 0.35            # no knife for this long: the next one is a new one
 STILL = 40.0             # px per second: slower than this the line is standing
+SURE_MOVE = 15.0         # px the line must have moved before it counts as past the hole
 GAIN_AFTER_S = 0.7       # the progress a press gave is read this long after it
 CENTER_GAIN = 0.35       # +55% for the middle, +10% elsewhere: in between, whatever the reel adds itself
 
@@ -252,18 +256,22 @@ class SoulJudgement:
         return float((t * x).sum() / (t * t).sum())
 
     def _wait(self, now: float) -> float | None:
-        """Seconds until the key must go down for the line to be on the hole, or None: not on this pass."""
+        """Seconds until the key must go down for the line to be on the hole, or None: not known yet."""
         v = self.speed()
         if v is None:
             return None
         x = self._trail[-1][1]
-        if abs(v) < STILL:
+        if abs(v) < STILL:           # standing, or not really followed
             return 0.0 if abs(x) <= CENTER_HALF / 2 and len(self._trail) >= 3 else None
         wait = -x / v - self.lead
         if wait >= 0:
             return wait
-        # A little late: still worth it while the line will be on the hole when the press lands.
-        return 0.0 if abs(x + v * self.lead) <= 0.7 * CENTER_HALF else None
+        # Late, or past the hole already (it was not seen in time): the line never comes back, and a
+        # press anywhere on the blade still gives +10%. Only when that is sure: over the first frames a
+        # pixel of misreading can turn the direction around.
+        moved = self._trail[-1][1] - self._trail[0][1]
+        sure = len(self._trail) >= 4 and abs(moved) >= SURE_MOVE and moved * v > 0
+        return 0.0 if sure or abs(x + v * self.lead) <= 0.7 * CENTER_HALF else None
 
     # -- what a press gave (for the log)
     def note_press(self, now: float, progress: float | None) -> None:

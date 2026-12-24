@@ -189,39 +189,45 @@ def test_the_knife_is_hidden_from_the_boss_watcher():
 
 
 # ------------------------------------------------------------------ when to press
-def sweep(speed, fps=60, jitter=0.0, start=-190.0, seed=1, path=None, seconds=3.0):
-    """Runs the timing on a line moving at `speed` px/s between the blade's ends; returns the line's place
-    when each press lands (after the lead the timing counts on)."""
+def cross(speed=335.0, way=1, fps=60, jitter=0.0, seed=1, seen_from=0.0, lead=bf.PRESS_LEAD_S):
+    """Runs the timing on one knife as the game plays it: the line crosses once at a steady speed, 235 px
+    before the hole to 240 px past it, and only the part over the blade is seen. `lead`: how long the game
+    really takes. Returns where the line is when each press lands, and where it was when it was sent."""
     rng = np.random.default_rng(seed)
     judge = bf.SoulJudgement()
-
-    def place(t):
-        if path:
-            return path(t)
-        span, d = 290.0, (speed * t) % 580.0              # back and forth from -190 to 100
-        x = d if d <= span else 580.0 - d
-        return -190.0 + x if start < 0 else 100.0 - x
     out, t = [], 0.0
-    while t < seconds:
-        wait = judge.update(t, bf.Knife(place(t) + rng.normal(0, 0.7)), 1 / fps)
+    while t < 475 / speed:
+        x = way * (speed * t - 235)
+        line = x + rng.normal(0, 0.7) if bf.SPAN[0] < x < bf.SPAN[1] and t >= seen_from else None
+        wait = judge.update(t, bf.Knife(line), 1 / fps)
         if wait is not None:
-            out.append(place(t + wait + judge.lead))
+            out.append(way * (speed * (t + wait + lead) - 235))
         t += 1 / fps + rng.uniform(0, jitter)
     return out
 
 
-@pytest.mark.parametrize("fps, jitter", [(60, 0.0), (60, 0.012), (30, 0.01)])
-@pytest.mark.parametrize("start", [-190, 100])
-@pytest.mark.parametrize("speed", [120, 250, 400, 700, 1000])
-def test_the_press_lands_on_the_hole_once(speed, start, fps, jitter):
-    for seed in range(5):
-        hits = sweep(speed, fps, jitter, start, seed)
+@pytest.mark.parametrize("fps, jitter", [(60, 0.0), (60, 0.012), (30, 0.01), (144, 0.0)])
+@pytest.mark.parametrize("way", [1, -1])
+@pytest.mark.parametrize("speed", [320, 335, 341, 670])
+def test_the_press_lands_on_the_hole_once(speed, way, fps, jitter):
+    """Measured on videos at 320 to 341 px/s, from either side; twice that is only to be safe."""
+    for seed in range(20):
+        hits = cross(speed, way, fps, jitter, seed)
         assert len(hits) == 1 and abs(hits[0]) <= bf.CENTER_HALF
 
 
-def test_a_line_that_slows_down_at_the_ends_is_hit_too():
-    hits = sweep(0, path=lambda t: -45 + 145 * np.sin(4 * t - 1.5))
+@pytest.mark.parametrize("way", [1, -1])
+@pytest.mark.parametrize("lead", [0.005, 0.02, 0.06, 0.075])
+def test_a_faster_or_slower_game_is_still_hit(lead, way):
+    hits = cross(way=way, lead=lead)
     assert len(hits) == 1 and abs(hits[0]) <= bf.CENTER_HALF
+
+
+@pytest.mark.parametrize("way", [1, -1])
+def test_a_line_seen_too_late_is_still_pressed_on_the_blade(way):
+    """It crosses once, so there is no better moment to wait for: +10% beats nothing."""
+    hits = cross(way=way, seen_from=0.8)
+    assert len(hits) == 1 and 0 < way * hits[0] < 120
 
 
 def test_each_new_knife_gets_its_own_press():
@@ -238,8 +244,8 @@ def test_each_new_knife_gets_its_own_press():
 
 def test_a_moment_unseen_is_still_the_same_knife():
     judge, presses = bf.SoulJudgement(), 0
-    for i in range(120):
-        k = None if i % 9 == 0 else bf.Knife(-190 + 580 * abs((i / 60) % 1 - 0.5))
+    for i in range(75):
+        k = None if i % 9 == 0 else bf.Knife(-190 + 335 * i / 60)
         presses += judge.update(i / 60, k, 1 / 60) is not None
     assert presses == 1 and judge.shown == 1
 
@@ -280,15 +286,14 @@ def test_the_engine_reels_and_presses_space_on_the_knife(monkeypatch):
     from tests.test_live_engine import PROFILE, FakeInput
     app = QApplication.instance() or QApplication([])
     bare = blade()
-    knives = {x: screen("middle", with_line(bare, x)) for x in range(-190, 101, 2)}
+    knives = {x: screen("middle", with_line(bare, x)) for x in range(-240, 241, 2)}
     plain, empty = screen("middle"), np.full((1080, 1920, 3), SCENE, np.uint8)
     t0 = []
 
-    def line(t):                                # knives from 1.2 s and 3.2 s, the line at 400 px/s
-        for start in (1.2, 3.2):
+    def line(t):                                # knives from 1.2 s and 3.2 s, one from each side
+        for start, way in ((1.2, 1), (3.2, -1)):
             if start <= t < start + 1.4:
-                d = (400 * (t - start)) % 580
-                return -190 + (d if d <= 290 else 580 - d)
+                return way * (335 * (t - start) - 235)
         return None
 
     class Grab:
