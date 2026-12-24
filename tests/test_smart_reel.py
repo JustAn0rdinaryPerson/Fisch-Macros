@@ -2,6 +2,7 @@
 import random
 
 import fakegame as fg
+import steerbench
 from fisch_macro.core import vision
 from fisch_macro.core.minigame import MinigameTracker
 from fisch_macro.core.reel import BarModel, FinishLine, ProgressTrail, Pwm, ReelController, SmartController, flip_point
@@ -268,3 +269,59 @@ def test_requiem_speeds_up_only_when_the_fish_does_not_lock_the_progress():
         changes, _on, ctl, _ = play_requiem(fish_speed=speed)
         assert ctl.beat == RHYTHM_SLOW_S
         assert min(b - a for a, b in zip(changes, changes[1:])) >= RHYTHM_SLOW_S - 1e-6
+
+
+# ------------------------------------------------------------------ steering on a late, uneven picture
+def _smart(gain=0.8, dead_px=8, prediction=0.2, push=1.3, fall=1.3):
+    from fisch_macro.core import live_engine
+    ctl = SmartController(BarModel(push, fall))
+    live_engine._set_smart(ctl, {"sensitivity": gain / 1.6, "prediction": prediction, "dead_zone_px": dead_px}, 776)
+    return ctl
+
+
+def test_steering_stays_centered_when_frames_are_slow():
+    """Dec 23 (Santa's Wishkeeper, Nate's Blade): 15 to 23 frames a second. Steering on where the bar was
+    put it 34 to 48 px off on average, moving away from the fish a fifth of the time."""
+    r = steerbench.average(_smart, fps=20, read_s=0.045)
+    assert r.off * 776 < 24 and r.away < 0.06 and r.inside > 0.98
+
+
+def test_steering_makes_up_for_a_late_screen():
+    r = steerbench.average(_smart, fps=45, delay=0.1)
+    assert r.off * 776 < 22 and r.away < 0.04
+    assert abs(r.ctl.model.delay - 0.1) < 0.025          # measured, not told
+
+
+def test_a_bar_on_a_resting_fish_is_hardly_clicked():
+    r = steerbench.average(_smart, fps=50)
+    assert r.changes < 4 and r.off * 776 < 20
+
+
+def test_push_and_fall_are_measured_right_at_any_frame_rate():
+    for fps, read_s in ((20, 0.045), (50, 0.012)):
+        m = steerbench.play(_smart(push=2.2, fall=2.2), fps=fps, read_s=read_s, push=1.5, fall=0.9).ctl.model
+        assert abs(m.push - 1.5) < 0.35 and abs(m.fall - 0.9) < 0.3, (fps, m.push, m.fall)
+
+
+def test_looking_ahead_is_kept_short():
+    """Most profiles had learned to aim 0.36 s ahead: every time the fish turned, the bar went on the old way."""
+    assert _smart(prediction=1.0).lookahead <= 0.12
+
+
+def test_an_unread_bar_is_carried_on_with_the_presses_made():
+    ctl = _smart()
+    x, v, held = 0.5, 0.0, False
+    for i in range(12):                                  # falling to the left, let go all the while
+        ctl.update(i * 0.02, 0.45, x - 0.2, x + 0.2, held=False, changed_at=-1.0, acts_at=i * 0.02)
+        v -= 1.3 * 0.02
+        x += v * 0.02
+    # The guess given for it says it stands still: it does not, and must be caught before it passes the fish.
+    assert ctl.update(0.26, 0.45, 0.3, 0.7, held=False, changed_at=-1.0, acts_at=0.26, bar_seen=False)
+
+
+def test_a_new_aim_is_not_taken_for_a_fast_fish():
+    ctl = _smart()
+    for i in range(10):
+        ctl.update(i * 0.02, 0.4, 0.2, 0.6)
+    ctl.update(0.2, 0.7, 0.2, 0.6)                       # a dodge: aim over there from now on
+    assert ctl._fish_speed(0.2) == 0.0

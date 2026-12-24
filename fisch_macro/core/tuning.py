@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from fisch_macro.core import rods
-from fisch_macro.core.reel import DEFAULT_FALL, DEFAULT_PUSH, PUSH_RANGE, BarModel
+from fisch_macro.core.reel import DEFAULT_DELAY, DEFAULT_FALL, DEFAULT_PUSH, DELAYS, PUSH_RANGE, BarModel
 
 log = logging.getLogger("fisch_macro")
 BAR_SCAN_MAX = 0.95     # a bar scan this wide (share of the track) read the track, not the bar
@@ -233,6 +233,7 @@ class RodState:
     bar_frac: float = 0.0
     push: float = 0.0              # how hard holding pushes this rod's bar right (track widths / s^2)
     fall: float = 0.0              # how hard letting go pulls it left
+    delay: float = 0.0             # seconds from a press to the bar on screen reacting to it
     physics_samples: int = 0
     bar_colors: list = field(default_factory=list)   # the reel bar's own colors, from a scan
     look: dict = field(default_factory=dict)         # the rod's reel look (core/reellook.py), as saved
@@ -249,7 +250,7 @@ class RodState:
             "cast": vars(self.cast),
             "fish": {k: vars(v) for k, v in self.fish.items()},
             "colors": self.colors, "bar_frac": self.bar_frac,
-            "push": self.push, "fall": self.fall, "physics_samples": self.physics_samples,
+            "push": self.push, "fall": self.fall, "delay": self.delay, "physics_samples": self.physics_samples,
             "bar_colors": self.bar_colors, "look": self.look, "preset": self.preset,
             "power_look": self.power_look, "shake_look": self.shake_look, "zone_color": self.zone_color,
             "calibrated_at": self.calibrated_at, "updated_at": self.updated_at,
@@ -276,6 +277,7 @@ class RodState:
         st.bar_frac = _num(d.get("bar_frac"), 0.0)
         st.push = _num(d.get("push"), 0.0)
         st.fall = _num(d.get("fall"), 0.0)
+        st.delay = _num(d.get("delay"), 0.0)
         st.physics_samples = int(_num(d.get("physics_samples"), 0))
         if isinstance(d.get("bar_colors"), list):
             st.bar_colors = [c for c in d["bar_colors"] if isinstance(c, str) and _is_hex(c)][:3]
@@ -311,6 +313,7 @@ class RodState:
         for name in ("push", "fall"):
             v = getattr(self, name)
             setattr(self, name, _clamp(v, *PUSH_RANGE) if v else 0.0)
+        self.delay = _clamp(self.delay, DELAYS[0], DELAYS[-1]) if self.delay else 0.0
 
 
 def _is_hex(c: str) -> bool:
@@ -501,7 +504,7 @@ class RodTuner:
             st = self.state
             if self.mode == "off" or not st.physics_samples:
                 return BarModel()
-            return BarModel(st.push or DEFAULT_PUSH, st.fall or DEFAULT_FALL)
+            return BarModel(st.push or DEFAULT_PUSH, st.fall or DEFAULT_FALL, st.delay or DEFAULT_DELAY)
 
     def learn_physics(self, model: BarModel) -> str:
         """Keeps what this reel measured about the bar. Measuring is not guessing, so it is kept
@@ -516,10 +519,12 @@ class RodTuner:
                 w = min(0.5, model.samples / (model.samples + st.physics_samples))
                 st.push += (model.push - st.push) * w
                 st.fall += (model.fall - st.fall) * w
+            st.delay = model.delay if not st.delay else st.delay + 0.3 * (model.delay - st.delay)
             st.physics_samples = min(10_000, st.physics_samples + model.samples)
             st.clamp()
             st.updated_at = time.time()
-            note = f"Bar measured: holding pushes {st.push:.2f}, letting go pulls {st.fall:.2f}"
+            note = f"Bar measured: holding pushes {st.push:.2f}, letting go pulls {st.fall:.2f}, " \
+                   f"a press shows after {st.delay * 1000:.0f} ms"
         self.store.save_soon()
         return note
 

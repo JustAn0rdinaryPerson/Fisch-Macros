@@ -37,6 +37,8 @@ log = logging.getLogger("fisch_macro")
 OPEN_WAIT_S = 1.0
 CLICK_WAIT_S = 0.7
 SCROLL_WAIT_S = 0.45
+SETTLE_S = 0.12             # between looks while waiting for the grid to stop moving after a scroll
+SETTLE_TRIES = 6
 FOCUS_WAIT_S = 10.0
 POLL_S = 0.2
 GRID_SCROLL_NOTCHES = 3
@@ -176,6 +178,17 @@ def footer_percent(text: str) -> float | None:
         return None
     value = float(m.group(1).replace(",", "."))
     return value if 0 <= value <= 100 else None
+
+
+def page_shown(screen: "Screen", title: Phrase) -> str:
+    """Which page the book is on. The title's yellow "[All]" is often unreadable (on the Rod Journal it
+    wasn't read at all), but the footer repeats it: "86.2% Completed [All]"."""
+    if "[" in title.text:
+        return title_page(title.text)
+    for ph in screen.lines:
+        if "complet" in ph.text.casefold() and "[" in ph.text:
+            return ph.text.split("[", 1)[1].split("]", 1)[0].strip(" '\"")
+    return title_page(title.text)
 
 
 def title_page(text: str) -> str:
@@ -420,10 +433,12 @@ class BookScanner:
         else:
             self.pages = {p.name: p for p in P.journal()}
             self.entries = {p.name: [r.name for r in p.rods] for p in P.journal()}
-            self.counted = dict(self.entries)
+            self.counted = {p.name: [r.name for r in p.rods] for p in P.journal() if not p.limited}
         self.all_names = sorted({n for names in self.entries.values() for n in names})
         self.names = list(self.pages)
         self.percent: float | None = None
+        self.unread: set[str] = set()                   # grid text that matched no name (for the log)
+        self.gap: tuple[float, float] | None = None     # (what the scan read, what the game says) when far apart
 
     # -- thread
     def start(self) -> None:
@@ -478,7 +493,12 @@ class BookScanner:
             self.close_book()
         if why:
             return why
-        return f"done: found {len(self.seen)} by name"
+        done = f"done: found {len(self.seen)} by name"
+        if self.gap:
+            mine, game = self.gap
+            done += (f". The game says {game:g}% but the scan read {mine:.1f}%, so some names were probably misread "
+                     f"or skipped; tick those by hand, and the scan's pictures are in the bestiary_scan folder")
+        return done
 
     def open_book(self) -> Screen | None:
         screen = self.ui.look()
@@ -565,11 +585,13 @@ class BookScanner:
             why = self._stopped()
             if why:
                 return why
-            screen = self.ui.look()
+            screen = self._settled(grid, last_crop)
             if screen is None or find_title(screen) is None:
                 return "the Bestiary closed or couldn't be read"
             if step == 0 and self.on_page_shot is not None:
                 self.on_page_shot("All", screen.img)
+            if self.on_page_shot is not None:
+                self.on_page_shot(f"step {step:03d}", screen.img[gy:gy + gh, gx:gx + gw])
             now = self._read_names(screen, grid)
             if self.percent is None:
                 self.percent = screen.footer()
@@ -615,12 +637,38 @@ class BookScanner:
             self.percents["All"] = self.percent
         counted = {n for names in self.counted.values() for n in names}
         have = len(counted & set(self.seen))
+        mine = 100 * have / max(1, len(counted))
         log.info("Bestiary scan (%s): %d found by name (%d of %d that count = %.1f%%); the game says %s",
-                 self.kind, len(self.seen), have, len(counted), 100 * have / max(1, len(counted)),
+                 self.kind, len(self.seen), have, len(counted), mine,
                  f"{self.percent:g}%" if self.percent is not None else "nothing")
+        if self.unread:
+            log.info("Bestiary scan: %d bits of text in the grid matched no name: %s", len(self.unread),
+                     "; ".join(sorted(self.unread))[:3000])
         if not self.seen:
             return self._nothing_found(screen)
+        if self.percent is not None and self.percent - mine > 2:
+            self.gap = (mine, self.percent)
         return ""
+
+    def _settled(self, grid: tuple[int, int, int, int], last_crop) -> Screen | None:
+        """A reading taken once the grid has stopped moving: the game scrolls smoothly, and names read
+        mid-scroll come out blurred and match nothing."""
+        gx, gy, gw, gh = grid
+        screen = self.ui.look()
+        prev = None
+        for _ in range(SETTLE_TRIES):
+            if screen is None:
+                return None
+            crop = screen.img[gy:gy + gh, gx:gx + gw]
+            if prev is not None and crop.shape == prev.shape and \
+                    float(np.mean(np.abs(crop.astype(np.int16) - prev.astype(np.int16)))) < 1.0:
+                break
+            if last_crop is None and prev is None:
+                break                       # first look on a page that hasn't been scrolled
+            prev = crop
+            self.ui.sleep(SETTLE_S)
+            screen = self.ui.look()
+        return screen
 
     def _open_all(self, screen: Screen) -> str:
         """Clicks the All banner at the top of the page list and checks the title says [All]. The banner's
@@ -629,7 +677,7 @@ class BookScanner:
         title = find_title(screen)
         if title is None:
             return "the Bestiary closed or couldn't be read"
-        if norm(title_page(title.text)) == "all":
+        if norm(page_shown(screen, title)) == "all":
             return ""
         target = self._all_banner(screen, title)
         if target is None:
@@ -639,7 +687,7 @@ class BookScanner:
         self.ui.sleep(CLICK_WAIT_S)
         screen = self.ui.look()
         title = find_title(screen) if screen is not None else None
-        if title is not None and norm(title_page(title.text)) == "all":
+        if title is not None and norm(page_shown(screen, title)) == "all":
             return ""
         if screen is not None:
             return self._nothing_found(screen)
@@ -695,6 +743,8 @@ class BookScanner:
                         break
             for name, _part in hits:
                 out.add(name)
+            if not hits and len(norm(ph.text)) >= 3 and "?" not in ph.text and "complet" not in ph.text.casefold():
+                self.unread.add(ph.text.strip())
         return out
 
     def _nothing_found(self, screen: Screen) -> str:

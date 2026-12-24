@@ -50,9 +50,19 @@ The Statue of Sovereignty's affix pillars (Keeper Level 4) each hold one relic, 
 
 Fishing setup > Rod shows the secondary picker for a normal rod and the three affix pickers for a Keeperbound one, so every valid setup can be picked and nothing else. If the settings file names an impossible setup, `combine()` leaves out what doesn't fit and says why. The stats assume the Sovereign enchant works at full power. Home > Auto Relic tracks the real power level (see `fisch_macro/core/power.py`).
 
+## Rod passives
+
+[`fisch_macro/data/rod_passives.json`](../fisch_macro/data/rod_passives.json) holds what each rod's own passive does, as numbers. It is built from `tools/wiki-data/rod_passives.psv` (`python tools/import_wiki_data.py passives`), which is filled in from the Ability box on each rod's wiki page; the notes at the top of that file explain every effect. `fisch_macro/core/passives.py` reads it. It is used by:
+
+- **Enchant finder**: the passive counts for the bare rod and for every setup. A fish has one mutation, so mutation enchants add little on a rod that already mutates every fish (the wiki's priority rule decides which one wins); Fischmas enchants are 1.5 times as strong on Santa's Wishkeeper, and so on.
+- **Combined rod stats**: only passives that always change stats or enchants (Santa's Wishkeeper, Pinion's Aria, Marrow Rod, Duskwire, Cinder Block Rod, Nevermoor with Sub-Zero).
+- **Catch chance**: luck, weight limits, and rods that change which fish bite.
+
+A passive that is only on some of the time counts at an estimated share of the time. What can't be turned into a number is written in the last column and shown in the app instead of being guessed. Rod Mastery rewards aren't counted.
+
 ## Adding a new rod
 
-1. Add a line to `tools/wiki-data/rods.psv` with the stats from the rod's wiki page, then run `python tools/import_wiki_data.py`. Or edit `rods.json` directly: copy an entry and change the values.
+1. Add a line to `tools/wiki-data/rods.psv` with the stats from the rod's wiki page, and one or more lines to `rod_passives.psv` for its passive, then run `python tools/import_wiki_data.py`. Or edit `rods.json` directly: copy an entry and change the values.
 2. Restart the app. The new rod appears in the picker.
 
 The test suite checks that names are unique, so run `python -m pytest` before opening a pull request.

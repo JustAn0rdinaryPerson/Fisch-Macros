@@ -534,10 +534,10 @@ def test_reel_frames_go_to_the_tracking_window_only_while_it_is_open(monkeypatch
 
 def test_castbound_reel_is_played(monkeypatch):
     monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, rod={"name": "Castbound"}))
-    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.0, "cb_chase"), (1.3, "cb_full")], seconds=4)
+    eng, catches, _ = run_engine(monkeypatch, [(0.3, "none"), (1.8, "cb_chase"), (2.1, "cb_full")], seconds=5)
     assert catches and catches[0].ok
     t0 = FakeGrabber.started
-    assert any(0.35 <= t - t0 < 1.0 for t in eng.input.down_times)   # held to push the bar to the sword
+    assert any(0.35 <= t - t0 < 1.8 for t in eng.input.down_times)   # held to push the bar to the sword
 
 
 def _tuner_engine(monkeypatch, tmp_path, calibrating=False, prepare=None):

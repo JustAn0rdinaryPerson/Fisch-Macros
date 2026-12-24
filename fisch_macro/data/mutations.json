@@ -1,12 +1,13 @@
 {
  "_source": "Official Fisch Wiki (fischipedia.org), Mutations page. CC BY-SA.",
- "_retrieved": "2026-12-23",
+ "_retrieved": "2026-12-24",
  "_notes": "A fish has at most one mutation; attributes (Shiny, Sparkling, Alpha...) stack on top. The sell value is multiplied by each.",
  "mutations": [
   {
    "name": "Aether",
    "kind": "mutation",
-   "multiplier": 15
+   "multiplier": 15,
+   "priority": 2
   },
   {
    "name": "Miraculous",
@@ -16,12 +17,14 @@
   {
    "name": "Ascended",
    "kind": "mutation",
-   "multiplier": 12
+   "multiplier": 12,
+   "priority": 2
   },
   {
    "name": "Northstarry",
    "kind": "mutation",
-   "multiplier": 12
+   "multiplier": 12,
+   "priority": 1
   },
   {
    "name": "Nevermoor",
@@ -56,17 +59,20 @@
   {
    "name": "Hades' Curse",
    "kind": "mutation",
-   "multiplier": 11.1
+   "multiplier": 11.1,
+   "priority": 2
   },
   {
    "name": "Golden Part",
    "kind": "mutation",
-   "multiplier": 11
+   "multiplier": 11,
+   "priority": 2
   },
   {
    "name": "Rhythmic",
    "kind": "mutation",
-   "multiplier": 11
+   "multiplier": 11,
+   "priority": 1
   },
   {
    "name": "Hadal",
@@ -116,12 +122,14 @@
   {
    "name": "Olympian",
    "kind": "mutation",
-   "multiplier": 10
+   "multiplier": 10,
+   "priority": 2
   },
   {
    "name": "Northstar",
    "kind": "mutation",
-   "multiplier": 10
+   "multiplier": 10,
+   "priority": 1
   },
   {
    "name": "Flora",
@@ -176,7 +184,8 @@
   {
    "name": "Requies",
    "kind": "mutation",
-   "multiplier": 9.8
+   "multiplier": 9.8,
+   "priority": 2
   },
   {
    "name": "Wired",
@@ -196,7 +205,8 @@
   {
    "name": "Poseidon's Blessing",
    "kind": "mutation",
-   "multiplier": 9.55
+   "multiplier": 9.55,
+   "priority": 2
   },
   {
    "name": "Jack-o'",
@@ -376,17 +386,20 @@
   {
    "name": "Noctic",
    "kind": "mutation",
-   "multiplier": 8.5
+   "multiplier": 8.5,
+   "priority": 4
   },
   {
    "name": "Oblivion",
    "kind": "mutation",
-   "multiplier": 8.5
+   "multiplier": 8.5,
+   "priority": 1
   },
   {
    "name": "Soultorn",
    "kind": "mutation",
-   "multiplier": 8.5
+   "multiplier": 8.5,
+   "priority": 1
   },
   {
    "name": "Blessed",
@@ -451,12 +464,14 @@
   {
    "name": "Bouka",
    "kind": "mutation",
-   "multiplier": 8.01
+   "multiplier": 8.01,
+   "priority": 1
   },
   {
    "name": "Idol",
    "kind": "mutation",
-   "multiplier": 8.01
+   "multiplier": 8.01,
+   "priority": 1
   },
   {
    "name": "Supersonic",
@@ -466,22 +481,26 @@
   {
    "name": "Counterfeit",
    "kind": "mutation",
-   "multiplier": 8
+   "multiplier": 8,
+   "priority": 2
   },
   {
    "name": "Birthday",
    "kind": "mutation",
-   "multiplier": 8
+   "multiplier": 8,
+   "priority": 1
   },
   {
    "name": "Birthday Candle",
    "kind": "mutation",
-   "multiplier": 8
+   "multiplier": 8,
+   "priority": 1
   },
   {
    "name": "Sour",
    "kind": "mutation",
-   "multiplier": 8
+   "multiplier": 8,
+   "priority": 1
   },
   {
    "name": "Alien",
@@ -826,32 +845,38 @@
   {
    "name": "Banana",
    "kind": "mutation",
-   "multiplier": 6.5
+   "multiplier": 6.5,
+   "priority": 1
   },
   {
    "name": "Blueberry",
    "kind": "mutation",
-   "multiplier": 6.5
+   "multiplier": 6.5,
+   "priority": 1
   },
   {
    "name": "Lavender",
    "kind": "mutation",
-   "multiplier": 6.5
+   "multiplier": 6.5,
+   "priority": 1
   },
   {
    "name": "Lemon",
    "kind": "mutation",
-   "multiplier": 6.5
+   "multiplier": 6.5,
+   "priority": 1
   },
   {
    "name": "Lime",
    "kind": "mutation",
-   "multiplier": 6.5
+   "multiplier": 6.5,
+   "priority": 1
   },
   {
    "name": "Strawberry",
    "kind": "mutation",
-   "multiplier": 6.5
+   "multiplier": 6.5,
+   "priority": 1
   },
   {
    "name": "Aurora",
@@ -931,7 +956,8 @@
   {
    "name": "Lucky Gold",
    "kind": "mutation",
-   "multiplier": 6.14
+   "multiplier": 6.14,
+   "priority": 1
   },
   {
    "name": "Holly",
@@ -1086,7 +1112,8 @@
   {
    "name": "King's Blessing",
    "kind": "mutation",
-   "multiplier": 5.5
+   "multiplier": 5.5,
+   "priority": 1
   },
   {
    "name": "Abyssal",
@@ -1121,7 +1148,8 @@
   {
    "name": "Glyphed",
    "kind": "mutation",
-   "multiplier": 5.2
+   "multiplier": 5.2,
+   "priority": 1
   },
   {
    "name": "Nice",
@@ -1136,22 +1164,26 @@
   {
    "name": "Colossal Ink",
    "kind": "mutation",
-   "multiplier": 5
+   "multiplier": 5,
+   "priority": 4
   },
   {
    "name": "Corvid",
    "kind": "mutation",
-   "multiplier": 5
+   "multiplier": 5,
+   "priority": 4
   },
   {
    "name": "Galactic",
    "kind": "mutation",
-   "multiplier": 5
+   "multiplier": 5,
+   "priority": 4
   },
   {
    "name": "Nullified",
    "kind": "mutation",
-   "multiplier": 5
+   "multiplier": 5,
+   "priority": 4
   },
   {
    "name": "Cookie",
@@ -1161,12 +1193,14 @@
   {
    "name": "Icicled",
    "kind": "mutation",
-   "multiplier": 5
+   "multiplier": 5,
+   "priority": 1
   },
   {
    "name": "Lobster",
    "kind": "mutation",
-   "multiplier": 5
+   "multiplier": 5,
+   "priority": 1
   },
   {
    "name": "Ashen Fortune",
@@ -1306,22 +1340,26 @@
   {
    "name": "Blarney",
    "kind": "mutation",
-   "multiplier": 4.5
+   "multiplier": 4.5,
+   "priority": 1
   },
   {
    "name": "Clover",
    "kind": "mutation",
-   "multiplier": 4.5
+   "multiplier": 4.5,
+   "priority": 1
   },
   {
    "name": "Lost",
    "kind": "mutation",
-   "multiplier": 4.5
+   "multiplier": 4.5,
+   "priority": 1
   },
   {
    "name": "Rose",
    "kind": "mutation",
-   "multiplier": 4.5
+   "multiplier": 4.5,
+   "priority": 1
   },
   {
    "name": "Blackwater",
@@ -1351,17 +1389,20 @@
   {
    "name": "Doomsday",
    "kind": "mutation",
-   "multiplier": 4
+   "multiplier": 4,
+   "priority": 1
   },
   {
    "name": "Easter",
    "kind": "mutation",
-   "multiplier": 4
+   "multiplier": 4,
+   "priority": 1
   },
   {
    "name": "Firework",
    "kind": "mutation",
-   "multiplier": 4
+   "multiplier": 4,
+   "priority": 1
   },
   {
    "name": "Amped",
@@ -1536,12 +1577,14 @@
   {
    "name": "Mesmerized",
    "kind": "mutation",
-   "multiplier": 3.2
+   "multiplier": 3.2,
+   "priority": 1
   },
   {
    "name": "Minty",
    "kind": "mutation",
-   "multiplier": 3.2
+   "multiplier": 3.2,
+   "priority": 1
   },
   {
    "name": "Apollo's Infliction",
@@ -1551,22 +1594,26 @@
   {
    "name": "Awesome",
    "kind": "mutation",
-   "multiplier": 3
+   "multiplier": 3,
+   "priority": 1
   },
   {
    "name": "Brother",
    "kind": "mutation",
-   "multiplier": 3
+   "multiplier": 3,
+   "priority": 1
   },
   {
    "name": "Ghastly",
    "kind": "mutation",
-   "multiplier": 3
+   "multiplier": 3,
+   "priority": 1
   },
   {
    "name": "Pirouette",
    "kind": "mutation",
-   "multiplier": 3
+   "multiplier": 3,
+   "priority": 1
   },
   {
    "name": "Astral",
@@ -1636,7 +1683,8 @@
   {
    "name": "Sinister",
    "kind": "mutation",
-   "multiplier": 2.9
+   "multiplier": 2.9,
+   "priority": 1
   },
   {
    "name": "Kaito's Blessing",
@@ -1646,7 +1694,8 @@
   {
    "name": "New Years",
    "kind": "mutation",
-   "multiplier": 2.6
+   "multiplier": 2.6,
+   "priority": 1
   },
   {
    "name": "Honey",
@@ -1656,22 +1705,26 @@
   {
    "name": "Batty",
    "kind": "mutation",
-   "multiplier": 2.5
+   "multiplier": 2.5,
+   "priority": 3
   },
   {
    "name": "Gifted",
    "kind": "mutation",
-   "multiplier": 2.5
+   "multiplier": 2.5,
+   "priority": 3
   },
   {
    "name": "Webbed",
    "kind": "mutation",
-   "multiplier": 2.5
+   "multiplier": 2.5,
+   "priority": 3
   },
   {
    "name": "Chocolate",
    "kind": "mutation",
-   "multiplier": 2.5
+   "multiplier": 2.5,
+   "priority": 1
   },
   {
    "name": "Aureate",
@@ -1701,7 +1754,8 @@
   {
    "name": "Naughty",
    "kind": "mutation",
-   "multiplier": 2.5
+   "multiplier": 2.5,
+   "priority": 1
   },
   {
    "name": "Purified",
@@ -1721,12 +1775,14 @@
   {
    "name": "Sludged",
    "kind": "mutation",
-   "multiplier": 2.5
+   "multiplier": 2.5,
+   "priority": -1
   },
   {
    "name": "Festive",
    "kind": "mutation",
-   "multiplier": 2.4
+   "multiplier": 2.4,
+   "priority": 1
   },
   {
    "name": "Sleet",
@@ -1736,12 +1792,14 @@
   {
    "name": "Oak",
    "kind": "mutation",
-   "multiplier": 2.3
+   "multiplier": 2.3,
+   "priority": 1
   },
   {
    "name": "Jolly",
    "kind": "mutation",
-   "multiplier": 2.2
+   "multiplier": 2.2,
+   "priority": 1
   },
   {
    "name": "Electric",
@@ -1756,12 +1814,14 @@
   {
    "name": "Honked",
    "kind": "mutation",
-   "multiplier": 2
+   "multiplier": 2,
+   "priority": 1
   },
   {
    "name": "Smurf",
    "kind": "mutation",
-   "multiplier": 2
+   "multiplier": 2,
+   "priority": 1
   },
   {
    "name": "Aurelian",
@@ -1821,7 +1881,8 @@
   {
    "name": "Cement",
    "kind": "mutation",
-   "multiplier": 1.5
+   "multiplier": 1.5,
+   "priority": 2
   },
   {
    "name": "Albino",
@@ -1866,17 +1927,20 @@
   {
    "name": "Fixer",
    "kind": "mutation",
-   "multiplier": 1.25
+   "multiplier": 1.25,
+   "priority": 1
   },
   {
    "name": "Mission Specialist",
    "kind": "mutation",
-   "multiplier": 1.25
+   "multiplier": 1.25,
+   "priority": 1
   },
   {
    "name": "Paleontologist",
    "kind": "mutation",
-   "multiplier": 1.25
+   "multiplier": 1.25,
+   "priority": 1
   },
   {
    "name": "Amber",
@@ -1906,47 +1970,56 @@
   {
    "name": "Fabricated",
    "kind": "mutation",
-   "multiplier": 1
+   "multiplier": 1,
+   "priority": 5
   },
   {
    "name": "Neon",
    "kind": "mutation",
-   "multiplier": 1
+   "multiplier": 1,
+   "priority": 4
   },
   {
    "name": "Blue",
    "kind": "mutation",
-   "multiplier": 1
+   "multiplier": 1,
+   "priority": 2
   },
   {
    "name": "Female",
    "kind": "mutation",
-   "multiplier": 1
+   "multiplier": 1,
+   "priority": 2
   },
   {
    "name": "Green",
    "kind": "mutation",
-   "multiplier": 1
+   "multiplier": 1,
+   "priority": 2
   },
   {
    "name": "Pink",
    "kind": "mutation",
-   "multiplier": 1
+   "multiplier": 1,
+   "priority": 2
   },
   {
    "name": "Red",
    "kind": "mutation",
-   "multiplier": 1
+   "multiplier": 1,
+   "priority": 2
   },
   {
    "name": "Upside-Down",
    "kind": "mutation",
-   "multiplier": 1
+   "multiplier": 1,
+   "priority": 2
   },
   {
    "name": "Yellow",
    "kind": "mutation",
-   "multiplier": 1
+   "multiplier": 1,
+   "priority": 2
   },
   {
    "name": "Seasonal",
@@ -1956,42 +2029,50 @@
   {
    "name": "Poisoned",
    "kind": "mutation",
-   "multiplier": 0.9
+   "multiplier": 0.9,
+   "priority": 2
   },
   {
    "name": "Rotting",
    "kind": "mutation",
-   "multiplier": 0.88
+   "multiplier": 0.88,
+   "priority": 2
   },
   {
    "name": "Rusty",
    "kind": "mutation",
-   "multiplier": 0.7
+   "multiplier": 0.7,
+   "priority": 2
   },
   {
    "name": "67",
    "kind": "mutation",
-   "multiplier": 0.67
+   "multiplier": 0.67,
+   "priority": 2
   },
   {
    "name": "Rooted",
    "kind": "mutation",
-   "multiplier": 0.66
+   "multiplier": 0.66,
+   "priority": 2
   },
   {
    "name": "Soulless",
    "kind": "mutation",
-   "multiplier": 0.66
+   "multiplier": 0.66,
+   "priority": 2
   },
   {
    "name": "Charred",
    "kind": "mutation",
-   "multiplier": 0.5
+   "multiplier": 0.5,
+   "priority": 2
   },
   {
    "name": "Unlucky",
    "kind": "mutation",
-   "multiplier": 0.5
+   "multiplier": 0.5,
+   "priority": 2
   },
   {
    "name": "Decayed",
@@ -2001,27 +2082,32 @@
   {
    "name": "Noxious",
    "kind": "mutation",
-   "multiplier": 0.3
+   "multiplier": 0.3,
+   "priority": 3
   },
   {
    "name": "Dirty",
    "kind": "mutation",
-   "multiplier": 0.3
+   "multiplier": 0.3,
+   "priority": 2
   },
   {
    "name": "Husk",
    "kind": "mutation",
-   "multiplier": 0.14
+   "multiplier": 0.14,
+   "priority": 2
   },
   {
    "name": "Exploded",
    "kind": "mutation",
-   "multiplier": 0.1
+   "multiplier": 0.1,
+   "priority": 2
   },
   {
    "name": "Part",
    "kind": "mutation",
-   "multiplier": 0.01
+   "multiplier": 0.01,
+   "priority": 2
   },
   {
    "name": "Alpha",

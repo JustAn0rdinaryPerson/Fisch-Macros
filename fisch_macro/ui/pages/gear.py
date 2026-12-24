@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QLineEdit, QPushButton, QSlider, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from fisch_macro.core import gear, rods
+from fisch_macro.core import gear, passives, rods
 from fisch_macro.ui.pages.base import Page
 from fisch_macro.ui.pages.calculators import plain, searchable_combo, select_data, wiki_url
 from fisch_macro.ui.widgets import Card, GlowProgress, label, safe_wiki_link
@@ -23,6 +23,18 @@ SHOWN = 8              # setups listed
 
 def _stat(value: float, pct: bool = True) -> str:
     return rods._fmt(value) + ("%" if pct else "")
+
+
+def catch_words(o: gear.Outcome) -> str:
+    """'×1.87 fish weight, 100% mutated (×6.2 sell value)...' for one setup, the rod's passive included."""
+    words = [f"×{o.weight:.3g} fish weight", f"{o.mutated:.0f}% mutated"]
+    if abs(o.mut_value - 1) >= 0.05:
+        words[-1] += f" (×{o.mut_value:.3g} sell value)"
+    if o.fish > 1:
+        words.append(f"{o.fish:.3g} fish per catch")
+    if o.xp > 1:
+        words.append(f"×{o.xp:.3g} XP")
+    return ", ".join(words)
 
 
 class SetupRow(QFrame):
@@ -73,7 +85,8 @@ class SetupRow(QFrame):
         self.stats.setText(
             f"Rod with these enchants: lure speed {_stat(c.lure_speed)}, luck {_stat(c.luck)}, "
             f"control {c.control:+g} (reel bar {round(c.bar * 100)}% of the track), resilience "
-            f"{_stat(c.resilience)}, progress speed {_stat(c.progress_speed)}.")
+            f"{_stat(c.resilience)}, progress speed {_stat(c.progress_speed)}.\n"
+            f"Average catch with the rod's passive too: {catch_words(s.outcome)}.")
         where = []
         for name in s.names:
             got = gear.how_to_get(name)
@@ -117,11 +130,24 @@ class EnchantFinderPage(Page):
         inf.addStretch(1)
         grid.addWidget(label("Mella infusion", "Muted"), 1, 0)
         grid.addLayout(inf, 1, 1)
+        self.passive = QComboBox()
+        self.passive.setAccessibleName("Rod passive")
+        self.passive.setToolTip("When the rod's passive is on. On average counts each part for the share of the time it "
+                                "is on; the others rank enchants for that moment or mode.")
+        self.passive_label = label("Rod passive", "Muted")
+        pas = QHBoxLayout()
+        pas.addWidget(self.passive)
+        pas.addStretch(1)
+        grid.addWidget(self.passive_label, 2, 0)
+        grid.addLayout(pas, 2, 1)
+        self._passive_for = ""
         grid.setColumnStretch(1, 1)
         pick.body.addLayout(grid)
         self.rod_info = label("", "Faint", wrap=True)
         self.rod_info.setOpenExternalLinks(True)
         pick.body.addWidget(self.rod_info)
+        self.passive_info = plain("", "Muted", wrap=True)
+        pick.body.addWidget(self.passive_info)
         self.content.addWidget(pick)
 
         goals = Card("What is the rod for?")
@@ -202,8 +228,9 @@ class EnchantFinderPage(Page):
         self.content.addWidget(label(
             "How the ranking works: each setup's gains over the bare rod (faster catches, luck, fish weight, mutation "
             "value, control and so on) are scored by how much your goal cares about each. Lure speed stops counting "
-            "at the game's 99% cap. Chance-based effects count at about their average, and a rod's own special "
-            "ability isn't included. Stats from the official Fisch Wiki "
+            "at the game's 99% cap. Chance-based effects count at about their average. The rod's own passive "
+            "counts too, for the bare rod and every setup, so an enchant only gets credit for what it adds (a fish has "
+            "one mutation, for example). How often a passive is on is an estimate. Stats from the official Fisch Wiki "
             f"(rods {src['rods_retrieved']}, enchants {src['enchants_retrieved']}); the ranking itself is worked out "
             "here, not copied from anyone's recommendations.", "Faint", wrap=True))
         self.content.addStretch(1)
@@ -215,6 +242,7 @@ class EnchantFinderPage(Page):
         self.rod.activated.connect(lambda _i: self.schedule())
         self.rod.lineEdit().editingFinished.connect(self._typed)
         self.infusion.valueChanged.connect(lambda _v: self.schedule())
+        self.passive.activated.connect(lambda _i: self.schedule())
         self.limited.toggled.connect(lambda _v: self.schedule())
         self.sovereign.toggled.connect(lambda _v: self.schedule())
         self.goal_group.idClicked.connect(self._goal_picked)
@@ -277,10 +305,27 @@ class EnchantFinderPage(Page):
     def schedule(self) -> None:
         self._timer.start()
 
+    def _show_passive(self, rod: rods.Rod) -> None:
+        """The rod's passive in words, and its states to pick from (only refilled when the rod changes)."""
+        if self._passive_for == rod.name:
+            return
+        self._passive_for = rod.name
+        self.passive.clear()
+        choices = passives.choices(rod.name)
+        for text, state in choices:
+            self.passive.addItem(text, state)
+        self.passive.setVisible(bool(choices))
+        self.passive_label.setVisible(bool(choices))
+        self.passive_info.setText("Its passive\n" + "\n".join(passives.describe(rod.name, rod.progress_speed)))
+
+    def passive_state(self) -> str:
+        return self.passive.currentData() or ""
+
     # -------------------------------------------------------------- results
     def recalc(self) -> None:
         name = self.rod.currentData() or "Flimsy Rod"
         rod = rods.find_rod(name)
+        self._show_passive(rod)
         w = self.weights()
         info = (f"{rod.name}: lure speed {_stat(rod.lure_speed)}, luck {_stat(rod.luck)}, control "
                 f"{rod.control:+g}, resilience {_stat(rod.resilience)}, progress speed {_stat(rod.progress_speed)}. ")
@@ -293,7 +338,7 @@ class EnchantFinderPage(Page):
             self.acc_text.setText("")
             return
         found = gear.rank(name, w, self.infusion.value(), self.limited.isChecked(), self.sovereign.isChecked(),
-                          top=SHOWN)
+                          top=SHOWN, state=self.passive_state())
         best = found[0].score if found else 0
         for i, r in enumerate(self.rows):
             if i < len(found):
@@ -321,7 +366,7 @@ class EnchantFinderPage(Page):
                                      "affix_limited")})
         if not names:
             return "Your rod has no enchants set in Fishing setup > Rod. Best first:"
-        mine = gear.evaluate(name, names, w, self.infusion.value())
+        mine = gear.evaluate(name, names, w, self.infusion.value(), self.passive_state())
         share = round(100 * mine.score / best) if best > 0 else 0
         if share <= 0:
             capped = " (its lure speed is already past the 99% cap)" if rods.find_rod(name).lure_speed >= rods.MAX_LURE else ""

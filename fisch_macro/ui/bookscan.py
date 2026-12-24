@@ -31,14 +31,17 @@ def live_book(reader) -> bookscan.BookUI:
     return bookscan.BookUI(grab, reader.words, keys.tap_key, keys.click_at, keys.point_at, keys.scroll)
 
 
-def _page_shot_saver():
-    """Saves one picture per page into debug_screenshots/bestiary_scan (replacing the last scan's)."""
+def _page_shot_saver(kind: str = ""):
+    """Saves the scan's pictures into debug_screenshots/bestiary_scan, replacing that kind's last scan:
+    whole-window pictures as PNG, and the grid after each scroll ("step NNN") as small JPEGs so a missed
+    name can be traced to the screen it should have been read from."""
     import cv2
 
     from fisch_macro.paths import bestiary_shots_dir
     folder = bestiary_shots_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    for old in folder.glob("*.png"):
+    prefix = f"{kind} " if kind else ""
+    for old in list(folder.glob(f"{prefix}*.png")) + list(folder.glob(f"{prefix}*.jpg")):
         try:
             old.unlink()
         except OSError:
@@ -49,9 +52,12 @@ def _page_shot_saver():
         if page in saved:
             return
         saved.add(page)
-        name = re.sub(r"[^A-Za-z0-9 _-]+", "", page).strip() or "page"
+        name = prefix + (re.sub(r"[^A-Za-z0-9 _-]+", "", page).strip() or "page")
         try:
-            cv2.imwrite(str(folder / f"{name}.png"), img)
+            if page.startswith("step "):
+                cv2.imwrite(str(folder / f"{name}.jpg"), img, [cv2.IMWRITE_JPEG_QUALITY, 80])
+            else:
+                cv2.imwrite(str(folder / f"{name}.png"), img)
         except Exception:  # noqa: BLE001 - a picture is only a help
             log.debug("Couldn't save the Bestiary scan picture of %s", page, exc_info=True)
 
@@ -94,7 +100,7 @@ class BookScanRunner(QObject):
             return ("The scan reads the Bestiary with the Windows text reader, and it isn't available on this PC, "
                     "so it won't run. You can still tick things off by hand.")
         key = str(self.ctx.get("progress.bestiary_key") or "h")
-        shots = _page_shot_saver() if self.ctx.get("progress.save_pages") else None
+        shots = _page_shot_saver("rods" if kind == "rods" else "fish") if self.ctx.get("progress.save_pages") else None
         self.kind = kind
         self.job = bookscan.BookScanner(live_book(self._reader), kind, key=key,
                                         on_progress=self.progress.emit, on_done=self.finished.emit,
