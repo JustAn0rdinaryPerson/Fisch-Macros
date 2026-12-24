@@ -29,6 +29,7 @@ FRESH_S = 600.0             # with enough clips, a new one of the same clearness
 CLEARER = 0.02              # ... and sooner only if it is clearer by this much
 MAX_RODS = 60               # rods counted (a guard against an index that only ever grows)
 FOLDER = re.compile(r"\d{8}-\d{6}-[a-z0-9-]{1,120}")
+RETIRED = ("passive rarely set off",)       # labels that turned out wrong: their clips go at the next clean up
 _lock = threading.RLock()
 
 
@@ -167,7 +168,7 @@ def clean(keep_days: float, room: float | None, root: Path | None = None, now: f
             if d.is_dir() and FOLDER.fullmatch(d.name) and d.name not in known and now - d.stat().st_mtime > 3600:
                 got = _drop({"folder": d.name}, doc, root)
                 n, freed = n + got[0], freed + got[1]
-        gone = [c for c in doc["clips"] if keep_days > 0 and now - c["at"] > keep_days * 86400]
+        gone = [c for c in doc["clips"] if c["problem"] in RETIRED or 0 < keep_days * 86400 < now - c["at"]]
         sizes = {c["folder"]: size(c["folder"], root) for c in doc["clips"]}
         for c in gone:
             got = _drop(c, doc, root)

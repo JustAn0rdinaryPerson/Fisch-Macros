@@ -2443,8 +2443,7 @@ class LiveEngine(FishingEngine):
     def _finish(self, ok: bool, reason: str, reel_s: float, shake_s: float,
                 report: ReelReport | None = None, centered: float | None = None,
                 boss: tuple[bosses.BossReel, bosses.WarningSpotter | None] | None = None) -> None:
-        recorded = self.rec.end_reel(ok, reason, rhythm_hits=boss[0].interactions.get("rhythm", 0)
-                                     if boss is not None and boss[0] is not None else None)
+        recorded = self.rec.end_reel(ok, reason)
         self._settle(force=True)              # the catch before this one goes first
         self._rod_ok()                        # a bite came, so the rod is in hand
         if ok and self._power_catches is not None:

@@ -132,14 +132,30 @@ def test_a_fish_outside_the_bar_and_a_push_the_wrong_way(rec):
     assert "fish outside the bar" in found and "wrong way" in found
 
 
-def test_slow_rhythm_clicks_and_a_passive_that_rarely_shows(rec):
+def test_slow_rhythm_clicks(rec):
     rec.cast_made()
-    play(rec, steady(100), held=lambda i: i % 24 < 12, beat=0.28, rhythm_hits=1)     # a change every 0.6 s
+    play(rec, steady(100), held=lambda i: i % 24 < 12, beat=0.28)     # a change every 0.6 s
     rec.stop()
     [folder] = saved()
     found = problems(folder)
     assert "every 0.60 s on average, meant to be 0.28 s" in found["clicks too slow"]
-    assert found["passive rarely set off"].startswith("The passive showed on the progress bar 1 times")
+    assert "clicks off the fish" not in found       # the fish was in the bar for every one
+
+
+def test_a_reel_clicked_in_rhythm_on_the_fish_is_fine(rec):
+    rec.cast_made()                                 # Gabriel's Dec 24 test: 27 good Requiem reels were all flagged
+    play(rec, steady(100), held=lambda i: i % 12 < 6, beat=0.28)
+    rec.stop()
+    assert saved() == []
+
+
+def test_rhythm_clicks_off_the_fish_do_not_set_off_the_passive(rec):
+    frames = steady(30) + [(700.0, 200.0, (200, 200 + W), 0.4)] * 70
+    rec.cast_made()
+    play(rec, frames, held=lambda i: i % 12 < 6, beat=0.28)
+    rec.stop()
+    [folder] = saved()
+    assert "with the fish in the bar" in problems(folder)["clicks off the fish"]
 
 
 def test_a_reel_without_a_cast_marks_the_clicks_that_cast(rec):
@@ -152,7 +168,7 @@ def test_a_reel_without_a_cast_marks_the_clicks_that_cast(rec):
     rec.stop()
     [folder] = saved()
     assert folder.name.endswith("instant-cast-after-a-catch")
-    assert "more times once this reel was full" in problems(folder)["instant cast after a catch"]
+    assert "more after this reel was full" in problems(folder)["instant cast after a catch"]
 
 
 def test_after_a_pause_you_may_cast_yourself(rec):
@@ -185,6 +201,36 @@ def test_a_missed_perfect_cast_says_where_the_fill_was(rec):
     text = problems(folder)["not perfect"]
     assert "the fill read 96%" in text and "stopped at 88%" in text
     assert clips.load()["rods"]["Requiem Rod"]["cast"] == 2
+
+
+def test_text_over_the_bar_does_not_change_where_the_fill_stopped(rec):
+    cast(rec, [0.2, 0.5, 0.8, 0.96], [0.97, 0.24, 0.09, 0.19, 0.22], False)     # a catch message, Dec 24
+    [folder] = saved()
+    assert "stopped at 97%" in problems(folder)["not perfect"]
+    assert clips.load()["clips"][0]["clear"] < 0.6              # so it isn't kept as the clearest miss
+
+
+def test_after_letting_go_the_picture_stays_on_the_bar(rec):
+    rec.cast_made()
+    rec.begin_cast(info())
+    img = np.full((600, 900, 3), 90, np.uint8)
+    for x, after in ((400, False),) * 4 + ((150, True), (400, True)):       # 150: a green rod read as a bar
+        rec.clock.t += 0.02
+        rec.cast_frame(img, (0, 0), vision.PowerBar(x, 200, 400, 0.9, False), after=after)
+        if not after:
+            rec.let_go("timing")
+    assert rec.take.info["bar_at"] == [400, 200, 400]
+    rec.end_cast(False, True)
+    assert len(saved()) == 1
+
+
+def test_clips_with_a_retired_label_are_cleaned_up(rec):
+    f = clips.folder() / "20261224-130318-reel-passive-rarely-set-off"
+    f.mkdir(parents=True)
+    (f / "clip.avi").write_bytes(b"x")
+    clips.add(f.name, "Requiem", "passive rarely set off", "", 0.5)
+    clips.clean(0, None)
+    assert not f.exists() and clips.load()["clips"] == []
 
 
 def test_nothing_is_recorded_when_switched_off(rec):
