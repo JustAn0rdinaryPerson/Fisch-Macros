@@ -705,9 +705,9 @@ class SettingRow(QFrame):
             self.image = ImagePicker()
             self.image.changed.connect(lambda v: self._emit(v))
             lay.addWidget(self.image, 1)
-        elif t == "appraise_mutations":
+        elif t in ("appraise_mutations", "relic_mutations"):
             from fisch_macro.ui.mutation_picker import MutationPicker
-            self.mutations = MutationPicker()
+            self.mutations = MutationPicker(t)
             self.mutations.changed.connect(lambda v: self._emit(v))
             lay.addWidget(self.mutations, 1)
         elif t == "events":
@@ -810,7 +810,7 @@ class SettingRow(QFrame):
                 self.text.setText(value)
             elif t == "events":
                 self.events.set_value(value)
-            elif t == "appraise_mutations":
+            elif t in ("appraise_mutations", "relic_mutations"):
                 self.mutations.set_value(value)
             elif t == "region":
                 for sp, v in zip(self.region, value):

@@ -1,19 +1,20 @@
-"""Refills a Sovereign-enchanted rod's power with plain Enchant or Exalted Relics, from the inventory.
+"""Refills a Sovereign-enchanted rod's power with Enchant or Exalted Relics, from the inventory.
 
 Needs the gamepass that puts the Enchant Rod button in Fisch's inventory. The steps, as a player
-does them: open the inventory, search "enchant relic", click the plain stack so you hold one, press
+does them: open the inventory, search "enchant relic", click a stack so you hold one, press
 Enchant Rod, press Confirm ("Enchant your Rod? (Must be holding a Relic)"), and the game answers
 "Successfully refilled the Power Level for <rod> by 5%!" (10% for an Exalted Relic).
 
 Safety, in plain words:
 - The engine only calls this right after reading the rod's power bar. On a rod without one, the same
   buttons would replace its enchant.
-- Only the plain stack is used. A relic with a mutation or a size has more words on its tile, which
-  push the relic's name down, and a favourite has a star; all of those are left alone. After picking
-  one up (or taking it from the hotbar slot you set), the name shown above the inventory must be exactly the chosen relic's, so the other kind is never used.
+- A favourite (a star on its tile) is never used, whatever is set. Which others may be used is up to
+  relics.Rule: a tile only counts when every word on it is read and allowed. After picking one up, the
+  big name over your head must be the chosen relic's, so the other kind is never used.
 - Every button is read before it is clicked, and Confirm only when the box asks about a relic.
-- The game has a cooldown between enchants. A relic it doesn't take (no box, or no answer) ends the
-  round; the engine then looks at the rod's bar to see if the relic counted before it tries another.
+- The game has a cooldown between enchants: "The Altar is still recharging..." with one button, Okay.
+  The macro presses Okay, waits and tries the same relic again. Any other time a relic isn't taken (no box, or no answer), the
+  round ends; the engine then looks at the rod's bar to see if the relic counted before it tries another.
 """
 from __future__ import annotations
 
@@ -25,7 +26,7 @@ from difflib import SequenceMatcher
 
 import numpy as np
 
-from fisch_macro.core import invui
+from fisch_macro.core import invui, relics
 from fisch_macro.core.invui import Inventory, Word, norm
 from fisch_macro.core.power import RELIC_GAINS
 
@@ -39,6 +40,8 @@ SETTLE_S = 0.6
 MESSAGE_WAIT_S = 4.0
 MESSAGE_GONE_S = 12.0
 POLL_S = 0.25
+RECHARGE_POLL_S = 5.0          # "The Altar is still recharging...": try again this often ...
+RECHARGE_MOST_S = 180.0        # ... for this long, then fishing goes on and the rest is refilled later
 
 _COUNT = re.compile(r"^[x×]?\d[\d.,]*(kg)?$", re.IGNORECASE)
 # The small count and weight are often misread, "x1101" as "xli01": letters that look like digits.
@@ -58,6 +61,9 @@ class Outcome:
     problem: str = ""          # why it stopped early, or ""
     rejected: bool = False     # the game didn't take the last relic: most likely the cooldown
     unsure: int = 0            # 1 if Confirm was pressed on that one, so it might have counted after all
+    empty: bool = False        # the stack ran out before enough were used: there may be another
+    recharging: bool = False   # the Altar was still recharging after all that waiting
+    gap: float = 0.0           # how long it took to recharge, when that was seen
     first_at: float = 0.0      # when the first and the last relic were taken (time.monotonic)
     last_at: float = 0.0
 
@@ -65,6 +71,23 @@ class Outcome:
 def like(text: str, word: str) -> bool:
     """The word, allowing for a letter the text reader got wrong."""
     return SequenceMatcher(None, norm(text), word).ratio() >= 0.8
+
+
+def recharging(asks: list[str]) -> bool:
+    """The box says "The Altar is still recharging..."."""
+    return any(like(t, "recharging") for t in asks)
+
+
+def dismiss(inv: Inventory) -> bool:
+    """Closes a box that is up without agreeing to anything: Cancel, or Okay when that is its only button."""
+    words = inv.words("confirm")
+    for want in ("cancel", "okay"):
+        for w in words:
+            if like(w.text, want) and not (want == "okay" and any(like(o.text, "confirm") for o in words)):
+                if inv.click_at(*w.center):
+                    inv.sleep(invui.CLICK_WAIT_S)
+                    return True
+    return False
 
 
 def without_labels(words: list[Word]) -> list[Word]:
@@ -90,50 +113,76 @@ def without_labels(words: list[Word]) -> list[Word]:
 class Tile:
     col: int
     row: int
-    words: list[tuple[str, float]]      # text and how far down the tile it is (0 to 1)
+    words: list[tuple]                  # (text, how far down the tile, how far across, width), each 0 to 1
     starred: bool = False
 
-    def plain(self, kind: str = "enchant") -> bool:
-        """A stack of `kind` relics ("enchant" or "exalted") with no mutation, size or star."""
+    def usable(self, kind: str = "enchant", rule: relics.Rule = relics.Rule()) -> bool:
+        """A stack of `kind` relics ("enchant" or "exalted") without a star that the rule allows."""
         if self.starred:
             return False
-        first = [y for t, y in self.words if like(t, kind)]
-        relic = [y for t, y in self.words if like(t, "relic")]
-        if len(first) != 1 or len(relic) != 1:
+        lines = [w for w in self.words if not self._corner(w)]
+        if sum(like(w[0], kind) for w in lines) != 1 or sum(like(w[0], "relic") for w in lines) != 1:
             return False
-        for t, y in self.words:
-            corner = (y < 0.3 or y > 0.7) and _SMALL.match(t.strip())
-            if not (like(t, kind) or like(t, "relic") or _COUNT.match(t.strip()) or corner or len(norm(t)) < 3):
-                return False
-        return PLAIN_MID[0] <= (first[0] + relic[0]) / 2 <= PLAIN_MID[1]
+        more = [w for w in lines if not (like(w[0], kind) or like(w[0], "relic"))]
+        return all(rule.allows(w[0]) for w in more) and (not rule.careful or whole(lines))
+
+    @staticmethod
+    def _corner(word) -> bool:
+        """The stack's count, its weight, a hotbar slot's number, or a speck."""
+        t, y = word[0].strip(), word[1]
+        return len(norm(t)) < 3 or bool((y < 0.3 or y > 0.7) and (_COUNT.match(t) or _SMALL.match(t)))
 
     @property
     def count(self) -> int:
-        counts = [int(m.group(1)) for t, y in self.words
+        counts = [int(m.group(1)) for t, y, *_ in self.words
                   if y < 0.35 and _SMALL.match(t.strip())
                   and (m := re.match(r"^[x×](\d+)$", t.strip().translate(_LOOKS), re.IGNORECASE))]
         return max(counts, default=1)
 
 
+def whole(words: list[tuple]) -> bool:
+    """No word of the name was missed: its lines sit around the middle of the tile, evenly spaced, and
+    each line's words are centered with no hole between them."""
+    lines: list[list[tuple]] = []
+    for w in sorted(words, key=lambda w: w[1]):
+        if lines and w[1] - lines[-1][0][1] <= 0.1:
+            lines[-1].append(w)
+        else:
+            lines.append([w])
+    ys = [sum(w[1] for w in line) / len(line) for line in lines]
+    if not PLAIN_MID[0] <= (ys[0] + ys[-1]) / 2 <= PLAIN_MID[1] or any(b - a > 0.3 for a, b in zip(ys, ys[1:])):
+        return False
+    for line in lines:
+        spans = sorted((w[2] - w[3] / 2, w[2] + w[3] / 2) for w in line if len(w) > 3)
+        if spans and abs((spans[0][0] + spans[-1][1]) / 2 - 0.5) > 0.09:
+            return False
+        if any(b[0] - a[1] > 0.15 for a, b in zip(spans, spans[1:])):
+            return False
+    return True
+
+
 def star(tile: np.ndarray) -> bool:
-    """A favourite's yellow star on the top edge of its tile."""
+    """A favourite's star on the top edge of its tile: yellow, or blue."""
     h, w = tile.shape[:2]
     part = tile[:max(1, round(h * 0.16)), round(w * 0.38):round(w * 0.62), :3].astype(np.int16)
     if part.size == 0:
         return False
     b, g, r = part[:, :, 0], part[:, :, 1], part[:, :, 2]
-    return int(((r >= 190) & (g >= 180) & (np.minimum(r, g) - b >= 45)).sum()) >= 0.012 * part[:, :, 0].size
+    yellow = (r >= 190) & (g >= 180) & (np.minimum(r, g) - b >= 45)
+    blue = (b >= 170) & (g >= 130) & (b - r >= 90)
+    return int(max(yellow.sum(), blue.sum())) >= 0.012 * b.size
 
 
 class Refiller:
-    """Uses up to `relics` plain relics of one kind ("enchant" or "exalted"), from
+    """Uses up to `relics` relics of one kind that `rule` allows ("enchant" or "exalted"), from
     hotbar slot `slot`, or found with the inventory's search when that is 0. gap: seconds to leave
     between two relics, once the game's cooldown is known. inv: the inventory reader (its tap also types)."""
 
-    def __init__(self, inv: Inventory, relics: int, kind: str = "enchant", slot: int = 0,
-                 gap: float = 0.0):
-        self.gap = gap
-        self.inv, self.relics, self.kind, self.slot = inv, relics, kind, slot
+    def __init__(self, inv: Inventory, count: int, kind: str = "enchant", slot: int = 0,
+                 gap: float = 0.0, rule: relics.Rule = relics.Rule()):
+        self.gap, self.rule = gap, rule
+        self.left = 0                       # relics in the stack in hand
+        self.inv, self.relics, self.kind, self.slot = inv, count, kind, slot
         self.name, self.gain = f"{kind.capitalize()} Relic", RELIC_GAINS[kind]
         self.out = Outcome()
 
@@ -141,13 +190,16 @@ class Refiller:
         try:
             self._hold_relic()
             for i in range(self.relics):
-                if not self._use_one(first=i == 0):
-                    self.out.rejected = True
-                    self.inv.press("confirm", "Cancel")
+                if self.left <= 0:
+                    self.out.empty = True
+                    break
+                if not self._use_when_ready(first=i == 0):
+                    self.out.rejected = not self.out.recharging
+                    dismiss(self.inv)
                     break
         except Refused as exc:
             self.out.problem = str(exc)
-            self.inv.press("confirm", "Cancel")        # only if a box is still up
+            dismiss(self.inv)                          # only if a box is still up
         return self.out
 
     # ------------------------------------------------------------ steps
@@ -164,11 +216,11 @@ class Refiller:
         return norm(self.inv.text("search"))
 
     def _hold_relic(self) -> None:
-        if self.slot and self._slot_is_plain():
+        if self.slot and self._slot_is_usable():
             self._need(self.inv.tap(str(self.slot)), "Roblox stopped being the focused window")
             self.inv.sleep(SETTLE_S)
+            self._need(self._holding(), f"hotbar slot {self.slot} didn't hold an {self.name} that may be used")
             self._need(self.inv.open(), "the inventory didn't open")
-            self._need(self._holding(), f"hotbar slot {self.slot} didn't hold a plain {self.name}")
             return
         self._need(self.inv.open(), "the inventory didn't open")
         search = self.name.lower()
@@ -190,28 +242,41 @@ class Refiller:
             self.inv.tap("enter")                      # done typing: the ` key closes the inventory again
             self.inv.sleep(SETTLE_S)
             self._need(self._searched() == want, "typing in the search box didn't work")
-        tile = self._plain_tile()
-        self._need(tile is not None, f"no plain {self.name} was found in the inventory")
-        self._need(self.inv.click_at(*tile), "the relic couldn't be clicked")
+        found = self._best_tile()
+        self._need(found is not None, f"no {self.name} that may be used was found in the inventory")
+        self.left, at = found
+        self._need(self.inv.click_at(*at), "the relic couldn't be clicked")
         self.inv.sleep(SETTLE_S)
-        self._need(self._holding(), f"the relic picked up wasn't a plain {self.name}")
+        self._need(self.inv.close(), "the inventory didn't close")
+        self._need(self._holding(), f"the relic picked up wasn't an {self.name} that may be used")
+        self._need(self.inv.open(), "the inventory didn't open")
 
     def _holding(self) -> bool:
-        """The big name above the inventory is exactly the chosen relic's."""
+        """The big name over your head is the chosen relic's, and no mutation that isn't allowed stands right
+        above it. Only looked at with the inventory closed: it covers the name of a relic with mutations."""
         win = self.inv.window()
         if not win:
             return False
-        big = [w for w in without_labels(self.inv.words("held"))
-               if w.h >= 13 * win[3] / invui.BASE_H and len(norm(w.text)) >= 3]
-        return len(big) == 2 and like(big[0].text, self.kind) and like(big[1].text, "relic")
+        words = [w for w in without_labels(self.inv.words("holding")) if w.h >= 13 * win[3] / invui.BASE_H]
+        for a in (w for w in words if like(w.text, self.kind)):
+            for b in words:
+                if not (like(b.text, "relic") and abs(b.center[1] - a.center[1]) <= a.h / 2 and 0 < b.x - a.x <= 3 * a.w):
+                    continue
+                above = [w for w in words if a.h / 2 < a.center[1] - w.center[1] <= 3 * a.h
+                         and a.x - 2 * a.w <= w.center[0] <= b.x + b.w + 2 * a.w]
+                return not any(self.rule.refuses(w.text) for w in above)
+        log.info("The held item's name reads %r", " ".join(w.text for w in words))
+        return False
 
-    def _slot_is_plain(self) -> bool:
-        """The hotbar slot shows a plain stack of the picked relic. What sits in a slot changes (a mutated relic can
-        take it), and a star shows only there, not in the held item's name. If not, the inventory is searched."""
+    def _slot_is_usable(self) -> bool:
+        """The hotbar slot shows a relic that may be used. What sits in a slot changes, and a star shows only
+        there, not in the held item's name. If not, the inventory is searched."""
         self._need(self.inv.close(), "the inventory didn't close")
-        if any(t.col == self.slot - 1 and t.plain(self.kind) for t, _at in self.tiles("hotbar", HOTBAR_Y, 1)):
-            return True
-        log.info("Hotbar slot %d isn't a plain %s: looking in the inventory instead", self.slot, self.name)
+        for t, _at in self.tiles("hotbar", HOTBAR_Y, 1):
+            if t.col == self.slot - 1 and t.usable(self.kind, self.rule):
+                self.left = t.count
+                return True
+        log.info("Hotbar slot %d has no %s that may be used: looking in the inventory instead", self.slot, self.name)
         return False
 
     def tiles(self, where: str = "grid", tile_y: float = TILE_Y, rows: int = ROWS) -> list[tuple[Tile, tuple[int, int]]]:
@@ -229,7 +294,8 @@ class Refiller:
             by = (y + h / 2) / s + gy - tile_y
             col, row = int(bx // PITCH), int(by // PITCH)
             if 0 <= col < COLS and 0 <= row < rows:
-                found.setdefault((row, col), Tile(col, row, [])).words.append((t, by / PITCH - row))
+                found.setdefault((row, col), Tile(col, row, [])).words.append(
+                    (t, by / PITCH - row, bx / PITCH - col, w / s / PITCH))
         out = []
         for (row, col), tile in sorted(found.items()):
             left, top = (TILE_X - gx + col * PITCH) * s, (tile_y - gy + row * PITCH) * s
@@ -238,9 +304,9 @@ class Refiller:
             out.append((tile, (round(rect[0] + left + PITCH * s / 2), round(rect[1] + top + PITCH * s / 2))))
         return out
 
-    def _plain_tile(self) -> tuple[int, int] | None:
-        plain = [(tile.count, at) for tile, at in self.tiles() if tile.plain(self.kind)]
-        return max(plain)[1] if plain else None
+    def _best_tile(self) -> tuple[int, tuple[int, int]] | None:
+        """(how many, where) of the biggest stack that may be used."""
+        return max(((tile.count, at) for tile, at in self.tiles() if tile.usable(self.kind, self.rule)), default=None)
 
     def _rod_button(self) -> Word | None:
         """"Rod" of Enchant Rod: the held relic's name just above also says Enchant."""
@@ -250,8 +316,28 @@ class Refiller:
         text = " ".join(self.inv.text("refilled").lower().split())
         return text if "refill" in text or ("power" in text and "level" in text) else ""
 
+    def _use_when_ready(self, first: bool) -> bool:
+        """Uses one relic, waiting while the Altar recharges. False if it wasn't taken."""
+        before, waited = self.out.last_at, 0.0
+        while not self._use_one(first):
+            if not self._recharging:
+                return False
+            if waited >= RECHARGE_MOST_S:
+                self.out.recharging = True
+                return False
+            if not waited:
+                log.info("The Altar is still recharging: waiting to use the next relic")
+            dismiss(self.inv)
+            self.inv.sleep(RECHARGE_POLL_S)
+            waited += RECHARGE_POLL_S
+        if waited and before:
+            self.gap = self.out.gap = self.out.last_at - before
+            log.info("The Altar needs about %.0f s between two relics", self.gap)
+        return True
+
     def _use_one(self, first: bool) -> bool:
         """Uses one relic. False if the game didn't take it, or didn't say so."""
+        self._recharging = False
         if not first:
             self.inv.sleep(max(0.0, self.out.last_at + self.gap - time.monotonic()))
             for _ in range(int(MESSAGE_GONE_S / POLL_S)):       # the last answer must be gone first
@@ -260,12 +346,14 @@ class Refiller:
                 self.inv.sleep(POLL_S)
             else:
                 raise Refused("the game's last message never went away")
-        self._need(self._holding(), "the relic was no longer in hand (none left?)")
         button = self._rod_button()
         self._need(button is not None, "the Enchant Rod button wasn't seen (it needs the gamepass)")
         self._need(self.inv.click_at(*button.center), "Enchant Rod couldn't be pressed")
         self.inv.sleep(SETTLE_S)
         asks = [w.text for w in self.inv.words("confirm")]
+        if recharging(asks):
+            self._recharging = True
+            return False
         if not any(like(t, "cancel") or like(t, "confirm") for t in asks):
             log.info("No box came up after Enchant Rod. On screen: %r", self.inv.text("refilled"))
             return False
@@ -273,6 +361,7 @@ class Refiller:
         # it has to be the question itself.
         self._need(all(any(like(t, word) for t in asks) for word in ("enchant", "holding", "relic")),
                    "the box after Enchant Rod wasn't the one asking about a relic")
+        self.left -= 1
         self.out.unsure = 1                            # from here on it may have been used, even if stopped now
         if not self.inv.press("confirm", "Confirm"):
             self.out.unsure = 0
@@ -287,6 +376,10 @@ class Refiller:
                 self.out.last_at = time.monotonic()
                 self.out.first_at = self.out.first_at or self.out.last_at
                 return True
+            if recharging([w.text for w in self.inv.words("confirm")]):
+                self.left += 1
+                self._recharging, self.out.unsure = True, 0         # the game says itself that it wasn't used
+                return False
             self.inv.sleep(POLL_S)
         log.info("The game didn't say the power was refilled. On screen: %r", self.inv.text("refilled"))
         return False

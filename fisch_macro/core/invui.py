@@ -29,7 +29,7 @@ AREAS = {
     "result": ((1480, 750, 435, 80), "right"),      # "Appraised <fish>" and what changed
     "search": ((890, 668, 340, 40), "center"),      # the search box: "Search", or what was typed
     "grid": ((645, 712, 632, 284), "center"),       # the item tiles
-    "held": ((560, 562, 800, 63), "center"),        # the held item's name, just above the inventory
+    "holding": ((560, 450, 800, 270), "center"),    # the held item's name over your head (inventory closed)
     "refilled": ((460, 518, 1000, 46), "center"),   # "Successfully refilled the Power Level for ... by 5%!"
     "hotbar": ((645, 1004, 632, 76), "center"),     # the nine hotbar slots (inventory closed)
     "power": ((700, 965, 520, 45), "center"),       # a Sovereign-enchanted rod's power bar (inventory closed)

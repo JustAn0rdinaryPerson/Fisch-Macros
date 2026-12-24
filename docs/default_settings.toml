@@ -1001,22 +1001,24 @@ discord = "off"
 
 [profiles.Default.power]
 # AUTO RELIC: For rods with a Sovereign enchant: when to warn you about low
-# power, and whether the macro refills it by itself.
+# power, and whether the macro refills it by itself. Starred relics are never
+# used: star any relic you want to keep.
 
 # Use relics by itself: Stops fishing when your rod's power gets low, refills
 # it with your relics, then fishes on. Needs the gamepass that puts the
 # Enchant Rod button in your inventory. The macro opens the inventory,
-# searches for the relic you picked below, holds one from the plain stack (or
-# takes it from the hotbar slot you set), presses Enchant Rod and Confirm,
-# then takes your rod out again (with the key set in Rod hotbar slot, or 1).
-# It reads every button before clicking it, never uses relics with a mutation
-# or a star, and only does this right after reading the power bar on your rod,
-# because on a rod without a Sovereign enchant a relic would replace the
-# enchant. Fishing waits while it refills. The game has a cooldown between
-# relics: the macro notices when a relic isn't taken yet, waits and tries
-# again. If a refill still doesn't work it goes on fishing and tries again 2
-# minutes later, and after 3 failed tries it stops refilling until the next
-# start. It also needs the text reader built into Windows.
+# searches for the relic you picked below, holds one from the biggest stack it
+# may use (or takes it from the hotbar slot you set), presses Enchant Rod and
+# Confirm, then takes your rod out again (with the key set in Rod hotbar slot,
+# or 1). It reads every button before clicking it, never uses a starred relic
+# or one with a mutation you don't allow, and only does this right after
+# reading the power bar on your rod, because on a rod without a Sovereign
+# enchant a relic would replace the enchant. Fishing waits while it refills.
+# The game has a cooldown between relics: the macro notices when a relic isn't
+# taken yet, waits and tries again. If a refill still doesn't work it goes on
+# fishing and tries again 2 minutes later, and after 3 failed tries it stops
+# refilling until the next start. It also needs the text reader built into
+# Windows.
 # Default false. true or false.
 refill = false
 
@@ -1028,12 +1030,85 @@ refill = false
 # (Exalted Relic (+10%)).
 relic = "enchant"
 
+# Which relics to use: Which relics a refill may use up. Starred relics are
+# never used, whatever you pick here. Plain, Big and Glitched uses only relics
+# with no mutation other than Glitched (from glitch potions), of normal or Big
+# size. Any relic also uses relics with other mutations, except the ones under
+# Mutations to avoid. Star a relic in Fisch to keep it no matter what.
+# Default "usual". Options: "usual" (Plain, Big and Glitched), "any" (Any
+# relic).
+relics = "usual"
+
+# Mutations to avoid: Relics with any of these are never used. Starred relics
+# are always kept too. A relic can carry several words, like Glitched Shiny
+# Big Sovereign: one of them on this list is enough to keep it. With something
+# on this list, a relic is also skipped when a word on it can't be read for
+# sure. With Any relic and an empty list, every relic without a star can be
+# used up.
+# Default [] (none). Choices: 67, Abaia's Spite, Abyssal, Acidic, Aether,
+# Albino, Alien, Alpha, Amber, Amped, Angelic, Anomalous, Apollo's Infliction,
+# Ascended, Ashen Fortune, Astraeus, Astral, Atlantean, Atomic, Aureate,
+# Aurelian, Aureolin, Aurora, Aurous, Aurulent, Awesome, Banana, Barnacle,
+# Bathyal, Batty, Baubled, Beach Ball, Beached, Beachy, Bedazzled, Bellona's
+# Fury, Bellona's Infliction, Big, Bioluminescent, Birthday, Birthday Candle,
+# Black Ice, Blackwater, Blarney, Blessed, Blighted, Bliss, Bloom, Blossomed,
+# Blue, Blue Ice, Blue Moon, Blueberry, Boglin, Boreal, Botanic, Bouka,
+# Breezed, Brined, Brother, Brown Wood, Bubblegum, Bunny, Candied, Candy,
+# Carrot, Celestial, Cement, Chaotic, Charred, Chilled, Chlorowoken,
+# Chocolate, Clockwork, Clover, Colossal Ink, Contraband, Cookie, Coral, Corn,
+# Corvid, Cosmos, Counterfeit, Cracked, Cragged, Creamsicle, Crimson,
+# Crimsonwrath, Crystalized, Crystalline, Cursed, Cursed Touch, Darkened,
+# Darkheart, Darkness, Decayed, Demonic, Departed, Despotism, Dirty,
+# Distraught, Diurnal, Doomed, Doomsday, Doomsekkar, Dreaming, Dry Ice, Dune,
+# Dutchman's Curse, Easter, Eerie, Eldritch, Electric, Electric Shock,
+# Electrified, Ember, Emberflame, Embraced, Empyrean, Energy, Entrenched,
+# Evil, Exploded, Fabricated, Fabulous, Fallen, Feeding Frenzy, Female,
+# Festive, Firework, Fixer, Floatie, Flora, Floral, Flowed, Fluttering, Forest
+# Spirit, Forgotten, Fortune, Fossilized, Fragmented, Frightful, Frostbite,
+# Frostbitten, Frostnova, Frosty the, Frozen, Fruit-Crowned, Fungal, Fury,
+# Galactic, Galaxy, Gemstone, Ghastly, Giant, Gifted, Gingerbread, Glacial,
+# Gleebous, Glitched, Glossy, Glowy, Glyphed, Golden, Golden Part, Gravitas,
+# Gravy, Greedy, Green, Green Leaf, Grim, Guiltbound, Gusty, Hadal, Hades'
+# Curse, Hades' Infliction, Harmonized, Haunted, Heartburst, Heavenly, Hexed,
+# Holiday, Holly, Honey, Honked, Husk, Icicled, Idol, Idol's Spirit, Igneous,
+# Ignited, Infernal, Jack's Curse, Jack-o', Jackpot, Jingle Bell, Jolly,
+# Kaito's Blessing, King's Blessing, Lavender, Lemon, Levitas, Liberty, Light,
+# Lightened, Lightning, Lime, Lobster, Lost, Lovely, Lovestruck, Lucid, Lucky
+# Gold, Luminescent, Luminous, Lumpy, Lunar, Lustrous, Mace, Madness, Magical,
+# Mango, Marrow, Marshmallow, Mastered, Mayhem, Melody, Merry, Mesmerized,
+# Midas, Minty, Miraculous, Mission Specialist, Monstrous, Moon-Kissed,
+# Mosaic, Mossy, Mother Nature, Mourned, Myriapodic, Mythical, Naughty,
+# Nebula, Necrotic, Negative, Neon, Nevermoor, New Years, Nice, Nico's
+# Nyantics, Nightmare, Noctic, Nocturnal, Northstar, Northstarry, Nova,
+# Noxious, Nuclear, Nullified, Nutty, Oak, Oblivion, Obsidian, Ocean's Apex,
+# Ocean's Ruin, Olympian, Olympian Infliction, Omniscient, Oppressed, Oscar,
+# Otherworldly, Paleontologist, Paradise, Paranormal, Part, Patriotic,
+# Peppermint, Permafrost, Petrified, Phantom, Photical, Pink, Pirouette,
+# Plagued, Poisoned, Popsicle, Poseidon's Blessing, Poseidon's Infliction,
+# Possessed, Prism, Prismatic, Prismize, Pumpkin, Purgatorial, Purified,
+# Puritas, Quiet, Radiant, Rainbow, Rainbow Cluster, Reality-Torn, Red,
+# Refined, Refracted, Relic, Requies, Revitalized, Rewind, Rhythmic, Ribboned,
+# Rockstar, Rooted, Rose, Rotting, Royal, Rusty, Sacratus, Sanctified, Sand
+# Castled, Sandstormy, Sandy, Sanguine, Santa, Scalded, Scavenged, Scorched,
+# Seamphonic, Seasonal, Serene, Shady, Shiny, Shrouded, Silver, Singularity,
+# Sinister, Siren's Spite, Skeletal, Skrunkly, Sleet, Sludged, Smurf, Snowman,
+# Snowy, Solar, Solarblaze, Soulless, Soultorn, Soultouched, Sour, Sovereign,
+# Sparkling, Spectral, Spicy, Spirit, Splashed, Split, Spooky, Squalled,
+# Stardust, Starshell, Stitched, Stone, Stormy, Strawberry, Studded, Subspace,
+# Summer, Sunken, Sunlit, Super-Tanned, Supersonic, Suppression, Sweet, Synth,
+# Tainted, Tanned, Tentacle Surge, Terra, Terro, Thalassic, Thankful, Tidal,
+# Tidal Surge, Tiki, Titanium, Tormented, Toxic, Translucent, Tropical,
+# Tryhard, Umbra, Unlucky, Unstable, Upside-Down, Veilfallen, Venomous,
+# Verdant, Vile, Vined, Vitalic, Webbed, Wicked, Wired, Wisp, Withered,
+# Wonderstruck, Wrath, xperimental, Yellow, Zeus's Infliction, Zeus's Storm.
+avoid = []
+
 # Relic hotbar slot: The hotbar key (1 to 9) your relics are on. 0 = find them
 # in the inventory. With a slot set, a refill presses that key to hold a relic
 # instead of searching the inventory for one. It first checks that the slot
-# holds a plain relic of the kind you picked (no mutation, no star), and looks
-# in the inventory if it doesn't. This is not your rod's slot: that is Rod
-# hotbar slot.
+# holds a relic of the kind you picked that may be used (never a starred one),
+# and looks in the inventory if it doesn't. This is not your rod's slot: that
+# is Rod hotbar slot.
 # Default 0. Range 0 to 9.
 relic_slot = 0
 
