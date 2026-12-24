@@ -354,9 +354,15 @@ FINISH_FRAMES = 2        # ... once it reads that full this many frames in a row
 NEAR_FULL = 0.9         # an unreadable (solid) bar right after this much fill counts as full
 NEAR_FRAMES = 3          # ... read in this many readings in a row
 JUMP_FRAMES = 6          # full without those nearly full readings first: it must read full this many frames
-FINISH_WAIT_S = 1.0      # a reel still open after letting go this long was not finished: steer it again
-FELL_BACK = 0.85         # full, then straight down to less than this: the full readings were wrong ...
-NOT_CLOSING = 0.15       # ... unless it is nearly empty, which is how a caught reel closes
+FINISH_WAIT_S = 1.5      # a reel still open after letting go this long was not finished: steer it again (Nate's
+#                          Blade, Dec 23: 331 of 334 caught reels were gone 0 to 1.4 s after they filled up)
+UNREAD_FROM = 0.98       # a bar filled this far has no readable empty end left
+FILL_RATE_S = 1.0        # how fast the bar fills is measured over this long
+STALLED_S = 0.5          # ... and a bar that wasn't filling counts as full after this long unread
+FELL_BACK = 0.85         # full, then steady at less than this: the full readings were wrong
+STEADY_S = 0.35          # ... steady: it has stayed within STEADY_DROP for this long. A caught reel's bar
+STEADY_DROP = 0.08       #     empties as it closes, in well under a second
+SNAP_S, SNAP = 0.3, 0.3  # this much lost in this long from nearly full is a caught reel closing, too
 PROGRESS_EVERY_S = 0.5   # how often a reel's progress is noted for the log
 FLIP_AT = {"dreambreaker": 0.40}   # rods whose controls flip once progress passes this much
 
@@ -373,43 +379,70 @@ def flip_point(rod_name: str) -> float | None:
 class FinishLine:
     """Notices when the catch is all but done, so the macro can stop pressing for the last moment.
 
-    full: the progress bar looks full right now.
-    done: let go of the button. The same, until it turns out to be wrong: a caught reel closes about
-    0.2 s after it fills up (measured on recordings), so a "full" reel that can still be played after
-    FINISH_WAIT_S was misread (Santa's Wishkeeper, Dec 23: let go three times in one 9.6 s reel, once
-    with the bar about two thirds full). From then on this reel is steered to its end."""
+    full: the progress bar looks full right now, or is emptying because the caught reel is closing.
+    done: let go of the button. The same, until it turns out to be wrong: a "full" reel that can still be
+    played after FINISH_WAIT_S was misread (Santa's Wishkeeper, Dec 23: let go three times in one 9.6 s
+    reel, once with the bar about two thirds full). From then on this reel is steered to its end.
+
+    Letting go matters: a press on a caught reel while it closes casts the rod again, outside the macro's
+    own steps (Nate's Blade, Dec 23: after 30 of the 199 reels steered while they closed the next reel was
+    already open, after none of the 129 that were let go to the end)."""
 
     def __init__(self, fill: float = FINISH_FILL, frames: int = FINISH_FRAMES):
         self.fill, self.frames = fill, frames
         self._run = 0                        # frames in a row that read full
         self._near = 0                       # readings in a row that were nearly full, before that
+        self._read: list[tuple[float, float]] = []   # (time, fill) of the last second's readings
         self._waited = 0.0                   # seconds let go so far, all of this reel's "full" moments together
         self._at: float | None = None        # time of the last update while let go
+        self._back: tuple[float, float] | None = None    # (time, fill) since when it reads less than full
         self.full = False
         self.done = False
         self.false_alarm = ""                # why this reel's "full" is no longer believed
 
+    def _filled_by(self) -> float:
+        """When the bar is as good as full, going by how fast it was filling when it was last read."""
+        if not self._read:
+            return 0.0
+        (t0, p0), (t1, p1) = self._read[0], self._read[-1]
+        if t1 <= t0:
+            return t1
+        rate = (p1 - p0) / (t1 - t0)
+        return t1 + (min(FINISH_WAIT_S, max(0.0, UNREAD_FROM - p1) / rate) if rate > 0 else STALLED_S)
+
     def update(self, progress: float | None, now: float = 0.0) -> bool:
         """progress: this frame's fill, or None when it could not be read. A finished bar turns solid
         and reads as None, so None counts as full only after a few nearly full readings in a row (one
-        misread is not enough)."""
-        was_full = self.full
+        misread is not enough), and only once the bar has had the time to fill up: some bars can't be
+        read from 92% on, and a slow fish still needs a second of steering then."""
+        snapped = False
         if progress is None:
-            if self._run or self._near >= NEAR_FRAMES:
+            if self._run or (self._near >= NEAR_FRAMES and now >= self._filled_by()):
                 self._run += 1
             # Otherwise unread mid-reel: neither counts nor resets.
         else:
+            snapped = self._near >= NEAR_FRAMES and any(
+                now - t <= SNAP_S and p >= NEAR_FULL and p - progress >= SNAP for t, p in self._read)
             self._run = self._run + 1 if progress >= self.fill else 0
-            if progress < self.fill:
-                self._near = self._near + 1 if progress >= NEAR_FULL else 0
+            if progress < self.fill and not snapped:
+                # Coming down from nearly full, the count is kept until it is clear it is no closing reel.
+                falling = any(now - t <= SNAP_S and p >= NEAR_FULL for t, p in self._read)
+                self._near = self._near + 1 if progress >= NEAR_FULL else self._near if falling else 0
+            self._read = [(t, p) for t, p in self._read if now - t <= FILL_RATE_S] + [(now, progress)]
         # Straight to full from far below is either a big jump (some rods slash) or a misread: a real
         # one stays full for longer than a misread does.
-        if self._run >= (self.frames if self._near >= NEAR_FRAMES else JUMP_FRAMES):
+        if snapped or self._run >= (self.frames if self._near >= NEAR_FRAMES else JUMP_FRAMES):
             self.full = True
-        elif progress is not None and progress < self.fill - 0.04:
-            self.full = False                # it slipped back (the fish got out): play on
-        if was_full and not self.false_alarm and progress is not None and NOT_CLOSING < progress < FELL_BACK:
-            self.false_alarm = f"it reads {progress * 100:.0f}% again"
+        if progress is not None:
+            if not self.full or progress >= self.fill - 0.04:
+                self._back = None
+            elif self._back is None or progress < self._back[1] - STEADY_DROP:
+                self._back = (now, progress)     # still emptying
+            elif now - self._back[0] >= STEADY_S:
+                self.full, self._back = False, None    # it stays there (the fish got out): play on
+                self._near = self._run = 0
+                if progress < FELL_BACK and not self.false_alarm:
+                    self.false_alarm = f"it reads {progress * 100:.0f}% again"
         if self.full and not self.false_alarm:
             if self._at is not None:
                 self._waited += max(0.0, now - self._at)
