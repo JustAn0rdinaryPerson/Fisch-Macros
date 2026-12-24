@@ -82,6 +82,18 @@ def test_look_round_trips_and_rejects_garbage(yarn):
         assert look is None or not look.ready
 
 
+def test_a_bar_taken_together_with_the_dark_track_is_not_learned(yarn):
+    """Gabriel's Requiem (Dec 24): calibration learned 75% of the track as a second size of a 42% bar, with the
+    dark track's colors as bar colors, and the bar was steered around the wrong middle from then on."""
+    assert reellook._width_modes([0.42] * 20 + [0.75] * 12, 0.42) == [0.42]
+    assert reellook._width_modes([0.42] * 20 + [0.75] * 12) == [0.42, 0.75]          # the stats aren't known
+    assert reellook._width_modes([0.75] * 20, 0.42) == [0.75]                        # wrong rod picked: as seen
+    saved = json.loads(json.dumps(yarn.to_json()))
+    assert reellook.ReelLook.from_json({**saved, "widths": [0.42, 0.55], "expected": 0.42}) is not None
+    assert reellook.ReelLook.from_json({**saved, "widths": [0.42, 0.75], "expected": 0.0}) is not None
+    assert reellook.ReelLook.from_json({**saved, "widths": [0.42, 0.75], "expected": 0.42}) is None
+
+
 def test_centered_share():
     assert reellook.centered_share(50, 0, 100) == pytest.approx(1.0)
     assert reellook.centered_share(75, 0, 100) == pytest.approx(0.5)

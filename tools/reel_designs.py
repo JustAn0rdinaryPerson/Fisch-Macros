@@ -59,7 +59,6 @@ PARTS = {
     "Poseidon's Lance": (84, 862, 81, 357, 589, 473),
     "Rainbow Cluster Rod": (167, 943, 95, 432, 677, 555),
     "Remembrance": (8, 1045, 107, 424, 633, 527),
-    "Requiem": (37, 815, 82, 258, 593, 426),
     "Sanguine Spire": (100, 876, 87, 318, 659, 488),
     "Silly Fun Happy Rod": (89, 866, 77, 366, 590, 477),
     "Snowman Rod": (46, 826, 123, 258, 603, 436),
@@ -94,11 +93,14 @@ FANDOM = {
     "Webweaver Rod": (85, 861, 137, 339, 592, 474),
 }
 
-# Reels neither wiki shows, cut out of our own screenshots.
+# Reels neither wiki shows (rightly), cut out of our own screenshots.
 GAME = {
     "Black Fairy": (157, 933, 201.5, 187, 579, 343.5),
     "Boglin Branch": (92, 868, 164.5, 360, 596, 479),
     "Chasm-Stalker": (92, 868, 164, 227, 731, 480),
+    # The wiki shows the Requiem much darker than the game draws it.
+    "Requiem": (70, 846, 125.5, 211, 537, 398.5),
+    "Requiem - fish outside": (92, 868, 143.5, 253, 578, 757.5),
 }
 # Reels cut out of showcase videos (1920 px wide, "in game/<rod>/<picture>.jpg"), where every track runs from
 # VIDEO_TRACK's left to its right: the picture, its track's middle row, the bar's left and right end and the
@@ -190,7 +192,7 @@ BOXES["Webweaver Rod"] = (250, 666, 249, 254)
 BOXES["Experimental Rod"] = (254, 663, 180, 185)
 CUTS = {"Sword of Darkness": 320, "Wingripper": 324, "Lemonade Serenade - Lavender Serenade": 290,
         "Lemonade Serenade - Berrynade Serenade": 294, "Verdant Oath": 289, "Verdant Oath - split bar": 355,
-        "Webweaver Rod": 272, "Black Fairy": 443}
+        "Webweaver Rod": 272, "Black Fairy": 443, "Requiem": 397, "Requiem - fish outside": 435}
 NO_PROGRESS = {"Lullaby", "Remembrance", "Sanguine Spire", "Eldritch Rod", "Sword of Light",
                # A gain is drawn in other colors at the fill's end, over changing scenes: read with these
                # colors, the fill came out nearly empty or not at all. The usual reader reads both right.

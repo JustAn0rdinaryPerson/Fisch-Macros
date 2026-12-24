@@ -404,11 +404,7 @@ def _slope(ts: list[float], vals: list[float]) -> float:
 RHYTHM_RODS = ("requiem",)
 RHYTHM_LIMIT_S = 0.25    # a press or release this soon after the last one snaps the reel (players' number)
 RHYTHM_BEAT_S = 0.28     # so never change the button sooner than this: a full click every 0.56 s
-RHYTHM_SLOW_S = 0.40     # ... or this, on a fish that locks the progress speed (it raises the limit)
-RHYTHM_CHANGES = 3       # presses and releases watched to tell which kind of fish it is
-LOCKED_RATE = 0.5 / 6.8  # the most a locked fish (-50% or less) fills on its own, per second (official wiki)
-ORDINARY_GAIN = 0.03     # added per press or release: 0.05 on an ordinary fish, 0.02 on a locked one
-OVERDUE = 1.0            # how much a late beat counts against keeping the bar centered
+OVERDUE = 3.0            # how much a late beat counts against keeping the bar centered
 _PLAN_STEP = 0.04
 _PLAN_WAITS = np.array([0.0, 0.02, 0.04, 0.06, 0.08, 0.11, 0.15, 0.2, 0.28, 0.4])
 _PLAN_EXTRA = np.array([0.0, 0.04, 0.1, 0.2])
@@ -421,6 +417,15 @@ def rhythm_rod(rod_name: str) -> bool:
     return any(key in name for key in RHYTHM_RODS)
 
 
+def rhythm_summary(beats: list[tuple[float, bool, float]]) -> str:
+    """One reel's presses and releases for the log. beats: (seconds into the reel, fish in the bar, fill)."""
+    gaps = [b[0] - a[0] for a, b in zip(beats, beats[1:])]
+    every = " ".join(f"{t:.2f}:{fill * 100:.0f}{'' if on else '!'}" for t, on, fill in beats[:60])
+    return (f"{len(beats)} presses and releases, {sum(gaps) / len(gaps):.2f} s apart on average (shortest "
+            f"{min(gaps):.2f}, longest {max(gaps):.2f}), {sum(on for _, on, _ in beats)} with the fish in the bar. "
+            f"Seconds:progress at each (! = fish outside): {every}")
+
+
 class RhythmController(SmartController):
     """Keeps the fish in the middle of the bar with a steady press, release, press, release.
 
@@ -430,35 +435,12 @@ class RhythmController(SmartController):
     steers by letting some beats run a little longer. The moment is a time, not a frame: with few
     frames a second, changing only when a frame comes in made every beat late and swung the bar off.
 
-    Every reel starts at the slow beat: a fish that locks the progress speed needs it, and which kind
-    of fish it is only shows in how much the progress gains per press and release."""
+    Every fish gets the same beat, from the first press on. Starting slower until the fill showed an
+    ordinary fish cost most of a short reel (Dec 24: 2 to 3 of its 6 seconds, or all of it)."""
 
     def __init__(self, model: BarModel | None = None, **kw):
         super().__init__(model, **kw)
-        self.beat = RHYTHM_SLOW_S
-        self._fills: list[tuple[float, float]] = []     # (time, fill) while the fish stayed in the bar
-
-    def note_progress(self, now: float, progress: float | None, inside: bool) -> bool:
-        """Call each frame with the fill read. True once, when the fish turns out to be an ordinary
-        one and the beat goes up to normal speed."""
-        if self.beat == RHYTHM_BEAT_S or progress is None:
-            return False
-        fills = self._fills
-        if not inside or (fills and (now - fills[-1][0] > 0.3 or not -0.03 <= progress - fills[-1][1] <= 0.09)):
-            self._fills = [(now, progress)] if inside else []       # it slipped out, or a flash over the bar
-            return False
-        fills.append((now, progress))
-        # The fill moves a moment after the button, as the bar does.
-        changes = [at for at, _ in self._presses[1:] if fills[0][0] < at + self.model.delay < now - 0.1]
-        if len(changes) < RHYTHM_CHANGES or len(fills) < 6:
-            return False
-        first, last = (sorted(f for _, f in part)[1] for part in (fills[:3], fills[-3:]))
-        each = (last - first - LOCKED_RATE * (now - fills[0][0])) / len(changes)
-        if each >= ORDINARY_GAIN:
-            self.beat = RHYTHM_BEAT_S
-            return True
-        self._fills = fills[len(fills) // 2:]           # keep watching
-        return False
+        self.beat = RHYTHM_BEAT_S
 
     def next_change(self, now: float, fish: float, bar_left: float, bar_right: float, held: bool,
                     changed_at: float, acts_at: float | None = None, bar_seen: bool = True) -> float:

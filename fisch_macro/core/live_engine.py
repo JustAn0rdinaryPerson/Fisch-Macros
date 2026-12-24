@@ -33,7 +33,7 @@ from fisch_macro.core.minigame import MinigameTracker
 from fisch_macro.core.reeltrack import ReelTracker
 from fisch_macro.core.reel import (NEAR_FULL, BarModel, BellController, ChargeController, FinishLine, GlitchFilter, ProgressTrail, Pwm,
                                     ReelController, RhythmController, SmartController, bell_rod, flip_point, rhythm_rod,
-                                    RHYTHM_BEAT_S, RHYTHM_SLOW_S)
+                                    RHYTHM_BEAT_S, rhythm_summary)
 from fisch_macro.core.state import MacroState
 from fisch_macro.core.stats import CatchRecord
 from fisch_macro.core.tuning import ReelReport, ReelWatcher, RodTuner
@@ -86,6 +86,7 @@ REFILL_AGAIN_S = 120         # a refill that didn't work out is tried again afte
 REFILL_FAILS = 3             # ... until this many in a row got nothing done
 POWER_UNREAD = 5             # low on power this many times without reading the word Power: say so
 RISING_FILL = 0.9           # Perfect cast: a fill below this shows the bar belongs to this cast
+CAST_TIMED_S = 2.6           # Perfect cast: let go on seeing the fill at the top if its speed isn't known by now
 CAST_REEL_CHECK_S = 0.6      # Perfect cast with no power bar this long: check for a reel ...
 CAST_REEL_EVERY_S = 0.25     # ... this often
 CAST_BAR_WAIT_S = 1.0        # Perfect cast: no power bar this long after pressing: save a debug picture
@@ -1044,15 +1045,23 @@ class LiveEngine(FishingEngine):
         stale = False       # a full green bar was already on screen when the cast began
         saved = False
         trigger = ""
+        timer: castlook.FillTimer | None = None     # knows when the fill will be at the top
+        # The bar's own fill, and the one read row by row (through the text over your head).
+        timers = (castlook.FillTimer(), castlook.FillTimer())
+        # From letting go to the picture showing it, as measured on this rod's reels.
+        lead = self.tuner.bar_model().delay - self.tuner.cast_shift() if self.tuner else BarModel().delay
+        frame_s = 1 / 30
         color = self._p("casting", "perfect_color", "#81FF75")
         if self.cast_learner is not None and self.cast_learner.zone:
             color = self.cast_learner.zone      # this rod's Perfect zone, measured while calibrating
         tol = self._colors()[0]
         try:
             if mode == "perfect":
-                # Let go only once the top of the white fill touches the green Perfect zone. The
-                # fill climbs to the top and falls back again, at a speed that changes from cast to
-                # cast, so no timing rule can stand in for seeing it. The top of the fill is often
+                # The fill climbs to the top and falls back again, at a speed that changes from cast to
+                # cast but is steady within one. Its speed is measured on the way up, and the button is
+                # let go so that it counts right when the fill is at the top (castlook.FillTimer).
+                # Letting go on seeing the fill touch the green zone, as before, came too late for most
+                # casts; it is kept for when the speed can't be read. The top of the fill is often
                 # dimmed by the shadow behind the text over your head, which made it look as if it
                 # rested just under the zone: it is watched row by row (castlook.PowerReader).
                 # Once the bar is found, only its own small area is captured, which keeps it quick.
@@ -1068,12 +1077,32 @@ class LiveEngine(FishingEngine):
                     learned.start_cast()
                 while time.monotonic() - start < PERFECT_MAX_WAIT_S:
                     self._check()
+                    seen_at = time.monotonic()
                     bar, img = self._power_bar_reading(grabber, spot, color, tol)
                     offset = self._spot_offset(spot)
                     if bar is not None and not bar.perfect and bar.fill < RISING_FILL:
                         rising = True
-                    if rising and reader is not None and not (bar is not None and bar.perfect) \
-                            and reader.read(img, bar, offset):
+                    touches = rising and reader is not None and not (bar is not None and bar.perfect) \
+                        and reader.read(img, bar, offset)
+                    if bar is not None and rising and not bar.perfect:
+                        timers[0].add(seen_at, bar.fill)
+                        if reader is not None and reader.anchor is not None and reader.fill_top is not None:
+                            timers[1].add(seen_at, 1 - reader.fill_top / (reader.anchor[2] - reader.anchor[1]))
+                    known = [t for t in timers if t.peak is not None]
+                    if known:
+                        timer = min(known, key=lambda t: t.off)
+                        now = time.monotonic()
+                        # Its next time at the top that can still be made.
+                        due = timer.next_top(now + lead - 0.004) - lead
+                        if due - now <= 1.5 * frame_s:      # before another picture could be read and acted on
+                            time.sleep(max(0.0, due - now))
+                            green = True
+                            trigger = "timing"
+                            break
+                    frame_s = 0.7 * frame_s + 0.3 * min(0.1, time.monotonic() - seen_at)
+                    # Wait for a climb that can be timed before settling for one that is seen at the top.
+                    settle = time.monotonic() - start >= CAST_TIMED_S and not known
+                    if touches and settle:
                         # The fill touches the zone, seen row by row (through the text over
                         # your head, or when the zone blends into the scene).
                         green = True
@@ -1104,11 +1133,13 @@ class LiveEngine(FishingEngine):
                     seen = True
                     if spot is None:
                         spot = self._power_bar_spot(bar)
-                    if bar.perfect:
-                        if rising:
+                    if bar.perfect and rising:
+                        if settle:
                             green = True
                             trigger = "green"
                             break
+                        continue
+                    if bar.perfect:
                         # Full and green before this cast's fill was ever seen low: the bar left on
                         # screen from before (Gabriel's Hades' Soul Scythe calibration let go after
                         # 30 ms on it, so nothing was cast). Wait for the fill to start over; if it
@@ -1144,18 +1175,25 @@ class LiveEngine(FishingEngine):
                         "casting to check the power bar is seen.",
                         "Power bar never reached the top" if seen else "Power bar was not found", held)
         else:
-            log.info("%s (held %d ms)", "Perfect cast" if green else "Cast", held)
+            log.info("%s (held %d ms%s)", "Perfect cast" if green else "Cast", held,
+                     f", the fill moved {timer.rate:.2f} bars a second" if trigger == "timing" else "")
         if mode == "perfect":
             if seen:
                 self._rod_ok()
             else:
                 self._rod_missing("no power bar")
         if mode == "perfect" and rising and self.tuner:
-            perfect = self._cast_result(grabber, color, tol)
+            after: list[float] = []
+            perfect = self._cast_result(grabber, color, tol, after)
             if perfect is not None:
                 log.debug("Cast result: %s (let go on %s)", "Perfect" if perfect else "not Perfect", trigger or "timeout")
-                note = self.tuner.learn_cast(perfect, trigger)
-                if note:
+                notes = [self.tuner.learn_cast(perfect, trigger)]
+                if trigger == "timing" and not perfect:
+                    log.debug("Fill after letting go: %s", " ".join(f"{f * 100:.0f}" for f in after))
+                    late = castlook.late_by(after, timer.rate)
+                    if late is not None:
+                        notes.append(self.tuner.learn_cast_shift(late))
+                for note in filter(None, notes):
                     log.info("Learning: %s", note)
 
     # ------------------------------------------------------------ rod in hand
@@ -1221,9 +1259,9 @@ class LiveEngine(FishingEngine):
             bar = replace(bar, x=bar.x + dx, top=bar.top + dy, bottom=bar.bottom + dy)
         return bar, img
 
-    def _cast_result(self, grabber: Grabber, color: str, tol: int) -> bool | None:
+    def _cast_result(self, grabber: Grabber, color: str, tol: int, fills: list[float] | None = None) -> bool | None:
         """Watches the power bar just after letting go: it flashes green on a Perfect cast.
-        None when the bar could not be seen at all."""
+        None when the bar could not be seen at all. `fills` gets each fill read."""
         end = time.monotonic() + PERFECT_CHECK_S
         seen = False
         while time.monotonic() < end:
@@ -1232,6 +1270,8 @@ class LiveEngine(FishingEngine):
             bar = vision.find_power_bar(img, color, tol, scale)
             if bar is not None:
                 seen = True
+                if fills is not None:
+                    fills.append(bar.fill)
                 if bar.green and bar.fill >= 0.99:
                     return True
             time.sleep(0.01)
@@ -1401,8 +1441,7 @@ class LiveEngine(FishingEngine):
             log.info("This rod reverses the controls past %.0f%% progress; the macro will too", flip_at * 100)
         if rhythm:
             log.info("This rod is played in a rhythm: never pressing or letting go sooner than %.2f s after the "
-                     "last time (%.2f s once it is clear the fish doesn't lock the progress speed)",
-                     RHYTHM_SLOW_S, RHYTHM_BEAT_S)
+                     "last time", RHYTHM_BEAT_S)
         hint = self.tuner.bar_colors() if self.tuner else []
         scans: list[tuple[list[str], float]] = []
         caught_msg = False
@@ -1440,6 +1479,7 @@ class LiveEngine(FishingEngine):
         frames = inside = by_look = looks = 0       # looks: every frame grabbed, read or not
         centered: list[float] = []
         gaps: list[float] = []                      # rhythm rods: seconds the last frames took, one to the next
+        beats: list[tuple[float, bool, float]] = []     # ... each press and release: (time, fish in the bar, fill)
         waited = 0.0                                # ... without this wait for the right moment to press
         busy: list[float] = []                      # seconds each frame took to grab, read and act on
         origin = (roi[0] - region[0], roi[1] - region[1])
@@ -1674,10 +1714,6 @@ class LiveEngine(FishingEngine):
                         held = ctl.beat_step(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
                                              now - self.input.changed_at)
                     elif rhythm:
-                        if ctl.note_progress(now, r.progress if r is not None else None,
-                                             left_px <= fish_px <= right_px and not effect):
-                            self.input.min_gap = ctl.beat
-                            log.debug("Not a progress locked fish: a beat every %.2f s from here", ctl.beat)
                         change_at = ctl.next_change(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
                                                     self.input.changed_at, acts_at=time.monotonic(),
                                                     bar_seen=est.bar_seen)
@@ -1702,7 +1738,10 @@ class LiveEngine(FishingEngine):
                         # if it has closed, a click there is a cast, and the macro would be casting
                         # and reeling on its own instead of going through the steps.
                         want = False
+                    was_held = self.input.mouse_held
                     self.input.set_held(want)
+                    if rhythm and self.input.mouse_held != was_held:
+                        beats.append((self.input.changed_at - start, left_px <= fish_px <= right_px, fill))
                     if not est.coasting and not effect:
                         watcher.update(now, fish_px, left_px, right_px, held, t_.left, t_.right)
                         if watcher.kind and not kind_applied:
@@ -1727,6 +1766,8 @@ class LiveEngine(FishingEngine):
         if bell and ctl.gaps:
             log.info("Bell: %d presses, %.0f%% of them in time", len(ctl.gaps) + 1,
                      100 * sum(0.13 <= g <= 0.42 for g in ctl.gaps) / len(ctl.gaps))
+        if len(beats) > 1:
+            log.info("Rhythm: %s", rhythm_summary(beats))
         if knives is not None and knives.shown:
             log.info("Soul Judgement: %s", knives.summary())
         reel_s = last_seen - start

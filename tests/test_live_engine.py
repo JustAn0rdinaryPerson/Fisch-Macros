@@ -105,6 +105,24 @@ def frame(kind):
     return img
 
 
+def _moving_fill(kind, t):
+    """"climb:<bar>:<rate>:<start>": the power bar's fill as the game moves it, up and down at a steady speed."""
+    if not kind.startswith("climb:"):
+        return kind
+    _, bar, rate, start = kind.split(":")
+    return f"{bar}{_fill_at(float(rate), t - float(start)):.3f}"
+
+
+def _fill_at(rate, t):
+    x = max(0.0, t) * rate % 2
+    return min(x, 2 - x)
+
+
+def _let_go_fill(eng, rate, start):
+    """Where the fill is when the game gets the release: it takes about 0.06 s (BarModel.delay)."""
+    return _fill_at(rate, eng.input.times[1] - FakeGrabber.started + 0.06 - start)
+
+
 class FakeGrabber:
     script: list = []
     started = 0.0                # when the last grabber was made: script times count from here
@@ -117,7 +135,7 @@ class FakeGrabber:
         img = frame("none")
         for until, kind in self.script:
             if t < until:
-                img = frame(kind)
+                img = frame(_moving_fill(kind, t))
                 break
         x, y, w, h = region
         return img[y:y + h, x:x + w].copy()      # the drawn frame is kept for the next grab
@@ -245,45 +263,45 @@ def test_shake_timeout_counts_as_failed(monkeypatch):
     assert catches and not catches[0].ok and catches[0].reason == "shake timeout"
 
 
-def test_perfect_cast_waits_for_the_fill_to_touch_the_green_zone(monkeypatch):
-    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
-    monkeypatch.setitem(globals(), "PROFILE", prof)
-    # The fill rests just under the zone (as it does live), drops, climbs again and only then
-    # touches the zone: let go then, not while it rests or drops.
-    script = [(0.1, "none"), (0.2, "bar0.3"), (0.3, "bar0.6"), (0.7, "bar0.85"), (0.9, "bar0.5"),
-              (1.0, "bar0.8"), (1.3, "bar0.99"), (1.6, "bar0.4"), (2.0, "none"), (2.4, "reel"),
-              (2.8, "reel_done")]
-    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
-    downs = [e for e in eng.input.events if e in ("down", "up")]
-    assert downs[:2] == ["down", "up"]
+def _perfect_cast(monkeypatch, script, seconds=4, **casting):
+    monkeypatch.setitem(globals(), "PROFILE", dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect", **casting)))
+    eng, catches, _ = run_engine(monkeypatch, script, seconds=seconds)
+    assert [e for e in eng.input.events if e in ("down", "up")][:2] == ["down", "up"]
     assert catches and catches[0].ok
+    return eng
+
+
+@pytest.mark.parametrize("rate", [1.2, 1.7, 2.2])
+def test_perfect_cast_counts_when_the_fill_is_at_the_top(monkeypatch, rate):
+    """Dec 20 to 24: 12% of 10,000 casts were Perfect, because the button was let go on seeing the fill in
+    the zone, and the fill had left it by the time that counted."""
+    eng = _perfect_cast(monkeypatch, [(0.1, "none"), (2.0, f"climb:bar:{rate}:0.1"), (2.4, "reel"), (2.8, "reel_done")])
+    assert _let_go_fill(eng, rate, 0.1) >= 0.93
+
+
+def test_perfect_cast_is_let_go_at_the_top_when_the_fill_cannot_be_timed(monkeypatch):
+    # It jumps and rests, so no speed fits. After a while, let go on seeing it touch the zone, as before.
+    script = [(0.1, "none"), (0.2, "bar0.3"), (0.3, "bar0.6"), (0.7, "bar0.85"), (0.9, "bar0.5"),
+              (1.0, "bar0.8"), (1.3, "bar0.99"), (2.9, "bar0.4"), (3.3, "bar0.99"), (3.7, "none"), (4.1, "reel"),
+              (4.5, "reel_done")]
+    eng = _perfect_cast(monkeypatch, script, seconds=6)
     t_up = eng.input.times[1] - FakeGrabber.started
-    assert 1.0 <= t_up <= 1.3, t_up
+    assert 2.9 <= t_up <= 3.3, t_up
 
 
 def test_perfect_cast_ignores_the_hades_soul_scythe_meter(monkeypatch):
     """Gabriel's calibration with Hades' Soul Scythe: its green passive meter, left of the
     character, read as a full Perfect bar, so the cast was let go after 30 ms and nothing was cast."""
-    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
-    monkeypatch.setitem(globals(), "PROFILE", prof)
-    script = [(0.2, "hades"), (0.4, "hades0.3"), (0.7, "hades0.7"), (1.0, "hades0.9"), (1.3, "hades0.99"),
-              (1.6, "hades"), (2.0, "reel"), (2.4, "reel_done")]
-    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
-    assert catches and catches[0].ok
-    t_up = eng.input.times[1] - FakeGrabber.started
-    assert 1.0 <= t_up <= 1.3, t_up
+    eng = _perfect_cast(monkeypatch, [(0.2, "hades"), (1.6, "climb:hades:1.5:0.2"), (2.0, "reel"), (2.4, "reel_done")])
+    assert _let_go_fill(eng, 1.5, 0.2) >= 0.93
 
 
 def test_perfect_cast_waits_out_a_green_bar_left_on_screen(monkeypatch):
     # A full green bar already showing when the cast starts is not this cast's: wait for the fill.
-    prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect", hold_ms=3000))
-    monkeypatch.setitem(globals(), "PROFILE", prof)
-    script = [(0.3, "bar_green"), (0.5, "bar0.3"), (0.8, "bar0.7"), (1.1, "bar0.99"), (1.4, "bar0.4"),
-              (1.8, "none"), (2.2, "reel"), (2.6, "reel_done")]
-    eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
-    assert catches and catches[0].ok
-    t_up = eng.input.times[1] - FakeGrabber.started
-    assert 0.8 <= t_up <= 1.1, t_up
+    eng = _perfect_cast(monkeypatch, [(0.3, "bar_green"), (1.8, "climb:bar:1.5:0.3"), (2.2, "reel"), (2.6, "reel_done")],
+                        hold_ms=3000)
+    assert eng.input.times[1] - FakeGrabber.started > 0.5
+    assert _let_go_fill(eng, 1.5, 0.3) >= 0.93
 
 
 def test_perfect_cast_lets_go_after_the_hold_time_when_a_green_bar_never_clears(monkeypatch):
@@ -440,6 +458,7 @@ def test_requiem_keeps_a_rhythm_and_never_changes_the_button_too_soon(monkeypatc
     gaps = [b - a for a, b in zip(reel, reel[1:])]
     assert len(reel) >= 6, reel                                 # it does keep pressing
     assert min(gaps) >= 0.27, gaps
+    assert sorted(gaps)[len(gaps) // 2] < 0.4, gaps             # from the first press on: no slow start
     assert not eng.input.mouse_held and eng.input.min_gap == 0  # back to normal for the next cast
 
 
@@ -560,8 +579,7 @@ def test_calibration_learns_the_power_bar_and_shake_button(monkeypatch, tmp_path
     prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
     monkeypatch.setitem(globals(), "PROFILE", prof)
     tuner = _tuner_engine(monkeypatch, tmp_path, calibrating=True)
-    script = [(0.1, "none"), (0.3, "rbar0.2"), (0.5, "rbar0.4"), (0.7, "rbar0.6"), (0.9, "rbar0.8"),
-              (1.1, "rbar1.0"), (1.5, "none"), (4.0, "shake_plain"), (5.2, "reel"), (5.6, "reel_done")]
+    script = [(0.1, "none"), (1.5, "climb:rbar:1.2:0.1"), (4.0, "shake_plain"), (5.2, "reel"), (5.6, "reel_done")]
     # The shake button stays up for 2.5 s: learning it takes 3 sightings, one per click. On a fast machine
     # the first comes ~0.4 s after the button shows and the next ~0.13 s apart; a slow Windows CI runner
     # got fewer than 3 in the 1 s it used to stay up.
@@ -593,12 +611,10 @@ def test_learned_power_bar_lets_go_through_the_text_over_your_head(monkeypatch, 
     monkeypatch.setitem(globals(), "PROFILE", prof)
     _tuner_engine(monkeypatch, tmp_path, prepare=_learned)
     # The general finder never sees this fill touch the zone (the dark smear sits on the bar).
-    script = [(0.1, "none"), (0.3, "rbarS0.3"), (0.6, "rbarS0.7"), (0.9, "rbarS0.9"), (1.2, "rbarS1.0"),
-              (1.6, "none"), (2.0, "reel"), (2.4, "reel_done")]
+    script = [(0.1, "none"), (1.6, "climb:rbarS:1.5:0.1"), (2.0, "reel"), (2.4, "reel_done")]
     eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
     assert catches and catches[0].ok
-    t_up = eng.input.times[1] - FakeGrabber.started
-    assert 0.9 <= t_up <= 1.2, t_up
+    assert _let_go_fill(eng, 1.5, 0.1) >= 0.93
 
 
 def test_learned_shake_button_is_clicked_when_its_ring_is_cut(monkeypatch, tmp_path):
@@ -616,12 +632,10 @@ def test_perfect_cast_sees_the_fill_through_the_text_over_your_head_without_cali
     grey, so a fixed white test saw it stop short of the zone and held on until it gave up."""
     prof = dict(PROFILE, casting=dict(PROFILE["casting"], mode="perfect"))
     monkeypatch.setitem(globals(), "PROFILE", prof)
-    script = [(0.1, "none"), (0.3, "rbarS0.3"), (0.6, "rbarS0.7"), (0.9, "rbarS0.9"), (1.2, "rbarS1.0"),
-              (1.6, "none"), (2.0, "reel"), (2.4, "reel_done")]
+    script = [(0.1, "none"), (1.6, "climb:rbarS:1.5:0.1"), (2.0, "reel"), (2.4, "reel_done")]
     eng, catches, _ = run_engine(monkeypatch, script, seconds=4)
     assert catches and catches[0].ok
-    t_up = eng.input.times[1] - FakeGrabber.started
-    assert 0.9 <= t_up <= 1.2, t_up
+    assert _let_go_fill(eng, 1.5, 0.1) >= 0.93
 
 
 class LateMessageReader:
