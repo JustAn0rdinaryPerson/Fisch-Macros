@@ -41,6 +41,7 @@ from fisch_macro.core.tuning import ReelReport, ReelWatcher, RodTuner
 log = logging.getLogger("fisch_macro")
 
 # How long the reel minigame must be gone before the catch counts as over.
+HOTBAR_BARE_FRAMES = 5       # a reel read this many frames in a row without the hotbar: the game hides it for reels
 REEL_GONE_S = 0.6
 SURE_REEL_GAP_S = 0.03     # a reel must show in two frames this far apart before reeling starts
 # How long to wait before trying again after a pause or focus loss.
@@ -187,6 +188,7 @@ class LiveEngine(FishingEngine):
         self._design_width: float | None = None  # width of the bar last read by the rod's design
         self._design_at = 0.0                   # ... and when that was
         self._placed = False                    # the watched region is the whole Roblox window
+        self._hotbar_hides = False              # a reel was seen without the hotbar: the game hides it for reels
         self._misplaced_said = 0.0
         # The frame before the latest one, with where and when it was grabbed: the screen just
         # before a reel showed, used to tell the reel's bar from a bright, busy scene behind it.
@@ -433,6 +435,11 @@ class LiveEngine(FishingEngine):
             r = replace(r, bar_left=None, bar_right=None)
         return (r if self._in_place(r, origin, region, scale) else None), False
 
+    def _reel_over(self, img, origin: tuple[int, int], region: list[int], scale: float) -> bool:
+        """The hotbar is back, so the fish is caught or lost, whatever the reel still on screen shows. The game
+        takes a click as a cast from then on. Only trusted once a reel was seen without the hotbar."""
+        return self._hotbar_hides and vision.hotbar_shown(img, origin, (region[2], region[3]), scale)
+
     def _in_place(self, r, origin: tuple[int, int], region: list[int] | None, scale: float) -> bool:
         if r is None or region is None or self._dual():
             return True
@@ -580,6 +587,8 @@ class LiveEngine(FishingEngine):
             h, w = img.shape[:2]
             y = int(musicgame.RING_Y * scale)
             return MusicGame(vision.Track(y - 20, y + 20, int(w / 2 - 340 * scale), int(w / 2 + 340 * scale)), None, None, None)
+        if self._reel_over(img, (0, 0), region, scale):
+            return None                 # the last reel closing, or something in the scene: not one to play
         img = _no_pointer(img, scale, whole=True)
         if self._dual():
             left, right = vision.find_dual_reels(img, fish_color, tol, scale)
@@ -730,6 +739,9 @@ class LiveEngine(FishingEngine):
             reel = self._sure_reel(grabber, self._find_reel(img, fish_color, tol, scale, region), fish_color, tol)
             if reel:
                 log.info("A reel is still on screen: reeling it before casting")
+                log.warning("The macro did not cast for this reel: the line went out by itself, so it was no Perfect "
+                            "cast (%.1f s after the last reel ended, %.1f s after the button last changed)",
+                            time.monotonic() - self._ended_at, time.monotonic() - self.input.changed_at)
                 self._reel(grabber, 0.0, reel, region, scale)
                 return
             biting = self._still_biting(grabber, img, shake_color, tol, scale)
@@ -1456,6 +1468,7 @@ class LiveEngine(FishingEngine):
         dropped_since: float | None = None          # progress read nearly empty mid-reel since then
         misreads = 0                                # ... and how many such frames were set aside
         closing = False                             # caught, and the reel is sliding away
+        bare = 0                                    # frames in a row with a reel and no hotbar
         # From here on the button is let go with set_held(False), which keeps to the rhythm; only a
         # stop, a pause, the timeout or the end of the reel lets go at once.
         self.input.min_gap = ctl.beat if rhythm else 0.0
@@ -1467,11 +1480,15 @@ class LiveEngine(FishingEngine):
                     self.input.mouse_up()
                     self._finish(False, "reel timeout", now - start, shake_s)
                     return
-                if knives is None and skill is None:
-                    img = grabber.grab(roi)
-                else:
-                    tall = grabber.grab([roi[0], roi[1] - extra, roi[2], roi[3] + extra])
-                    img = tall[extra:]
+                tall = grabber.grab([roi[0], roi[1] - extra, roi[2], roi[3] + extra])
+                img = tall[extra:]
+                if self._reel_over(img, origin, region, scale):
+                    self.input.mouse_up()
+                    log.debug("The hotbar is back %.1f s in: the fish is off the line, no more clicks (last readings %s)",
+                              now - start, trail.recent())
+                    closing = True
+                    break
+                if knives is not None or skill is not None:
                     there = replace(known, top=known.top + extra, bottom=known.bottom + extra)
                     if knives is not None:
                         self._judge(knives, presser, tall, there, scale, fps, fill)
@@ -1592,6 +1609,9 @@ class LiveEngine(FishingEngine):
                         last_fill = r.progress
                     last_seen = now
                     known = r.track
+                    if not self._hotbar_hides and r.bar_found:
+                        bare = 0 if vision.hotbar_shown(img, origin, (region[2], region[3]), scale) else bare + 1
+                        self._hotbar_hides = bare >= HOTBAR_BARE_FRAMES
                     progress.append((now, 1.0 if r.progress is None else r.progress))
                     if r.progress is not None:
                         fill = r.progress
@@ -2005,6 +2025,10 @@ class LiveEngine(FishingEngine):
                     return
                 img = grabber.grab(roi)
                 self._last_frame = img
+                if self._reel_over(img, (roi[0] - region[0], roi[1] - region[1]), region, scale):
+                    self.input.release_all()
+                    log.debug("The hotbar is back %.1f s in: both reels are over, no more clicks", now - start)
+                    break
                 readings = list(vision.find_dual_reels(img, fish_color, tol, scale, tuple(known), hint,
                                                       rows=(roi[1] - region[1], region[3])))
                 for i in range(2):

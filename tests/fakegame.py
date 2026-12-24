@@ -147,6 +147,17 @@ def styled_reel(img, style, bar_left=700, bar_w=260, fish_x=None, top=909):
 PALE_TEAL = (191, 187, 142)      # BGR of a pale gray-teal fish name (Crackfin Minnow)
 
 
+def hotbar(img, slots=9):
+    """The hotbar along the bottom: dark see-through slots with a thin light frame, 68.9 px apart."""
+    left = img.shape[1] / 2 - 0.4 - slots / 2 * 68.9
+    for i in range(slots):
+        x0, x1 = int(round(left + i * 68.9)) + 1, int(round(left + (i + 1) * 68.9)) - 1
+        slot = img[1010:1078, x0:x1]
+        slot[:] = (slot * 0.35).astype(np.uint8)
+        cv2.rectangle(img, (x0, 1010), (x1, 1077), (150, 150, 150), 1)
+        cv2.putText(img, "Item", (x0 + 14, 1045), cv2.FONT_HERSHEY_SIMPLEX, 0.5, WHITE, 1)
+
+
 def catch_message(img, name="Christmas Tree Trout", color=(201, 91, 79)):
     """ "You just caught a <name> at 2.3kg!" in white with the name in blue, under the middle."""
     y = 875
