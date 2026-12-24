@@ -20,6 +20,9 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
+import cv2
+import numpy as np
+
 log = logging.getLogger("fisch_macro")
 
 ZOOM_IN_NOTCHES = 30          # more than enough to reach first person from Roblox's furthest zoom
@@ -73,3 +76,112 @@ def reset(inp, plan: CameraPlan, center: tuple[int, int], sleep: Callable[[float
     log.info("Camera reset: zoomed %d notches out from first person, tilted %d px up from the top", plan.zoom_out,
              plan.tilt_px)
     return True
+
+
+# ---------------------------------------------------------------- turning back
+# The compass at the top of the game (N, NE, E ...) slides sideways as the camera turns. A small picture of it
+# from before a turn says which way the camera looked; afterwards the camera is turned until it looks the same.
+COMPASS = (-118, 2, 236, 20)          # x from the window's middle, y, width, height on a 1080 high window
+LETTERS = (4, 15)                     # the rows of it the letters are on
+MARKER = (111, 125, 11)               # the fixed marker in the middle, which doesn't slide: columns, first row
+COMPASS_PX_PER_PX = 0.64              # how far the compass slides per pixel of mouse: a first guess, then measured
+HALF_TURN_PX = 468                    # half a turn at Roblox's normal camera sensitivity
+SEARCH_PX = 90                        # one step of looking around, less than between two compass points
+SAME = 0.78                           # how alike two compass pictures have to be: 0.79 to 0.95 when they are, up to
+                                      # 0.76 a quarter turn off, 0.35 half a turn off
+CLOSE_PX = 2.0                        # near enough: a bit over 1 degree
+
+
+def compass_area(rect: tuple[int, int, int, int]) -> list[int]:
+    """Where the compass is on screen, for a Roblox window at x, y, width, height."""
+    x, y, w, h = rect
+    s = h / 1080
+    cx, cy, cw, ch = COMPASS
+    return [round(x + w / 2 + cx * s), round(y + cy * s), round(cw * s), round(ch * s)]
+
+
+def compass_look(img: np.ndarray) -> np.ndarray | None:
+    """The compass's letters from a picture of compass_area(), without the scene behind them. None if there
+    are no letters to go by."""
+    if img.shape[0] != COMPASS[3] or img.shape[1] != COMPASS[2]:
+        img = cv2.resize(img, (COMPASS[2], COMPASS[3]), interpolation=cv2.INTER_AREA)
+    v = img.max(axis=2)                       # N is gold, the others white: both bright in at least one color
+    thin = cv2.morphologyEx(v, cv2.MORPH_TOPHAT, np.ones((7, 7), np.uint8))       # thin bright strokes only
+    out = np.clip(thin.astype(np.float32) - 25, 0, 60)
+    out[MARKER[2]:, MARKER[0]:MARKER[1]] = 0
+    out = out[LETTERS[0]:LETTERS[1]]
+    return out if int((out > 15).sum()) >= 40 else None
+
+
+def compass_shift(before: np.ndarray, now: np.ndarray, reach: int = 95) -> tuple[float, float]:
+    """(how alike, how far `now` has slid to the right of `before`): 1 is the same, about 0 has nothing in common."""
+    w = before.shape[1]
+    best, at = -1.0, 0
+    for s in range(-reach, reach + 1):
+        a = before[:, max(0, -s): w - max(0, s)]
+        b = now[:, max(0, s): w - max(0, -s)]
+        a, b = a - a.mean(), b - b.mean()
+        n = float(np.sqrt((a * a).sum() * (b * b).sum()))
+        c = float((a * b).sum()) / n if n > 1e3 else 0.0
+        if c > best:
+            best, at = c, s
+    return best, float(at)
+
+
+def turn_back(inp, before: np.ndarray | None, look: Callable[[], np.ndarray | None],
+              sleep: Callable[[float], None] = time.sleep) -> bool | None:
+    """Turns the camera sideways until the compass looks like `before` again. `look` returns the compass now.
+
+    The nuke minigame turns the camera half way round, so that is tried first unless the camera already looks
+    the right way. How far a turn goes depends on the camera sensitivity set in Roblox, so what the compass
+    shows decides, not the mouse distance. True: it looks the same way again. None: turned half way round
+    without a compass to check it by. False: not found, or an input was refused.
+    """
+    def off() -> float | None:
+        now = look()
+        if now is None or before is None:
+            return None
+        alike, shift = compass_shift(before, now)
+        return shift if alike >= SAME else None
+
+    def turn(px: float) -> bool:
+        ok = inp.right_drag(int(round(px)), 0)
+        sleep(SETTLE_S)
+        return ok
+
+    if before is None:
+        return None if turn(HALF_TURN_PX) else False
+    at = off()
+    if at is None:
+        if not turn(HALF_TURN_PX):
+            return False
+        at = off()
+    for _ in range(12):                       # a bit more than all the way round
+        if at is not None:
+            break
+        if not turn(SEARCH_PX):
+            return False
+        at = off()
+    if at is None:
+        return False
+    rate = COMPASS_PX_PER_PX
+    for _ in range(8):
+        if abs(at) <= CLOSE_PX:
+            return True
+        px = max(-120.0, min(120.0, -at / rate))
+        if abs(px) < 1:
+            return True
+        if not turn(px):
+            return False
+        new = off()
+        if new is None:                       # turned the wrong way, out of sight: go back and try the other
+            if not turn(-px):
+                return False
+            rate, new = -rate, off()
+            if new is None:
+                return False
+        elif abs(new - at) >= 2:
+            seen = (new - at) / px            # this game's own sensitivity, and which way the compass slides
+            rate = max(0.1, min(4.0, abs(seen))) * (1 if seen > 0 else -1)
+        at = new
+    return abs(at) <= 3 * CLOSE_PX
