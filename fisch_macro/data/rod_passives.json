@@ -1,0 +1,3628 @@
+{
+ "_source": "Official Fisch Wiki (fischipedia.org), each rod page's Ability box. CC BY-SA.",
+ "_retrieved": "2026-12-24",
+ "_notes": "Rod passives as numbers, from tools/wiki-data/rod_passives.psv (its header explains every effect). state: empty = always on. share: how much of the time it is on. See fisch_macro/core/passives.py.",
+ "rods": {
+  "Abaia's Spite": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Squalled=100",
+     "mut:Abaia's Spite=25",
+     "start=60:30",
+     "every=6.5:10",
+     "timed=15"
+    ],
+    "note": "Tropical and Raging Squall's bigger bites."
+   }
+  ],
+  "Abyssal Specter Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=20",
+     "mut:Abyssal=25"
+    ]
+   }
+  ],
+  "Acidgrinder": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Acidic=40",
+     "progress=17.5",
+     "forced=17.5"
+    ],
+    "note": "The charge is counted at half full."
+   }
+  ],
+  "Adventurer's Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [],
+    "note": "A 5% chance of an appraisable mutation, any of them."
+   }
+  ],
+  "Anchor n' Chain": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Rusty=10",
+     "dup=100"
+    ],
+    "note": "Counted as one extra fish per catch."
+   }
+  ],
+  "Ancient Idol Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Idol's Spirit=30"
+    ],
+    "note": "Idol's Curse and Golden Blessing come at random during the reel; Idol's Spirit is counted at half its 60%."
+   }
+  ],
+  "Antler Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Jolly=25"
+    ]
+   }
+  ],
+  "Apollo's Sunshot": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Sunlit=40",
+     "every=6:9"
+    ],
+    "note": "How fast you use the Charge Meter; counted as every 6 s."
+   }
+  ],
+  "Arctic Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Frozen=100"
+    ]
+   }
+  ],
+  "Artisan Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Kaito's Blessing=25",
+     "every=0.8:2:50",
+     "slash"
+    ]
+   }
+  ],
+  "Astraeus Serenade": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Astraeus=18",
+     "mut:Serene=13",
+     "mut:Celestial=11",
+     "mut:Breezed=11",
+     "mut:Nova=11",
+     "start=100:10",
+     "every=8.4:30"
+    ]
+   },
+   {
+    "state": "Starfall",
+    "share": 0.1,
+    "effects": [
+     "every=8.4:18"
+    ]
+   }
+  ],
+  "Astral Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Lunar=5"
+    ]
+   }
+  ],
+  "Astralhook Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "every=3:15",
+     "dup=5"
+    ],
+    "note": "The Astral pool every 12 catches."
+   }
+  ],
+  "Auric Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Aurous=20",
+     "mut:Aurelian=20",
+     "mut:Aureate=20",
+     "mut:Aurulent=20",
+     "mut:Aureolin=20"
+    ]
+   }
+  ],
+  "Aurora Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Aurora=15"
+    ]
+   },
+   {
+    "state": "Aurora Borealis",
+    "share": 0.1,
+    "effects": [
+     "mut:Aurora=15"
+    ]
+   }
+  ],
+  "Avalanche Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Sleet=25"
+    ]
+   }
+  ],
+  "Azure Of Lagoon": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Glossy=85",
+     "mut:Luminescent=15",
+     "move=25:6",
+     "slash"
+    ]
+   }
+  ],
+  "Bat Whisperer Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "timed=30"
+    ],
+    "note": "The extra bat after a catch."
+   },
+   {
+    "state": "Night",
+    "share": 0.5,
+    "effects": [
+     "timed=30"
+    ]
+   }
+  ],
+  "Beach Ball Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Beach Ball=10",
+     "start=30"
+    ],
+    "note": "The progress speed each bounce adds."
+   }
+  ],
+  "Bellona's Waraxe": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Bellona's Fury=20",
+     "move=30:10",
+     "slash",
+     "dup=100"
+    ]
+   }
+  ],
+  "Birthday Candle Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Birthday Candle=26",
+     "start=65:26"
+    ],
+    "note": "The burn every 3 catches."
+   }
+  ],
+  "Black Fairy": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=65",
+     "mut:Guiltbound=30",
+     "mut:Otherworldly=25",
+     "mut:Purgatorial=20",
+     "forced=16",
+     "valuex=1.28",
+     "every=6.5:10",
+     "freeze"
+    ],
+    "note": "Soul Judgement is counted at its +10%; hitting the center gives +55%."
+   }
+  ],
+  "Blade Of Glorp": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Gleebous=36",
+     "every=2:10:10"
+    ],
+    "note": "The laser is counted as hitting half the time."
+   }
+  ],
+  "Blazebringer Rod": [
+   {
+    "state": "Ablaze I",
+    "share": 0.25,
+    "effects": [
+     "mut:Ember=20",
+     "mut:Cracked=5",
+     "luck=10"
+    ]
+   },
+   {
+    "state": "Ablaze II",
+    "share": 0.25,
+    "effects": [
+     "mut:Ember=35",
+     "mut:Cracked=10",
+     "mut:Emberflame=5",
+     "luck=25"
+    ]
+   }
+  ],
+  "Bloomspire": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [],
+    "note": "Only its variants have passives; each is its own rod in this list."
+   }
+  ],
+  "Bloomspire: Blooming Splendor": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=25",
+     "mut:Vitalic=50",
+     "every=2:1.5:20",
+     "slash"
+    ]
+   }
+  ],
+  "Bloomspire: Slumbering Elegance": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Dreaming=85",
+     "mut:Bliss=15",
+     "every=4:10",
+     "slash",
+     "freeze"
+    ]
+   }
+  ],
+  "Bloomspire: Twisted Toxins": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=-20",
+     "mut:Poisoned=10",
+     "mut:Tainted=40",
+     "move=25:10",
+     "slash"
+    ],
+    "note": "The progress speed it gains from slashes."
+   }
+  ],
+  "Boglin Branch": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Boglin=25",
+     "every=2:30:7.5"
+    ],
+    "note": "Bonus ingredients."
+   }
+  ],
+  "Bone Blade": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "move=30:4",
+     "slash"
+    ]
+   }
+  ],
+  "Boreal Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Boreal=40"
+    ]
+   }
+  ],
+  "Breeze Caster": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Gusty=25",
+     "every=18:1.5",
+     "slash"
+    ],
+    "note": "Bar movement speed and the shaking reel."
+   },
+   {
+    "state": "Windy",
+    "share": 0.1,
+    "effects": [
+     "mut:Gusty=45",
+     "every=1.7:1.5"
+    ]
+   }
+  ],
+  "Brick Built Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Awesome=10"
+    ]
+   }
+  ],
+  "Brick Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Studded=100"
+    ]
+   }
+  ],
+  "Brine-Infused Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Brined=50"
+    ]
+   }
+  ],
+  "Brother's Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "dup=20"
+    ]
+   }
+  ],
+  "Buddy Bond Rod": [
+   {
+    "state": "With a friend",
+    "share": 0.0,
+    "effects": [
+     "statsx=1.3"
+    ],
+    "note": "It needs a friend playing with you."
+   }
+  ],
+  "Bunnybloom Caster": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Bunny=25"
+    ]
+   },
+   {
+    "state": "Spring",
+    "share": 0.25,
+    "effects": [
+     "mut:Bunny=25",
+     "progress=25"
+    ]
+   }
+  ],
+  "Candy Cane Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Festive=10"
+    ]
+   }
+  ],
+  "Candy Cane-Clobber": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Candied=25",
+     "start=25",
+     "every=9:20",
+     "freeze"
+    ],
+    "note": "The fragments once the axe breaks."
+   },
+   {
+    "state": "Perfect cast",
+    "share": 0.5,
+    "effects": [
+     "mut:Candied=25"
+    ]
+   }
+  ],
+  "Carrot Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Carrot=25"
+    ],
+    "note": "The Carrot Pool."
+   }
+  ],
+  "Castbound": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "xp=15",
+     "dup=50",
+     "every=0.4:2",
+     "slash"
+    ],
+    "note": "What happens once a perfect catch is lost."
+   }
+  ],
+  "Celestial Rod": [
+   {
+    "state": "Celestial",
+    "share": 0.25,
+    "effects": [
+     "lure=60",
+     "luck=100",
+     "mut:Celestial=100",
+     "xp=50"
+    ]
+   }
+  ],
+  "Cerebra": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=22",
+     "mut:Heartburst=10",
+     "move=30:6",
+     "slash",
+     "start=20"
+    ]
+   }
+  ],
+  "Cerulean Fang Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Nova=15",
+     "move=40:8",
+     "slash"
+    ]
+   }
+  ],
+  "Challenger's Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Chilled=35"
+    ]
+   }
+  ],
+  "Champions Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Greedy=10"
+    ]
+   }
+  ],
+  "Chasm-Stalker": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Myriapodic=35",
+     "mut:Obsidian=25",
+     "forced=3.75"
+    ],
+    "note": "The control the whirlpool takes away."
+   },
+   {
+    "state": "Perfect streak of 5",
+    "share": 0.5,
+    "effects": [
+     "mut:Myriapodic=40",
+     "weightx=1.3"
+    ]
+   }
+  ],
+  "Cheeto Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "start=6:25"
+    ]
+   }
+  ],
+  "Christmas Tree Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Merry=25"
+    ]
+   }
+  ],
+  "Chrysalis": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Bloom=80",
+     "mut:Flora=20",
+     "dup=25"
+    ]
+   }
+  ],
+  "Cinder Block Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Cement=70",
+     "set_progress=-85"
+    ]
+   }
+  ],
+  "Cinderstring": [
+   {
+    "state": "Infernal Melody I",
+    "share": 0.25,
+    "effects": [
+     "progress=30",
+     "mut:Scorched=60",
+     "mut:Emberflame=15",
+     "mut:Infernal=5",
+     "luck=35",
+     "resilience=-20",
+     "control=-0.05"
+    ]
+   },
+   {
+    "state": "Infernal Melody II",
+    "share": 0.25,
+    "effects": [
+     "progress=100",
+     "mut:Infernal=20",
+     "mut:Scorched=60",
+     "mut:Emberflame=20",
+     "luck=50",
+     "resilience=-40",
+     "control=-0.15"
+    ]
+   }
+  ],
+  "Clickbait Caster": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "dup=33"
+    ]
+   }
+  ],
+  "Clover Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Clover=1"
+    ]
+   }
+  ],
+  "Cookie Caster": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Cookie=25"
+    ],
+    "note": "Double Sugar and Molasses Cookies are counted in Catch chance."
+   }
+  ],
+  "Coral Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Coral=50"
+    ]
+   }
+  ],
+  "Cornucopia Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Gravy=10",
+     "every=2.5:10"
+    ]
+   }
+  ],
+  "Creamsicle Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Creamsicle=25"
+    ],
+    "note": "Fish freezing after 8 seconds, for a 100% chance of Creamsicle."
+   }
+  ],
+  "Crew Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "forced=10",
+     "true=5"
+    ],
+    "note": "Its extra control and progress on Secret fish; double Secret fish are counted in Catch chance."
+   }
+  ],
+  "Crimsonwrath": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Crimsonwrath=30",
+     "mut:Crimson=10",
+     "mut:Wrath=10",
+     "move=70:1",
+     "slash"
+    ]
+   }
+  ],
+  "Crowbar": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Contraband=50",
+     "mut:Counterfeit=10",
+     "start=32.5"
+    ],
+    "note": "Copying a nearby player's fish."
+   }
+  ],
+  "Cryolash": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Frozen=40",
+     "mut:Snowy=35",
+     "mut:Glacial=25",
+     "every=2.5:15"
+    ]
+   }
+  ],
+  "Crystalized Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Crystalized=30"
+    ]
+   }
+  ],
+  "Cupid's Bow": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Lovestruck=60",
+     "mut:Heartburst=10",
+     "dup=20",
+     "every=6:7"
+    ],
+    "note": "How fast you use the Charge Meter; counted as every 6 s."
+   }
+  ],
+  "Cupid's Embrace": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Embraced=25"
+    ],
+    "note": "The progress and resilience it trades every second."
+   },
+   {
+    "state": "Near another Cupid's Embrace",
+    "share": 0.0,
+    "effects": [
+     "progress=25",
+     "mut:Embraced=15"
+    ]
+   }
+  ],
+  "Cusk Purger": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=15",
+     "mut:Monstrous=50",
+     "every=0.45:5:35",
+     "slash",
+     "forced=5"
+    ],
+    "note": "Monster Hunter (only on progress-locked fish)."
+   }
+  ],
+  "D.R.E.D.": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Reality-Torn=25",
+     "mut:Unstable=40",
+     "dup=100",
+     "start=25:30",
+     "every=4:10"
+    ],
+    "note": "Having two fish on the reel, Overdrive and Rare Finds."
+   }
+  ],
+  "Darkheart": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Darkheart=15",
+     "noshiny",
+     "move=50:7",
+     "slash"
+    ],
+    "note": "Darkness and its stacks."
+   }
+  ],
+  "Dave Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "forced=-51"
+    ],
+    "note": "It only catches Rocks."
+   }
+  ],
+  "Daybreaker Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Solar=25"
+    ]
+   },
+   {
+    "state": "Day",
+    "share": 0.5,
+    "effects": [
+     "mut:Solar=25"
+    ]
+   },
+   {
+    "state": "Blazing (hot area)",
+    "share": 0.0,
+    "effects": [
+     "statsx=2",
+     "mut:Solar=25"
+    ]
+   }
+  ],
+  "Dead Man's Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Greedy=20",
+     "mut:Tentacle Surge=20",
+     "mut:Sunken=20",
+     "mut:Wrath=20",
+     "mut:Atlantean=20",
+     "start=40",
+     "dup=20",
+     "weight=8",
+     "control=-0.02",
+     "move=5:6"
+    ],
+    "note": "Treasure Maps, Poseidon's Blessing and Rare Finds."
+   }
+  ],
+  "Decayed Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=40",
+     "mut:Decayed=50",
+     "mut:Withered=10"
+    ]
+   }
+  ],
+  "Demon-Slayer": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": []
+   }
+  ],
+  "Depthseeker Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Darkened=25"
+    ]
+   }
+  ],
+  "Destiny Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "shiny=10",
+     "sparkling=10",
+     "mut:Blessed=5"
+    ]
+   }
+  ],
+  "Doomsekkar Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Doomsekkar=30",
+     "every=3:8",
+     "weightx=1.4"
+    ],
+    "note": "How many bombs go off; counted as one every 3 s, with the slash landing half the time."
+   }
+  ],
+  "Dreambreaker": [
+   {
+    "state": "Day",
+    "share": 0.5,
+    "effects": [
+     "weight=-50",
+     "mut:Distraught=25"
+    ]
+   },
+   {
+    "state": "Night",
+    "share": 0.5,
+    "effects": [
+     "weight=50",
+     "mut:Distraught=35",
+     "forced=-15",
+     "every=0.25:5:33",
+     "slash"
+    ]
+   }
+  ],
+  "Dusekkar Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Nightmare=20",
+     "move=20:12",
+     "slash"
+    ]
+   }
+  ],
+  "Duskwire": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "start=75:5",
+     "mut:Darkened=68",
+     "mut:Chaotic=30",
+     "mut:Serene=2",
+     "control_to_progress=150"
+    ]
+   },
+   {
+    "state": "After a perfect catch",
+    "share": 0.5,
+    "effects": [
+     "mut:Chaotic=67",
+     "mut:Serene=1"
+    ]
+   }
+  ],
+  "Dutchman's Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Dutchman's Curse=20"
+    ],
+    "note": "Spectral Barrage (the wiki has no numbers yet)."
+   }
+  ],
+  "Eardrum": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Oak=35",
+     "dup=50"
+    ]
+   }
+  ],
+  "Egg Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Easter=10"
+    ]
+   }
+  ],
+  "Eidolon Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Phantom=35",
+     "start=30"
+    ]
+   }
+  ],
+  "Elder Mossripper": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=45",
+     "mut:Shrouded=20",
+     "mut:Mossy=15",
+     "timed=120"
+    ]
+   }
+  ],
+  "Eldritch Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Eldritch=40",
+     "every=1:15:8",
+     "slash",
+     "progress=15"
+    ],
+    "note": "Eldritch Curse, which keeps growing."
+   }
+  ],
+  "Electric Guitar": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "start=75:16.7"
+    ]
+   }
+  ],
+  "Ethereal Prism Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Prismize=50",
+     "mut:Prism=10"
+    ]
+   }
+  ],
+  "Event Horizon Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Lunar=5"
+    ]
+   }
+  ],
+  "Evil Pitchfork": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Siren's Spite=25",
+     "mut:Evil=20",
+     "move=25:6",
+     "slash",
+     "basevalue=100",
+     "weightx=1.375"
+    ]
+   }
+  ],
+  "Fabulous Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=25",
+     "mut:Fabulous=49",
+     "every=0.4:3:25",
+     "slash",
+     "forced=60",
+     "control=0.06"
+    ]
+   }
+  ],
+  "Fallen Divinity": [
+   {
+    "state": "mode: Devil's Temptation",
+    "share": 1.0,
+    "effects": [
+     "weight=50",
+     "mut:Demonic=66.7",
+     "mut:Sunken=16.7",
+     "mut:Tormented=16.7",
+     "progress=50",
+     "lure=555",
+     "luck=-124",
+     "control=-0.05",
+     "resilience=55",
+     "freeze"
+    ],
+    "note": "Buffs for nearby players."
+   },
+   {
+    "state": "mode: Angel's Blessing",
+    "share": 1.0,
+    "effects": [
+     "mut:Heavenly=44.45",
+     "mut:Blessed=44.45",
+     "mut:Angelic=11.1",
+     "dup=100",
+     "every=2.75:3.5"
+    ],
+    "note": "Buffs for nearby players."
+   }
+  ],
+  "Fallen Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=-25"
+    ]
+   },
+   {
+    "state": "Below -400",
+    "share": 0.0,
+    "effects": [
+     "weight=37.5",
+     "mut:Fallen=50"
+    ]
+   }
+  ],
+  "Fallen Snowblade": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "start=75:15"
+    ]
+   },
+   {
+    "state": "Winter",
+    "share": 0.25,
+    "effects": [
+     "progress=75",
+     "mut:Snowy=50",
+     "mut:Frozen=50"
+    ]
+   },
+   {
+    "state": "Spring or Autumn",
+    "share": 0.5,
+    "effects": [
+     "progress=50",
+     "mut:Glacial=10",
+     "mut:Snowy=20",
+     "mut:Frozen=70"
+    ]
+   },
+   {
+    "state": "Summer",
+    "share": 0.25,
+    "effects": [
+     "progress=25",
+     "mut:Glacial=5",
+     "mut:Snowy=10",
+     "mut:Frozen=85"
+    ]
+   }
+  ],
+  "Fang of the Eclipse": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Solarblaze=10"
+    ]
+   },
+   {
+    "state": "Eclipsed",
+    "share": 0.1,
+    "effects": [
+     "lure=99",
+     "luck=150",
+     "control=-0.35",
+     "resilience=-50",
+     "kg=inf",
+     "progress=50",
+     "mut:Umbra=10",
+     "mut:Solarblaze=90",
+     "weightx=1.2",
+     "dup=30"
+    ]
+   }
+  ],
+  "Fangsplitter": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Split=30"
+    ]
+   },
+   {
+    "state": "15 bats",
+    "share": 0.5,
+    "effects": [
+     "control=-0.3",
+     "mut:Split=45",
+     "progress=45",
+     "forced=30",
+     "start=15"
+    ]
+   }
+  ],
+  "Firefly Rod": [
+   {
+    "state": "Night",
+    "share": 0.5,
+    "effects": [
+     "progress=15",
+     "mut:Bioluminescent=10"
+    ]
+   }
+  ],
+  "Firework Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Firework=15"
+    ],
+    "note": "Eternal Frostwhale is counted in Catch chance."
+   }
+  ],
+  "Fish Photographer": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "dup=33"
+    ]
+   }
+  ],
+  "Fixer's Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Fixer=10"
+    ]
+   }
+  ],
+  "Floatie Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Floatie=10",
+     "progress=15",
+     "forced=5",
+     "true=5"
+    ],
+    "note": "The rising bar is counted at half its top."
+   }
+  ],
+  "Free Spirit Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Bloom=30",
+     "move=25:6",
+     "slash"
+    ]
+   }
+  ],
+  "Friendly Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [],
+    "note": "Friend Fish are counted in Catch chance."
+   }
+  ],
+  "Frog Rod": [
+   {
+    "state": "1 frog",
+    "share": 0.2,
+    "effects": [
+     "luckx=1.5"
+    ]
+   },
+   {
+    "state": "2 frogs",
+    "share": 0.2,
+    "effects": [
+     "luckx=2"
+    ]
+   },
+   {
+    "state": "3 frogs",
+    "share": 0.2,
+    "effects": [
+     "luckx=2.5"
+    ]
+   }
+  ],
+  "Frostbane Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Glacial=1",
+     "mut:Chilled=10"
+    ]
+   },
+   {
+    "state": "Winter",
+    "share": 0.25,
+    "effects": [
+     "mut:Glacial=2",
+     "mut:Chilled=20",
+     "kg=inf",
+     "progress=20"
+    ]
+   },
+   {
+    "state": "Night",
+    "share": 0.5,
+    "effects": [
+     "progress=20"
+    ],
+    "note": "Winter and Night together give +50% in all, 10% more than the two added up."
+   }
+  ],
+  "Fruitline": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Fruit-Crowned=25",
+     "every=0.9:1.2",
+     "statsx=1.1"
+    ],
+    "note": "The streak, and the smaller bar during the reel."
+   }
+  ],
+  "Fungal Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Fungal=30"
+    ]
+   },
+   {
+    "state": "After a catch",
+    "share": 0.7,
+    "effects": [
+     "luck=50"
+    ]
+   }
+  ],
+  "Gardenkeeper Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Floral=25",
+     "freeze"
+    ]
+   }
+  ],
+  "Gemstone Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Bedazzled=40",
+     "mut:Gemstone=20",
+     "dup=10"
+    ]
+   }
+  ],
+  "Gift Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Gifted=15",
+     "timed=60",
+     "freeze"
+    ],
+    "note": "Holding the fish until it freezes for a sure Gifted."
+   },
+   {
+    "state": "Winter",
+    "share": 0.25,
+    "effects": [
+     "mut:Gifted=15"
+    ]
+   }
+  ],
+  "Gingerbread Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Gingerbread=25"
+    ]
+   }
+  ],
+  "Great Dreamer Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "dup=50"
+    ]
+   }
+  ],
+  "Great Rod of Oscar": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "xpx=1.35",
+     "mut:Oscar=20"
+    ]
+   }
+  ],
+  "Hades' Soul-Scythe": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "start=100:10",
+     "weight=25",
+     "mut:Soultouched=40",
+     "every=4:35"
+    ]
+   },
+   {
+    "state": "Curse Meter full",
+    "share": 0.1,
+    "effects": [
+     "mut:Hades' Curse=100",
+     "resilience=-50",
+     "weight=50"
+    ]
+   }
+  ],
+  "Halibut Harpoon": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=20",
+     "mut:Bathyal=20",
+     "mut:Thalassic=20",
+     "mut:Hadal=20",
+     "every=5:12"
+    ],
+    "note": "Bonuses from the bait's rarity, and x1.7 weight for 15 harpoons."
+   },
+   {
+    "state": "Perfect catch",
+    "share": 0.5,
+    "effects": [
+     "mut:Hadal=10"
+    ]
+   }
+  ],
+  "Hammyshork": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Feeding Frenzy=35",
+     "every=1.8:5:30",
+     "slash"
+    ],
+    "note": "Shark Hunts, Shark Tokens and its modes."
+   },
+   {
+    "state": "Primary shark of a Shark Hunt",
+    "share": 0.0,
+    "effects": [
+     "progress=50",
+     "weight=25"
+    ]
+   }
+  ],
+  "Haunted Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Sinister=10",
+     "mut:Ghastly=10"
+    ]
+   }
+  ],
+  "Heaven's Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Heavenly=35"
+    ]
+   },
+   {
+    "state": "Above 150",
+    "share": 0.0,
+    "effects": [
+     "mut:Heavenly=10"
+    ]
+   }
+  ],
+  "Ice Warpers Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Blighted=25"
+    ]
+   }
+  ],
+  "Igneous Rupturer": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Igneous=50",
+     "start=48"
+    ]
+   }
+  ],
+  "Jack-o-Blazer": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Wicked=20",
+     "mut:Jack's Curse=2",
+     "every=1:8"
+    ]
+   }
+  ],
+  "Jinglestar Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Jingle Bell=25"
+    ],
+    "note": "The bell game."
+   }
+  ],
+  "Katana Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "move=25:6",
+     "slash"
+    ]
+   }
+  ],
+  "Kings Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:King's Blessing=5",
+     "weight=30"
+    ]
+   }
+  ],
+  "Kraken Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Tentacle Surge=10",
+     "dup=40"
+    ]
+   }
+  ],
+  "Krampus's Rod": [
+   {
+    "state": "Lucky",
+    "share": 0.5,
+    "effects": [
+     "luck=25"
+    ],
+    "note": "Its Lure turn (the wiki has no number for tier 10)."
+   }
+  ],
+  "Krampus-Kutter": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weightx=1.48",
+     "mut:Nice=25",
+     "mut:Naughty=25",
+     "every=1:5:38",
+     "every=2.7:10:38",
+     "slash",
+     "progress=11.5",
+     "true=5"
+    ],
+    "note": "Its random resilience and control average out to nothing."
+   }
+  ],
+  "Lemonade Serenade": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Lemon=33",
+     "start=100:5",
+     "timed=30",
+     "every=4:15"
+    ],
+    "note": "How long you squeeze; counted as 5 drops every 4 s, half on the bar."
+   }
+  ],
+  "Leprechaun Line": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Lucky Gold=10"
+    ],
+    "note": "Server Luck after a Lucky Gold fish. Its weaker bait is counted in Catch chance."
+   }
+  ],
+  "Leviathan's Fang Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "move=25:3",
+     "slash"
+    ],
+    "note": "Its bonuses against Scylla."
+   }
+  ],
+  "Liberty-Line": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Liberty=25",
+     "start=30"
+    ],
+    "note": "The later fireworks (the wiki has no numbers yet)."
+   }
+  ],
+  "Lobster Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Lobster=30"
+    ]
+   }
+  ],
+  "Lucid Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Lucid=20",
+     "dup=20"
+    ]
+   },
+   {
+    "state": "Clear",
+    "share": 0.5,
+    "effects": [
+     "mut:Lucid=10",
+     "dup=40"
+    ]
+   }
+  ],
+  "Lullaby": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Prismatic=24",
+     "mut:Rainbow=18",
+     "mut:Mythical=12",
+     "shiny=2",
+     "sparkling=2",
+     "every=6:5"
+    ]
+   },
+   {
+    "state": "Night",
+    "share": 0.5,
+    "effects": [
+     "mut:Prismatic=6"
+    ]
+   }
+  ],
+  "Luminescent Oath": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Luminescent=15",
+     "every=0.25:1:50",
+     "slash",
+     "start=20:15"
+    ]
+   },
+   {
+    "state": "Perfect catch",
+    "share": 0.5,
+    "effects": [
+     "mut:Luminescent=85",
+     "forced=15"
+    ]
+   }
+  ],
+  "Luminous Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Bioluminescent=10",
+     "mut:Luminous=30"
+    ]
+   },
+   {
+    "state": "Night",
+    "share": 0.5,
+    "effects": [
+     "progress=30"
+    ]
+   }
+  ],
+  "Maelstrom": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Frostbitten=30",
+     "every=6:15"
+    ],
+    "note": "How fast you use the Charge Meter; counted as every 6 s."
+   }
+  ],
+  "Magma Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Ember=35"
+    ]
+   }
+  ],
+  "Magnet Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [],
+    "note": "It nearly always catches crates, which Catch chance counts."
+   }
+  ],
+  "Marrow Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Marrow=35",
+     "control_max=0.4"
+    ]
+   },
+   {
+    "state": "In the Drylands",
+    "share": 0.0,
+    "effects": [
+     "statsx=2.5"
+    ]
+   }
+  ],
+  "Masterline Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Ascended=30",
+     "mut:Blessed=25",
+     "shiny=8",
+     "sparkling=8",
+     "forced=25",
+     "every=2:7.5",
+     "freeze"
+    ]
+   }
+  ],
+  "Merchant Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [],
+    "note": "A 50% chance to catch a random bait."
+   }
+  ],
+  "Merlin's Staff": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Magical=35",
+     "every=8:30"
+    ],
+    "note": "How often its control runs down to -0.2; counted as every 8 s."
+   }
+  ],
+  "Meteoric Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Cragged=20",
+     "weightx=1.15",
+     "every=5.25:5"
+    ],
+    "note": "Counted as dodging most meteors."
+   }
+  ],
+  "Microphone Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Amped=10"
+    ]
+   }
+  ],
+  "Midas Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Midas=100"
+    ]
+   }
+  ],
+  "MiguRod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Supersonic=40.1",
+     "start=31",
+     "dup=67",
+     "move=41:8"
+    ],
+    "note": "Relics from its extra fish, and Rare Finds."
+   }
+  ],
+  "Milk Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "start=30"
+    ]
+   }
+  ],
+  "Mission Specialist's Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Mission Specialist=10"
+    ]
+   }
+  ],
+  "Moonlit Rod": [
+   {
+    "state": "Moonlit Blessing (Night)",
+    "share": 0.35,
+    "effects": [
+     "progress=25",
+     "luck=75",
+     "mut:Lunar=100"
+    ]
+   },
+   {
+    "state": "During Moonlit Mirage",
+    "share": 0.0,
+    "effects": [
+     "progress=50",
+     "luck=150",
+     "weight=25",
+     "mut:Lunar=100"
+    ]
+   }
+  ],
+  "Mythical Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Mythical=30"
+    ]
+   }
+  ],
+  "Nates Blade": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=100",
+     "mut:Lumpy=33",
+     "mut:Rockstar=33",
+     "mut:Bubblegum=33",
+     "move=25:6",
+     "slash",
+     "control=0.2"
+    ],
+    "note": "Its control grows through the reel; counted at +0.2. The 45% slashes after Nate's quest."
+   }
+  ],
+  "Necrotic Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Necrotic=30"
+    ],
+    "note": "Control falling while progress speed and resilience grow during the reel."
+   }
+  ],
+  "Nevermoor": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=75",
+     "mut:Black Ice=30",
+     "mut:Blue Ice=25",
+     "mut:Dry Ice=25",
+     "mut:Glacial=20",
+     "forced=20",
+     "every=1.5:6",
+     "start=100:1",
+     "freeze"
+    ]
+   },
+   {
+    "state": "Summer",
+    "share": 0.25,
+    "effects": [
+     "progress=8",
+     "forced=-8"
+    ]
+   },
+   {
+    "state": "Winter",
+    "share": 0.25,
+    "effects": [
+     "forced=12",
+     "start=100:9"
+    ]
+   },
+   {
+    "state": "enchant: Sub-Zero",
+    "share": 1.0,
+    "effects": [
+     "statsx=1.2",
+     "weight=32",
+     "weightx=1.2",
+     "mut:Dry Ice=25",
+     "mut:Nevermoor=35",
+     "mut:Blue Ice=-10",
+     "mut:Black Ice=-30",
+     "mut:Glacial=-20",
+     "every=1.5:6"
+    ]
+   }
+  ],
+  "New Years Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:New Years=15",
+     "progress=15"
+    ]
+   }
+  ],
+  "Nico's Yarncaster": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Skrunkly=30"
+    ],
+    "note": "Fish Nico brings while you idle."
+   },
+   {
+    "state": "With the Clownfish Cat Toy bobber",
+    "share": 0.0,
+    "effects": [
+     "mut:Nico's Nyantics=30"
+    ]
+   }
+  ],
+  "NilCaster": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Nuclear=50",
+     "weightx=1.505"
+    ],
+    "note": "Its random resilience, control and progress average out to about nothing."
+   }
+  ],
+  "No-Life Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Hexed=50",
+     "xpx=1.25",
+     "move=25:6",
+     "slash"
+    ]
+   }
+  ],
+  "Noctone": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "shiny=7",
+     "sparkling=7",
+     "mut:Glowy=40",
+     "mut:Greedy=20",
+     "forced=5"
+    ]
+   }
+  ],
+  "Nocturnal Rod": [
+   {
+    "state": "Night",
+    "share": 0.5,
+    "effects": [
+     "progress=10",
+     "mut:Luminescent=8"
+    ],
+    "note": "Ignoring time of day is counted in Catch chance."
+   }
+  ],
+  "Noiseform": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "forced=7",
+     "weight=22",
+     "mut:Soultorn=35",
+     "mut:Flowed=25",
+     "mut:Rhythmic=16.5",
+     "dup=35",
+     "every=7.25:20"
+    ],
+    "note": "The three zones; Rhythmic is counted at half."
+   }
+  ],
+  "North Pole": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Permafrost=25",
+     "move=24:12",
+     "slash",
+     "forced=8",
+     "progress=32"
+    ],
+    "note": "Its on-bar progress is counted as the fish being on the bar 80% of the time."
+   }
+  ],
+  "Northstar Line": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Northstar=30",
+     "shiny=5",
+     "sparkling=5",
+     "every=3:18"
+    ]
+   }
+  ],
+  "Nutcracker Caster": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Nutty=25",
+     "every=9.5:15",
+     "slash",
+     "freeze"
+    ]
+   }
+  ],
+  "Olympian Godbreaker": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Gravitas=30",
+     "mut:Cragged=30",
+     "every=1.25:3:50",
+     "dup=100",
+     "weightx=1.09",
+     "control=-0.045"
+    ],
+    "note": "Meteor Shower."
+   }
+  ],
+  "Omniscient Spinecaster": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "move=10:1",
+     "slash"
+    ]
+   },
+   {
+    "state": "mode: Offensive crow",
+    "share": 1.0,
+    "effects": [
+     "timed=45",
+     "every=3:10"
+    ]
+   },
+   {
+    "state": "mode: Defensive crow",
+    "share": 1.0,
+    "effects": [
+     "timed=22.5",
+     "every=2:4"
+    ]
+   },
+   {
+    "state": "Crown of Bones VI (perfect catches)",
+    "share": 0.5,
+    "effects": [
+     "mut:Omniscient=42",
+     "weight=30",
+     "move=36:6"
+    ]
+   }
+  ],
+  "Onirifalx": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Levitas=50",
+     "mut:Sacratus=7",
+     "mut:Puritas=3",
+     "start=30:30"
+    ]
+   },
+   {
+    "state": "10 perfect catches",
+    "share": 0.5,
+    "effects": [
+     "progress=50",
+     "control=-0.1"
+    ]
+   }
+  ],
+  "Oppressor": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "forced=10",
+     "every=1:10:20",
+     "slash",
+     "weight=65",
+     "mut:Oppressed=20",
+     "mut:Despotism=25",
+     "mut:Suppression=40",
+     "freeze"
+    ],
+    "note": "Parries are counted as neither hit nor missed; the ghosts."
+   }
+  ],
+  "Original No-Life Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Hexed=20"
+    ]
+   }
+  ],
+  "Paintbrush": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "shiny=10",
+     "sparkling=10",
+     "mut:Mythical=50"
+    ]
+   }
+  ],
+  "Paleontologist's Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Paleontologist=10"
+    ]
+   }
+  ],
+  "Paper Fan Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "move=70:1.5",
+     "slash"
+    ]
+   }
+  ],
+  "Part": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Part=100"
+    ]
+   }
+  ],
+  "Patriot Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Patriotic=20",
+     "progress=20"
+    ],
+    "note": "Its +100% progress speed only works on Patriotic fish, so it counts 20% of the time."
+   }
+  ],
+  "Pen Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "move=52:5.2",
+     "slash",
+     "mut:Glyphed=52"
+    ]
+   }
+  ],
+  "Peppermint Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Peppermint=25"
+    ]
+   }
+  ],
+  "Phoenix Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Scorched=40",
+     "mut:Solarblaze=10"
+    ]
+   }
+  ],
+  "Pinion's Aria": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Harmonized=42",
+     "shiny=14.2",
+     "forced=7",
+     "start=10",
+     "enchant_control=0.5",
+     "every=1.5:3"
+    ],
+    "note": "Missed notes, and the Resonance state."
+   },
+   {
+    "state": "Perfect catch",
+    "share": 0.5,
+    "effects": [
+     "xpx=1.61"
+    ],
+    "note": "A perfect catch gives x2.42 XP instead of the usual x1.5."
+   }
+  ],
+  "Plaguereaver": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "start=40",
+     "move=2:20",
+     "slash",
+     "mut:Plagued=15"
+    ]
+   }
+  ],
+  "Polaris Serenade": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Serene=25",
+     "start=75:10",
+     "timed=72"
+    ]
+   }
+  ],
+  "Pool Noodle Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Splashed=15"
+    ]
+   },
+   {
+    "state": "Summer",
+    "share": 0.25,
+    "effects": [
+     "progress=30"
+    ]
+   },
+   {
+    "state": "On the Fischfest 2 island",
+    "share": 0.0,
+    "effects": [
+     "progress=30"
+    ]
+   }
+  ],
+  "Popsicle Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Popsicle=15"
+    ]
+   },
+   {
+    "state": "Summer",
+    "share": 0.25,
+    "effects": [
+     "progress=50"
+    ]
+   }
+  ],
+  "Poseidon Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:King's Blessing=10",
+     "basevalue=18.75",
+     "weightx=1.11"
+    ]
+   }
+  ],
+  "Poseidon's Lance": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Tidal Surge=25",
+     "every=6.5:22",
+     "every=1:2:18",
+     "slash",
+     "freeze"
+    ]
+   },
+   {
+    "state": "Rain",
+    "share": 0.1,
+    "effects": [
+     "mut:Tidal Surge=5",
+     "weight=10",
+     "every=12:22"
+    ]
+   },
+   {
+    "state": "Stormy",
+    "share": 0.1,
+    "effects": [
+     "mut:Tidal Surge=15",
+     "weight=10",
+     "every=3.2:22"
+    ]
+   }
+  ],
+  "Precision Rod": [
+   {
+    "state": "Perfect catch",
+    "share": 0.5,
+    "effects": [
+     "mut:Silver=100"
+    ],
+    "note": "Its bar movement speed."
+   }
+  ],
+  "Rainbow Cluster Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Rainbow Cluster=20",
+     "mut:Rainbow=10"
+    ]
+   },
+   {
+    "state": "Rainbow",
+    "share": 0.1,
+    "effects": [
+     "progress=50",
+     "mut:Rainbow Cluster=15",
+     "mut:Rainbow=5"
+    ]
+   }
+  ],
+  "Random Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weightx=1.25",
+     "mut:Jackpot=50",
+     "mut:Unlucky=50",
+     "progress=11.5"
+    ],
+    "note": "Its random resilience and control average out to nothing."
+   }
+  ],
+  "Record Breaker": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Rewind=50",
+     "mut:Wired=27",
+     "every=10:10"
+    ]
+   },
+   {
+    "state": "Locked In",
+    "share": 0.4,
+    "effects": [
+     "luck=50",
+     "lure=30",
+     "control=0.05",
+     "forced=5",
+     "weight=25",
+     "shiny=5",
+     "sparkling=5",
+     "mut:Wired=22",
+     "move=15:7"
+    ]
+   }
+  ],
+  "Remembrance": [
+   {
+    "state": "mode: Living",
+    "share": 1.0,
+    "effects": [
+     "mut:Fluttering=50",
+     "shiny=7",
+     "sparkling=7"
+    ],
+    "note": "The dark fish on the reel."
+   },
+   {
+    "state": "mode: Departed",
+    "share": 1.0,
+    "effects": [
+     "mut:Departed=50",
+     "progress=15",
+     "true=15",
+     "slashx=0.25"
+    ],
+    "note": "The dark fish and the butterfly on the reel."
+   }
+  ],
+  "Requiem": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Husk=20",
+     "dup=20",
+     "weightx=0.88",
+     "every=1:5"
+    ],
+    "note": "How fast you click; counted as +5% a second."
+   }
+  ],
+  "Resourceful Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [],
+    "note": "Double bait effect is counted in Catch chance; it keeps 60% of its bait."
+   }
+  ],
+  "Riptide Rod": [
+   {
+    "state": "Enhanced casts",
+    "share": 0.5,
+    "effects": [
+     "lure=25",
+     "mut:Tidal=10",
+     "luck=250"
+    ]
+   }
+  ],
+  "Rod Of The Depths": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Abyssal=30",
+     "mut:Hexed=15",
+     "dup=33"
+    ]
+   }
+  ],
+  "Rod Of The Eternal King": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Royal=10",
+     "mut:Greedy=60"
+    ],
+    "note": "A fish for snapping the reel."
+   },
+   {
+    "state": "Royal Escort",
+    "share": 0.4,
+    "effects": [
+     "luck=75",
+     "progress=25",
+     "mut:Royal=10"
+    ]
+   }
+  ],
+  "Rod Of The Exalted One": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [],
+    "note": "More Exalted Relics are counted in Catch chance."
+   }
+  ],
+  "Rod Of The Forgotten Fang": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Tidal=35",
+     "dup=17"
+    ],
+    "note": "Its extra fish is rarer and heavier."
+   }
+  ],
+  "Rod Of The Zenith": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=20",
+     "mut:Wrath=70"
+    ]
+   }
+  ],
+  "Rod Of Time": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "xp=25"
+    ]
+   }
+  ],
+  "Rod of the Cosmos": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Nova=15"
+    ],
+    "note": "Cosmic Relics are counted in Catch chance."
+   },
+   {
+    "state": "Starfall",
+    "share": 0.1,
+    "effects": [
+     "progress=50"
+    ]
+   }
+  ],
+  "Rod of the Singularity": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Nova=25.92",
+     "mut:Umbra=20",
+     "mut:Singularity=18.54",
+     "weightx=1.11",
+     "forced=8",
+     "dup=2.3"
+    ]
+   }
+  ],
+  "Rose Rend": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": []
+   }
+  ],
+  "Rose Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Rose=30",
+     "move=80:1",
+     "slash",
+     "freeze"
+    ]
+   }
+  ],
+  "Ruinous Oath": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Mastered=25",
+     "every=0.6:2:50",
+     "slash",
+     "start=60:15"
+    ]
+   },
+   {
+    "state": "Perfect catch",
+    "share": 0.5,
+    "effects": [
+     "mut:Mastered=75",
+     "forced=35"
+    ]
+   }
+  ],
+  "SOULREAPER": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=25",
+     "mut:Paranormal=50",
+     "shiny=3",
+     "sparkling=3",
+     "every=0.5:3:35",
+     "slash",
+     "dup=97",
+     "weightx=1.125"
+    ]
+   }
+  ],
+  "Sand Castle Caster": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Sandy=20",
+     "freeze"
+    ],
+    "note": "Filling the Charge Meter for a sure Sand Castled."
+   }
+  ],
+  "Sanguine Spire": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Sanguine=30",
+     "move=25:2",
+     "slash"
+    ]
+   }
+  ],
+  "Santa's Miracle Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Santa=20",
+     "mut:Merry=3.3",
+     "mut:Gingerbread=3.3",
+     "mut:Peppermint=3.3",
+     "every=5:10"
+    ],
+    "note": "Gifting your fish to the server. How often presents fall isn't on the wiki; counted as every 5 s."
+   }
+  ],
+  "Santa's Wishkeeper": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Wonderstruck=35",
+     "mut:Miraculous=10",
+     "boost:Fischmas=1.5"
+    ]
+   },
+   {
+    "state": "Landing 7 presents",
+    "share": 0.5,
+    "effects": [
+     "mut:Miraculous=21",
+     "weightx=1.49",
+     "every=7:35"
+    ]
+   }
+  ],
+  "Scalding Hook": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Scalded=30",
+     "sparkling=9",
+     "forced=17.5",
+     "timed=22.5"
+    ],
+    "note": "Its growing forced progress speed is counted at half its top."
+   }
+  ],
+  "Scarlet Ravager": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": []
+   }
+  ],
+  "Scarlet Spincaster Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Crimson=30"
+    ]
+   }
+  ],
+  "Scavenger Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Scavenged=40"
+    ],
+    "note": "Rare Finds."
+   }
+  ],
+  "Scurvy Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Greedy=15"
+    ]
+   },
+   {
+    "state": "At Forsaken Shores",
+    "share": 0.0,
+    "effects": [
+     "weight=7.5",
+     "progress=7.5"
+    ]
+   },
+   {
+    "state": "With Plunderbeak",
+    "share": 0.0,
+    "effects": [
+     "weight=7.5",
+     "progress=7.5"
+    ]
+   }
+  ],
+  "Seasons Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Seasonal=100",
+     "valuex=2.75"
+    ],
+    "note": "Its extra luck for fish of the season is counted in Catch chance."
+   }
+  ],
+  "Seraphic Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Blessed=35",
+     "mut:Heavenly=10",
+     "forced=8",
+     "start=40"
+    ]
+   }
+  ],
+  "Shady Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Shady=35"
+    ]
+   }
+  ],
+  "Shamrock Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Clover=10"
+    ]
+   }
+  ],
+  "Silly Fun Happy Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Honked=50",
+     "forced=50"
+    ],
+    "note": "Its five minigames."
+   }
+  ],
+  "Smurf Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Smurf=10"
+    ]
+   }
+  ],
+  "Snowman Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Snowman=25",
+     "start=25",
+     "noslash",
+     "freeze"
+    ],
+    "note": "A finished snowman (8 seconds of holding) makes Snowman certain."
+   }
+  ],
+  "Soulseamed Felina": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=33",
+     "forced=5",
+     "mut:Seamphonic=33",
+     "mut:Stitched=55",
+     "shiny=3.3",
+     "sparkling=3.3",
+     "start=40",
+     "dup=33"
+    ],
+    "note": "Snapped and repaired stitches."
+   }
+  ],
+  "Sovereign Doombringer": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "start=30"
+    ]
+   }
+  ],
+  "Spirit of the Forest": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Forest Spirit=5"
+    ]
+   },
+   {
+    "state": "All spirits at max level",
+    "share": 0.5,
+    "effects": [
+     "resilience=30",
+     "lure=60",
+     "luck=150",
+     "control=0.15",
+     "progress=50",
+     "mut:Forest Spirit=10",
+     "every=0.3:1:60",
+     "slash"
+    ],
+    "note": "Its +50% chance of an appraisable mutation."
+   }
+  ],
+  "Spiritbinder": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Spirit=10",
+     "mut:Translucent=90",
+     "dup=35",
+     "timed=60"
+    ]
+   }
+  ],
+  "Splitbranch Twig": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Rotting=35"
+    ],
+    "note": "Picking between two fish."
+   },
+   {
+    "state": "Perfect catches at Night",
+    "share": 0.25,
+    "effects": [
+     "dup=100"
+    ]
+   }
+  ],
+  "Spooky Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Frightful=10",
+     "mut:Spooky=10",
+     "mut:Eerie=10",
+     "every=1:4:50",
+     "freeze"
+    ]
+   }
+  ],
+  "Starshell Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Starshell=20",
+     "mut:Beached=4",
+     "mut:Tropical=3",
+     "mut:Paradise=3",
+     "every=4:6"
+    ],
+    "note": "Its summer drinks."
+   }
+  ],
+  "Steady Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [],
+    "note": "Its shake button is twice as big; the macro already uses that."
+   }
+  ],
+  "Steampunk Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Clockwork=25",
+     "every=3:5",
+     "slash"
+    ]
+   },
+   {
+    "state": "Kinetic Release",
+    "share": 0.3,
+    "effects": [
+     "mut:Clockwork=75",
+     "lure=50",
+     "luck=100",
+     "progress=35",
+     "forced=15",
+     "resilience=30"
+    ]
+   }
+  ],
+  "Stellarwave Melody": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Aurora=25",
+     "mut:Melody=18.8",
+     "mut:Synth=8.8",
+     "sparkling=5"
+    ]
+   },
+   {
+    "state": "All 12 signs",
+    "share": 0.5,
+    "effects": [
+     "weightx=1.518",
+     "start=54",
+     "progress=30",
+     "forced=30",
+     "dup=100"
+    ],
+    "note": "The Stellar status effect."
+   },
+   {
+    "state": "Aurora Borealis or Starfall",
+    "share": 0.1,
+    "effects": [
+     "sparkling=3"
+    ]
+   }
+  ],
+  "Stone Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Stone=100"
+    ],
+    "note": "Its slower bar."
+   }
+  ],
+  "Summit Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Frozen=40",
+     "mut:Sleet=20",
+     "mut:Blighted=15"
+    ]
+   }
+  ],
+  "Sunken Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Sunken=8"
+    ],
+    "note": "Treasure Maps."
+   }
+  ],
+  "Sweet-Stinger": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Honey=30",
+     "move=25:6",
+     "slash"
+    ],
+    "note": "Items from bees."
+   },
+   {
+    "state": "In honey",
+    "share": 0.0,
+    "effects": [
+     "progress=15"
+    ]
+   }
+  ],
+  "Sword of Darkness": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "move=25:3",
+     "slash"
+    ]
+   },
+   {
+    "state": "Darkness III",
+    "share": 0.7,
+    "effects": [
+     "progress=150",
+     "mut:Darkness=100"
+    ]
+   }
+  ],
+  "Sword of Light": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "move=70:3",
+     "slash"
+    ]
+   },
+   {
+    "state": "Light III (perfect catches)",
+    "share": 0.5,
+    "effects": [
+     "forced=20",
+     "mut:Light=100"
+    ]
+   }
+  ],
+  "Tempest Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Electric=10"
+    ]
+   }
+  ],
+  "Terrotrapper": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Photical=15",
+     "mut:Terro=40",
+     "every=15:12.5",
+     "slash"
+    ]
+   },
+   {
+    "state": "Perfect catch",
+    "share": 0.5,
+    "effects": [
+     "weightx=1.5"
+    ]
+   }
+  ],
+  "Thalassar's Ruin": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Ocean's Ruin=30",
+     "move=80:1",
+     "slash"
+    ],
+    "note": "Extra fish on reels over 25 seconds."
+   }
+  ],
+  "The Boom Ball": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Exploded=50",
+     "progress=50"
+    ]
+   }
+  ],
+  "The Lost Rod": [
+   {
+    "state": "After a perfect catch",
+    "share": 0.5,
+    "effects": [
+     "mut:Lost=36"
+    ]
+   }
+  ],
+  "Tidal Wave Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Beachy=20",
+     "mut:Summer=5"
+    ]
+   }
+  ],
+  "Tidemourner": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Mourned=35",
+     "start=19",
+     "every=10:8",
+     "freeze"
+    ]
+   }
+  ],
+  "Tiki Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=30",
+     "mut:Tiki=30",
+     "every=6:15"
+    ],
+    "note": "How often the fish passes the mask; counted as every 6 s."
+   }
+  ],
+  "Titanium Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Silver=75",
+     "mut:Titanium=25",
+     "every=0.5:5:35",
+     "slash"
+    ]
+   }
+  ],
+  "Toxic Spire Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Toxic=25",
+     "progress=17.5"
+    ]
+   }
+  ],
+  "Toxinburst Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Noxious=35",
+     "mut:Toxic=15",
+     "every=1.5:4",
+     "timed=60"
+    ]
+   },
+   {
+    "state": "Propagation 50",
+    "share": 0.3,
+    "effects": [
+     "every=1.2:4",
+     "timed=6"
+    ]
+   }
+  ],
+  "Tranquility Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Spirit=15"
+    ],
+    "note": "Its reel is a rhythm game, so progress enchants may count for less than shown."
+   }
+  ],
+  "Treasure Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Gemstone=30"
+    ],
+    "note": "1,500 C$ per Gemstone fish."
+   }
+  ],
+  "Trident Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Atlantean=30",
+     "move=25:6",
+     "slash"
+    ]
+   }
+  ],
+  "Tryhard Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Tryhard=100",
+     "forced=135"
+    ]
+   }
+  ],
+  "Turkey-Leg Line": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "weight=11.26",
+     "mut:Thankful=25",
+     "start=20",
+     "every=3:2"
+    ]
+   },
+   {
+    "state": "Autumn",
+    "share": 0.25,
+    "effects": [
+     "start=20",
+     "every=3:2",
+     "mut:Thankful=25"
+    ]
+   }
+  ],
+  "Upside-Down Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Upside-Down=100"
+    ]
+   }
+  ],
+  "Verdant Oath": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "start=60:20",
+     "forced=15",
+     "mut:Blossomed=40",
+     "freeze"
+    ],
+    "note": "The green bar replacing the usual one."
+   },
+   {
+    "state": "Perfect catch",
+    "share": 0.5,
+    "effects": [
+     "mut:Verdant=100"
+    ]
+   }
+  ],
+  "Verdant Shear Rod": [
+   {
+    "state": "By its tree",
+    "share": 0.2,
+    "effects": [
+     "mut:Mother Nature=33",
+     "mut:Green Leaf=33",
+     "mut:Brown Wood=33"
+    ]
+   }
+  ],
+  "View Smasher": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "start=30"
+    ]
+   }
+  ],
+  "Vinefang Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "every=1:4:15",
+     "slash",
+     "freeze",
+     "dup=16"
+    ],
+    "note": "Its extra fish is rarer and heavier."
+   }
+  ],
+  "Vineweaver Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Vined=30",
+     "mut:Shrouded=15",
+     "forced=10",
+     "freeze"
+    ]
+   }
+  ],
+  "Volcanic Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Ashen Fortune=30"
+    ]
+   }
+  ],
+  "Voyager Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Fossilized=40",
+     "start=25"
+    ]
+   }
+  ],
+  "Webweaver Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Webbed=25",
+     "true=15",
+     "timed=37.7"
+    ],
+    "note": "Extra spiders."
+   },
+   {
+    "state": "Night",
+    "share": 0.5,
+    "effects": [
+     "timed=37.7"
+    ]
+   }
+  ],
+  "Wicked Fang Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Solarblaze=30",
+     "move=25:10",
+     "slash"
+    ]
+   }
+  ],
+  "Wildflower Rod": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Mother Nature=50"
+    ]
+   }
+  ],
+  "Wind Elemental": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Breezed=30",
+     "start=30",
+     "luck=45"
+    ]
+   },
+   {
+    "state": "Windy",
+    "share": 0.1,
+    "effects": [
+     "progress=50",
+     "mut:Breezed=20"
+    ]
+   }
+  ],
+  "Wingkeeper": [
+   {
+    "state": "Day",
+    "share": 0.5,
+    "effects": [
+     "progress=141",
+     "forced=15",
+     "luckx=2",
+     "shiny=10",
+     "mut:Sanctified=35",
+     "control=-0.1"
+    ],
+    "note": "How its bar moves."
+   },
+   {
+    "state": "Night",
+    "share": 0.5,
+    "effects": [
+     "progress=-20",
+     "mut:Veilfallen=50"
+    ]
+   }
+  ],
+  "Wingripper": [
+   {
+    "state": "Day",
+    "share": 0.5,
+    "effects": [
+     "progress=22",
+     "mut:Diurnal=40"
+    ]
+   },
+   {
+    "state": "Night",
+    "share": 0.5,
+    "effects": [
+     "progress=178",
+     "forced=22",
+     "mut:Nocturnal=40",
+     "control=-0.42"
+    ],
+    "note": "How its bar moves."
+   }
+  ],
+  "Wisdom Rod": [
+   {
+    "state": "Wisdom 16 (perfect catches)",
+    "share": 0.5,
+    "effects": [
+     "xpx=1.8",
+     "progress=24",
+     "resilience=32"
+    ]
+   }
+  ],
+  "Xorcist": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:xperimental=25",
+     "every=10:8"
+    ],
+    "note": "Its Static meter's bite at 100%."
+   }
+  ],
+  "Zeus Rod": [
+   {
+    "state": "In its thunderstorm",
+    "share": 0.2,
+    "effects": [
+     "luck=175",
+     "mut:Electric Shock=90",
+     "mut:Charred=10"
+    ]
+   }
+  ],
+  "Zeus's Thundermaul": [
+   {
+    "state": "",
+    "share": 1.0,
+    "effects": [
+     "mut:Zeus's Storm=10",
+     "every=3:2",
+     "start=32"
+    ],
+    "note": "Its Electrified State."
+   },
+   {
+    "state": "Rain or Stormy",
+    "share": 0.2,
+    "effects": [
+     "every=3:2",
+     "mut:Zeus's Storm=20"
+    ]
+   }
+  ]
+ }
+}

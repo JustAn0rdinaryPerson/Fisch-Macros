@@ -73,6 +73,13 @@ def _fish() -> dict[str, Fish]:
 
 
 @lru_cache(maxsize=1)
+def mutation_priorities() -> dict[str, float]:
+    """{mutation name in small letters: priority} for mutations whose priority isn't 0."""
+    d = json.loads((resource_dir() / "data" / "mutations.json").read_text(encoding="utf-8"))
+    return {_key(m["name"]): float(m["priority"]) for m in d["mutations"] if m.get("priority")}
+
+
+@lru_cache(maxsize=1)
 def _mutations() -> dict[str, tuple[str, str, float]]:
     d = json.loads((resource_dir() / "data" / "mutations.json").read_text(encoding="utf-8"))
     return {_key(m["name"]): (m["name"], m["kind"], float(m["multiplier"])) for m in d["mutations"]}

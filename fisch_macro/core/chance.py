@@ -23,6 +23,7 @@ import time
 from dataclasses import dataclass, field
 from functools import lru_cache
 
+from fisch_macro.core import rods
 from fisch_macro.paths import resource_dir
 
 TIME_PENALTY = 0.25
@@ -215,7 +216,7 @@ class Calculator:
         self.enchants = [d["ench"][n] for n in (cond.enchant, cond.secondary_enchant)
                          if n in d["ench"] and _check(d["ench"][n].get("c"), self.c)]
         bait = d["bait"].get(cond.bait)
-        self.bait_universal, self.bait_preferred = (bait or [0, 0])
+        self.bait_universal, self.bait_preferred = (v * self.rod.get("bait", 1) for v in (bait or [0, 0]))
         # A spot that is itself an abundance spot (Roslit Volcano, Keepers Altar...) always has its abundance.
         here = (pool(cond.pool) or {}).get("abundance", {})
         self.abundance = cond.abundance if cond.abundance in here else ""
@@ -226,9 +227,19 @@ class Calculator:
             self.bait_preferred *= 2
 
     # --- luck ---------------------------------------------------------------------------------------
+    def enchant_luck(self) -> float:
+        """Luck from the enchants, as strong as they are on this rod (Fischmas ones on Santa's Wishkeeper: x1.5)."""
+        total = 0.0
+        for name in (self.cond.enchant, self.cond.secondary_enchant):
+            e = data()["ench"].get(name)
+            if e and _check(e.get("c"), self.c):
+                known = rods.find_enchant(name)
+                total += e.get("luck", 0) * (rods.strength(self.cond.rod, known) if known else 1.0)
+        return total
+
     def base_luck(self) -> float:
         luck = (self.rod.get("l") or 0) + (self.bait_universal if self.cond.bait else 0) + self.cond.extra_luck
-        luck += sum(e.get("luck", 0) for e in self.enchants)
+        luck += self.enchant_luck()
         if self.cond.lucky_pool:
             luck += LUCKY_POOL_LUCK
         luck += self.rod_boost.get("luck", 0)
@@ -346,7 +357,7 @@ class Calculator:
         if self.cond.rod == "Magnet Rod" and f.get("crate"):
             chance += 10000
         if f.get("time"):
-            if self.cond.time != f["time"] and self.cond.rod != "Nocturnal Rod":
+            if self.cond.time != f["time"] and self.cond.rod != "Nocturnal Rod" and not self.rod.get("any_time"):
                 chance *= TIME_PENALTY
             if f["time"] == "Night" and self.cond.fireflies:
                 chance *= 2
@@ -354,6 +365,8 @@ class Calculator:
             chance *= 1.1
         if "Ancient Isle" in self.cond.pool and f["rarity"] == "Legendary":
             chance *= 1.5
+        often = self.rod.get("x") or {}         # rods that make a fish or a rarity bite more often
+        chance *= often.get(name, 1) * often.get(f["rarity"], 1)
         cap = self.cap(name, f)
         return min(max(chance, 0.0), cap), chance >= cap
 
@@ -396,6 +409,9 @@ class Calculator:
             if g and f.get("min_kg", 0) <= strength and (self.cond.holiday_fish or f["rarity"] != "Limited"):
                 totals[name] = totals.get(name, 0) + g / 100 * left
                 left *= 1 - g / 100
+        for name, boost in (self.rod.get("any") or {}).items():     # a fish the rod catches anywhere (Dave Rod's Rock)
+            totals[name] = totals.get(name, 0) + boost * left
+            left -= boost * left
         for name, boost in (self.rod.get("fb") or {}).items():
             if name in p["fish"]:
                 totals[name] = totals.get(name, 0) + boost * left
