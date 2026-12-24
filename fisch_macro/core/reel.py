@@ -226,14 +226,16 @@ class SmartController:
 
     gain: how late it dares to brake (1: as late as the bar can still stop on the fish; lower is calmer).
     lookahead: seconds to aim ahead of where the fish is heading.
-    dead_zone: how far the bar may swing past the fish before the button changes (track widths)."""
+    dead_zone: how far the bar may swing past the fish before the button changes (track widths).
+    latency: only for BellController, which plans its presses itself."""
 
     def __init__(self, model: BarModel | None = None, gain: float = 0.8, lookahead: float = 0.12,
-                 dead_zone: float = 0.01):
+                 dead_zone: float = 0.01, latency: float = 0.05):
         self.model = model or BarModel()
         self.gain = gain
         self.lookahead = lookahead
         self.dead_zone = dead_zone
+        self.latency = latency
         self.held = False
         self.learn = True         # off while a boss attack has hold of the bar: nothing to learn from it
         self._hist: list[tuple[float, float | None, float]] = []   # (time, bar center if it was read, fish)
@@ -246,6 +248,14 @@ class SmartController:
         self.held = False
         self._hist = []
         self._presses = []
+
+    def _speeds(self) -> tuple[float, float]:
+        """(bar speed, fish speed) from a short straight-line fit over the last frames."""
+        h = self._hist[-5:]
+        if len(h) < 2:
+            return 0.0, 0.0
+        ts = [t for t, _, _ in h]
+        return _slope(ts, [b for _, b, _ in h]), _slope(ts, [f for _, _, f in h])
 
     def _note_button(self, now: float, held: bool, changed_at: float | None) -> None:
         if not self._presses:
