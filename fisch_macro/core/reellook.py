@@ -41,7 +41,7 @@ log = logging.getLogger(__name__)
 
 MAX_WIDTHS = 4
 MAX_BAR_SHARE = 0.95     # a bar read this wide was the whole track, not the bar
-MAX_GROWTH = 1.5         # a bar read this many times wider than the rod's stats give, next to one that fits them,
+MAX_GROWTH = 1.75        # a bar read this many times wider than the rod's stats give, next to one that fits them,
 #                          was the bar and dark track read as one
 WIDTH_TOL = 0.14          # a bar reading may be this much (share of its width) off a learned width
 BG_LEAK = 0.02            # a bar palette may match at most this share of the track around the bar
