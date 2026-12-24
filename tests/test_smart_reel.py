@@ -95,22 +95,14 @@ def test_bar_rests_on_the_end_when_the_fish_is_there():
 
 def test_flip_point_and_finish_line():
     assert flip_point("Dreambreaker") == 0.40 and flip_point("Flimsy Rod") is None and flip_point("") is None
-    f = FinishLine()
-    for p in (0.93, 0.95, 0.97):
-        assert not f.update(p)
-    assert not f.update(0.995)                           # one full reading is not enough
-    assert not f.update(0.5) and not f.update(None)      # unread mid-reel neither counts nor resets
-    for p in (0.93, 0.95, 0.97, 0.999):
-        assert not f.update(p)
-    assert f.update(0.999) and f.update(0.97)            # two in a row: done, and a wobble keeps it done
-    assert not f.update(0.8)                             # slipped back: play on
-    g = FinishLine()
-    g.update(0.995); g.update(0.7)
-    assert not g.update(0.995)
-    h = FinishLine()
-    for p in (0.94, 0.95, 0.96, None):
-        assert not h.update(p)
-    assert h.update(None)                                # solid bar right after 96%: full
+    _, let_go = _play([0.93, 0.95, 0.97, 0.995])         # one full reading is not enough
+    assert not any(let_go)
+    _, let_go = _play([0.93, 0.95, 0.97, 0.999, 0.999, 0.97])      # two in a row: done, and a wobble keeps it done
+    assert let_go == [False] * 4 + [True, True]
+    _, let_go = _play([0.5, 0.995, 0.7, 0.995])
+    assert not any(let_go)
+    _, let_go = _play([0.94, 0.95, 0.96] + [None] * 10)  # solid bar right after 96%: full
+    assert let_go[-1]
 
 
 def _play(readings, fps=60):
@@ -131,19 +123,46 @@ def test_one_wrong_high_reading_does_not_turn_unreadable_frames_into_a_full_bar(
 
 def test_a_reel_that_stays_open_after_it_read_full_is_steered_again():
     f, let_go = _play([0.66] * 10 + [1.0] * 300)
-    assert 55 <= sum(let_go) <= 65, sum(let_go)          # one second, once
+    assert 85 <= sum(let_go) <= 95, sum(let_go)          # a second and a half, once
     assert not let_go[-1] and f.full and "still open" in f.false_alarm
-    f, let_go = _play(([1.0] * 20 + [0.94] * 5) * 20)    # in short bursts: the same second in all
-    assert sum(let_go) <= 65, sum(let_go)
-    f, let_go = _play([0.66] + [1.0] * 10 + [0.66] + [1.0] * 100)      # straight back down: wrong, not trusted again
-    assert sum(let_go) <= 10 and not any(let_go[11:])
+    f, let_go = _play(([1.0] * 20 + [0.94] * 5) * 20)    # in short bursts: the same time in all
+    assert sum(let_go) <= 95, sum(let_go)
+    f, let_go = _play([0.66] + [1.0] * 10 + [0.66] * 60 + [1.0] * 100)      # back down and steady: wrong ...
+    assert sum(let_go) <= 30 and not any(let_go[40:]) and "66%" in f.false_alarm      # ... not trusted again
+
+
+def test_a_closing_reel_is_not_steered_while_its_bar_empties():
+    # Nate's Blade (Dec 23): full, unreadable for 0.7 s, then 22% and emptying. Pressing then casts the rod.
+    rise = [0.80 + i * 0.003 for i in range(61)]
+    empty = [0.22 - i * 0.008 for i in range(28)]
+    for gap in ([None] * 42, []):                        # ... or straight from 98% down
+        f, let_go = _play(rise + gap + empty)
+        assert all(let_go[len(rise) + len(gap):]) and not f.false_alarm
+        assert not any(let_go[:len(rise)])
+    steps = rise + [0.8, 0.6, 0.4, 0.2, 0.05, 0.0, 0.0]     # down over a few frames
+    assert all(_play(steps)[1][-5:])
+
+
+def test_progress_taken_near_the_end_is_steered_on():
+    f, let_go = _play([0.80 + i * 0.003 for i in range(61)] + [0.60] * 60)     # a boss takes a third of it
+    assert sum(let_go) <= 24 and not let_go[-1]
+    f, let_go = _play([0.80 + i * 0.003 for i in range(67)] + [0.94 - i * 0.001 for i in range(60)])   # the fish got out
+    assert not let_go[-1] and not f.false_alarm
+
+
+def test_a_bar_that_is_unreadable_from_92_percent_on_is_steered_until_it_can_be_full():
+    # Nate's Blade (Dec 23, 21:18): let go at 92%, and the reel stayed open for 4 more seconds.
+    rise = [0.80 + i * 0.002 for i in range(61)]         # 12% a second: 6% more takes 0.5 s
+    _, let_go = _play(rise + [None] * 60)
+    held = let_go.index(True) - len(rise)
+    assert 26 <= held <= 34, held
 
 
 def test_a_real_catch_lets_go_once_until_the_reel_closes():
     # As in the Dec 13 recording: fills up, turns solid for 0.2 s, then empties as the reel slides away.
     f, let_go = _play([i / 400 for i in range(320, 387)] + [None] * 12 + [0.12, 0.03, 0.0])
     changes = [i for i in range(1, len(let_go)) if let_go[i] != let_go[i - 1]]
-    assert len(changes) == 2 and all(let_go[68:79]), changes
+    assert len(changes) == 1 and all(let_go[75:]), changes
     assert not f.false_alarm
     # A rod whose slash jumps straight to full counts too.
     _, let_go = _play([0.7] * 5 + [1.0] * 12)
@@ -295,3 +314,11 @@ def test_an_unread_bar_is_carried_on_with_the_presses_made():
         x += v * 0.02
     # The guess given for it says it stands still: it does not, and must be caught before it passes the fish.
     assert ctl.update(0.26, 0.45, 0.3, 0.7, held=False, changed_at=-1.0, acts_at=0.26, bar_seen=False)
+
+
+def test_a_new_aim_is_not_taken_for_a_fast_fish():
+    ctl = _smart()
+    for i in range(10):
+        ctl.update(i * 0.02, 0.4, 0.2, 0.6)
+    ctl.update(0.2, 0.7, 0.2, 0.6)                       # a dodge: aim over there from now on
+    assert ctl._fish_speed(0.2) == 0.0

@@ -440,3 +440,20 @@ def test_a_sand_pile_is_read_by_its_color_whatever_lies_on_it(fish):
     r = d.read_strip(s)
     assert r is not None and abs(r[0] - fish) <= 4
     assert abs(r[1] - 250) <= 12 and abs(r[2] - 590) <= 12
+
+
+@pytest.mark.parametrize("rod", ["Santa's Wishkeeper", "Milk Rod"])
+@pytest.mark.parametrize("fill, gain", [(0.35, 0.0), (0.35, 0.1), (0.67, 0.0), (0.8, 0.15)])
+def test_a_gain_drawn_in_color_counts_as_progress(rod, fill, gain):
+    """These rods draw each gain in other colors at the end of the fill. Read with the design's own
+    colors that came out as 3 to 12% (near full: the reel would be taken for a new one) or not at all."""
+    img = screen(paint(one(rod)))
+    x, w = 960 - 214, 428
+    y = rd.REST_TOP + rd.TRACK_H + 33
+    a, b = x + int(w * fill), x + int(w * (fill + gain))
+    img[y:y + 8, x:x + w] = 32
+    img[y:y + 8, x:a] = 252
+    for i, color in enumerate(((160, 230, 170), (190, 120, 250), (245, 240, 90))):
+        img[y:y + 8, a + i * (b - a) // 3:a + (i + 1) * (b - a) // 3] = color
+    r = reeldesign.read(img, (one(rod),))
+    assert r is not None and r.progress is not None and abs(r.progress - fill - gain) <= 0.02

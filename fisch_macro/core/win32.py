@@ -85,6 +85,7 @@ PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 SCAN = {"enter": 0x1C, "backslash": 0x2B, **{str(n): 0x01 + n for n in range(1, 10)}}   # "1".."9" = 0x02..0x0A
 SCAN["grave"] = 0x29          # the ` key: opens and closes Fisch's inventory
 SCAN |= {"space": 0x39, "backspace": 0x0E}
+SCAN |= {"shift": 0x2A, "ctrl": 0x1D, "alt": 0x38, ",": 0x33, ".": 0x34}     # the Special Action key, Tranquility's lanes
 for _first, _row in ((0x10, "qwertyuiop"), (0x1E, "asdfghjkl"), (0x2C, "zxcvbnm")):     # for the inventory's search, H: Bestiary
     SCAN |= {ch: _first + i for i, ch in enumerate(_row)}
 
@@ -240,6 +241,17 @@ class Input:
             elif not hold and self.right_held:
                 self._send(self._mouse(MOUSEEVENTF_RIGHTUP))
                 self.right_held = False
+
+    def tap_right(self, press_ms: float = 30) -> bool:
+        """One click of the right mouse button."""
+        with self._lock:
+            if self.right_held or not self.guard():
+                return False
+            self._send(self._mouse(MOUSEEVENTF_RIGHTDOWN))
+            self.right_held = True
+        time.sleep(press_ms / 1000)
+        self.set_right(False)
+        return True
 
     def click_at(self, x: int, y: int, press_ms: float = 25) -> bool:
         """Moves to a screen point and clicks. Roblox only notices a click after the mouse has moved."""

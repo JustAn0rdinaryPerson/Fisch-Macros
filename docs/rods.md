@@ -84,6 +84,28 @@ With the Requiem picked, the reel is played in a steady rhythm instead of the ch
 
 Every 5 to 8 seconds the Black Fairy shows Soul Judgement: a knife above the reel with a Space icon under it, and a thin line crossing the blade. Space while the line is on the hole in the middle gives +55% progress and holds the fish still for 4 seconds; anywhere else gives +10% (official wiki). With this rod picked (or a profile named after it), the macro follows the line, which crosses once from either side at about 335 px a second, works out its speed and presses Space once per knife so the press lands on the hole, while reeling goes on (`fisch_macro/core/blackfairy.py`). It only presses when both the Space icon and the blade are on screen in that frame. The line is on the hole for about 0.09 seconds; `PRESS_LEAD_S` is how long before its middle the key is pressed. The game's special action key has to be Space. The log says where the line was at each press and how much progress it gave.
 
+## Rod minigames
+
+Some rods play a game of their own on top of the reel. With **Play rod minigames** on (Fishing setup, on by default), the macro plays them while it reels (`fisch_macro/core/skills.py`; Tranquility is in `fisch_macro/core/musicgame.py`, the bell in `core/reel.py`). It goes by the rod picked, or by a rod's name in the profile's name. What each game does comes from the official wiki; sizes, colors and timing were measured on showcase videos and in-game pictures.
+
+| Rod | What the macro does |
+| --- | --- |
+| Tranquility Rod | Plays the four lanes of music notes: each lane's key (D F J K unless changed) when a note is on its ring. Found by its four rings with any rod picked. |
+| Oppressor | Special Action while the parry brackets are lit |
+| Record Breaker | Special Action when the needle is on the record's mark |
+| Dutchman's Rod | Special Action once a second to send out the ghost fish, for as long as the walls keep growing |
+| Xorcist | Right click when enough static is stored |
+| Stellarwave Melody | Clicks the zodiac signs in the order shown |
+| MiguRod | Keeps the bar out of the slashes, and Special Action for the counterattack |
+| Jinglestar Rod | Presses at an even pace so the bell counts ten in time, and steers by how long each press is |
+| Meteoric Rod, Nutcracker Caster | Moves the bar away from the rock or the bite, then back to the fish |
+| Noiseform | Puts the bar on the box with the warning sign's shape |
+| Pinion's Aria | Catches the falling notes, as long as the fish can stay in the bar |
+
+**Special Action key** has to be the same key as in Fisch's own settings. A press only goes out while Roblox is in front and the reel is on screen, and an error in a game leaves the reeling alone. The log says what was pressed and why. The timing has not been checked in a live game: `PRESS_LEAD_S` in `skills.py` and `LEAD_S` in `musicgame.py` say how early a key is pressed.
+
+Not played: charge meters such as those of Cupid's Bow and Maelstrom, items that fall on the reel (presents, shells, harpoons, the Noiseform's arrows), and Tranquility with arrow keys or lanes turned upside down.
+
 ## Reel designs
 
 `fisch_macro/data/reel_designs.json` says how rods with their own reel art draw the track, bar, fish line and progress bar, as colors measured from the reel pictures on the official wiki, the Fandom wiki, showcase videos and in game (no picture is part of the app). The macro reads those reels with it first, and the usual readers judge when the design isn't on screen. `python tools/reel_designs.py "<folder with the pictures>"` rebuilds it.

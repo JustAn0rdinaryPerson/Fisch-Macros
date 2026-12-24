@@ -558,7 +558,7 @@
   "MiguRod": [
    {
     "kind": "slash",
-    "does": "3 slashes cross the reel: +4% progress for each one dodged, and the bar is cut where one hits.",
+    "does": "3 slashes cross the reel: +4% progress for each one dodged, and the bar is cut where one hits. Dodging all of them brings up a counterattack to press for.",
     "gain": [
      0.04
     ],
@@ -1034,7 +1034,7 @@
   "Tranquility Rod": [
    {
     "kind": "rhythm",
-    "does": "The reel is a 4 lane rhythm game."
+    "does": "The reel is a 4 lane rhythm game, a key for each lane (D F J K)."
    }
   ],
   "Trident Rod": [
