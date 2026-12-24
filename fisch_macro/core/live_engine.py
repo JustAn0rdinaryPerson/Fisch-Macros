@@ -22,7 +22,7 @@ import time
 from datetime import datetime
 
 from fisch_macro import paths
-from fisch_macro.core import bosses, camera, catchinfo, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
+from fisch_macro.core import bosses, camera, catchinfo, interactions, invui, power, reellook, refill, relics, rods, trackview, vision, win32, worth
 from fisch_macro.core import reeldesign
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
@@ -1603,6 +1603,9 @@ class LiveEngine(FishingEngine):
         fought = boss_reel is not None and boss_reel.is_boss
         if boss_reel is not None:
             log.debug("Reel: %s", boss_reel.speed_text())
+            if boss_reel.interactions:
+                log.info("Rod interactions this reel: %s",
+                         ", ".join(f"{n} {k}" for k, n in boss_reel.interactions.items()))
         if fought:
             log.info("Boss fight (%s): %s", boss_reel.speed_text(), boss_reel.summary())
             for shot in boss_shots:
@@ -1687,9 +1690,10 @@ class LiveEngine(FishingEngine):
             except Exception:  # noqa: BLE001 - an unknown rod is +0%
                 speed = 0.0
             # What this rod draws around its own reel: seen on its ordinary reels, and its wiki bar picture.
-            own = book.rod_looks(rod) + bosses.wiki_rod_looks(rod)
+            own = book.rod_looks(rod) + bosses.wiki_rod_looks(rod) + interactions.looks(rod)
             return bosses.BossWatcher(bosses.WarningSpotter(book.warnings(), own),
-                                      rod_speed=speed, fill_k=book.rod_rate(rod))
+                                      rod_speed=speed, fill_k=book.rod_rate(rod),
+                                      interactions=interactions.for_rod(rod))
         except Exception:  # noqa: BLE001 - boss learning must never stop fishing
             log.exception("Could not start watching for boss attacks")
             return None

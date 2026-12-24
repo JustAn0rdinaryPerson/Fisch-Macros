@@ -82,4 +82,8 @@ With the Requiem picked, the reel is played in a steady rhythm instead of the ch
 
 ## Reel designs
 
-`fisch_macro/data/reel_designs.json` says how rods with their own reel art draw the track, bar, fish line and progress bar, as colors measured from the reel pictures on the official wiki and the Fandom wiki (no picture is part of the repository). The macro reads those reels with it first, and the usual readers judge when the design isn't on screen. `python tools/reel_designs.py "<folder with the pictures>"` rebuilds it.
+`fisch_macro/data/reel_designs.json` says how rods with their own reel art draw the track, bar, fish line and progress bar, as colors measured from the reel pictures on the official wiki, the Fandom wiki and in game (no picture is part of the repository). The macro reads those reels with it first, and the usual readers judge when the design isn't on screen. `python tools/reel_designs.py "<folder with the pictures>"` rebuilds it.
+
+## Rod interactions
+
+`fisch_macro/data/rod_interactions.json` lists what each rod itself does on the reel, by kind: slash, whirlpool, black hole, falling stars, charge meter and so on, with the progress it gives (`gain`) or takes (`lose`) at once, what it does to the bar (`causes`: `squeeze`, `lock`), and any colors it shows around the reel (`looks`). The boss tracker logs these as "Rod interaction: <kind>" and never counts them as a boss's attack. A drop of another size, or an effect the rod doesn't have, still counts as an attack.
