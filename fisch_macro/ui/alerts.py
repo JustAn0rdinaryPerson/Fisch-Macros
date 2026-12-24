@@ -21,7 +21,7 @@ from fisch_macro.core.state import MacroState
 log = logging.getLogger("fisch_macro")
 
 # Steps where the fishing loop's timing matters most; the watcher reads no text during them.
-BUSY_STATES = (MacroState.CASTING, MacroState.REELING)
+BUSY_STATES = (MacroState.CASTING, MacroState.REELING, MacroState.NUKE)
 
 
 class AlertsController(QObject):

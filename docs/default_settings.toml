@@ -766,7 +766,8 @@ preset_check_streak = 3
 [profiles.Default.skills]
 # ROD MINIGAMES: Some rods play a game of their own on top of the reel: a
 # parry, a spinning record, a rock to get out of the way of, or a whole music
-# game. The macro plays these too.
+# game. The macro plays these too, and balances the nukes that come up with a
+# fish.
 
 # Play rod minigames: Plays the extra game of rods that have one, while it
 # reels. With this on, the macro presses the right key at the right moment for
@@ -795,6 +796,21 @@ play = true
 # Default "space". Options: "space" (Space), "shift" (Shift), "ctrl" (Ctrl),
 # "alt" (Alt), "f" (F), "right click" (Right click).
 special_key = "space"
+
+# Balance nukes: When a nuke comes up with a fish, keeps it level with Q and E
+# so it goes into your inventory instead of going off. Now and then a nuke
+# comes up with a catch, with any rod. The game turns the camera to your face
+# and shows a dial with a needle that keeps falling to one side; if it reaches
+# the end, the nuke goes off. The macro finds the dial on screen, whatever it
+# is doing, and taps Q or E to bring the needle back to the middle until the
+# countdown is over. Then it zooms and tilts the camera to Camera zoom and
+# Camera tilt (also with Reset camera on start off, since the nuke has moved
+# your camera anyway), turns it until the compass at the top of the screen
+# looks like it did before, and takes your rod out again with Rod hotbar slot.
+# Turn this off to let nukes go off, for example to fish in the Nuclear pool;
+# the camera and the rod are still put back.
+# Default true. true or false.
+nuke = true
 
 # Music game keys: The four keys of the Tranquility Rod's lanes, from left to
 # right. Type them without spaces, the same as under the lanes in the game,

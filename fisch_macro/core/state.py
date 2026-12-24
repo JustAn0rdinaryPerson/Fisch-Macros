@@ -13,6 +13,7 @@ class MacroState(Enum):
     CAUGHT = "Caught"
     FAILED = "Failed"
     REFILLING = "Refilling power"
+    NUKE = "Balancing a nuke"
     PAUSED = "Paused"
     BREAK = "On a break"
 
