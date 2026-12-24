@@ -428,8 +428,37 @@ def test_fill_timer_is_not_fooled_by_a_fill_that_stops_or_jumps():
     assert timer.peak is None and timer.next_top(1.0) is None
 
 
-def test_how_late_a_cast_was_is_told_from_where_the_fill_stopped():
-    assert abs(castlook.late_by([0.97, 1.0, 0.9, 0.9, 0.9], 2.0) - 0.05) < 0.01     # past the top: late
-    assert abs(castlook.late_by([0.8, 0.86, 0.9, 0.9, 0.9], 2.0) + 0.05) < 0.01     # short of it: early
-    assert castlook.late_by([0.9, 0.8, 0.7, 0.6], 2.0) is None                      # still moving
-    assert castlook.late_by([0.3, 0.3, 0.3], 2.0) is None and castlook.late_by([], 2.0) is None
+def _flash(img, fill, inside, x=1135, top=390, bottom=770, w=15):
+    """The power bar right after letting go: grown, glowing, its fill in the flash's color (BGR)."""
+    glow = img.copy()
+    cv2.rectangle(glow, (x - 14, top - 8), (x + 14, bottom + 8), inside, -1)
+    cv2.addWeighted(cv2.GaussianBlur(glow, (0, 0), 6), 0.4, img, 0.6, 0, img)
+    y = int(bottom - fill * (bottom - top))
+    cv2.rectangle(img, (x - w // 2 - 1, top), (x + w // 2 + 1, bottom), (60, 60, 60), 1)
+    cv2.rectangle(img, (x - w // 2, y), (x + w // 2, bottom - 1), inside, -1)
+    return img
+
+
+@pytest.mark.parametrize("name", sorted(SCENES))
+def test_the_flash_after_a_cast_tells_whether_it_was_perfect(name):
+    """Gabriel's clips, Dec 24: the game said PERFECT, but the grown, tinted bar was not read as a power bar, so
+    nearly every cast counted as missed. Fill colors from those clips."""
+    scene = SCENES[name]
+    for fill in (1.0, 0.95):
+        assert v.cast_flash(_flash(scene(1), fill, (133, 247, 138)), 1135, 448, 720) is True, fill
+    for fill in (0.95, 0.75, 0.6):
+        assert v.cast_flash(_flash(scene(1), fill, (178, 176, 248)), 1135, 448, 720) is False, fill
+    assert v.cast_flash(scene(1), 1135, 448, 720) is None                       # no bar at all
+    held, _ = real_bar(scene(1), 0.97)
+    assert v.cast_flash(held, 1135, 448, 720) is None                           # not let go yet
+
+
+@pytest.mark.parametrize("at", [500, 560, 620])
+def test_something_green_behind_the_bar_is_not_its_perfect_zone(at):
+    """The Requiem is a neon green rod held right behind the see-through bar."""
+    img, _ = real_bar(fg.scene(), 0.25)
+    cv2.rectangle(img, (1085, at), (1127, at + 22), (60, 190, 90), -1)
+    cv2.rectangle(img, (1142, at), (1185, at + 22), (60, 190, 90), -1)
+    cv2.rectangle(img, (1130, at), (1139, at + 22), (60, 150, 80), -1)
+    bar = v.find_power_bar(img)
+    assert bar is None or abs(bar.top - 448) <= 4, bar

@@ -447,8 +447,7 @@ class FillTimer:
     The fill moves at one steady speed: up to the top, straight back down to the bottom, and up again
     (Gabriel's recordings, frame by frame). The speed differs from cast to cast. At 1.7 bars a second it is
     in the Perfect zone for only about 0.07 s, and a release reaches the game about as long after the picture
-    it was decided on, so letting go on seeing it there comes too late for most casts (Dec 20-24: 12% Perfect
-    of 10,000). A few readings on the way up say when it will be at the top, and the button can be let go
+    it was decided on, so letting go on seeing it there comes late. A few readings on the way up say when it will be at the top, and the button can be let go
     ahead of that."""
 
     def __init__(self):
@@ -499,21 +498,6 @@ class FillTimer:
             return None
         lap = 2 / self.rate
         return self.peak + max(0, int(np.ceil((after - self.peak) / lap))) * lap
-
-
-def late_by(fills: list[float], rate: float) -> float | None:
-    """How late (early: below 0) a cast was let go, in seconds, from the fills read after letting go, in order.
-    The fill still moves on screen for a moment and then stands still where the cast ended. None: can't tell."""
-    if len(fills) < 3 or not rate:
-        return None
-    end = fills[-1]
-    if not 0.6 <= end < 0.99 or any(abs(f - end) > 0.02 for f in fills[-3:]):
-        return None                                     # it never stood still, or something hid it
-    seen_higher = max(fills) > end + 0.03               # it had been at the top and was on its way down
-    late = (1 - end) / rate
-    if late > 0.12:
-        return None
-    return late if seen_higher else -late
 
 
 # ------------------------------------------------------------------ shake button
