@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem, QMessageBox, QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from fisch_macro.core import chance, fishpics
+from fisch_macro.core import chance, fishpics, passives, rods
 from fisch_macro.core import guide as G
 from fisch_macro.core import progress as P
 from fisch_macro.ui.pages.base import Page, SettingsBlock
@@ -508,7 +508,13 @@ class RodsProgressPage(_CheckTree):
     def details(self, name: str, page: str) -> tuple[str, list[str]]:
         g = G.rod_guide(name)
         status = "Owned" if self.book.owned(name) else "Not owned yet"
-        return g.get("image", f"{name}.png"), [f"{name}  ({status})"] + G.rod_steps(name, page)
+        return g.get("image", f"{name}.png"), ([f"{name}  ({status})"] + G.rod_steps(name, page)
+                                                 + ["Passive"] + self.passive_lines(name))
+
+    @staticmethod
+    def passive_lines(name: str) -> list[str]:
+        rod = rods.find_rod(name)
+        return passives.describe(name, rod.progress_speed if rod.name == name else 0)
 
     def start_lines(self) -> str:
         starts = G.rods_start(self.book)

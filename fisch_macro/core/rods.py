@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
+from fisch_macro.core import passives
 from fisch_macro.paths import resource_dir
 
 STAT_KEYS = ("lure_speed", "luck", "control", "resilience", "progress_speed")
@@ -63,6 +64,7 @@ class Enchant:
     effect: str
     affects_reel: bool = False
     pillar: str = ""      # affixes only: twisted, quest or limited
+    event: str = ""       # limited enchants: the event they belong to (only "Fischmas" so far)
 
     @property
     def sovereign(self) -> bool:
@@ -222,17 +224,44 @@ def enchant_names(r: dict) -> list[str]:
     return [e.name for e in picked]
 
 
+@lru_cache(maxsize=4096)
+def strength(rod_name: str, enchant: Enchant) -> float:
+    """How strong this enchant is on this rod: 1.5 for Fischmas enchants on Santa's Wishkeeper, else 1."""
+    return passives.active(rod_name).boosts.get(enchant.event, 1.0) if enchant.event else 1.0
+
+
+@lru_cache(maxsize=4096)
+def on_rod(rod_name: str, enchant: Enchant) -> Enchant:
+    """The enchant with the stats it gives on this rod, after passives that change enchants."""
+    power = strength(rod_name, enchant)
+    control = enchant.control * power * passives.active(rod_name).rules.get("enchant_control", 1.0)
+    if power == 1 and control == enchant.control:
+        return enchant
+    return replace(enchant, control=control, **{k: getattr(enchant, k) * power for k in STAT_KEYS if k != "control"})
+
+
 def combine(rod_name: str, enchant: str = "", secondary: str = "", infusion: float = 0,
             affix_names=()) -> Combined:
     """The rod's stats with its infusion (base stats only, as on the wiki) plus every enchant it has:
-    primary + secondary, or a Sovereign enchant + its affixes."""
+    primary + secondary, or a Sovereign enchant + its affixes. Rod passives that always change enchants or stats
+    count here too (Fischmas enchants on Santa's Wishkeeper...); passives that come and go only count in the
+    Enchant finder (core/gear.py)."""
     rod = find_rod(rod_name)
     picked, pick_notes = pick(enchant, secondary, affix_names)
     pct = max(INFUSION_MIN, min(INFUSION_MAX, int(infusion or 0)))
     out = Combined(rod, picked, infusion=pct)
+    passive = passives.active(rod.name, enchants=tuple(e.name for e in picked))
+    here = [on_rod(rod.name, e) for e in picked]
+    own = passives.enchant_stats(rod.name, tuple(e.name for e in picked))
     for key in STAT_KEYS:
-        base = infuse(getattr(rod, key), pct)
-        setattr(out, key, base + sum(getattr(e, key) for e in picked))
+        base = infuse(getattr(rod, key), pct) * own
+        setattr(out, key, base + sum(getattr(e, key) for e in here))
+    if "control_to_progress" in passive.rules and out.control < passives.HARD_CONTROL:
+        out.progress_speed += (passives.HARD_CONTROL - out.control) * passive.rules["control_to_progress"]
+        out.control = passives.HARD_CONTROL
+    out.control = min(out.control, passive.rules.get("control_max", math.inf))
+    if "set_progress" in passive.rules:
+        out.progress_speed = passive.rules["set_progress"]
     for key in ("lure_speed", "luck", "resilience", "progress_speed"):
         if math.isnan(getattr(out, key)):     # +inf and -inf together: the rod's own stat wins
             setattr(out, key, infuse(getattr(rod, key), pct))
@@ -246,6 +275,18 @@ def combine(rod_name: str, enchant: str = "", secondary: str = "", infusion: flo
     if pct:
         word = "improved" if pct > 0 else "hindered"
         out.notes.append(f"Mella's infusion {word} {rod.name}'s base stats by {pct:+d}% (enchants are not infused).")
+    for e in picked:
+        power = strength(rod.name, e)
+        if power != 1:
+            out.notes.append(f"{rod.name}'s passive makes {e.name} {(power - 1) * 100:.0f}% stronger (a {e.event} enchant).")
+    if "enchant_control" in passive.rules and any(e.control for e in picked):
+        out.notes.append(f"{rod.name}'s passive counts control from enchants ×{passive.rules['enchant_control']:g}.")
+    if own != 1:
+        out.notes.append(f"{rod.name}'s passive multiplies its base stats by {own:g} with this enchant.")
+    if "control_max" in passive.rules:
+        out.notes.append(f"{rod.name}'s control stops at {passive.rules['control_max']:g}.")
+    if "set_progress" in passive.rules:
+        out.notes.append(f"{rod.name}'s progress speed is always {passive.rules['set_progress']:g}%, whatever the enchants.")
     if rod.slashes:
         out.notes.append(f"{rod.name} slashes or stuns the fish while reeling.")
     if math.isinf(rod.resilience) and rod.resilience < 0:

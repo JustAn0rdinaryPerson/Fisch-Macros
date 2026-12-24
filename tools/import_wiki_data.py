@@ -7,6 +7,7 @@ Usage:
     python tools/import_wiki_data.py chances  (only catch_chances.json, for the Catch chance calculator)
     python tools/import_wiki_data.py accessories  (only accessories.json, for Gear guide > Accessories)
     python tools/import_wiki_data.py progress  (only progress.json, for the Progress section)
+    python tools/import_wiki_data.py passives  (only rod_passives.json: what each rod's passive does, in numbers)
     python tools/import_wiki_data.py rod-guide  (only rod_guide.json: how to get each rod, for Progress > Rods)
 
 tools/wiki-data/wiki_fish.psv and wiki_locations.txt hold the wiki's current fish, catch chances, preferences,
@@ -30,7 +31,8 @@ through the wiki's API in a browser. bestiary.txt: first line = rarity names; th
     group | how many of its fish belong to an event | name~rarity index[u=unobtainable r=removed n=not a fish], ...
 rod_journal.txt: journal page | name[~m = has a mastery]~XP for unlocking it, ...
 tools/wiki-data/mutations.psv columns (Mutations page):
-    name | kind (m = mutation, a = attribute) | value multiplier
+    name | kind (m = mutation, a = attribute) | value multiplier | priority (only if not 0)
+tools/wiki-data/rod_passives.psv: see the notes at its top
 
 Both tables were collected from the official Fisch Wiki (https://fischipedia.org): rod stats from each
 rod page's infobox, enchant effects from the Enchanting page. "inf" means infinite. To update after a
@@ -40,12 +42,14 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from datetime import date
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS / "wiki-data"
 DATA = TOOLS.parent / "fisch_macro" / "data"
+sys.path.insert(0, str(TOOLS.parent))       # for fisch_macro.core.passives, which reads the passive effects
 WIKI = "https://fischipedia.org/wiki/"
 SECONDARY = {"cosmic"}
 # Sovereign enchants take both the primary and the secondary slot (the rod becomes Keeperbound). Next to
@@ -109,6 +113,9 @@ def enchants() -> list[dict]:
             "lure_speed": num(lure), "luck": num(luck), "control": num(control), "resilience": num(res),
             "progress_speed": num(prog), "affects_reel": reel == "1", "effect": effect,
         })
+        event = next((ev for ev, names in ENCHANT_EVENTS.items() if name in names), "")
+        if event:
+            out[-1]["event"] = event
     return out
 
 
@@ -132,8 +139,50 @@ def fish() -> list[dict]:
 
 
 def mutations() -> list[dict]:
-    return [{"name": n, "kind": "attribute" if k == "a" else "mutation", "multiplier": num(m)}
-            for n, k, m in _rows("mutations.psv")]
+    out = []
+    for n, k, m, *rest in _rows("mutations.psv"):
+        row = {"name": n, "kind": "attribute" if k == "a" else "mutation", "multiplier": num(m)}
+        if rest:
+            row["priority"] = num(rest[0])
+        out.append(row)
+    return out
+
+
+# The event some limited enchants belong to, for rods that make an event's enchants stronger (Enchanting page).
+ENCHANT_EVENTS = {
+    "Fischmas": ("Holiday", "Northstar", "Ribboned", "Santa", "Gingerbread", "Merry", "Peppermint", "Festive",
+                 "Santa (affix)"),
+}
+
+
+def rod_passives() -> dict[str, list[dict]]:
+    """tools/wiki-data/rod_passives.psv -> {rod: [{state, share, effects, note}, ...]}. Checked as it is read, so a
+    typo there stops the import instead of quietly dropping an effect."""
+    from fisch_macro.core.passives import parse_effects
+    out: dict[str, list[dict]] = {}
+    for name, state, share, effects, note in _rows("rod_passives.psv"):
+        parts = [e.strip() for e in effects.split(";") if e.strip()]
+        parse_effects(tuple(parts))
+        row: dict = {"state": state, "share": float(share) if share else 1.0, "effects": parts}
+        if note:
+            row["note"] = note
+        out.setdefault(name, []).append(row)
+    unknown = set(out) - {r["name"] for r in rods()}
+    if unknown:
+        raise SystemExit(f"rod_passives.psv names rods that aren't in rods.psv: {sorted(unknown)}")
+    return out
+
+
+def write_passives(today: str) -> None:
+    p = rod_passives()
+    (DATA / "rod_passives.json").write_text(json.dumps({
+        "_source": "Official Fisch Wiki (fischipedia.org), each rod page's Ability box. CC BY-SA.",
+        "_retrieved": today,
+        "_notes": "Rod passives as numbers, from tools/wiki-data/rod_passives.psv (its header explains every effect). "
+                  "state: empty = always on. share: how much of the time it is on. See fisch_macro/core/passives.py.",
+        "rods": p,
+    }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{len(p)} rods with passives")
 
 
 def write_fish(today: str) -> None:
@@ -352,13 +401,40 @@ def merged_chances() -> tuple[dict[str, dict], list[dict]]:
     return fish, pools
 
 
+# What some rods do to which fish bites (each rod page's Ability box): fb = a fixed share of catches for a fish where it
+# lives, any = the same anywhere, x = a fish or a rarity bites that many times as often, bait = bait effect multiplier,
+# any_time = no penalty for the wrong time of day.
+ROD_CATCHES = {
+    "Firework Rod": {"fb": {"Eternal Frostwhale": 0.002}},
+    "Crew Rod": {"x": {"Secret": 2}},
+    "Cookie Caster": {"x": {"Sugar Cookie": 2, "Molasses Cookie": 2}},
+    "Dave Rod": {"any": {"Rock": 1.0}},
+    "Leprechaun Line": {"bait": 0.1},
+    "Fangsplitter": {"any_time": True},
+}
+
+
 def current_extras() -> dict:
-    """The old calculator's rods, bait, enchants and events, with the wiki's current rod luck and max kg, bait luck
-    and admin events in place of its frozen ones. Rod passives are only in the old data."""
+    """The old calculator's enchants and events, with the wiki's current rod luck, max kg and passives, bait luck and
+    admin events in place of its frozen ones."""
     extra = json.loads((ROOT / "chance_extra.json").read_text(encoding="utf-8"))
+    from fisch_macro.core.passives import chance_stats
+    passives = rod_passives()
     for rod in rods():
-        old = extra["rods"].get(rod["name"], {})
-        extra["rods"][rod["name"]] = {**old, "l": rod["luck"], "w": rod["max_kg"]}
+        new = {"l": rod["luck"], "w": rod["max_kg"]}
+        stats = chance_stats(passives.get(rod["name"], []), rod["luck"])
+        if stats:
+            new["p"] = stats
+        extra["rods"][rod["name"]] = {**new, **ROD_CATCHES.get(rod["name"], {})}
+    # Luck and weight limits of enchants the old calculator never had (Immortal Might, Paradise...).
+    for e in enchants():
+        if e["name"] in extra["ench"] or e["slot"] == "affix":
+            continue
+        entry = {"luck": e["luck"]} if e["luck"] else {}
+        if "infinite max kg" in e["effect"].lower():
+            entry["strength"] = 9007199254740991
+        if entry:
+            extra["ench"][e["name"]] = entry
     extra["bait"] = {name: [num(universal), num(preferred)] for name, universal, preferred in _rows("baits.psv")}
     extra["admin"] = {}
     for event, items in _rows("admin_events.psv"):
@@ -371,13 +447,13 @@ def write_chances(today: str) -> None:
     extra = current_extras()
     (DATA / "catch_chances.json").write_text(json.dumps({
         "_source": "Official Fisch Wiki (fischipedia.org): fish, catch chances, preferences and spots from the wiki's "
-                   "Bucket:Fish and Bucket:Fish_availability data, bait from Bucket:Baits, rod luck from each rod page; luck "
-                   "rules, rod passives and enchants from MediaWiki:FischTools-Data.json and MediaWiki:FischTools.js. CC BY-SA.",
+                   "Bucket:Fish and Bucket:Fish_availability data, bait from Bucket:Baits, rod luck and passives from each rod page; "
+                   "luck rules and enchants from MediaWiki:FischTools-Data.json and MediaWiki:FischTools.js. CC BY-SA.",
         "_retrieved": today,
         "_notes": "See fisch_macro/core/chance.py for how these turn into catch chances. fish: image = the picture's "
                   "file name on the wiki, pool_chance = a fixed chance per catch at its spots. "
                   "rods: l = luck, w = max kg (null = infinite), p = passive stat sets with conditions, fb = fixed "
-                  "fish boosts. bait: [universal luck, preferred luck]. fixed: pools with a fixed chance per catch. "
+                  "fish boosts, any/x/bait/any_time = other catch passives (ROD_CATCHES in the importer). bait: [universal luck, preferred luck]. fixed: pools with a fixed chance per catch. "
                   "admin: admin event fish weights (their total, in %, is the event's share of catches). lim: "
                   "limited events that add fish to pools.",
         "fish": fish,
@@ -549,7 +625,6 @@ def write_rod_guide(today: str) -> None:
 
 
 def main() -> None:
-    import sys
     today = date.today().isoformat()
     if sys.argv[1:] == ["accessories"]:
         write_accessories(today)
@@ -559,6 +634,9 @@ def main() -> None:
         return
     if sys.argv[1:] == ["progress"]:
         write_progress(today)
+        return
+    if sys.argv[1:] == ["passives"]:
+        write_passives(today)
         return
     if sys.argv[1:] == ["rod-guide"]:
         write_rod_guide(today)
@@ -570,6 +648,7 @@ def main() -> None:
     write_accessories(today)
     write_progress(today)
     write_rod_guide(today)
+    write_passives(today)
     r, e = rods(), enchants()
     (DATA / "rods.json").write_text(json.dumps({
         "_source": "Official Fisch Wiki (fischipedia.org), each rod page's infobox. CC BY-SA.",

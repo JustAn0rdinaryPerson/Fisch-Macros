@@ -1,6 +1,6 @@
 {
  "_source": "Official Fisch Wiki (fischipedia.org), Enchanting page. CC BY-SA.",
- "_retrieved": "2026-12-23",
+ "_retrieved": "2026-12-24",
  "_notes": "Only flat, always-on stat bonuses are numbers; chance, weather or streak effects stay in the effect text. slot: primary, secondary (cosmic enchants, and limited or quest enchants the wiki lists as Secondary), both (fits either slot), sovereign (takes both slots) or affix (only next to a sovereign enchant, one per pillar: twisted, quest or limited).",
  "enchants": [
   {
@@ -950,7 +950,8 @@
    "resilience": 0,
    "progress_speed": 0,
    "affects_reel": false,
-   "effect": "+10% Lure Speed; +10% Luck; +5% fish weight; 10% chance for a Fischmas mutation"
+   "effect": "+10% Lure Speed; +10% Luck; +5% fish weight; 10% chance for Merry, Gingerbread or Peppermint",
+   "event": "Fischmas"
   },
   {
    "name": "Santa (affix)",
@@ -963,7 +964,8 @@
    "resilience": 0,
    "progress_speed": 15,
    "affects_reel": false,
-   "effect": "+10% fish weight; +15% Progress Speed; 10% chance for a Fischmas mutation"
+   "effect": "+10% fish weight; +15% Progress Speed; 10% chance for Santa, Jingle Bell, Merry, Gingerbread or Peppermint",
+   "event": "Fischmas"
   },
   {
    "name": "Cupid (affix)",
@@ -1223,7 +1225,8 @@
    "resilience": 0,
    "progress_speed": 30,
    "affects_reel": false,
-   "effect": "+30% fish weight; +30% Progress Speed; 30% chance for a Fischmas mutation"
+   "effect": "+30% fish weight; +30% Progress Speed; 30% chance for Santa, Jingle Bell, Merry, Gingerbread or Peppermint",
+   "event": "Fischmas"
   },
   {
    "name": "Gingerbread",
@@ -1236,7 +1239,8 @@
    "resilience": 0,
    "progress_speed": 10,
    "affects_reel": false,
-   "effect": "10% chance for Gingerbread; +40% fish weight; +10% Progress Speed"
+   "effect": "10% chance for Gingerbread; +40% fish weight; +10% Progress Speed",
+   "event": "Fischmas"
   },
   {
    "name": "Merry",
@@ -1249,7 +1253,8 @@
    "resilience": 0,
    "progress_speed": 35,
    "affects_reel": false,
-   "effect": "10% chance for Merry; +35% Progress Speed; +35% Lure Speed"
+   "effect": "10% chance for Merry; +35% Progress Speed; +35% Lure Speed",
+   "event": "Fischmas"
   },
   {
    "name": "Peppermint",
@@ -1262,7 +1267,8 @@
    "resilience": 0,
    "progress_speed": 0,
    "affects_reel": true,
-   "effect": "10% chance for Peppermint; slashes for +1% progress; +25% Luck"
+   "effect": "10% chance for Peppermint; 40% chance per fish movement to slash for +1% progress; +25% Luck",
+   "event": "Fischmas"
   },
   {
    "name": "Frightful",
@@ -1288,7 +1294,7 @@
    "resilience": 0,
    "progress_speed": 0,
    "affects_reel": true,
-   "effect": "10% chance for Spooky; +0.1 Control; slashes for +3% progress"
+   "effect": "10% chance for Spooky; +0.1 Control; 30% chance per fish movement to slash for +3% progress"
   },
   {
    "name": "Eerie",
@@ -1314,7 +1320,8 @@
    "resilience": 0,
    "progress_speed": 0,
    "affects_reel": false,
-   "effect": "+40% Agility; +40% fish weight; 20% chance for Holiday or Holly"
+   "effect": "+40% Agility; +40% fish weight; 20% chance for Holiday or Holly",
+   "event": "Fischmas"
   },
   {
    "name": "Northstar",
@@ -1327,7 +1334,8 @@
    "resilience": 0,
    "progress_speed": 0,
    "affects_reel": true,
-   "effect": "+9% Shiny/Sparkling chance; 10% chance to duplicate with Northstar; drops 3-4 stars on the fish for +5% progress each (+2% if the fish is off the bar)"
+   "effect": "+9% Shiny/Sparkling chance; 10% chance to duplicate with Northstar; drops 3-4 stars on the fish for +5% progress each (+2% if the fish is off the bar)",
+   "event": "Fischmas"
   },
   {
    "name": "Ribboned",
@@ -1340,7 +1348,8 @@
    "resilience": 0,
    "progress_speed": 10,
    "affects_reel": false,
-   "effect": "+10% Progress Speed; +10% chance for Ribboned; 15% chance to share a catch with a nearby player"
+   "effect": "+10% Progress Speed; +10% chance for Ribboned; 15% chance to share a catch with a nearby player",
+   "event": "Fischmas"
   }
  ]
 }
