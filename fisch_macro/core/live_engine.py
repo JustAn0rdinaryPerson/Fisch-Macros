@@ -31,7 +31,7 @@ from fisch_macro.core.capture import Grabber, region_is_window, watch_region
 from fisch_macro.core.engine import FishingEngine
 from fisch_macro.core.minigame import MinigameTracker
 from fisch_macro.core.reeltrack import ReelTracker
-from fisch_macro.core.reel import (NEAR_FULL, BarModel, BellController, FinishLine, GlitchFilter, ProgressTrail, Pwm,
+from fisch_macro.core.reel import (NEAR_FULL, BarModel, BellController, ChargeController, FinishLine, GlitchFilter, ProgressTrail, Pwm,
                                     ReelController, RhythmController, SmartController, bell_rod, flip_point, rhythm_rod,
                                     RHYTHM_BEAT_S, RHYTHM_SLOW_S)
 from fisch_macro.core.state import MacroState
@@ -1367,9 +1367,16 @@ class LiveEngine(FishingEngine):
         rhythm = rhythm_rod(self._p("rod", "name", ""))
         playing = bool(self._p("skills", "play", True))     # the extra games some rods play on the reel
         bell = playing and bell_rod(self._p("rod", "name", ""))
-        smart = kind == "smart" or rhythm or bell   # these two have their own controller, whatever is chosen
+        skill = skills.for_rod(str(self._p("rod", "name", "") or ""),
+                               self.tuner.profile_name if self.tuner is not None else "") if playing else None
+        charge = isinstance(skill, skills.Charge) and not (rhythm or bell)
+        smart = kind == "smart" or rhythm or bell or charge   # these have their own controller, whatever is chosen
         if smart:
-            ctl = (RhythmController if rhythm else BellController if bell else SmartController)(self.tuner.bar_model() if self.tuner else BarModel())
+            bar = self.tuner.bar_model() if self.tuner else BarModel()
+            if charge:
+                ctl = ChargeController(bar, skill.WORTH, skill.PIECE_S, getattr(skill, "MOST", 1))
+            else:
+                ctl = (RhythmController if rhythm else BellController if bell else SmartController)(bar)
             _set_smart(ctl, params, first.track.width)
         else:
             ctl = ReelController(kind, params["sensitivity"], params["prediction"], params["dead_zone_px"], scale)
@@ -1423,8 +1430,6 @@ class LiveEngine(FishingEngine):
             extra = max(0, min(int(blackfairy.KNIFE_ABOVE * scale) - above, roi[1] - region[1]))
             knives, presser = blackfairy.SoulJudgement(), blackfairy.Presser(self.input.tap_key)
             log.info("Black Fairy: pressing Space when Soul Judgement's line is on the middle of the knife")
-        skill = skills.for_rod(str(self._p("rod", "name", "") or ""),
-                               self.tuner.profile_name if self.tuner is not None else "") if playing else None
         taps = skills.Taps()
         if skill is not None:
             extra = max(0, min(int(skill.above * scale) - above, roi[1] - region[1]))
@@ -1656,7 +1661,16 @@ class LiveEngine(FishingEngine):
                         aim = skill.steer(now, est.fish, est.bar_left, est.bar_right, aim)
                     aim_px = t_.left + aim * tw
                     reversed_ = flip_at is not None and fill >= flip_at     # hold moves the bar left now
-                    if bell:
+                    if charge:
+                        since = now - self.input.changed_at
+                        ctl.note(skill.read(est.bar_left, est.bar_right) if skill is not None else None,
+                                 self.input.mouse_held, since)
+                        held = ctl.beat_step(now, aim, est.bar_left, est.bar_right, self.input.mouse_held, since,
+                                             acts_at=time.monotonic())
+                        if ctl.last is not None and skill is not None:
+                            skill.released(ctl.last)
+                            log.debug("%s: letting go at %.2f after %.2f s", skill.name.capitalize(), ctl.last, since)
+                    elif bell:
                         held = ctl.beat_step(now, aim, est.bar_left, est.bar_right, self.input.mouse_held,
                                              now - self.input.changed_at)
                     elif rhythm:

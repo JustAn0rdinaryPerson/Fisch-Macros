@@ -1037,11 +1037,290 @@ class Slashes(Dodge):
         return f"slashes: {self.shown} marks, {self.pressed} counterattacks pressed" if self.shown or self.pressed else ""
 
 
+# ------------------------------------------------------------------ meters that fill while the button is held
+METER_FILLED = 138           # the darkest channel of its filled part: at least this (its empty part: 73 to 105)
+METER_ROWS = (-21, -7)       # px from the track's top: where the thin line is, a few px off per rod
+METER_GAP = 7                # px the fish's line covers of it
+
+
+def read_meter(view: View, left: float, right: float, margin: float) -> float:
+    """How full the line above the bar is, 0 to 1. left, right: the bar, as track shares. margin: how far the
+    line starts and ends inside the bar's ends, as a share of the bar."""
+    wide = 2 * view.half
+    x0, x1 = (left - 0.5) * wide, (right - 0.5) * wide
+    inset = margin * (x1 - x0)
+    a, b = int(round(x0 + inset)), int(round(x1 - inset))
+    if b - a < 40:
+        return 0.0
+    on = view.part(a, b, *METER_ROWS).min(axis=2) >= METER_FILLED
+    best = 0
+    for row in on:
+        end = 0
+        for start, stop in _runs(row):
+            if start - end > METER_GAP:
+                break
+            end = stop
+        best = max(best, end)
+    return best / (b - a)
+
+
+class Charge(Skill):
+    """Cupid's Bow and Maelstrom: holding fills a line above the bar in 0.3 to 0.6 s, another speed each time;
+    after 100% it falls again. Letting go over 80% with the fish in the bar pays, sooner pays nothing.
+
+    When to press and let go is up to reel.ChargeController; this only reads the line."""
+    name = "charge meter"
+    MARGIN = 0.142
+    WORTH = 0.15             # progress a good release gives
+    PIECE_S = None           # (for HoldDrops)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._view: View | None = None
+        self.good = self.tries = 0
+
+    def look(self, view, now, frame_s):
+        self._view = view
+        return None
+
+    def read(self, left: float, right: float) -> float | None:
+        """This frame's charge, read where the bar is in this same frame."""
+        view, self._view = self._view, None
+        return None if view is None else read_meter(view, left, right, self.MARGIN)
+
+    def released(self, charge: float) -> None:
+        self.tries += 1
+        self.good += charge >= 0.8
+
+    def summary(self):
+        return f"charge meter: let go {self.tries} times, {self.good} of them at 80% or more" if self.tries else ""
+
+
+class CupidCharge(Charge):
+    MARGIN = 0.072
+    WORTH = 0.07
+
+
+class HoldDrops(Charge):
+    """Santa's Wishkeeper and Lemonade Serenade: every 0.5 s of holding readies a present or a drop (up to 7 or
+    5), the bar gets narrower meanwhile; letting go sends them down for progress. Nothing has to be read."""
+    name = "hold and release"
+    WORTH = 0.05
+    PIECE_S = 0.5
+    MOST = 5
+
+    def read(self, left, right):
+        self._view = None
+        return None
+
+    def released(self, pieces: float) -> None:
+        self.tries += 1
+        self.good += int(pieces)
+
+    def summary(self):
+        return f"held for {self.good} presents or drops" if self.good else ""
+
+
+class Presents(HoldDrops):
+    MOST = 7
+
+
+# ------------------------------------------------------------------ things to catch with the bar
+class Falling(FallingNotes):
+    """Something worth catching falls onto the track. The bar goes under it as far as it can without letting
+    go of the fish: losing the fish costs more than any of these give."""
+    name = "falling items"
+    REACH = 0.8              # the fish may be this far off the bar's middle, in half bars
+
+    def find(self, view: View) -> list[tuple[float, float]]:
+        """(x, y) in px of the middle of each."""
+        raise NotImplementedError
+
+    def look(self, view, now, frame_s):
+        for x, y in self.find(view):
+            at = view.share(x)
+            n = next((n for n in self._notes if abs(n["x"] - at) < 0.05 and -8 <= y - n["y"] <= 40 + 1500 * (now - n["seen"])),
+                     None)
+            if n is None:
+                self._notes.append({"x": at, "y": y, "y0": y, "t0": now, "seen": now, "n": 1})
+                continue
+            n.update(x=at, y=y, seen=now, n=n["n"] + 1)
+            self.shown += n["n"] == 3
+        self._notes = [n for n in self._notes if now - n["seen"] < 0.15]
+        return None
+
+    def aim(self, now):
+        due = []
+        for n in self._notes:
+            fell, took = n["y"] - n["y0"], n["seen"] - n["t0"]
+            if n["n"] < 3 or took <= 0 or fell / took < 150:
+                continue                             # it doesn't fall: only something of the same color
+            if abs(n["x"] - self.fish) <= 1.7 * self.half:
+                due.append((-n["y"] / (fell / took), n["x"]))
+        return hold_both(min(due)[1], self.fish, self.half, self.REACH) if due else None
+
+    def summary(self):
+        return f"{self.name}: {self.shown} seen" if self.shown else ""
+
+
+def hold_both(spot: float, fish: float, half: float, reach: float = 0.8) -> float:
+    """The bar's middle nearest the fish with `spot` in the bar too, never further off the fish than `reach`."""
+    c = cover(spot, fish, half, 0.1)
+    return min(max(min(max(c, fish - reach * half), fish + reach * half), half), 1 - half)
+
+
+def _blobs(mask: np.ndarray, x0: float, y0: float, size: tuple[int, int], full: float) -> list[tuple[float, float]]:
+    """Middles of the blobs that are `size` px (from, to) both ways and fill this share of their box."""
+    n, _l, stats, _c = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+    return [(x0 + x + w / 2, y0 + y + h / 2) for x, y, w, h, area in stats[1:].tolist()
+            if size[0] <= w <= size[1] and size[0] <= h <= size[1] and area >= full * w * h]
+
+
+class Shells(Falling):
+    """Starshell Rod: a pink star comes down every 4 s, about 400 px a second. Caught: +6%."""
+    name = "falling shells"
+    above = 420
+
+    def find(self, view):
+        h = view.half
+        part = view.part(-h, h, -410, 8).astype(np.int16)
+        b, g, r = part[:, :, 0], part[:, :, 1], part[:, :, 2]
+        pink = (r >= 185) & (r - g >= 65) & (r - b >= 65) & (np.abs(g - b) <= 45) & (g >= 60)
+        return _blobs(pink, -h, -410, (32, 78), 0.35)
+
+
+class RedPresents(Falling):
+    """Santa's Miracle Rod: a red present with a gold ribbon drops, about 1000 px a second. Caught: +10%."""
+    name = "falling presents"
+    above = 420
+
+    def find(self, view):
+        h = view.half
+        part = view.part(-h, h, -410, 8).astype(np.int16)
+        b, g, r = part[:, :, 0], part[:, :, 1], part[:, :, 2]
+        red = ((r >= 140) & (g <= 75) & (b <= 75)).astype(np.uint8)
+        gold = (r >= 160) & (g >= 100) & (b <= 110) & (r - b >= 90)
+        red = cv2.morphologyEx(red, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+        out = []
+        for x, y in _blobs(red, -h, -410, (34, 90), 0.45):
+            cx, cy = int(x + h), int(y + 410)
+            if gold[max(0, cy - 25):cy + 26, max(0, cx - 25):cx + 26].mean() >= 0.04:
+                out.append((x, y))
+        return out
+
+
+class Harpoons(Skill):
+    """Halibut Harpoon: a round blue "!" shows above the track for about a second, a harpoon comes down there
+    up to half a second later. The mark and the fish both in the bar then: more progress."""
+    name = "harpoon marks"
+    Y = -37                  # its middle
+    R = 21
+    LANDS_S = 0.5            # after the mark is gone
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.shown = 0
+        self._marks: list[dict] = []
+
+    @classmethod
+    def _sign(cls) -> np.ndarray:
+        n = 2 * cls.R + 9
+        sign = np.full((n, n), 255, np.uint8)
+        c = n // 2
+        cv2.circle(sign, (c, c), cls.R, 0, 3)
+        cv2.line(sign, (c, c - 14), (c, c + 6), 0, 4)
+        cv2.circle(sign, (c, c + 14), 2, 0, -1)
+        return cv2.GaussianBlur(sign, (0, 0), 1)
+
+    def find(self, view: View) -> list[float]:
+        h, k = view.half, self.R + 4
+        part = view.part(-h, h, self.Y - k - 5, self.Y + k + 6)
+        like = cv2.matchTemplate(part.max(axis=2), self._sign(), cv2.TM_CCOEFF_NORMED).max(axis=0)
+        out: list[float] = []
+        for i in np.argsort(-like)[:60]:
+            if like[i] < 0.5:
+                break
+            x = int(i) + k
+            if any(abs(x - h - o) < 50 for o in out):
+                continue
+            mid = part[k - 7:k + 8, x - 14:x + 15].reshape(-1, 3).astype(int)
+            blue, green, red = np.median(mid[mid.max(axis=1) >= 90], axis=0) if (mid.max(axis=1) >= 90).any() else (0, 0, 0)
+            if blue - red >= 50 and blue - green >= 50:
+                out.append(float(x - h))
+        return out
+
+    def look(self, view, now, frame_s):
+        for x in self.find(view):
+            at = view.share(x)
+            m = next((m for m in self._marks if abs(m["x"] - at) < 0.03), None)
+            if m is None:
+                self._marks.append({"x": at, "seen": now, "n": 1})
+            else:
+                m["seen"], m["n"] = now, m["n"] + 1
+                self.shown += m["n"] == 4
+        self._marks = [m for m in self._marks if now - m["seen"] < (self.LANDS_S if m["n"] >= 4 else 0.1)]
+        return None
+
+    def aim(self, now):
+        near = [m for m in self._marks if m["n"] >= 4 and abs(m["x"] - self.fish) <= 1.7 * self.half]
+        return hold_both(near[0]["x"], self.fish, self.half) if near else None      # the one that lands first
+
+    def summary(self):
+        return f"harpoon marks: {self.shown} seen" if self.shown else ""
+
+
+class Fruit(Skill):
+    """Fruitline: fruit lies on the track for 5 s, a new one about twice a second. Touched by the bar: +1.2%."""
+    name = "fruit"
+    HALF = 0.02              # half a fruit, share of the track
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.shown = 0
+        self._fruit: list[dict] = []
+
+    def find(self, view: View) -> list[float]:
+        h = view.half
+        part = view.part(-h, h, -14, 46)
+        light, dark = part.max(axis=2).astype(np.int16), part.min(axis=2).astype(np.int16)
+        vivid = ((light >= 120) & (light - dark >= 90)).astype(np.uint8)
+        vivid = cv2.morphologyEx(vivid, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+        return [x for x, y in _blobs(vivid, -h, -14, (18, 62), 0.3) if 4 <= y <= 30]
+
+    def look(self, view, now, frame_s):
+        for x in self.find(view):
+            at = view.share(x)
+            if self.left is not None and self.left - 0.005 <= at <= self.right + 0.005:
+                continue                             # it is being eaten, or drawn on the bar itself
+            f = next((f for f in self._fruit if abs(f["x"] - at) < 0.015), None)
+            if f is None:
+                self._fruit.append({"x": at, "seen": now, "n": 1})
+            else:
+                f["seen"], f["n"] = now, f["n"] + 1
+                self.shown += f["n"] == 4
+        self._fruit = [f for f in self._fruit if now - f["seen"] < 0.12 and not self.covers(f["x"])]
+        return None
+
+    def aim(self, now):
+        far = (1.75 * self.half) + self.HALF             # the fish stays a quarter of half a bar inside
+        near = [f["x"] for f in self._fruit if f["n"] >= 4 and abs(f["x"] - self.fish) <= far]
+        if not near:
+            return None
+        x = min(near, key=lambda x: abs(x - self.fish))
+        reach = self.half + self.HALF / 2
+        return min(max(min(max(self.fish, x - reach), x + reach), self.half), 1 - self.half)
+
+    def summary(self):
+        return f"fruit: {self.shown} seen" if self.shown else ""
+
+
 # ------------------------------------------------------------------ which rod has which game, and pressing
 ROD_SKILLS: dict[str, type[Skill]] = {
     "oppressor": Parry, "record breaker": RecordCheck, "xorcist": StaticCharge, "dutchman": GhostFish,
     "stellarwave": Zodiac, "meteoric": Meteor, "nutcracker": Nutcracker, "pinion": FallingNotes,
-    "noiseform": Shapes, "migurod": Slashes,
+    "noiseform": Shapes, "migurod": Slashes, "cupid's bow": CupidCharge, "maelstrom": Charge,
+    "wishkeeper": Presents, "lemonade serenade": HoldDrops, "starshell": Shells, "santa's miracle": RedPresents,
+    "halibut harpoon": Harpoons, "fruitline": Fruit,
 }
 
 

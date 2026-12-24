@@ -111,10 +111,19 @@ Some rods play a game of their own on top of the reel. With **Play rod minigames
 | Meteoric Rod, Nutcracker Caster | Moves the bar away from the rock or the bite, then back to the fish |
 | Noiseform | Puts the bar on the box with the warning sign's shape |
 | Pinion's Aria | Catches the falling notes, as long as the fish can stay in the bar |
+| Cupid's Bow, Maelstrom | Times each hold so it lets go with the meter at about 90% (80 to 100% pays) and the fish in the bar |
+| Santa's Wishkeeper, Lemonade Serenade | Holds for just over half a second where the fish allows it, so each release sends down a present or a drop |
+| Starshell Rod, Santa's Miracle Rod | Puts the bar under the falling shell or present, never letting go of the fish for it |
+| Halibut Harpoon | Keeps both the fish and the harpoon's round blue mark in the bar until the harpoon has landed |
+| Fruitline | Leans the bar onto fruit near the fish |
 
 **Special Action key** has to be the same key as in Fisch's own settings. A press only goes out while Roblox is in front and the reel is on screen, and an error in a game leaves the reeling alone. The log says what was pressed and why. The timing has not been checked in a live game: `PRESS_LEAD_S` in `skills.py` and `LEAD_S` in `musicgame.py` say how early a key is pressed.
 
-Not played: charge meters such as those of Cupid's Bow and Maelstrom, items that fall on the reel (presents, shells, harpoons, the Noiseform's arrows), and Tranquility with arrow keys or lanes turned upside down.
+The charge rods have their own controller (`ChargeController` in `core/reel.py`), whatever reel controller is chosen. The meter fills at another speed on every hold, so it is read in each frame and the speed is worked out from that. In simulated reels it made 0.5 to 1.2 paid releases a second, with the fish in the bar 0 to 10% less of the time than plain steering.
+
+Nothing extra is needed for the Snowman Rod, Sand Castle Caster, Apollo's Sunshot and Acidgrinder, whose charge adds up over ordinary holds, or for Astraeus Serenade, whose stars fall where the bar already is.
+
+Not played: the Turkey-Leg Line's leaves, the Fallen Divinity's feathers and the Noiseform's arrows (no picture shows them falling clearly enough to measure), the Soulseamed Felina's stitches (a snapped one can't be told apart reliably behind the clouds and glow), the Krampus-Kutter's presents (as likely bad as good), and Tranquility with arrow keys or lanes turned upside down.
 
 ## Reel designs
 

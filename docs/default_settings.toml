@@ -776,10 +776,14 @@ preset_check_streak = 3
 # time, and plays the Tranquility Rod's four lanes of music notes. It also
 # moves your bar for the Meteoric Rod's rock, the Nutcracker Caster's bite,
 # the Noiseform's shapes, the MiguRod's slashes and the Pinion's Aria's
-# falling notes. It goes by the rod picked under Your rod, or by a rod's name
-# in the profile's name. Nothing is pressed unless the game itself is on
-# screen, except the ghost fish, which show nothing until they are sent out.
-# Turn this off to only keep the bar on the fish.
+# falling notes, catches the Starshell Rod's shells, the Santa's Miracle Rod's
+# presents and the Fruitline's fruit, and keeps the Halibut Harpoon's marks in
+# the bar. With Cupid's Bow and Maelstrom it lets go when the charge meter is
+# over 80%, and with Santa's Wishkeeper and Lemonade Serenade it holds long
+# enough for each present or drop. It goes by the rod picked under Your rod,
+# or by a rod's name in the profile's name. Nothing is pressed unless the game
+# itself is on screen, except the ghost fish, which show nothing until they
+# are sent out. Turn this off to only keep the bar on the fish.
 # Default true. true or false.
 play = true
 
