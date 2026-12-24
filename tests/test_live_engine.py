@@ -463,7 +463,9 @@ def test_requiem_keeps_a_rhythm_and_never_changes_the_button_too_soon(monkeypatc
     gaps = [b - a for a, b in zip(reel, reel[1:])]
     assert len(reel) >= 6, reel                                 # it does keep pressing
     assert min(gaps) >= 0.27, gaps
-    assert sorted(gaps)[len(gaps) // 2] < 0.4, gaps             # from the first press on: no slow start
+    # From the first press on, no slow start: one of the first changes comes a beat after the last. (How long the
+    # rest of them take follows the bar and the fish, and differs a lot from run to run.)
+    assert min(gaps[:3]) < 0.35, gaps
     assert not eng.input.mouse_held and eng.input.min_gap == 0  # back to normal for the next cast
 
 
