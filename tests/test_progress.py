@@ -114,12 +114,14 @@ class FakeBook:
         self.base = False
         self.list_top = 0
         self.all_readable = False   # the All banner's white letters on a picture: the reader misses them
+        self.title_page_readable = True   # the Rod Journal's yellow "[All]" wasn't read at all live
         self.wheel_works = True
         self.grid_top = 0
         self.clicks, self.cursor = [], (0, 0)
         self.title_clicks = 0
         self.wheel = 0                                       # notches that reached the game but not a list
         self.catch_message = True
+        self.footer_override = None
 
     def pages(self):
         return ["All", "Current Location", "Regionless", "Above the Clouds", "Ancient Isle", "Ancient Archives",
@@ -140,7 +142,8 @@ class FakeBook:
             return out
         title = "Bestiary" if self.tab == "fish" else "Rod Journal"
         put(title, 462, 255, 30)
-        put(f"[{self.page}]", 462 + 6 * len(title) + 24, 259, 22)     # yellow, beside the title
+        if self.title_page_readable:
+            put(f"[{self.page}]", 462 + 6 * len(title) + 24, 259, 22)     # yellow, beside the title
         kind = "Fish" if self.tab == "fish" else "Rods"
         put(f"[Base {kind}]", 666, 258)
         put(f"[Limited {kind}]", 785, 258)
@@ -166,6 +169,8 @@ class FakeBook:
                         x += w + 4
         items = self.books[self.tab]
         pct = 100 * sum(n in self.have[self.tab] for n in items) / len(items)
+        if self.footer_override is not None:
+            pct = self.footer_override
         put(f"{pct:.1f}% Completed [{self.page}]", 693, 719)
         return out
 
@@ -236,6 +241,10 @@ def _scan(fake, kind, **kw):
     return done
 
 
+def _rods():
+    return sorted({r.name for p in P.journal() if not p.limited for r in p.rods if any(c.isalpha() for c in r.name)})
+
+
 def _fish():
     # Names the text reader can read (a few wiki names are only an emoji).
     return sorted({f.name for p in P.bestiary() if not p.limited for f in p.fish if any(c.isalpha() for c in f.name)})
@@ -301,6 +310,27 @@ def test_scan_starts_on_all_when_the_book_is_already_there():
     done = _scan(fake, "bestiary")
     assert done["reason"].startswith("done"), done["reason"]
     assert fake.title_clicks == 0 and set(done["results"]["seen"]) == set(fish[:50])
+
+
+def test_rods_scan_reads_the_page_from_the_footer():
+    # Dec 23 live: "Rod Journal" was read without its "[All]", only the footer said "Completed [All]".
+    fake = FakeBook(_fish(), set(), _rods(), set(_rods()[:30]))
+    fake.title_page_readable = False
+    fake.tab, fake.page = "rods", "All"
+    shots = []
+    done = _scan(fake, "rods", on_page_shot=lambda name, img: shots.append(name))
+    assert done["reason"].startswith("done"), done["reason"]
+    assert set(done["results"]["seen"]) == set(_rods()[:30])
+    assert fake.title_clicks == 0
+    assert any(n.startswith("step ") for n in shots)
+
+
+def test_scan_says_when_the_game_percent_is_far_off():
+    fish = _fish()
+    fake = FakeBook(fish, set(fish[:200]), [], set())
+    fake.footer_override = 90.0
+    done = _scan(fake, "bestiary")
+    assert "The game says 90%" in done["reason"], done["reason"]
 
 
 def test_read_names_joins_pieces():
