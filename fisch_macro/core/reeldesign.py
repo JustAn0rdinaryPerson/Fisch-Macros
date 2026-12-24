@@ -34,7 +34,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from fisch_macro.core import vision
+from fisch_macro.core import blackfairy, vision
 from fisch_macro.core.vision import ReelReading, Track
 
 log = logging.getLogger(__name__)
@@ -155,6 +155,8 @@ class Design:
     def find_frame(self, strip: np.ndarray) -> tuple[int, int] | None:
         """(left, right) of a see-through bar by the bright line at each of its ends, which stands out
         on, above and below the track whatever the scene behind it is."""
+        if self.rod == "Black Fairy" and not self.skin:
+            return blackfairy.find_bar(strip, PAD_X, PAD_X + TRACK_W)
         if self._lines is None:
             return None
         cols = [np.median(strip[y0:y1], axis=0) for y0, y1 in LINE_ROWS]
