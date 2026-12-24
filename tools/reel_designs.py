@@ -127,10 +127,35 @@ VIDEO = {
     "Evil Pitchfork - blue bar": ("frozen fish, bar turns blue", (924, 860, 1065, 945), 1164),
     "Luminescent Oath - deep blue": ("bar deep blue, small", (928, 957, 1117, 988), 1002),
     "Noiseform - fish outside": ("yellow arrow falls", (924, 580, 810, 876), 987),
+    # The second group.
+    "Oppressor": ("beam crossing the track", (924, 785, 1117, 992), 1027),
+    "Part": ("bar fills the track 2", (924, 572, 1348, 985), 1039),
+    "Pinion's Aria": ("fish inside 2", (927, 736, 1069, 927), 899),
+    "Pinion's Aria - fish outside": ("note over the bar", (927, 971, 1265, 791), 907),
+    "Random Rod": ("reel 2", (924, 777, 1309, 1020), 1111),
+    "Record Breaker": ("record spinning 2", (924, 908, 1348, 967), 962),
+    "Record Breaker - fish outside": ("reel 2", (924, 572, 1016, 1074), 923),
+    "Rod of the Singularity": ("fish inside right side", (935, 823, 1125, 1085), 1132),
+    "Rod of the Singularity - fish outside": ("fish just off the bar", (935, 599, 902, 909), 876),
+    "Rod of the Singularity - bright, fish outside": ("fish outside", (924, 592, 893, 959), 821),
+    "Sand Castle Caster": ("fish just outside right", (924, 830, 1173, 1264), 898),
+    "Sand Castle Caster - fish inside": ("fish inside", (924, 544, 888, 700), 856),
+    "Sand Castle Caster - castle": ("sand castle freezes the fish, progress high", (924, 861, 1205, 1040), 1051),
+    "Soulseamed Felina": ("whole reel 2", (925, 621, 860, 858), 927),
+    "Soulseamed Felina - over the needle": ("whole reel 3", (925, 840, 1080, 960), 826),
+    "Stellarwave Melody": ("plain, signs above the track", (940, 527, 1395, 960), 762),
+    "Tiki Rod": ("fish inside left", (924, 658, 934, 795), 1036),
+    "Xorcist": ("bar brighter, fish outside", (796, 1009, 1280, 1095), 1167),
+    "Xorcist - orange fish": ("reel 2", (796, 838, 1107, 972), 837),
 }
+# Reels drawn bigger than the others: their track's left and right end in the video.
+BIG = {"Stellarwave Melody": (480, 1440), "Xorcist": (480, 1440), "Xorcist - orange fish": (480, 1440)}
 # How far each side of the fish line something on it hides the bar, and how far a reel rises up the screen (px).
-COVER = {"Nutcracker Caster - over the fish": 42, "Nutcracker Caster - over the fish, outside": 42}
+COVER = {"Nutcracker Caster - over the fish": 42, "Nutcracker Caster - over the fish, outside": 42,
+         "Sand Castle Caster - castle": 42}
 FLOATS = {"Floatie Rod": 440}
+# The top row of the track on screen where a reel rests somewhere else than the others do.
+REST = {"Stellarwave Melody": 921}
 # The second fish line of a reel with two (its middle in the same picture).
 SECOND_FISH = {"D.R.E.D.": 998}
 # Where a reel starts with the fish line on top of a symbol: another picture of it, with the two apart
@@ -158,15 +183,20 @@ BOXES = {n: HIGH for n in ("Apollo's Sunshot", "Astraeus Serenade", "Blade Of Gl
                            "Olympian Godbreaker - Amouria", "Olympian Godbreaker - Angel's Minigame")}
 BOXES["Cupid's Bow"] = (246, 670, 173, 179)
 BOXES["D.R.E.D."] = (246, 670, 196, 202)
+BOXES["Rod of the Singularity"] = (247, 669, 173, 178)
+BOXES["Soulseamed Felina"] = (247, 669, 180, 186)
+BOXES["Xorcist"] = (255, 664, 182, 187)
 BOXES["Webweaver Rod"] = (250, 666, 249, 254)
 BOXES["Experimental Rod"] = (254, 663, 180, 185)
 CUTS = {"Sword of Darkness": 320, "Wingripper": 324, "Lemonade Serenade - Lavender Serenade": 290,
         "Lemonade Serenade - Berrynade Serenade": 294, "Verdant Oath": 289, "Verdant Oath - split bar": 355,
         "Webweaver Rod": 272, "Black Fairy": 443}
 NO_PROGRESS = {"Lullaby", "Remembrance", "Sanguine Spire", "Eldritch Rod", "Sword of Light"}
-SYMBOL = {"Boglin Branch"}       # a big mark in the middle of the bar, kept as part of its colors
+SYMBOL = {"Boglin Branch", "Soulseamed Felina", "Soulseamed Felina - over the needle"}       # a big mark in the middle of the bar, kept as part of its colors
 OPAQUE = 140          # drawn this bright over the wiki's black, a track mostly hides the scene
 GLASS = {"Lemonade Serenade", "Cerebra"}       # bright, and the scene shows through all the same
+TONES = {"Sand Castle Caster"}     # an uneven bar of one color on a track of one color
+THIN = {"Xorcist", "Xorcist - orange fish"}     # thin fish lines that end at the track's bottom
 LINE_HALF = 7         # px: no fish line is wider than twice this
 SMOOTH = 61           # px: arrows and symbols on the bar are narrower than half of this
 
@@ -205,7 +235,7 @@ def hexes(cols: np.ndarray) -> list[str]:
     return ["#%02X%02X%02X" % tuple(int(round(v)) for v in c[::-1]) for c in np.clip(cols, 0, 255)]
 
 
-def fish_line(img: np.ndarray, fish: int) -> tuple[list, list]:
+def fish_line(img: np.ndarray, fish: int, half: int = LINE_HALF) -> tuple[list, list]:
     """The colors across the fish line at each height, and how much each column is the line's."""
     s = img.astype(np.float32)
     h = rd.FISH_HALF
@@ -216,7 +246,7 @@ def fish_line(img: np.ndarray, fish: int) -> tuple[list, list]:
         side = np.median(np.concatenate([rows[fish - h - 8:fish - h], rows[fish + h + 1:fish + h + 9]]), axis=0)
         fish_cols.append(hexes(mine))
         w = np.clip((np.abs(mine - side).max(axis=1) - 12) / 30, 0, 1)
-        w[np.abs(np.arange(2 * h + 1) - h) > LINE_HALF] = 0
+        w[np.abs(np.arange(2 * h + 1) - h) > half] = 0
         weights.append(w)
     # A column is the fish line's when it stands out at two heights or more: a symbol or a stripe of
     # the bar beside the line stands out at one.
@@ -240,9 +270,11 @@ def measure(img: np.ndarray, a: int, z: int, fish: int, name: str, cut: int | No
         half = len(bar) // 2
         bar[-half:] = bar[:half][::-1]
         band[a:z] = bar
-    fish_cols, weights = fish_line(img, fish)
+    fish_cols, weights = fish_line(img, fish, 3 if name in THIN else LINE_HALF)
     track = band[x0:x1].copy()
     track[max(0, a - 8 - x0):z + 8 - x0] = np.nan
+    if np.isnan(track).all():          # a bar as wide as the track: the usual dark one is behind it
+        track[:] = 24
     ok = np.flatnonzero(~np.isnan(track[:, 0]))
     track = np.stack([np.interp(np.arange(rd.TRACK_W), ok, track[ok, c]) for c in range(3)], axis=1)
     box = BOXES.get(name) or BOXES.get(name.partition(" - ")[0], rd.PROGRESS)
@@ -271,7 +303,7 @@ def split(prog: np.ndarray) -> int:
 
 def main(folder: Path) -> None:
     designs = []
-    video = {n: (*VIDEO_TRACK, *at) for n, (_picture, at, _cut) in VIDEO.items()}
+    video = {n: (*BIG.get(n, VIDEO_TRACK), *at) for n, (_picture, at, _cut) in VIDEO.items()}
     for name, parts in {**PARTS, **FANDOM, **GAME, **video}.items():
         if name in SKIP:
             continue
@@ -287,16 +319,28 @@ def main(folder: Path) -> None:
             path = folder / "animated" / name / "key frames" / FRAMES[name]
         s = rd.TRACK_W / (parts[1] - parts[0])
         a, z, f = (int(round(rd.PAD_X + (x - parts[0]) * s)) for x in parts[3:6])
-        cut = VIDEO[name][2] - VIDEO_TRACK[0] + rd.PAD_X if name in VIDEO else None
+        cut = int(round((VIDEO[name][2] - parts[0]) * s + rd.PAD_X)) if name in VIDEO else None
         d = measure(strip(load(path), parts), a, z, f, name, cut)
         if name in FISH_FROM:
             other, place, x = FISH_FROM[name]
             x = int(round(rd.PAD_X + (x - place[0]) * rd.TRACK_W / (place[1] - place[0])))
             d["fish"], d["fish_weight"] = fish_line(strip(load(path.with_name(f"{other}.png")), place), x)
+        if name in THIN:
+            d["fish_weight"][2] = [0.0] * len(d["fish_weight"][2])
+        if rod in TONES:
+            d["tones"] = True
+            for part in ("bar", "bar_left", "bar_right", "track"):      # one color, whatever lies on it
+                d[part] = hexes(np.median(rd._bgr(d["bar" if "bar" in part else part]), axis=0)[None]) * len(d[part])
         if name in COVER:
             d["cover"] = COVER[name]
         if name in FLOATS:
             d["floats"] = FLOATS[name]
+        if name in BIG:
+            d["size"] = round(1 / s, 3)
+        if name in REST:
+            d["rest"] = REST[name]
+        if parts[4] - parts[3] == parts[1] - parts[0]:
+            d["whole"] = True
         if name in SECOND_FISH:
             x = SECOND_FISH[name] - VIDEO_TRACK[0] + rd.PAD_X
             d["fish2"], d["fish2_weight"] = fish_line(strip(load(path), parts), x)

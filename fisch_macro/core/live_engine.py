@@ -99,6 +99,7 @@ BOSS_SHOTS = 3               # debug pictures saved per boss fight (one per atta
 BOSS_RESIZE_S = 0.3          # while a boss attack is on, the bar's read width is believed this long
 DESIGN_BAR_S = 0.5            # this long after the rod's reel design last read the bar, another reader must agree on its
 DESIGN_BAR_OFF = 0.25         # ... width to within this share, or only its fish is taken
+FISH_AGREES = 12              # px: this near each other, two readers mean the same fish line
 
 
 def _bar_mid_reel(r: vision.ReelReading) -> bool:
@@ -389,11 +390,15 @@ class LiveEngine(FishingEngine):
             if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
                 return r, False
         designs = self._designs()
+        only_fish = None                 # the fish this rod's design is sure of while the bar is hidden
         if designs:
             r = reeldesign.read(img, designs, scale, origin, known, last_fish, last_bar,
                                 self._design_width if last_bar is not None else None,
                                 hint=rods.combine_profile(self.profile.get("rod", {})).bar * reeldesign.TRACK_W * scale)
-            if r is not None and (any(d.floats for d in designs) or self._in_place(r, origin, region, scale)):
+            if r is not None and not (any(d.elsewhere for d in designs) or self._in_place(r, origin, region, scale)):
+                r = None
+            only_fish = r if r is not None and not r.bar_found else None
+            if r is not None and r.bar_found:
                 self._design_width, self._design_at = r.bar_width, time.monotonic()
                 if self._style() == "requiem":
                     green = vision.requiem_progress(img, r.track, scale)
@@ -408,6 +413,9 @@ class LiveEngine(FishingEngine):
             if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
                 return r, True
         r = generic()
+        if only_fish is not None and (r is None or r.fish_x is None
+                                      or abs(r.fish_x - only_fish.fish_x) > FISH_AGREES * scale):
+            return only_fish, False      # the usual reader took something else for the fish
         if r is not None and r.bar_found and designs and last_bar is not None and self._design_width \
                 and time.monotonic() - self._design_at < DESIGN_BAR_S \
                 and abs(r.bar_width - self._design_width) > DESIGN_BAR_OFF * self._design_width:
