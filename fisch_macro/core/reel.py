@@ -74,6 +74,8 @@ class Pwm:
 # ------------------------------------------------------------------ smart (physics) controller
 DEFAULT_PUSH = 2.2      # how fast holding speeds the bar up to the right, track widths per second squared
 DEFAULT_FALL = 2.2      # how fast letting go speeds it up to the left
+DEFAULT_DELAY = 0.06    # seconds from a press (or letting go) to the bar on screen reacting to it
+DELAYS = tuple(round(0.02 * i, 2) for i in range(9))        # the delays tried when measuring it
 PUSH_RANGE = (0.3, 12.0)
 WALL = 0.004           # how close to an end of the track (in track widths) counts as pinned there
 
@@ -84,10 +86,12 @@ class BarModel:
     measured live from the bar itself and kept per rod. Positions are in track widths, so the
     numbers work at any screen size."""
 
-    def __init__(self, push: float = DEFAULT_PUSH, fall: float = DEFAULT_FALL):
+    def __init__(self, push: float = DEFAULT_PUSH, fall: float = DEFAULT_FALL, delay: float = DEFAULT_DELAY):
         self.push = push
         self.fall = fall
+        self.delay = delay
         self.samples = 0
+        self._misfit = np.zeros(len(DELAYS))          # how badly each delay explained the bar's motion lately
         self._run: list[tuple[float, float]] = []     # (time, bar center) while the button stays the same
         self._run_held: bool | None = None
 
@@ -108,6 +112,38 @@ class BarModel:
                 self._fit()
                 self._run = self._run[-3:]
 
+    def measure(self, ts: list[float], centers: list[float], presses: list[tuple[float, bool]]) -> bool:
+        """Learns push, fall and the delay together from a stretch the bar moved freely. presses: (time,
+        button down) of every change, oldest first. A press shows on screen only after a delay: taking
+        the bar's motion right after one for its effect made push and fall come out too small, and more
+        so the fewer frames a second were read."""
+        t = np.array(ts) - ts[0]
+        x = np.array(centers)
+        cuts = [ts[0]] + [at + self.delay for at, _ in presses if ts[0] < at + self.delay < ts[-1]] + [ts[-1]]
+        each = [sum(b - a for a, b in list(zip(cuts, cuts[1:]))[k::2]) for k in (0, 1)]
+        if min(each) < 0.1:
+            return False                      # too little of one of them in it to tell how strong it is
+        fits = []
+        for delay in DELAYS:
+            held = _held_motion(t, ts[0], presses, delay)
+            both = np.stack([np.ones_like(t), t, held, held - t * t / 2], axis=1)
+            sol, _res, rank, _sv = np.linalg.lstsq(both, x, rcond=1e-6)
+            fits.append((float(np.sqrt(np.mean((both @ sol - x) ** 2))), sol) if rank == 4 else (math.inf, sol))
+        off = np.array([f[0] for f in fits])
+        if not np.isfinite(off).all() or off.min() > FIT_OFF:
+            return False                      # not this simple a motion: an effect moved the bar
+        self._misfit = 0.8 * self._misfit + off
+        best = int(np.argmin(self._misfit))
+        _off, (_x0, _v0, push, fall) = fits[best]
+        lo, hi = PUSH_RANGE
+        if not (lo <= push <= hi and lo <= fall <= hi):
+            return False
+        self.delay += 0.3 * (DELAYS[best] - self.delay)
+        self.push += 0.25 * (float(push) - self.push)
+        self.fall += 0.25 * (float(fall) - self.fall)
+        self.samples += 1
+        return True
+
     def _fit(self) -> None:
         """Fits position = a + b t + c t^2 over one stretch of holding (or not) and learns 2c."""
         run = self._run
@@ -127,6 +163,24 @@ class BarModel:
         else:
             return
         self.samples += 1
+
+
+FIT_OFF = 0.004          # a measured stretch must follow the model this closely, in track widths
+
+
+def _held_motion(t: np.ndarray, t0: float, presses: list[tuple[float, bool]], delay: float) -> np.ndarray:
+    """How far a push of 1 has moved the bar at each time t (seconds after t0), counting only the time
+    the button was down, `delay` seconds late."""
+    held, out = False, np.zeros_like(t)
+    for at, down in presses:
+        s = at + delay - t0
+        if s <= 0:
+            held = down
+        elif down != held:
+            out += (1 if down else -1) * np.maximum(t - s, 0) ** 2 / 2
+            held = down
+    first = next((down for at, down in reversed(presses) if at + delay <= t0), False)
+    return out + (t * t / 2 if first else 0)
 
 
 def _blend(old: float, new: float) -> float:
@@ -156,19 +210,27 @@ def _det3(m: list[list[float]]) -> float:
 
 
 class SmartController:
-    """Keeps your bar centered on the fish without spam clicking.
+    """Keeps your bar centered on the fish with few, well timed presses.
 
-    It knows how fast the bar can speed up and slow down (BarModel), so it works out the fastest
-    speed at which the bar can still stop right on the fish, holds while the bar is slower than
-    that, and lets go while it is faster. On the fish it only taps enough to hover. Everything is
-    in track widths, so the same values work on any screen size.
+    The bar never stands still: holding speeds it up to the right, letting go to the left. So each frame
+    it works out where the bar would come to rest next to the fish if the button changed now. While that
+    is short of the fish it leaves the button alone, and changes it once that is a little past the fish.
+    On the fish this gives a slow, even press and let go that hardly moves the bar.
 
-    gain: how close to the fastest safe speed it goes (lower is calmer).
+    What is on screen is already old: the frame took time to read, and the last press may not even show
+    yet. So it first carries the bar and the fish on to the moment a press made now takes effect, with
+    the presses already made (BarModel knows how the bar answers them). Without that the bar is steered
+    on where it was, turns too late and swings past the fish.
+
+    Everything is in track widths, so the same values work on any screen size.
+
+    gain: how late it dares to brake (1: as late as the bar can still stop on the fish; lower is calmer).
     lookahead: seconds to aim ahead of where the fish is heading.
-    dead_zone: how far off center (in bar half-widths) still counts as centered."""
+    dead_zone: how far the bar may swing past the fish before the button changes (track widths).
+    latency: only for rods played in a rhythm, which plan their presses themselves."""
 
     def __init__(self, model: BarModel | None = None, gain: float = 0.8, lookahead: float = 0.12,
-                 dead_zone: float = 0.15, latency: float = 0.05):
+                 dead_zone: float = 0.01, latency: float = 0.05):
         self.model = model or BarModel()
         self.gain = gain
         self.lookahead = lookahead
@@ -176,68 +238,159 @@ class SmartController:
         self.latency = latency
         self.held = False
         self.learn = True         # off while a boss attack has hold of the bar: nothing to learn from it
-        self._hist: list[tuple[float, float, float]] = []   # (time, bar center, fish)
+        self._hist: list[tuple[float, float | None, float]] = []   # (time, bar center if it was read, fish)
+        self._presses: list[tuple[float, bool]] = []        # (time, button down) of its latest changes
+        self._free_since = -math.inf                        # when the bar last touched an end of the track
+        self._acted = -math.inf                             # when the last answer was acted on
+        self._measured = 0                                  # frames since push and fall were last measured
 
     def reset(self) -> None:
         self.held = False
         self._hist = []
+        self._presses = []
 
     def _speeds(self) -> tuple[float, float]:
         """(bar speed, fish speed) from a short straight-line fit over the last frames."""
         h = self._hist[-5:]
         if len(h) < 2:
             return 0.0, 0.0
-        t0 = h[0][0]
-        ts = [t - t0 for t, _, _ in h]
-        mt = sum(ts) / len(ts)
-        den = sum((t - mt) ** 2 for t in ts) or 1e-9
+        ts = [t for t, _, _ in h]
+        return _slope(ts, [b for _, b, _ in h]), _slope(ts, [f for _, _, f in h])
 
-        def slope(vals):
-            mv = sum(vals) / len(vals)
-            return sum((t - mt) * (v - mv) for t, v in zip(ts, vals)) / den
-        return slope([b for _, b, _ in h]), slope([f for _, _, f in h])
+    def _note_button(self, now: float, held: bool, changed_at: float | None) -> None:
+        if not self._presses:
+            self._presses = [(-math.inf, held)]
+        elif held != self._presses[-1][1]:
+            # An old time means the button is the same but works the other way round now (Dreambreaker).
+            last = self._presses[-1][0]
+            at = self._acted if changed_at is None else changed_at if changed_at > last else now
+            self._presses = self._presses[-24:] + [(max(last, min(at, now)), held)]
 
-    def update(self, now: float, fish: float, bar_left: float, bar_right: float) -> bool:
-        """All positions in track widths (0 = left end, 1 = right end). Returns: hold the button?"""
+    def _bar_at(self, now: float, center: float, half: float) -> tuple[float, float]:
+        """(middle, speed) of the bar in the frame of `now`, the last one it was read in: the last frames without what the button did to them
+        lie on a straight line, so a longer look back gives a steadier speed that is not a late one."""
+        free = [(t, b) for t, b, _ in self._hist if b is not None and t > self._free_since]
+        recent = [p for p in free if now - p[0] <= SPEED_LOOK_S]
+        run = recent if len(recent) >= 4 else free[-4:]
+        if len(run) < 2 or now - run[0][0] < 1e-3:
+            return center, 0.0
+        t = np.array([p[0] for p in run]) - run[0][0]
+        x = np.array([p[1] for p in run])
+        held = _held_motion(t, run[0][0], self._presses, self.model.delay)
+        moved = self.model.push * held - self.model.fall * (t * t / 2 - held)
+        slope = _slope(list(t), list(x - moved))
+        # The speed at the end: the line's, plus what the button added since the first of these frames.
+        eps = 1e-3
+        ends = _held_motion(np.array([t[-1], t[-1] + eps]), run[0][0], self._presses, self.model.delay)
+        fell = np.array([t[-1], t[-1] + eps]) ** 2 / 2 - ends
+        v = slope + float(self.model.push * (ends[1] - ends[0]) - self.model.fall * (fell[1] - fell[0])) / eps
+        here = float((x - moved).mean() + slope * (t[-1] - t.mean()) + moved[-1])
+        return min(1 - half, max(half, here)), v
+
+    def _carry_on(self, x: float, v: float, start: float, end: float, half: float) -> tuple[float, float]:
+        """The bar at `end`, from where it was at `start`, with the presses already made."""
+        delay = self.model.delay
+        cuts = [start] + [at + delay for at, _ in self._presses if start < at + delay < end] + [end]
+        for a, b in zip(cuts, cuts[1:]):
+            down = next((d for at, d in reversed(self._presses) if at + delay <= a + 1e-9), self._presses[0][1])
+            acc, dt = (self.model.push if down else -self.model.fall), b - a
+            x, v = x + v * dt + acc * dt * dt / 2, v + acc * dt
+            if x <= half or x >= 1 - half:
+                x, v = min(1 - half, max(half, x)), 0.0
+        return x, v
+
+    def update(self, now: float, fish: float, bar_left: float, bar_right: float, held: bool | None = None,
+               changed_at: float | None = None, acts_at: float | None = None, bar_seen: bool = True) -> bool:
+        """All positions in track widths (0 = left end, 1 = right end), read from the frame grabbed at
+        `now`. held, changed_at: whether the button really is down, and when it last changed (without
+        them: what this last returned). acts_at: when the answer is acted on. bar_seen: False when the bar
+        could not be read in this frame and bar_left, bar_right are a guess. Returns: hold the button?"""
         center = (bar_left + bar_right) / 2
-        half = max(0.01, (bar_right - bar_left) / 2)
+        half = min(0.5, max(0.01, (bar_right - bar_left) / 2))
+        self._note_button(now, self.held if held is None else held, changed_at)
+        if held is not None:
+            self.held = held
         at_wall = bar_left <= WALL or bar_right >= 1 - WALL
-        if self.learn:
-            self.model.observe(now, center, self.held, at_wall)
-        else:
-            self.model.forget_run()
-        self._hist.append((now, center, fish))
-        if len(self._hist) > 12:
-            self._hist = self._hist[-12:]
-        v, fish_v = self._speeds()
-        # Where both will be when this press takes effect, and where the fish is heading.
-        x = center + v * self.latency
-        target = fish + fish_v * (self.latency + self.lookahead)
-        dz = self.dead_zone * half
+        if at_wall:
+            self._free_since = now
+        gap = now - self._hist[-1][0] if self._hist else 0.0
+        self._hist = [h for h in self._hist if now - h[0] <= HISTORY_S] + [(now, center if bar_seen else None, fish)]
+        if bar_seen:
+            self._learn_bar()
+        seen = next(((t, b) for t, b, _ in reversed(self._hist) if b is not None), None)
+        if at_wall or seen is None:
+            x, v, start = center, 0.0, now
+        else:                       # an unread bar is carried on from where it was last seen
+            start = seen[0]
+            x, v = self._bar_at(start, seen[1], half)
+        # When a press made now takes effect; half a frame more, because the next chance is a frame away.
+        self._acted = now if acts_at is None else max(now, acts_at)
+        end = self._acted + self.model.delay + min(gap, 0.06) / 2
+        x, v = self._carry_on(x, v, start, end, half)
+        # A fish darts off and then slows down on its way, so what it covers from here has a limit.
+        ahead = end - now + self.lookahead
+        fish_v = self._fish_speed(now)
+        target = fish + fish_v * FISH_SLOWS_S * (1 - math.exp(-ahead / FISH_SLOWS_S))
+        fish_v *= math.exp(-ahead / FISH_SLOWS_S)
+        slack = max(MIN_SLACK, min(self.dead_zone, half / 3))
         # Fish (nearly) at an end of the track: a bar resting against that end covers it, and the end
         # holds the bar still for free. So lean into the end instead of hovering just off it, which
         # costs a click every few frames.
-        if target <= half + dz:
+        if target <= half + slack:
             self.held = False
             return False
-        if target >= 1 - half - dz:
+        if target >= 1 - half - slack:
             self.held = True
             return True
-        e = target - x
-        if abs(e) <= dz:
-            want = 0.0                                      # centered: hover (cancel the drift)
-        elif e > 0:
-            want = self.gain * math.sqrt(2 * self.model.fall * (e - dz))
-        else:
-            want = -self.gain * math.sqrt(2 * self.model.push * (-e - dz))
-        # Hold while slower than wanted (to the right), let go while faster. A small band stops
-        # flicking on every frame when the speed is about right.
-        band = 0.02 if abs(e) <= dz else 0.0
-        if v < want - band:
-            self.held = True
-        elif v > want + band:
+        # Where the bar comes to rest next to the fish once the button is turned against its motion.
+        # Half the fish's speed: gliding along with it keeps the bar centered, but it can stop at any moment.
+        rel = v - fish_v / 2
+        brake = max(0.1, self.gain) * (self.model.fall if rel > 0 else self.model.push)
+        rest = x + rel * abs(rel) / (2 * brake)
+        if self.held and rest > target + slack:
             self.held = False
+        elif not self.held and rest < target - slack:
+            self.held = True
         return self.held
+
+    def _fish_speed(self, now: float) -> float:
+        h = [p for p in self._hist if now - p[0] <= FISH_LOOK_S]
+        h = h if len(h) >= 3 else self._hist[-3:]
+        # A new aim (dodging an attack, a rod's own game) is a jump, not a fast fish.
+        for i in range(len(h) - 1, 0, -1):
+            if abs(h[i][2] - h[i - 1][2]) > 0.03 + 2.6 * (h[i][0] - h[i - 1][0]):
+                h = h[i:]
+                break
+        return _slope([p[0] for p in h], [p[2] for p in h]) if len(h) >= 2 else 0.0
+
+    def _learn_bar(self) -> None:
+        """Every few frames, measures push, fall and the delay on the last stretch the bar was free."""
+        self._measured += 1
+        if not self.learn:
+            self._free_since = self._hist[-1][0]        # nothing up to here counts as its own motion
+            return
+        if self._measured < MEASURE_EVERY:
+            return
+        free = [(t, b) for t, b, _ in self._hist if b is not None and t > self._free_since]
+        if len(free) < 9 or not any(free[2][0] < at + self.model.delay < free[-3][0] for at, _ in self._presses):
+            return                                      # both holding and letting go must show in it
+        self._measured = 0
+        self.model.measure([t for t, _ in free], [b for _, b in free], self._presses)
+
+
+SPEED_LOOK_S = 0.16      # the bar's speed comes from this much of its past
+FISH_LOOK_S = 0.1        # ... and the fish's from this much: it can turn at any moment
+FISH_SLOWS_S = 0.7       # a darting fish slows down over about this long (measured on recordings)
+HISTORY_S = 0.7
+MEASURE_EVERY = 8        # frames
+MIN_SLACK = 0.006        # a tighter swing than this would only make for more clicks (track widths)
+
+
+def _slope(ts: list[float], vals: list[float]) -> float:
+    """The slope of the straight line through these points."""
+    mt, mv = sum(ts) / len(ts), sum(vals) / len(vals)
+    den = sum((t - mt) ** 2 for t in ts) or 1e-9
+    return sum((t - mt) * (v - mv) for t, v in zip(ts, vals)) / den
 
 
 # ------------------------------------------------------------------ rods played in a rhythm (Requiem)
