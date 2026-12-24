@@ -73,7 +73,3 @@ class Rule:
             return False
         known = _word(word)
         return bool(known) and (self.every or known in USUAL)
-
-    def refuses(self, word: str) -> bool:
-        """This word is surely a mutation that isn't allowed (it may also be something else on screen)."""
-        return self.careful and bool(_word(word)) and not self.allows(word)
