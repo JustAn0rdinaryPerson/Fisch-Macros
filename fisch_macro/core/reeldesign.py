@@ -100,6 +100,10 @@ class Design:
     fill: np.ndarray = None
     empty: np.ndarray = None
     box: tuple = PROGRESS                            # where the progress bar is in the strip
+    fish2: list = field(default_factory=list)        # a second fish on the same reel (D.R.E.D.), or nothing
+    fish2_weight: list = field(default_factory=list)
+    cover: int = FISH_HALF                           # px on each side of the fish line that hide the bar
+    floats: int = 0                                  # px the whole reel can rise up the screen (Floatie Rod)
     seen_at: float = 0.0                             # when it was last on screen
 
     @property
@@ -111,7 +115,9 @@ class Design:
         return cls(d["rod"], d.get("skin", ""), [_bgr(r) for r in d["fish"]],
                    [np.array(w, np.float32) for w in d["fish_weight"]], _bgr(d["bar"]), _bgr(d["bar_left"]),
                    _bgr(d["bar_right"]), _bgr(d["track"]), bool(d["solid"]), float(d["texture"]), _bgr(d["fill"]), _bgr(d["empty"]),
-                   tuple(int(v) for v in d["progress"]))
+                   tuple(int(v) for v in d["progress"]), [_bgr(r) for r in d.get("fish2", ())],
+                   [np.array(w, np.float32) for w in d.get("fish2_weight", ())],
+                   int(d.get("cover", FISH_HALF)), int(d.get("floats", 0)))
 
     def __post_init__(self):
         self._T = np.linspace(0, 1, 2 * BAR_N)
@@ -132,11 +138,28 @@ class Design:
                 self._lines.append(way / max(float(np.linalg.norm(way)), 1.0))
 
     # ---------------------------------------------------------------- the parts
-    def fish_costs(self, strip: np.ndarray) -> np.ndarray:
+    def find_top(self, img: np.ndarray, middle: float, first: float, last: float, scale: float) -> float | None:
+        """The top row of a reel that moves up the screen, between two rows: where most of the columns
+        have the track's colors over the height of a track."""
+        x = np.linspace(middle - (TRACK_W / 2 - 4) * scale, middle + (TRACK_W / 2 - 4) * scale, 97).astype(int)
+        y0, y1 = max(0, int(first)), min(img.shape[0], int(last + (TRACK_H + 1) * scale))
+        tall = int(round(TRACK_H * scale))
+        if y1 - y0 < tall or x[0] < 0 or x[-1] >= img.shape[1]:
+            return None
+        off = np.abs(img[y0:y1][:, x, :3].astype(np.float32) - _along(self.track, len(x))).max(axis=2)
+        mine = np.concatenate([[0], np.cumsum((off < 45).mean(axis=1))])
+        inside = mine[tall:] - mine[:-tall]
+        i = int(np.argmax(inside))
+        same = np.flatnonzero(inside >= inside[i] - 0.05)
+        same = same[np.abs(same - i) <= 3]
+        return y0 + float(same.mean()) if inside[i] >= 0.35 * tall else None
+
+    def fish_costs(self, strip: np.ndarray, second: bool = False) -> np.ndarray:
         """How far each column of the strip is from being the middle of the fish line. The worst of the
         three heights is left out: a slash or a spark may cross one of them."""
         rows = []
-        for (y0, y1), want, w in zip(FISH_ROWS, self.fish, self.fish_weight):
+        line = (self.fish2, self.fish2_weight) if second else (self.fish, self.fish_weight)
+        for (y0, y1), want, w in zip(FISH_ROWS, *line):
             if w.sum() < 1:
                 continue
             col = np.median(strip[y0:y1], axis=0)
@@ -179,9 +202,9 @@ class Design:
         return (PAD_X + best[1], PAD_X + best[2] + 1) if best[0] else None
 
     def find_fish(self, strip: np.ndarray, last: float | None = None,
-                  clear: float = FISH_CLEAR) -> tuple[float, float] | None:
+                  clear: float = FISH_CLEAR, second: bool = False) -> tuple[float, float] | None:
         """(middle, cost) of the fish line in the strip."""
-        cost = self.fish_costs(strip)[PAD_X:PAD_X + TRACK_W].copy()
+        cost = self.fish_costs(strip, second)[PAD_X:PAD_X + TRACK_W].copy()
         if last is not None:         # of two equally good places, the one near where it just was
             cost += np.minimum(np.abs(np.arange(TRACK_W) - (last - PAD_X)) * 0.02, 5.0)
         i = int(np.argmin(cost))
@@ -206,7 +229,7 @@ class Design:
         step = np.zeros(STRIP_W, np.float32)
         for c in (col, over):
             step[2:-2] += np.abs(c[4:] - c[:-4]).max(axis=1)
-        step[int(fish) - FISH_HALF - 2:int(fish) + FISH_HALF + 3] = 0        # the fish line's own edges
+        step[max(0, int(fish) - self.cover - 2):int(fish) + self.cover + 3] = 0     # the fish line's own edges
         xs, left_over = [], step.copy()
         left_over[:x0 + 4] = left_over[x1 - 3:] = 0
         while len(xs) < EDGES and left_over.max() > 12:
@@ -236,7 +259,7 @@ class Design:
             return None
         # Colors along the bar, leaving out what the fish line covers.
         at = (a[:, None] + 3 + (z - a - 7)[:, None] * self._T).astype(int)
-        seen = np.abs(at - fish) > FISH_HALF
+        seen = np.abs(at - fish) > self.cover
         got = col[at]
         n = np.maximum(seen.sum(axis=1), 1)
 
@@ -357,7 +380,14 @@ class Design:
                 and abs((bar[0] + bar[1]) / 2 - last_bar) <= TRACKING_STEP
             if not same:
                 return None
-        return fish[0], bar[0], bar[1], progress, off
+        return self._both(strip, fish[0], bar[1] - bar[0]), bar[0], bar[1], progress, off
+
+    def _both(self, strip: np.ndarray, fish: float, bar_w: int) -> float:
+        """Where to hold the bar on a reel with two fish: between them when the bar can hold both."""
+        other = self.find_fish(strip, second=True) if self.fish2 else None
+        if other is None or abs(other[0] - fish) > bar_w - 4 * FISH_HALF:
+            return fish
+        return (fish + other[0]) / 2
 
 
 # With the fish outside it a bar turns this color, the further the reel the greener (measured on the
@@ -416,6 +446,12 @@ def read(img: np.ndarray, which: tuple[Design, ...], scale: float = 1.0, origin:
         middle, tops = w / 2, [REST_TOP * scale]
     else:
         return None
+    floats = max(d.floats for d in which) * scale
+    if floats:
+        # It has moved a few px since it was last seen, or is anywhere on its way up.
+        near = (tops[0] - 24 * scale, tops[0] + 24 * scale) if known is not None else (tops[0] - floats, tops[0] + 4)
+        top = next(d for d in which if d.floats).find_top(img, middle, *near, scale)
+        tops = [] if top is None else [top]
     best = None
     for top in tops:
         x0, y0 = middle - STRIP_W / 2 * scale, top - PAD_TOP * scale

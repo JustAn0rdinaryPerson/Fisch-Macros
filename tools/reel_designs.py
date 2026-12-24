@@ -100,6 +100,39 @@ GAME = {
     "Boglin Branch": (92, 868, 164.5, 360, 596, 479),
     "Chasm-Stalker": (92, 868, 164, 227, 731, 480),
 }
+# Reels cut out of showcase videos (1920 px wide, "in game/<rod>/<picture>.jpg"), where every track runs from
+# VIDEO_TRACK's left to its right: the picture, its track's middle row, the bar's left and right end and the
+# middle of the fish line, and where the progress bar's fill ends.
+VIDEO_TRACK = (572, 1348)
+VIDEO = {
+    "Santa's Wishkeeper": ("holding, 7 presents above squeezed bar", (920, 722, 1062, 828), 1033),
+    "Cupid's Bow": ("progress near full, fish line right of heart", (924, 1024, 1241, 1065), 1146),
+    "Evil Pitchfork": ("fish line left end of bar", (924, 776, 982, 819), 906),
+    "Fangsplitter": ("progress near full", (921, 830, 1272, 1039), 1145),
+    "Hammyshork": ("fish line in bar", (924, 832, 1166, 925), 1040),
+    "Liberty-Line": ("fish line left", (924, 893, 1191, 1029), 1075),
+    "Meteoric Rod": ("bar and fish right", (924, 1070, 1345, 1120), 956),
+    "Milk Rod": ("orange fish right of middle", (928, 761, 1243, 1072), 907),
+    "Noiseform": ("plain reel", (924, 880, 1112, 1066), 982),
+    "Dutchman's Rod": ("narrow green walls on both ends", (924, 817, 1182, 1086), 953),
+    "Luminescent Oath": ("bar pale blue, shrinking", (928, 763, 1077, 978), 884),
+    "Nutcracker Caster - over the fish": ("nutcracker over the bar", (877, 967, 1277, 1217), 952),
+    "Floatie Rod": ("reel floating up, progress half", (788, 784, 1056, 954), 958),
+    "D.R.E.D.": ("red light lit, white fish near left", (924, 573, 1013, 703), 1147),
+    "Nutcracker Caster - over the fish, outside": ("nutcracker winds up for the bite", (877, 599, 909, 1215), 916),
+    # The same reels with the fish outside the bar, or the bar in another color.
+    "Cupid's Bow - fish on cream": ("charging, HOLD TO CHARGE text", (924, 904, 1121, 1072), 936),
+    "Cupid's Bow - fish outside": ("fish outside, bar goes see-through green", (924, 1039, 1256, 1262), 1066),
+    "Evil Pitchfork - fish outside": ("fish outside right, olive bar, red slash", (924, 790, 995, 1022), 1010),
+    "Evil Pitchfork - blue bar": ("frozen fish, bar turns blue", (924, 860, 1065, 945), 1164),
+    "Luminescent Oath - deep blue": ("bar deep blue, small", (928, 957, 1117, 988), 1002),
+    "Noiseform - fish outside": ("yellow arrow falls", (924, 580, 810, 876), 987),
+}
+# How far each side of the fish line something on it hides the bar, and how far a reel rises up the screen (px).
+COVER = {"Nutcracker Caster - over the fish": 42, "Nutcracker Caster - over the fish, outside": 42}
+FLOATS = {"Floatie Rod": 440}
+# The second fish line of a reel with two (its middle in the same picture).
+SECOND_FISH = {"D.R.E.D.": 998}
 # Where a reel starts with the fish line on top of a symbol: another picture of it, with the two apart
 # (its track's left and right end and middle row, and the middle of the fish line).
 FISH_FROM = {
@@ -123,6 +156,8 @@ MIRROR = {"Eldritch Rod"}
 HIGH = (247, 669, 172, 179)
 BOXES = {n: HIGH for n in ("Apollo's Sunshot", "Astraeus Serenade", "Blade Of Glorp", "Maelstrom", "Tryhard Rod",
                            "Olympian Godbreaker - Amouria", "Olympian Godbreaker - Angel's Minigame")}
+BOXES["Cupid's Bow"] = (246, 670, 173, 179)
+BOXES["D.R.E.D."] = (246, 670, 196, 202)
 BOXES["Webweaver Rod"] = (250, 666, 249, 254)
 BOXES["Experimental Rod"] = (254, 663, 180, 185)
 CUTS = {"Sword of Darkness": 320, "Wingripper": 324, "Lemonade Serenade - Lavender Serenade": 290,
@@ -147,6 +182,8 @@ def strip(img: np.ndarray, parts) -> np.ndarray:
 
 def load(path: Path) -> np.ndarray:
     img = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if path.suffix == ".jpg" and img.shape[1] != 1920:
+        img = cv2.resize(img, (1920, round(img.shape[0] * 1920 / img.shape[1])), interpolation=cv2.INTER_AREA)
     if img.shape[2] == 4:             # see-through parts: over black, like the other pictures
         a = img[:, :, 3:] / 255.0
         img = (img[:, :, :3] * a + 12 * (1 - a)).astype(np.uint8)
@@ -188,7 +225,7 @@ def fish_line(img: np.ndarray, fish: int) -> tuple[list, list]:
     return fish_cols, weights
 
 
-def measure(img: np.ndarray, a: int, z: int, fish: int, name: str) -> dict:
+def measure(img: np.ndarray, a: int, z: int, fish: int, name: str, cut: int | None = None) -> dict:
     """The numbers of one picture, already in place (see strip)."""
     s = img.astype(np.float32)
     x0, x1 = rd.PAD_X, rd.PAD_X + rd.TRACK_W
@@ -208,11 +245,11 @@ def measure(img: np.ndarray, a: int, z: int, fish: int, name: str) -> dict:
     track[max(0, a - 8 - x0):z + 8 - x0] = np.nan
     ok = np.flatnonzero(~np.isnan(track[:, 0]))
     track = np.stack([np.interp(np.arange(rd.TRACK_W), ok, track[ok, c]) for c in range(3)], axis=1)
-    box = BOXES.get(name, rd.PROGRESS)
+    box = BOXES.get(name) or BOXES.get(name.partition(" - ")[0], rd.PROGRESS)
     px0, px1, py0, py1 = box
     prog = np.median(s[py0:py1], axis=0)[px0:px1]
-    cut = CUTS.get(name) or split(prog)
-    cut -= px0 if name in CUTS else 0
+    cut = cut or CUTS.get(name)
+    cut = cut - px0 if cut else split(prog)
     empty = prog.copy()
     empty[:cut + 3] = prog[cut + 3]
     n = rd.END_N
@@ -234,7 +271,8 @@ def split(prog: np.ndarray) -> int:
 
 def main(folder: Path) -> None:
     designs = []
-    for name, parts in {**PARTS, **FANDOM, **GAME}.items():
+    video = {n: (*VIDEO_TRACK, *at) for n, (_picture, at, _cut) in VIDEO.items()}
+    for name, parts in {**PARTS, **FANDOM, **GAME, **video}.items():
         if name in SKIP:
             continue
         rod, _, skin = name.partition(" - ")
@@ -243,15 +281,25 @@ def main(folder: Path) -> None:
             path = folder / "fandom" / f"{name}.png"
         elif name in GAME:
             path = folder / "in game" / f"{name}.png"
+        elif name in VIDEO:
+            path = folder / "in game" / rod.rstrip(".") / f"{VIDEO[name][0]}.jpg"
         elif name in FRAMES:
             path = folder / "animated" / name / "key frames" / FRAMES[name]
         s = rd.TRACK_W / (parts[1] - parts[0])
         a, z, f = (int(round(rd.PAD_X + (x - parts[0]) * s)) for x in parts[3:6])
-        d = measure(strip(load(path), parts), a, z, f, name)
+        cut = VIDEO[name][2] - VIDEO_TRACK[0] + rd.PAD_X if name in VIDEO else None
+        d = measure(strip(load(path), parts), a, z, f, name, cut)
         if name in FISH_FROM:
             other, place, x = FISH_FROM[name]
             x = int(round(rd.PAD_X + (x - place[0]) * rd.TRACK_W / (place[1] - place[0])))
             d["fish"], d["fish_weight"] = fish_line(strip(load(path.with_name(f"{other}.png")), place), x)
+        if name in COVER:
+            d["cover"] = COVER[name]
+        if name in FLOATS:
+            d["floats"] = FLOATS[name]
+        if name in SECOND_FISH:
+            x = SECOND_FISH[name] - VIDEO_TRACK[0] + rd.PAD_X
+            d["fish2"], d["fish2_weight"] = fish_line(strip(load(path), parts), x)
         if name in FULL_IN:
             full = strip(load(path.with_name(f"{FULL_IN[name]}.png")), FISH_FROM[name][1]).astype(np.float32)
             x0, x1, y0, y1 = d["progress"]

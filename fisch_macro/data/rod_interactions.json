@@ -1,5 +1,5 @@
 {
- "_about": "Rod interactions: what each rod itself does on the reel (kind, what it does, the progress it gives or takes, and what it does to the bar), written from the official wiki's ability notes (Fischipedia, read 2026-12-24) and the owner's own game pictures. gain and lose are shares of the progress bar; causes are the boss tracker's event kinds the interaction can look like; looks are colors (OpenCV hue 0-180, saturation, value) it shows around the reel. See core/interactions.py.",
+ "_about": "Rod interactions: what each rod itself does on the reel (kind, what it does, the progress it gives or takes, and what it does to the bar), written from the official wiki's ability notes (Fischipedia, read 2026-12-24) and game pictures. gain and lose are shares of the progress bar; causes are the boss tracker's event kinds the interaction can look like; looks are colors (OpenCV hue 0-180, saturation, value) it shows around the reel. See core/interactions.py.",
  "rods": {
   "Acidgrinder": [
    {
@@ -217,12 +217,28 @@
     ]
    }
   ],
+  "Cupid's Embrace": [
+   {
+    "kind": "hearts",
+    "does": "Pink hearts drift up from the fish; decoration only."
+   }
+  ],
   "Cusk Purger": [
    {
     "kind": "slash",
     "does": "Slashes the fish for +5% progress.",
     "gain": [
      0.05
+    ]
+   }
+  ],
+  "D.R.E.D.": [
+   {
+    "kind": "lights",
+    "does": "With both fish in the bar a light turns on every 4 seconds for +10% progress; all three give +30% and lock both fish.",
+    "gain": [
+     0.1,
+     0.3
     ]
    }
   ],
@@ -285,6 +301,12 @@
     ]
    }
   ],
+  "Dutchman's Rod": [
+   {
+    "kind": "ghost walls",
+    "does": "Green see-through walls grow in from both ends of the reel and keep the fish between them."
+   }
+  ],
   "Eldritch Rod": [
    {
     "kind": "slash",
@@ -320,6 +342,25 @@
      0.05,
      0.02
     ]
+   }
+  ],
+  "Fangsplitter": [
+   {
+    "kind": "bats",
+    "does": "Small red bats gather around the bar with every perfect catch, and each makes it a little smaller.",
+    "causes": [
+     "squeeze"
+    ]
+   },
+   {
+    "kind": "slash",
+    "does": "Slashes cross the reel."
+   }
+  ],
+  "Floatie Rod": [
+   {
+    "kind": "rising reel",
+    "does": "The whole reel rises up the screen while the fish is in the bar, and sinks when it is not."
    }
   ],
   "Free Spirit Rod": [
@@ -359,7 +400,7 @@
   "Hammyshork": [
    {
     "kind": "bite",
-    "does": "Bites the fish for +5% progress and pulls it to the middle of the bar.",
+    "does": "Two rows of teeth close over the fish for +5% progress and pull it to the middle of the bar.",
     "gain": [
      0.05
     ]
@@ -437,6 +478,16 @@
     ]
    }
   ],
+  "Liberty-Line": [
+   {
+    "kind": "fireworks",
+    "does": "Fireworks go off for +30% progress at the start and +5% now and then.",
+    "gain": [
+     0.3,
+     0.05
+    ]
+   }
+  ],
   "Lullaby": [
    {
     "kind": "light beam",
@@ -492,6 +543,18 @@
     ]
    }
   ],
+  "Meteoric Rod": [
+   {
+    "kind": "meteor",
+    "does": "A rock lands on the reel when its small timer runs out: -15% progress if the bar is under it, +10% if it is not.",
+    "gain": [
+     0.1
+    ],
+    "lose": [
+     0.15
+    ]
+   }
+  ],
   "MiguRod": [
    {
     "kind": "slash",
@@ -501,6 +564,15 @@
     ],
     "causes": [
      "squeeze"
+    ]
+   }
+  ],
+  "Milk Rod": [
+   {
+    "kind": "start boost",
+    "does": "Starts the reel with +30% progress.",
+    "gain": [
+     0.3
     ]
    }
   ],
@@ -531,9 +603,19 @@
   "Noiseform": [
    {
     "kind": "zones",
-    "does": "3 zones show on the reel; a wrong one shrinks the bar.",
+    "does": "3 boxes with symbols show on the reel, then light beams strike them: +20% progress with the bar on the one the warning sign shows, a smaller bar on a wrong one.",
+    "gain": [
+     0.2
+    ],
     "causes": [
      "squeeze"
+    ]
+   },
+   {
+    "kind": "falling arrows",
+    "does": "Yellow arrows fall on the reel, +2% progress each when caught.",
+    "gain": [
+     0.02
     ]
    }
   ],
@@ -549,7 +631,7 @@
   "Nutcracker Caster": [
    {
     "kind": "bite",
-    "does": "Winds up and bites the fish for +15% progress, or shrinks the bar by a quarter if it is on the fish.",
+    "does": "A nutcracker doll stands on the fish, winds up for 1.5 seconds and bites: +15% progress, or a smaller bar if the bar is on the fish.",
     "gain": [
      0.15
     ],

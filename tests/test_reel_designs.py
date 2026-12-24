@@ -285,3 +285,85 @@ def test_once_a_skin_is_on_screen_only_it_is_read(monkeypatch):
     monkeypatch.setattr(rd.Design, "read_strip", lambda self, *a: tried.append(self.name) or real(self, *a))
     again = reeldesign.read(img, skins, last_fish=first.fish_x, last_bar=first.bar_center, width=first.bar_width)
     assert again == first and tried == [shown.name]
+
+
+@pytest.mark.parametrize("other, want", [(500, 460), (None, 420), (800, 420)])
+def test_two_fish_are_aimed_at_together_when_the_bar_can_hold_both(other, want):
+    """D.R.E.D. hooks two fish at once: both in the bar fill it twice as fast. Too far apart for the
+    bar, the white one counts."""
+    d = one("D.R.E.D.")
+    s = paint(d)
+    if other:
+        for (y0, y1), colors, w in zip(((88, 106), (106, 146), (146, 160)), d.fish2, d.fish2_weight):
+            for i in np.flatnonzero(w > 0.3):
+                s[y0:y1, other - rd.FISH_HALF + i] = colors[i]
+    r = d.read_strip(s)
+    assert r is not None and abs(r[0] - want) <= 4
+    assert abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
+
+
+@pytest.mark.parametrize("rod", ["Santa's Wishkeeper", "Cupid's Bow", "Evil Pitchfork", "Fangsplitter", "Hammyshork",
+                                 "Liberty-Line", "Meteoric Rod", "Milk Rod", "Noiseform", "Luminescent Oath",
+                                 "Dutchman's Rod", "D.R.E.D."])
+def test_the_rods_only_showcase_videos_show_have_designs(rod):
+    assert reeldesign.for_rod(rod)
+
+
+@pytest.mark.parametrize("up", [0, 60, 250, 420])
+def test_floaties_rising_reel_is_followed(up):
+    """The Floatie Rod's whole reel rises up the screen while the fish is in the bar."""
+    d = one("Floatie Rod")
+    img = screen(paint(d), dy=-up)
+    top = rd.REST_TOP - up
+    for known in (None, Track(top + 5, top + 36, 572, 1348)):        # first seen, or where it was a moment ago
+        r = reeldesign.read(img, (d,), known=known)
+        assert r is not None and abs(r.track.top - top) <= 1
+        assert abs(r.fish_x - (X + 420)) <= 4 and abs(r.bar_left - (X + 250)) <= 6
+    engine = LiveEngine()
+    engine.configure({"rod": {"name": "Floatie Rod"}, "detection": {}})
+    r, _ = engine._read_reel(img, 1.0, (0, 0), None, lambda: None, region=[0, 0, 1920, 1080])
+    assert r is not None
+
+
+def test_other_reels_are_not_looked_for_up_the_screen():
+    d = one("Darkheart")
+    assert reeldesign.read(screen(paint(d), dy=-250), (d,)) is None
+
+
+def test_what_hides_the_fish_is_not_the_bars_end():
+    """The Nutcracker Caster's doll stands on the fish, wider than its line, over the bar."""
+    d = one("Nutcracker Caster (over the fish)")
+    s = paint(d, fish=355)
+    s[106:146, 326:386] = (60, 60, 190)
+    s[112:146, 345 - 14:345 + 34] = (235, 235, 240)
+    for (y0, y1), colors, w in zip(((88, 106), (106, 146), (146, 160)), d.fish, d.fish_weight):
+        for i in np.flatnonzero(w > 0.3):
+            s[y0:y1, 345 + i] = colors[i]
+    r = d.read_strip(s)
+    assert r is not None and abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
+
+
+def test_a_bar_that_suddenly_reads_another_size_is_not_believed_right_after_the_design(monkeypatch):
+    """Noiseform's symbol boxes hide the bar for a moment: the design finds none, and the usual reader took
+    a box for the bar. The fish is kept, and the bar is carried on from where it was."""
+    from fisch_macro.core import live_engine
+    d = one("Darkheart")
+    engine = LiveEngine()
+    engine.configure({"rod": {"name": "Darkheart"}, "detection": {}})
+    track, where = Track(909, 940, 572, 1348), {"region": [0, 0, 1920, 1080]}
+    now = [100.0]
+    monkeypatch.setattr(live_engine.time, "monotonic", lambda: now[0])
+    r, _ = engine._read_reel(screen(paint(d)), 1.0, (0, 0), track, lambda: None, **where)
+    assert r.bar_found
+    bare = np.full((1080, 1920, 3), SCENE, np.uint8)
+    seen = X + 420.0, X + 435.0
+
+    def usual(left, right):
+        reading = vision.ReelReading(track, X + 424.0, left, right, 0.5)
+        return engine._read_reel(bare, 1.0, (0, 0), track, lambda: reading, *seen, **where)[0]
+    now[0] += 0.1
+    box = usual(X + 560, X + 620)
+    assert box.fish_x == X + 424.0 and not box.bar_found and box.progress == 0.5
+    assert usual(X + 255, X + 622).bar_found            # the size it was: believed
+    now[0] += live_engine.DESIGN_BAR_S
+    assert usual(X + 560, X + 620).bar_found            # still so after a while: the bar did change

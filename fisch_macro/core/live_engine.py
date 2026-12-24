@@ -97,6 +97,8 @@ LEARN_MIN_FRAMES = 25        # a reel read in fewer frames teaches the rod nothi
 SCAN_FRAMES = (12, 24, 36)   # reel frames on which the bar is scanned (colors and width) for this rod
 BOSS_SHOTS = 3               # debug pictures saved per boss fight (one per attack, the first few)
 BOSS_RESIZE_S = 0.3          # while a boss attack is on, the bar's read width is believed this long
+DESIGN_BAR_S = 0.5            # this long after the rod's reel design last read the bar, another reader must agree on its
+DESIGN_BAR_OFF = 0.25         # ... width to within this share, or only its fish is taken
 
 
 def _bar_mid_reel(r: vision.ReelReading) -> bool:
@@ -173,6 +175,7 @@ class LiveEngine(FishingEngine):
         self._last_frame = None
         self._bad_reel_region_said = False
         self._design_width: float | None = None  # width of the bar last read by the rod's design
+        self._design_at = 0.0                   # ... and when that was
         self._placed = False                    # the watched region is the whole Roblox window
         self._misplaced_said = 0.0
         # The frame before the latest one, with where and when it was grabbed: the screen just
@@ -390,8 +393,8 @@ class LiveEngine(FishingEngine):
             r = reeldesign.read(img, designs, scale, origin, known, last_fish, last_bar,
                                 self._design_width if last_bar is not None else None,
                                 hint=rods.combine_profile(self.profile.get("rod", {})).bar * reeldesign.TRACK_W * scale)
-            if r is not None and self._in_place(r, origin, region, scale):
-                self._design_width = r.bar_width
+            if r is not None and (any(d.floats for d in designs) or self._in_place(r, origin, region, scale)):
+                self._design_width, self._design_at = r.bar_width, time.monotonic()
                 if self._style() == "requiem":
                     green = vision.requiem_progress(img, r.track, scale)
                     r = r if green is None else replace(r, progress=green)
@@ -405,6 +408,12 @@ class LiveEngine(FishingEngine):
             if r is not None and r.bar_found and self._in_place(r, origin, region, scale):
                 return r, True
         r = generic()
+        if r is not None and r.bar_found and designs and last_bar is not None and self._design_width \
+                and time.monotonic() - self._design_at < DESIGN_BAR_S \
+                and abs(r.bar_width - self._design_width) > DESIGN_BAR_OFF * self._design_width:
+            # Something hides the bar this rod's design read a moment ago, and what the usual reader
+            # took for it is another size: keep the fish, and carry the bar on from where it was.
+            r = replace(r, bar_left=None, bar_right=None)
         return (r if self._in_place(r, origin, region, scale) else None), False
 
     def _in_place(self, r, origin: tuple[int, int], region: list[int] | None, scale: float) -> bool:
@@ -1365,7 +1374,10 @@ class LiveEngine(FishingEngine):
         # The full width: the track found first (or a Reel bar area drawn by hand) can be narrower
         # than the real track, and the fish must stay in view when it swims past its ends.
         above, below = int(220 * scale), int(140 * scale)
-        roi = [region[0], region[1] + max(0, t.top - above), region[2], t.bottom - t.top + above + below]
+        floats = max((d.floats for d in self._designs()), default=0)      # a reel that rises up the screen
+        above = max(above, int((floats + 40) * scale) if floats else 0)
+        roi = [region[0], region[1] + max(0, t.top - above), region[2],
+               t.bottom - max(0, t.top - above) + below]
         known = vision.Track(t.top - (roi[1] - region[1]), t.bottom - (roi[1] - region[1]),
                              t.left - (roi[0] - region[0]), t.right - (roi[0] - region[0]), t.solid)
         background = None if resumed or style not in ("", "requiem") or known.solid else self._background(region, roi, scale)
@@ -1432,7 +1444,7 @@ class LiveEngine(FishingEngine):
                 est = None
                 guess = None
                 raw = (None, None, None)                # this frame's fish, bar left, bar right (track shares)
-                if boss is not None:
+                if boss is not None and not floats:
                     # The knife comes and goes by itself: not a boss attack's warning.
                     seen = img if knives is None else blackfairy.without_knife(img, known, scale)
                     boss.look(seen, (known.top, known.bottom), (known.left, known.right), scale, now)
