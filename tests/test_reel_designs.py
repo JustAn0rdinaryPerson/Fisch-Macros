@@ -85,6 +85,64 @@ def test_a_see_through_bar_is_read_by_its_frame_over_a_bright_scene():
     assert abs(r[0] - 420) <= 4 and abs(r[1] - 250) <= 5 and abs(r[2] - 620) <= 5
 
 
+@pytest.mark.parametrize("rod, count", [
+    ("Doomsekkar Rod", 2), ("Eldritch Rod", 1), ("Frostbane Rod", 1), ("Sword of Light", 1), ("Webweaver Rod", 1),
+    ("Verdant Oath", 2), ("Lemonade Serenade", 5)])
+def test_the_rods_only_the_fandom_wiki_shows_have_designs(rod, count):
+    assert len(reeldesign.for_rod(rod)) >= count
+
+
+def test_the_bar_of_a_split_verdant_oath_is_its_green_middle():
+    """The two logs beside the green cost 20% progress when the fish touches them: not the bar."""
+    d = one("Verdant Oath (split bar)")
+    s = paint(d, fish=470, left=380, right=560)
+    s[106:146, 300:380] = s[106:146, 560:640] = (38, 88, 122)
+    r = d.read_strip(s)
+    assert r is not None and abs(r[0] - 470) <= 4
+    assert abs(r[1] - 380) <= 6 and abs(r[2] - 560) <= 6
+
+
+def test_a_progress_bar_far_below_the_track_is_read():
+    """Webweaver hangs its progress bar under the spider's legs, twice as far down as other rods."""
+    d = one("Webweaver Rod")
+    assert d.read_strip(paint(d, fill=0.6))[3] == pytest.approx(0.6, abs=0.04)
+
+
+def test_bombs_on_the_track_are_not_the_fish():
+    """Doomsekkar drops pumpkin bombs on the track: green and purple blobs, 60 px wide."""
+    d = one("Doomsekkar Rod (first art)")
+    s = paint(d)
+    for x in (120, 700, 790):
+        cv2.circle(s, (x, 126), 26, (110, 30, 60), -1)
+        cv2.circle(s, (x, 126), 27, (40, 230, 130), 3)
+    r = d.read_strip(s)
+    assert r is not None and abs(r[0] - 420) <= 4
+    assert abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
+
+
+@pytest.mark.parametrize("name", ["Lemonade Serenade", "Cerebra"])
+def test_a_track_of_colored_glass_is_read_over_a_bright_scene(name):
+    """Bright over the wiki's black, but in game the sand and the sky shine through these tracks."""
+    d = one(name)
+    s = paint(d)
+    glass = (0.6 * rd._along(d.track, rd.TRACK_W) + 0.4 * np.array([170, 215, 250])).clip(0, 255)
+    s[110:141, 70:250], s[110:141, 620:846] = glass[:180], glass[550:]
+    r = d.read_strip(s)
+    assert r is not None and abs(r[0] - 420) <= 4
+    assert abs(r[1] - 250) <= 6 and abs(r[2] - 620) <= 6
+
+
+@pytest.mark.parametrize("name", ["Lemonade Serenade", "Cerebra"])
+@pytest.mark.parametrize("fill", [0.12, 0.5, 0.97, 1.0])
+def test_a_see_through_progress_bar_is_read_over_a_bright_scene(name, fill):
+    """Its empty part is black on the wiki's black; over a bright sky it is grey."""
+    d = one(name)
+    s = paint(d, fill=fill)
+    px0, px1, py0, py1 = d.box
+    s[py0 - 1:py1 + 1, px0 + int((px1 - px0) * fill):px1] = (138, 108, 126)
+    assert d.find_progress(s.astype(np.float32)) == pytest.approx(fill, abs=0.04)
+
+
 # ------------------------------------------------------------------ what to leave alone
 @pytest.mark.parametrize("name", ["Onirifalx", "Tryhard Rod", "Fabulous Rod"])
 def test_a_slash_across_the_bar_is_not_the_fish(name):
@@ -118,7 +176,7 @@ def test_another_rods_reel_is_never_read_wrong():
 def test_a_rod_is_found_by_its_name_or_the_profiles():
     assert {d.name for d in reeldesign.for_rod("fabulous rod")} == {"Fabulous Rod"}
     assert {d.name for d in reeldesign.for_rod("Flimsy Rod", "Fabulous")} == {"Fabulous Rod"}
-    assert len(reeldesign.for_rod("Lemonade Serenade")) == 3           # and two of its skins
+    assert {d.rod for d in reeldesign.for_rod("Lemonade Serenade")} == {"Lemonade Serenade"}    # and its skins
     assert reeldesign.for_rod("Flimsy Rod", "My profile") == ()
     assert reeldesign.for_rod("", "") == ()
 

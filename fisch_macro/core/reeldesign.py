@@ -6,7 +6,7 @@ progress bar that fills with black. The general reader in vision.py knows the us
 of these it finds nothing, takes a border for the fish, or reads the progress bar as empty. A look
 learned in calibration starts from the same readings, so it learned those mistakes.
 
-data/reel_designs.json holds numbers measured from the official wiki's picture of each reel by
+data/reel_designs.json holds numbers measured from the two wikis' pictures of each reel by
 tools/reel_designs.py (no picture is part of the app):
 
 - fish: the colors across the fish line, column by column, above, on and below the track,
@@ -42,7 +42,7 @@ log = logging.getLogger(__name__)
 DATA = Path(__file__).resolve().parent.parent / "data" / "reel_designs.json"
 
 # The strip every reading works on, at 1080p: the track sits at the same place in it every time.
-PAD_X, PAD_TOP, STRIP_W, STRIP_H = 70, 110, 916, 222
+PAD_X, PAD_TOP, STRIP_W, STRIP_H = 70, 110, 916, 262
 TRACK_W, TRACK_H = 776, 31
 REST_TOP = 909                       # the track's top row on screen once the reel has slid in
 FISH_HALF = 10                       # columns kept on each side of the fish line's middle
@@ -68,6 +68,7 @@ LINE_ROWS = ((105, 109), (114, 138), (142, 146))
 FISH_CLEAR_FRAMED = 3.0              # a see-through fish line, inside a bar that is sure
 FISH_MAX_FRAMED = 29.0
 PROGRESS_MAX = 34.0
+DARK, SHINE_MAX, SHINE_CLEAR = 60, 170, 40   # an empty part this dark may be see-through, up to this bright
 BAR_MIN_W, BAR_MAX_W = 40, 740
 EVEN_COST = 10.0
 EDGES = 26                           # the sharpest edges looked at when pairing up the bar's ends
@@ -296,17 +297,27 @@ class Design:
         col = np.median(strip[y0:y1], axis=0)[x0:x1:2]
         n = len(col)
         at = np.arange(n)
-        empty = np.minimum(np.abs(col - _along(self.empty, n)).max(axis=1), CAP)
-        right = np.concatenate([np.cumsum(empty[::-1])[::-1], [0]])
         p = np.arange(0, n + 1, 2)
         # The fill's colors stretch with it.
         want = _along(self.fill, n)[np.minimum(at[None] * n // np.maximum(p, 1)[:, None], n - 1)]
         filled = np.minimum(np.abs(col[None] - want).max(axis=2), CAP) * (at[None] < p[:, None])
-        costs = (filled.sum(axis=1) + right[p]) / n
-        i = int(np.argmin(costs))
-        if costs[i] > PROGRESS_MAX:
-            return None
-        return min(1.0, float(p[i]) / n)
+        bare = _along(self.empty, n)
+        looks = [bare]
+        # An empty part that is black over the wiki's black lets the scene through in game. Only asked
+        # when the plain look doesn't fit: a full bar has no empty part to learn the scene from.
+        if np.median(bare.max(axis=1)) < DARK:
+            shine = np.median(col[-n // 6:] - bare[-n // 6:], axis=0)
+            seen = np.median(bare, axis=0) + shine
+            if 0 <= shine.min() and shine.max() <= SHINE_MAX and np.abs(self.fill - seen).max(axis=1).min() > SHINE_CLEAR:
+                looks.append(bare + shine)
+        for look in looks:
+            empty = np.minimum(np.abs(col - look).max(axis=1), CAP)
+            right = np.concatenate([np.cumsum(empty[::-1])[::-1], [0]])
+            costs = (filled.sum(axis=1) + right[p]) / n
+            i = int(np.argmin(costs))
+            if costs[i] <= PROGRESS_MAX:
+                return min(1.0, float(p[i]) / n)
+        return None
 
     def read_strip(self, strip: np.ndarray, width=None, last_fish=None, last_bar=None):
         """(fish, bar left, bar right, progress, cost) in the strip, or None if this isn't the reel."""

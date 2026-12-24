@@ -1,14 +1,15 @@
-"""Measures how each rod draws its reel, from the official wiki's pictures, into
+"""Measures how each rod draws its reel, from the pictures on the two wikis, into
 fisch_macro/data/reel_designs.json (see fisch_macro/core/reeldesign.py for what is kept and why).
 
 Only numbers are kept: colors along the bar, the fish line, the track and the progress bar. The
 pictures are not part of the repository; point this at the folder they were saved in:
 
-    python tools/reel_designs.py "<folder with 'still pictures', 'skins' and 'animated'>"
+    python tools/reel_designs.py "<folder with 'still pictures', 'skins', 'animated' and 'fandom'>"
 
 PARTS says where the reel's parts are in each picture (px in the picture): the track's left and
 right end and middle row, the bar's left and right end, and the middle of the fish line. They were
-marked by hand and checked by drawing them over the pictures. The wiki shows most reels at their
+marked by hand (a round tip is left out: the track shows beside it) and checked by drawing them over the pictures. The official wiki's pictures (Fischipedia)
+come first; FANDOM lists the reels only the Fandom wiki shows, or shows better. The wikis show most reels at their
 1920x1080 size; the few smaller pictures are scaled up to it.
 """
 from __future__ import annotations
@@ -42,7 +43,7 @@ PARTS = {
     "Experimental Rod": (38, 827, 93, 268, 597, 432),
     "Fabulous Rod": (112, 890, 86, 385, 617, 501),
     "Halibut Harpoon": (37, 879, 89, 285, 631, 458),
-    "Lemonade Serenade": (21, 793, 105, 208, 609, 407),
+    "Lemonade Serenade": (21, 793, 105, 212, 605, 407),
     "Maelstrom": (109, 887, 208, 333, 647, 498),
     "Masterline Rod": (151, 775, 84, 321, 605, 463),
     "MiguRod": (22, 798, 96, 255, 565, 410),
@@ -77,23 +78,43 @@ PARTS = {
     "Lullaby": (42, 1036, 391, 235, 843, 539),
 }
 
+# Reels from the Fandom wiki: mostly cut out of a game screen, so the scene shows around them.
+FANDOM = {
+    "Doomsekkar Rod": (107, 1063, 157.5, 394, 776, 585.5),
+    "Doomsekkar Rod - first art": (27, 674, 71, 206, 478, 350.5),
+    "Eldritch Rod": (54, 700, 57.5, 133, 386, 380.5),
+    "Frostbane Rod": (45, 758, 112, 277, 526, 401.5),
+    "Lemonade Serenade - Berrynade Serenade": (80, 1466, 198, 470, 1075, 773),
+    "Lemonade Serenade - Lavender Serenade": (77, 855, 92, 315, 616, 465.5),
+    "Lemonade Serenade - Limeade Serenade": (154, 929, 192, 346, 732, 541),
+    "Sword of Light": (20, 796, 81, 258, 558, 408),
+    "Verdant Oath": (33, 809, 135, 339, 502, 420.5),
+    "Verdant Oath - split bar": (33, 809, 135, 339, 502, 420.5),
+    "Webweaver Rod": (85, 861, 137, 339, 592, 474),
+}
+
 # Rods the wiki only shows in motion: a frame of the clip where the reel just began.
 FRAMES = {"Tryhard Rod": "Reel - 000 start.png", "Lullaby": "Prismatic Sinfonia - 000 upright.png"}
 
-# Left to their own readers in core/vision.py; and two whose bar has no end to find in the picture
-# (Duskwire's fades into the black track, Berrynade's is a row of clouds): a wrong end is worse than none.
+# Left to their own readers in core/vision.py; and Duskwire, whose black bar fades into the black track
+# in every picture: a wrong end is worse than none.
 # Bellona's Waraxe plays two reels at once, which this reader isn't for.
-SKIP = {"Castbound", "Nates Blade", "Duskwire", "Lemonade Serenade - Berrynade Serenade",
-        "Bellona's Waraxe - ABYSSAL GODSEEKER"}
+SKIP = {"Castbound", "Nates Blade", "Duskwire", "Bellona's Waraxe - ABYSSAL GODSEEKER"}
+# Pictures where the fish line hides one end of a bar that is drawn the same from both sides.
+MIRROR = {"Eldritch Rod"}
 # Progress bars that aren't in the usual place (strip px: left, right, top, bottom), where the fill ends
-# when the picture's contrast is too low to find it, and pictures whose fill can't be told apart.
+# when it isn't found (low contrast, or outside split's range), and pictures whose fill can't be told apart.
 HIGH = (247, 669, 172, 179)
 BOXES = {n: HIGH for n in ("Apollo's Sunshot", "Astraeus Serenade", "Blade Of Glorp", "Maelstrom", "Tryhard Rod",
                            "Olympian Godbreaker - Amouria", "Olympian Godbreaker - Angel's Minigame")}
+BOXES["Webweaver Rod"] = (250, 666, 249, 254)
 BOXES["Experimental Rod"] = (254, 663, 180, 185)
-CUTS = {"Sword of Darkness": 320, "Wingripper": 324}
-NO_PROGRESS = {"Lullaby", "Remembrance", "Sanguine Spire"}
+CUTS = {"Sword of Darkness": 320, "Wingripper": 324, "Lemonade Serenade - Lavender Serenade": 290,
+        "Lemonade Serenade - Berrynade Serenade": 294, "Verdant Oath": 289, "Verdant Oath - split bar": 355,
+        "Webweaver Rod": 272}
+NO_PROGRESS = {"Lullaby", "Remembrance", "Sanguine Spire", "Eldritch Rod", "Sword of Light"}
 OPAQUE = 140          # drawn this bright over the wiki's black, a track mostly hides the scene
+GLASS = {"Lemonade Serenade", "Cerebra"}       # bright, and the scene shows through all the same
 LINE_HALF = 7         # px: no fish line is wider than twice this
 SMOOTH = 61           # px: arrows and symbols on the bar are narrower than half of this
 
@@ -141,6 +162,10 @@ def measure(img: np.ndarray, a: int, z: int, fish: int, name: str) -> dict:
     if 0 < f0 < f1 < len(bar):         # under the fish line: what is on both sides of it
         t = np.linspace(0, 1, f1 - f0)[:, None]
         bar[f0:f1] = bar[f0 - 1] * (1 - t) + bar[f1] * t
+    if name in MIRROR:
+        half = len(bar) // 2
+        bar[-half:] = bar[:half][::-1]
+        band[a:z] = bar
     fish_cols, weights = [], []
     for y0, y1 in rd.FISH_ROWS:
         rows = np.median(s[y0:y1], axis=0)
@@ -168,7 +193,7 @@ def measure(img: np.ndarray, a: int, z: int, fish: int, name: str) -> dict:
     n = rd.END_N
     even = smooth(bar)
     texture = np.minimum(np.abs(bar - even).max(axis=1), rd.CAP).mean()
-    return {"texture": round(float(texture), 1), "solid": bool(np.median(track.max(axis=1)) >= OPAQUE), "fish": fish_cols, "fish_weight": weights,
+    return {"texture": round(float(texture), 1), "solid": bool(name not in GLASS and np.median(track.max(axis=1)) >= OPAQUE), "fish": fish_cols, "fish_weight": weights,
             "bar": hexes(pick(even, rd.BAR_N)), "bar_left": hexes(band[a:a + n]),
             "bar_right": hexes(band[z - n:z]), "track": hexes(pick(smooth(track), rd.TRACK_N)),
             "progress": list(box), "fill": [] if name in NO_PROGRESS else hexes(pick(prog[1:cut - 2], rd.PROGRESS_N)),
@@ -184,17 +209,15 @@ def split(prog: np.ndarray) -> int:
 
 def main(folder: Path) -> None:
     designs = []
-    for name, parts in PARTS.items():
+    for name, parts in {**PARTS, **FANDOM}.items():
         if name in SKIP:
             continue
-        path = folder / "still pictures" / f"{name}.png"
-        if name in FRAMES:
+        rod, _, skin = name.partition(" - ")
+        path = folder / ("skins" if skin else "still pictures") / f"{name}.png"
+        if name in FANDOM:
+            path = folder / "fandom" / f"{name}.png"
+        elif name in FRAMES:
             path = folder / "animated" / name / "key frames" / FRAMES[name]
-        skin = ""
-        rod = name
-        if not path.exists():
-            path = folder / "skins" / f"{name}.png"
-            rod, skin = name.split(" - ", 1)
         s = rd.TRACK_W / (parts[1] - parts[0])
         a, z, f = (int(round(rd.PAD_X + (x - parts[0]) * s)) for x in parts[3:6])
         d = measure(strip(load(path), parts), a, z, f, name)
@@ -202,8 +225,8 @@ def main(folder: Path) -> None:
         print(f"{name}: fill ends at x {cut + d['progress'][0]}, solid {d['solid']}, fish weights "
               f"{[round(sum(w), 1) for w in d['fish_weight']]}")
         designs.append({"rod": rod, "skin": skin, **d})
-    data = {"_about": "How each rod draws its reel: colors measured from the official wiki's reel pictures "
-                      "(Fischipedia, read 2026-12-23) by tools/reel_designs.py, at 1920x1080. See "
+    data = {"_about": "How each rod draws its reel: colors measured from the reel pictures on the "
+                      "official wiki (Fischipedia) and the Fandom wiki, read 2026-12-23, by tools/reel_designs.py, at 1920x1080. See "
                       "core/reeldesign.py.", "designs": designs}
     text = json.dumps(data, indent=None, separators=(",", ":"))
     rd.DATA.write_text(text.replace('{"rod"', '\n{"rod"') + "\n", encoding="utf-8")
