@@ -82,6 +82,7 @@ class DiscordBridge(QObject):
         c.paused_changed.connect(self._paused_changed)
         c.catch_recorded.connect(self._catch)
         c.session_ended.connect(self._ended)
+        c.no_catch.connect(self._no_catch)
         self._power_warned = False
         ctx.power_changed.connect(self._power)
         ctx.bus.line.connect(self._log_line)
@@ -178,6 +179,16 @@ class DiscordBridge(QObject):
     def _paused_changed(self, paused: bool) -> None:
         if self.ctx.controller.running:
             self._post("status", "**Paused.**" if paused else "**Resumed fishing.**")
+
+    def _no_catch(self, minutes: int) -> None:
+        """The macro is still fishing but hasn't caught anything for a while: one message per dry spell."""
+        if not self._counts():
+            return
+        rod = self.ctx.controller.stats.rod
+        self._post("status" if self.hub.can_post("status") else "alerts",
+                   f"⚠️ **Nothing caught for {minutes} minute{'' if minutes == 1 else 's'}**"
+                   + (f" with {plain(rod, 60)}" if rod else "") + ". The macro is still running, so check that your "
+                   "character faces the water.")
 
     def _catch(self, rec) -> None:
         if not self._counts():

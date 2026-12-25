@@ -23,7 +23,8 @@ class Channel:
 CHANNELS = (
     Channel("ask", "ask-the-bot", "Ask about your fishing here: /stats, /worth, /fish, /price, /today, /best, "
             "/sessions, /rods, or /ask with any question in plain words."),
-    Channel("status", "macro-status", "When the macro starts, pauses, stops and why, and when Roblox loses focus."),
+    Channel("status", "macro-status", "When the macro starts, pauses, stops and why, when Roblox loses focus, and "
+            "when nothing is caught for a while."),
     Channel("alerts", "event-alerts", "Server events the macro spots on screen (Megalodon Hunt, whirlpools and more)."),
     Channel("catches", "catches", "Every fish the macro lands: name, weight and what it sells for."),
     Channel("rare", "rare-catches", "Legendary and rarer fish, mutated fish, and any catch worth a lot."),

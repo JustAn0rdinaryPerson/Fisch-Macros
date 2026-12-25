@@ -174,6 +174,7 @@ class SessionController(QObject):
     reel_sample = Signal(object)        # the engine's reel frames, for the Reel tracking window
     power_read = Signal(object)         # the engine's power level readings and refills (dict)
     terminus_news = Signal(object)      # the engine's Terminus run: which boss is on, how it ended (dict)
+    no_catch = Signal(int)              # still fishing, but nothing caught for this many minutes
     start_blocked = Signal(object)      # list of health.Finding: why Start didn't start
 
     def __init__(self, engine: FishingEngine, get_profile, parent=None):
@@ -196,6 +197,8 @@ class SessionController(QObject):
         self.state = MacroState.IDLE
         self._stop_after_fish: tuple[str, bool] | None = None   # a stop waiting for the fish on the line
         self._last_activity = time.time()
+        self._dry_from = 0.0             # fishing time (stats.elapsed) at the last catch or the start
+        self._dry_told = False           # no_catch was sent for this dry spell
         self._next_break_at: float | None = None
         self._break_until: float | None = None
         self._view_on = False
@@ -274,6 +277,7 @@ class SessionController(QObject):
                 log.exception("Couldn't start watching for Roblox closing or disconnecting")
         self.running, self.paused = True, False
         self._last_activity = time.time()
+        self._dry_from, self._dry_told = 0.0, False
         if self.terminus:
             self._next_break_at = None         # a break would lose the run
         else:
@@ -370,6 +374,7 @@ class SessionController(QObject):
         self.stats = SessionStats(profile=name, rod=profile.get("rod", {}).get("name", ""))
         if self.running and not self.paused:
             self.stats.resume_clock()
+        self._dry_from, self._dry_told = 0.0, False
         self.stats_changed.emit()
         self.tick.emit(0.0)
 
@@ -435,6 +440,8 @@ class SessionController(QObject):
     def _on_catch(self, rec: CatchRecord) -> None:
         self.stats.record(rec)
         self._last_activity = time.time()
+        if rec.ok:
+            self._dry_from, self._dry_told = self.stats.elapsed(), False
         self.stats_changed.emit()
         self.catch_recorded.emit(rec)
         if self.calibrating:
@@ -488,6 +495,7 @@ class SessionController(QObject):
         if now - self._last_activity >= idle:
             self.stop(f"nothing detected for {idle} s")
             return
+        self._check_dry_spell(now)
         if self._next_break_at and now >= self._next_break_at:
             lo, hi = sorted((safety.get("break_length_min", 30), safety.get("break_length_max", 120)))
             length = random.uniform(lo, hi)
@@ -497,6 +505,18 @@ class SessionController(QObject):
             self.stats.pause_clock(now)
             self._set_state(MacroState.BREAK)
             log.info("Taking a random break for %d s", length)
+
+    def _check_dry_spell(self, now: float) -> None:
+        """Says once that nothing has been caught for a while. Casting counts as activity, so the idle
+        failsafe doesn't notice when the macro casts onto land for hours."""
+        minutes = self.profile.get("safety", {}).get("no_catch_alert_min", 5)
+        if not minutes or self._dry_told or self.terminus:      # a Terminus run's bosses aren't counted as catches
+            return
+        dry = self.stats.elapsed(now) - self._dry_from
+        if dry >= minutes * 60:
+            self._dry_told = True
+            log.info("Nothing caught for %d minutes, still fishing", int(dry // 60))
+            self.no_catch.emit(int(dry // 60))
 
     def _schedule_break(self) -> None:
         safety = self.profile.get("safety", {})
