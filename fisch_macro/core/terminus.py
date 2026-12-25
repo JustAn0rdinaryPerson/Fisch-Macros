@@ -22,7 +22,7 @@ import logging
 import math
 import time
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import cv2
@@ -404,6 +404,29 @@ def read_meter(view: View) -> float | None:
     return end / n
 
 
+# ------------------------------------------------------------------ Skeletal Leviathan's red progress
+PROGRESS = (-209, 209, 71, 75)   # the progress bar: left, right (from the reel's middle), rows (from the track's top)
+
+
+def read_red(view: View) -> tuple[bool, float | None]:
+    """(is the progress bar dark red, how full it is or None). It turns red while its progress runs backwards."""
+    x0, x1, y0, y1 = PROGRESS
+    part = view.part(x0, x1, y0, y1).astype(np.float32).mean(axis=0)
+    b, _g, r = part[5:25].mean(axis=0)
+    if not (r - b > 20 and r < 130 and _g < 60):
+        return False, None
+    # Full on the left, empty on the right: the clearest step between two even stretches.
+    light, k, n = part.max(axis=1), 12, len(part)
+    total = np.concatenate([[0.0], np.cumsum(light)])
+    at = np.arange(k, n - k)
+    step = np.abs((total[at] - total[at - k]) - (total[at + k] - total[at])) / k
+    i = int(np.argmax(step))
+    return True, float(at[i] / n) if step[i] >= RED_STEP else None
+
+
+RED_STEP = 8.0
+
+
 # ------------------------------------------------------------------ one run through the challenge
 COUNTER_LOOKS_S = 3.5        # the counter is looked for this long into a reel
 AGAIN_S = 0.08               # ... this often
@@ -536,7 +559,11 @@ class Run:
     def slowed(self, now: float) -> float | None:
         """How fast the clicks move the bar while the boss has slowed it (a share of the usual), else None."""
         p = self.profile
-        return p.slow if p is not None and p.slow and now - self._hit_at <= p.slow_s else None
+        if p is None:
+            return None
+        if p.small_slow and self.full and self.width and self.width < (1 + p.bar) / 2 * self.full:
+            return p.small_slow
+        return p.slow if p.slow and now - self._hit_at <= p.slow_s else None
 
     def pulsing(self, now: float) -> bool:
         """Progress just shot up and will be taken away again: full isn't caught yet."""
@@ -609,6 +636,10 @@ class Run:
             self._meter_seen = True
         elif not self._meter_seen:
             self.meter = None                # a pink scene looks like a full one
+        if r is not None and self.profile is not None and self.profile.red:
+            red, fill = read_red(View(img, r.track, scale))
+            if red:                          # the usual readers take it for empty
+                r = replace(r, progress=self.progress if fill is None else fill)
         good = r is not None and r.bar_found and r.fish_x is not None
         if good and (r.exact or not self._disagrees(view, r)):
             left, right, fish = ((v - r.track.left) / max(1.0, r.track.width) for v in (r.bar_left, r.bar_right, r.fish_x))
@@ -685,7 +716,8 @@ class Run:
                 if abs(spot - want) > 1e-6 and not sword[3]:
                     sword[3], self.dodged = True, self.dodged + 1
                 want = spot
-        room = self._room(half, now)
+        # With the fish out of the bar only getting it back counts: each second costs what six inside give.
+        room = 0.0 if not left <= fish <= right else self._room(half, now)
         return min(max(want, fish - room), fish + room)
 
 

@@ -330,6 +330,37 @@ def test_a_sword_too_near_the_fish_is_not_worth_losing_it():
     assert run.steer(0.5, 0.29, 0.71, 0.5, 11.05) == 0.5
 
 
+def red_progress(img, fill):
+    img[980:984, 751:1169] = (25, 20, 35)
+    img[980:984, 751:751 + int(418 * fill)] = (8, 8, 75)
+
+
+def test_red_progress_is_read_and_not_taken_for_empty():
+    for fill in (0.2, 0.45, 0.9):
+        img = halibut(0.29, 0.71, 0.5, over=lambda i: red_progress(i, fill))
+        empty = ReelReading(TRACK, 960, 797, 1123, 0.0, exact=True)
+        got = at_boss(learned(), 15).read(img, TRACK, 1.0, empty, 11.0)
+        assert got.progress == pytest.approx(fill, abs=0.02) and got.bar_found
+        assert at_boss(learned(), 14).read(img, TRACK, 1.0, empty, 11.0) is empty
+    blue = halibut(0.29, 0.71, 0.5, over=lambda i: cv2.rectangle(i, (751, 980), (960, 983), (190, 85, 80), -1))
+    assert terminus.read_red(View(blue, TRACK)) == (False, None)
+
+
+def test_a_whipped_bar_is_small_and_slow():
+    run = at_boss(learned(), 15)
+    small = ReelReading(TRACK, 960, 880, 880 + int(0.21 * 776), 0.4, exact=True)
+    whole = ReelReading(TRACK, 960, 797, 1123, 0.4, exact=True)
+    for r, slow in ((whole, None), (small, 0.43), (whole, None)):
+        run.read(halibut(0.29, 0.71, 0.5), TRACK, 1.0, r, 11.0)
+        assert run.slowed(11.0) == slow
+
+
+def test_a_fish_outside_the_bar_comes_before_a_harpoons_mark():
+    run = at_boss(learned(), 16)
+    assert run.steer(0.80, 0.29, 0.71, 0.70) == 0.80
+    assert run.steer(0.65, 0.29, 0.71, 0.55) == 0.55
+
+
 def test_only_this_bosss_warnings_count():
     s = bossbook.WarningSpotter([bossbook.Warning("above", 20, 200, 200, 9, 10, owner=o)
                                  for o in ("Unknown boss", "Helios Sunray")])
