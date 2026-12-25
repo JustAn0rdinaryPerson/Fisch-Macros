@@ -498,6 +498,11 @@
           "details": "Catches disconnects, deaths and teleports, when the game is no longer showing anything the macro expects."
         },
         {
+          "key": "no_catch_alert_min", "basic": true, "name": "Alert if nothing is caught", "type": "int", "default": 5, "min": 0, "max": 120, "step": 1, "unit": "min",
+          "summary": "Sends one Discord message when the macro has been fishing this long without catching anything.",
+          "details": "For when the macro still casts but no fish come, for example because the camera faces land. It keeps fishing and only tells you. You get one message, and another only after it has caught something again and then stops catching. Paused time and random breaks don't count. 0 turns it off. Set up Discord under Alerts > Discord & events: it goes to #macro-status, or to #event-alerts if Macro status is off there."
+        },
+        {
           "key": "breaks_enabled", "basic": true, "name": "Random breaks", "type": "bool", "default": false,
           "summary": "Takes short pauses at random times during long sessions.",
           "details": "When on, the macro pauses for a random length of time (between the two break lengths below) every so often (between the two intervals below)."
@@ -755,7 +760,7 @@
         },
         {
           "key": "status", "name": "Macro status", "type": "bool", "default": true,
-          "summary": "Posts in #macro-status when the macro starts, pauses, resumes and stops.",
+          "summary": "Posts in #macro-status when the macro starts, pauses, resumes and stops, and when nothing is caught for a while.",
           "details": "Also where the stop alert from Discord alert (Alerts > Safety & goals) goes: the bot's #macro-status, or the webhook you saved for it, or the Everything webhook."
         },
         {

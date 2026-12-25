@@ -368,9 +368,9 @@ hourly = true
 summary = true
 
 # Macro status: Posts in #macro-status when the macro starts, pauses, resumes
-# and stops. Also where the stop alert from Discord alert (Alerts > Safety &
-# goals) goes: the bot's #macro-status, or the webhook you saved for it, or
-# the Everything webhook.
+# and stops, and when nothing is caught for a while. Also where the stop alert
+# from Discord alert (Alerts > Safety & goals) goes: the bot's #macro-status,
+# or the webhook you saved for it, or the Everything webhook.
 # Default true. true or false.
 status = true
 
@@ -1007,6 +1007,17 @@ max_failed_in_row = 5
 # showing anything the macro expects.
 # Default 120 s. Range 30 s to 600 s.
 idle_timeout_s = 120
+
+# Alert if nothing is caught: Sends one Discord message when the macro has
+# been fishing this long without catching anything. For when the macro still
+# casts but no fish come, for example because the camera faces land. It keeps
+# fishing and only tells you. You get one message, and another only after it
+# has caught something again and then stops catching. Paused time and random
+# breaks don't count. 0 turns it off. Set up Discord under Alerts > Discord &
+# events: it goes to #macro-status, or to #event-alerts if Macro status is off
+# there.
+# Default 5 min. Range 0 min to 120 min.
+no_catch_alert_min = 5
 
 # Random breaks: Takes short pauses at random times during long sessions. When
 # on, the macro pauses for a random length of time (between the two break
