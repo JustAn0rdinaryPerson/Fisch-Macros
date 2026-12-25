@@ -880,8 +880,6 @@ class LiveEngine(FishingEngine):
 
     def _cycle_once(self, grabber: Grabber, first: bool) -> None:
         tol, shake_color, fish_color = self._colors()
-        if self._nuke_after:
-            self._recover_from_nuke(grabber)
         if self._refilling:                     # a pause or a lost focus came in the middle of a refill
             self._rod_back(grabber)
 
@@ -892,6 +890,8 @@ class LiveEngine(FishingEngine):
             log.info("A reel is already on screen: reeling it before casting")
             self._reel(grabber, 0.0, reel, region, scale)
             return
+        if self._nuke_after:                    # only without a reel: that hides the compass
+            self._recover_from_nuke(grabber)
 
         # ---- cast
         self._go(MacroState.CASTING)
@@ -1286,7 +1286,8 @@ class LiveEngine(FishingEngine):
         elif turned is None:
             log.warning("Turned the camera half way round after the nuke, without a compass reading to check it by")
         else:
-            log.warning("Could not turn the camera back to where it looked before the nuke. Check the game.")
+            log.warning("Could not turn the camera back to where it looked before the nuke, so it was left as it "
+                        "was. Check the game.")
         key = self._rod_key()
         if nuke.slot_lit(grabber.grab(nuke.slot_area(rect, int(key)))):
             log.debug("The rod is still in your hand")

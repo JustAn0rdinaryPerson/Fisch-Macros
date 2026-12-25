@@ -128,7 +128,7 @@ Not played: the Turkey-Leg Line's leaves, the Fallen Divinity's feathers and the
 
 ## Nukes
 
-Now and then a nuke comes up with a catch, with any rod. With **Balance nukes** on (Fishing setup, on by default), the macro finds the dial whenever it isn't casting or reeling and taps Q and E to keep the needle near the middle until the countdown is over (`fisch_macro/core/nuke.py`). The minigame turns the camera half way round, levels it and puts the rod away. So before the next cast the macro resets zoom and tilt, turns the camera until the compass at the top of the screen looks the way it did at the last casts (`turn_back` in `fisch_macro/core/camera.py`), and takes the rod out again. With the setting off, it only does that last part.
+Now and then a nuke comes up with a catch, with any rod. With **Balance nukes** on (Fishing setup, on by default), the macro finds the dial whenever it isn't casting or reeling and taps Q and E to keep the needle near the middle until the countdown is over (`fisch_macro/core/nuke.py`). The minigame turns the camera half way round, levels it and puts the rod away. So before the next cast the macro resets zoom and tilt, turns the camera until the compass at the top of the screen looks the way it did at the last casts (`turn_back` in `fisch_macro/core/camera.py`), and takes the rod out again. The camera is only turned when the compass can be read and shows another direction, and it is turned back to where it was if the search fails. With the setting off, it only does that last part.
 
 The dial finder was checked on recordings and screenshots; the balancing itself on a simulated needle with the measured speeds. The log says how often each key was pressed and how far the needle got.
 

@@ -89,6 +89,8 @@ HALF_TURN_PX = 468                    # half a turn at Roblox's normal camera se
 SEARCH_PX = 90                        # one step of looking around, less than between two compass points
 SAME = 0.78                           # how alike two compass pictures have to be: 0.79 to 0.95 when they are, up to
                                       # 0.76 a quarter turn off, 0.35 half a turn off
+LOOKS = 6                             # readings of the compass before it counts as looking another way
+LOOK_GAP_S = 0.15
 CLOSE_PX = 2.0                        # near enough: a bit over 1 degree
 
 
@@ -135,35 +137,57 @@ def turn_back(inp, before: np.ndarray | None, look: Callable[[], np.ndarray | No
     The nuke minigame turns the camera half way round, so that is tried first unless the camera already looks
     the right way. How far a turn goes depends on the camera sensitivity set in Roblox, so what the compass
     shows decides, not the mouse distance. True: it looks the same way again. None: turned half way round
-    without a compass to check it by. False: not found, or an input was refused.
+    without a compass to check it by. False: not found, or an input was refused. The camera is then turned
+    back to where it was at the start, and it isn't turned at all while the compass can't be seen.
     """
+    turned = 0
+    seen = False                              # the compass could be read at the last check
+
     def off() -> float | None:
-        now = look()
-        if now is None or before is None:
-            return None
-        alike, shift = compass_shift(before, now)
-        return shift if alike >= SAME else None
+        # Water, fish and sparkles behind the letters can spoil one reading, so it takes the best of a few.
+        nonlocal seen
+        seen = False
+        for i in range(LOOKS):
+            if i:
+                sleep(LOOK_GAP_S)
+            now = look()
+            if now is None:
+                continue
+            seen = True
+            alike, shift = compass_shift(before, now)
+            if alike >= SAME:
+                return shift
+        return None
 
     def turn(px: float) -> bool:
-        ok = inp.right_drag(int(round(px)), 0)
+        nonlocal turned
+        px = int(round(px))
+        ok = inp.right_drag(px, 0)
+        if ok:
+            turned += px
         sleep(SETTLE_S)
         return ok
+
+    def undo() -> bool:
+        if turned:
+            turn(-turned)
+        return False
 
     if before is None:
         return None if turn(HALF_TURN_PX) else False
     at = off()
     if at is None:
-        if not turn(HALF_TURN_PX):
+        if not seen or not turn(HALF_TURN_PX):
             return False
         at = off()
     for _ in range(12):                       # a bit more than all the way round
         if at is not None:
             break
-        if not turn(SEARCH_PX):
-            return False
+        if not seen or not turn(SEARCH_PX):
+            return undo()
         at = off()
     if at is None:
-        return False
+        return undo()
     rate = COMPASS_PX_PER_PX
     for _ in range(8):
         if abs(at) <= CLOSE_PX:
@@ -179,9 +203,9 @@ def turn_back(inp, before: np.ndarray | None, look: Callable[[], np.ndarray | No
                 return False
             rate, new = -rate, off()
             if new is None:
-                return False
+                return undo()
         elif abs(new - at) >= 2:
-            seen = (new - at) / px            # this game's own sensitivity, and which way the compass slides
-            rate = max(0.1, min(4.0, abs(seen))) * (1 if seen > 0 else -1)
+            slid = (new - at) / px            # this game's own sensitivity, and which way the compass slides
+            rate = max(0.1, min(4.0, abs(slid))) * (1 if slid > 0 else -1)
         at = new
     return abs(at) <= 3 * CLOSE_PX
