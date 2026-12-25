@@ -14,7 +14,13 @@ STEPS = ("The Terminus challenge is 25 boss fish reeled one after the other, wit
          "3. Use the Terminus item yourself. The macro takes over when the first reel shows.\n"
          "It only reels: no casting, shaking, relics or camera moves, and no clicks between bosses. It stops by "
          "itself when the challenge is complete or lost. Emergency stop (F8) or Stop here end it at once.")
-HARD = ("Veiled Charybdis: stays off the whirlpools and backs off the fish while the pink meter is high.\n"
+HARD = ("The macro knows which boss is on by the counter at the top, and gets ready for what that one does:\n"
+        "Bosses that shrink the bar: keeps the fish near the middle before the hit, and takes the smaller size at once.\n"
+        "Frostwyrm: steers a frozen bar by how slowly it really moves.\n"
+        "Colossal Ethereal Dragon: doesn't take its progress pulse for a catch.\n"
+        "Legionnaire Lamprey and Olympian Devil: moves the bar off the red swords before they strike.\n"
+        "Wyvern and the other Olympus bosses: learns their warnings run by run, and moves out of the way.\n"
+        "Veiled Charybdis: stays off the whirlpools and backs off the fish while the pink meter is high.\n"
         "Photic Terrosunder: reads the reel through the sand, and the bar when it is bitten in half.\n"
         "Styx Angler and Olympian Devil: follows the bar when it glows pink or green.\n"
         "Skolopendra: follows the bar's outline on the black screen and keeps it on the side that isn't red.\n"
@@ -29,7 +35,8 @@ def describe(news: dict) -> str:
         return "Waiting for the first boss. Click into Roblox and use the Terminus item now."
     if not news.get("boss"):
         return "Reeling. The boss counter hasn't been read yet."
-    return f"Boss {news['boss']} of {terminus.COUNT}: {news['name']}{'' if news.get('sure') else ' (counted, not read)'}"
+    line = f"Boss {news['boss']} of {terminus.COUNT}: {news['name']}{'' if news.get('sure') else ' (counted, not read)'}"
+    return f"{line}. Watching for: {news['expect']}." if news.get("expect") else line
 
 
 def record_text(book: terminus.Book) -> str:

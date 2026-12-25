@@ -35,6 +35,7 @@ RELOCK_S = 0.2            # this long, are believed (one misread can last a few 
 EDGE_TOL = 0.03           # an edge this close to where it was expected is trusted
 WIDTH_OFF = 0.18          # a bar this much narrower/wider than usual is checked
 WIDTH_HISTORY = 15
+SIZE_TOL = 0.05           # a bar this close to a size it is known to take has that size
 COAST_S = 0.35            # how long to carry on from the last speeds when nothing is read
 SPEED_DECAY = 0.85        # per frame while coasting, so a guess slows down instead of running off
 
@@ -141,6 +142,10 @@ class ReelTracker:
         # Until this time a bar of a new width is taken as it is read, not rebuilt to the usual width:
         # a boss attack is shrinking (or growing) the bar right now (see core/bosses.py).
         self.resize_until = 0.0
+        # Sizes the bar is known to change between (what the boss on the line does to it): a bar of one of
+        # them is taken as it is once it was read twice in a row.
+        self.sizes: tuple[float, ...] = ()
+        self._size_seen: float | None = None
 
     @property
     def rejected_total(self) -> int:
@@ -180,6 +185,11 @@ class ReelTracker:
     def _fix_bar(self, now: float, left: float, right: float) -> tuple[float, float, bool]:
         """A bar of an odd width with one edge where it was expected: rebuilt from that edge."""
         w, usual = right - left, self._width
+        size = next((s for s in self.sizes if abs(w - s) <= SIZE_TOL * s), None)
+        again, self._size_seen = size is not None and size == self._size_seen, size
+        if usual is not None and again and abs(w - usual) > WIDTH_OFF * usual:
+            self._widths, self._new_widths, self._width = [w], [], w
+            return left, right, False
         if usual is not None and now <= self.resize_until and abs(w - usual) > WIDTH_OFF * usual:
             # A boss is changing the bar's size: that is its real width now.
             self._widths, self._new_widths = [w], []
