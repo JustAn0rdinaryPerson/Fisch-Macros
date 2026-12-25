@@ -454,7 +454,9 @@ class LiveEngine(FishingEngine):
 
     def _terminus_say(self, run: terminus.Run, **more) -> None:
         self.activity.emit()
-        self.terminus_news.emit({"boss": run.boss, "name": run.name, "sure": run.sure, "reels": run.reels, **more})
+        expect = terminus.PROFILES[run.boss].expect if run.boss else ""
+        self.terminus_news.emit({"boss": run.boss, "name": run.name, "sure": run.sure, "reels": run.reels,
+                                 "expect": expect, **more})
 
     def _terminus_over(self, run: terminus.Run, how: str, img) -> None:
         """The challenge is over. The session stops when the app hears of it."""
@@ -485,7 +487,9 @@ class LiveEngine(FishingEngine):
             self._save_debug("terminus reel over")
         log.info("Terminus: the reel of %s is over after %.1f s%s%s", terminus.boss_name(run.reel_boss) or "a boss", reel_s,
                  "" if caught else " (its progress was not read as full)",
-                 "".join(f", {k} in {n} frames" for k, n in run.seen_how.items()))
+                 "".join(f", {k} in {n} frames" for k, n in run.seen_how.items())
+                 + (f", {run.hits} attacks took progress" if run.hits else "")
+                 + (f", bar kept off {run.dodged} swords" if run.dodged else ""))
         self._ended_at = time.monotonic()
         self._terminus_say(run)
 
@@ -1872,6 +1876,9 @@ class LiveEngine(FishingEngine):
                     r = run.read(img, known, scale, r, now, last_bar)
                     if run.how:
                         follow.resize_until = now + BOSS_RESIZE_S      # these bosses also change the bar's size
+                    follow.sizes = run.widths()
+                    if boss is not None and boss.spotter is not None:
+                        boss.spotter.owners = run.warned_by()
                 effect = boss is not None and boss.effect_on(now)
                 if recording and not effect:
                     # Not while a boss attack is shrinking or throwing the bar: calibration would
@@ -1960,7 +1967,9 @@ class LiveEngine(FishingEngine):
                                 low_run = 0
                                 last_fill = fresh.progress
                                 continue
-                            if boss is not None and boss.recent_hit(now) and self._in_place(r, origin, region, scale):
+                            # In a Terminus run the next reel never comes without a second of nothing.
+                            if (run is not None or boss is not None and boss.recent_hit(now)) \
+                                    and self._in_place(r, origin, region, scale):
                                 # A boss attack took most of the progress in a blink (a rampage or
                                 # whip): the same reel, still in its place. Keep playing it.
                                 log.info("A boss attack took the progress from %.0f%% to %.0f%%: same reel, "
@@ -1977,6 +1986,8 @@ class LiveEngine(FishingEngine):
                     low_run = 0
                     if r.progress is not None:
                         last_fill = r.progress
+                        if run is not None:
+                            run.note_progress(now, r.progress)
                     last_seen = now
                     known = r.track
                     if not self._hotbar_hides and r.bar_found:
@@ -1993,7 +2004,10 @@ class LiveEngine(FishingEngine):
                     share = (lambda v: None if v is None else (v - r.track.left) / tw)
                     fish_s, left_s, right_s = share(r.fish_x), share(r.bar_left), share(r.bar_right)
                     was_done = finish.done
-                    if finish.update(r.progress, now):
+                    full = finish.update(r.progress, now)
+                    if full and run is not None and run.pulsing(now):
+                        finish.done = full = False      # the boss takes it back in a moment: keep the fish in the bar
+                    if full:
                         # All but caught: stop pressing and let the reel close by itself.
                         self.input.set_held(False)
                         if not was_done:
@@ -2039,7 +2053,7 @@ class LiveEngine(FishingEngine):
                     if boss is not None:
                         if smart:
                             boss.push, boss.fall = ctl.model.push, ctl.model.fall
-                            ctl.learn = not effect
+                            ctl.learn = not effect and (run is None or run.slowed(now) is None)
                         boss.update(now, raw[0], raw[1], raw[2], self.input.mouse_held,
                                     r.progress if r is not None else None)
                         if dodge:
@@ -2051,7 +2065,9 @@ class LiveEngine(FishingEngine):
                             skill.acc = min(ctl.model.push, ctl.model.fall)
                         aim = skill.steer(now, est.fish, est.bar_left, est.bar_right, aim)
                     if run is not None:
-                        aim = run.steer(est.fish, est.bar_left, est.bar_right, aim)
+                        aim = run.steer(est.fish, est.bar_left, est.bar_right, aim, now)
+                        if smart:
+                            ctl.slowed = run.slowed(now)
                     aim_px = t_.left + aim * tw
                     reversed_ = flip_at is not None and fill >= flip_at     # hold moves the bar left now
                     self.rec.note(aim=aim, reversed=reversed_, beat=ctl.beat if rhythm else None)
@@ -2142,7 +2158,13 @@ class LiveEngine(FishingEngine):
             log.info("Effects on the reel (%s) on a fish filling at an ordinary speed (%s): the rod's own "
                      "effects, not a boss", boss_reel.summary(), boss_reel.speed_text())
         if run is not None:
-            # Another boss comes by itself: nothing to wait for, to count or to learn from.
+            # Another boss comes by itself: nothing to wait for or to count. What was seen before its attacks
+            # is kept under its name, so its next fight can be warned.
+            if fought and run.reel_sure and boss is not None:
+                try:
+                    bosses.book().record(terminus.boss_name(run.reel_boss), boss_reel, ok or beaten, boss.spotter)
+                except Exception:  # noqa: BLE001 - boss learning must never stop a run
+                    log.exception("Could not note down this boss's attacks")
             self._terminus_reeled(run, ok or beaten, reel_s, last_seen)
             return
         if busy:

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import time
 from collections import deque
 from dataclasses import dataclass
@@ -28,6 +29,7 @@ import cv2
 import numpy as np
 
 from fisch_macro.core.skills import View, _runs, clear_of
+from fisch_macro.core.terminusbosses import PROFILES, Profile
 from fisch_macro.core.vision import ReelReading, Track
 
 log = logging.getLogger("fisch_macro")
@@ -166,6 +168,22 @@ def whirlpools(view: View) -> list[tuple[float, float]]:
     return [(a / (2 * half), z / (2 * half)) for a, z in _bridged(_runs(bright), 14) if 36 <= z - a <= 130]
 
 
+def swords(view: View) -> list[float]:
+    """The red swords standing on the track (track shares): thin upright red lines over its whole height. Once
+    one tilts it has struck."""
+    half = view.half
+    part = view.part(-half, half, 4, 27).astype(np.int16)
+    b, g, r = part[..., 0], part[..., 1], part[..., 2]
+    red = _runs(((r - g > 40) & (r - b > 10)).mean(axis=0) >= 0.8)
+    out = []
+    for i, (a, z) in enumerate(red):
+        # Next to more red it is the edge of something wide (the glow where a spear struck).
+        alone = (i == 0 or a - red[i - 1][1] > 16) and (i + 1 == len(red) or red[i + 1][0] - z > 16)
+        if 3 <= z - a <= 9 and alone and a > 14 and z < 2 * half - 14:
+            out.append((a + z) / (4 * half))
+    return out
+
+
 def _bridged(runs: list[tuple[int, int]], gap: int) -> list[tuple[int, int]]:
     out: list[tuple[int, int]] = []
     for a, z in runs:
@@ -197,16 +215,17 @@ def find_fish(view: View, pools: list[tuple[float, float]] = ()) -> float | None
 
 def find_bar(view: View, empty: np.ndarray, width: float | None, last: float | None = None,
              pools: list[tuple[float, float]] = (), full: float | None = None,
-             fish: float | None = None) -> tuple[float, float, str] | None:
+             fish: float | None = None, bitten: bool = True) -> tuple[float, float, str] | None:
     """(left, right, how) of the bar in track shares: the stretch that isn't the empty track, whatever color
-    it has. `width`, `last`: how wide it just was and where its middle was. `full`: its usual width."""
+    it has. `width`, `last`: how wide it just was and where its middle was. `full`: its usual width.
+    bitten: it may be bitten in half under sand."""
     n = 2 * view.half
     if len(empty) != n:
         return None
     more = _line(view) - empty
     off = np.abs(more).max(axis=1)
     if np.median(np.sort(off)[:n // 5]) > OFF_TRACK * 0.7:
-        return _through_sand(more, n, width, full, last, fish)      # not even the emptiest fifth looks like the track
+        return _through_sand(more, n, width, full if bitten else None, last, fish)      # not even the emptiest fifth looks like the track
     hidden = np.zeros(n, bool)
     for a, z in pools:
         hidden[max(0, int(a * n) - 26):int(z * n) + 26] = True
@@ -398,6 +417,13 @@ FLASH_S = 0.35               # the hotbar must be back this long: it can flash u
 HOTBAR_END_S = 1.5           # the hotbar is back this long and no reel: the challenge is over
 NEXT_BOSS_S = 30.0           # no next boss for this long: it is over, whatever is on screen
 TIMEOUT_S = 240.0            # the longest one boss may take
+HIT_DROP = 0.035             # this much progress gone ...
+HIT_S = 0.3                  # ... within this long is an attack
+HIT_APART_S = 0.8            # what goes on dropping for this long is still the same one
+PULSE_RISE = 0.1             # this much more progress within a second is a dragon's pulse
+SLOWED_ROOM = 0.35           # how far off the bar's middle the fish may be while the bar is slowed (share of half)
+SWORD_HALF = 0.013           # a sword's reach to each side, track shares
+SWORD_FRAMES = 2             # it is believed once it was seen this often
 AWAY = 0.03                  # share of the track the fish must be inside the bar by while dodging
 
 
@@ -418,6 +444,7 @@ class Run:
         self._ended_at: float | None = None
         self._end_boss: int | None = None    # the boss that reel was
         self.reel_boss: int | None = None    # the boss of the reel on screen, or of the last one
+        self.reel_sure = False               # ... and its number was read
         self._read = (0, 0)
         self.begin()
 
@@ -433,6 +460,13 @@ class Run:
         self._dark_seen = 0.0
         self._backing_off = self._meter_seen = False
         self._frames = 0
+        self.progress: float | None = None
+        self.hits = 0                        # attacks that took progress
+        self.dodged = 0                      # swords the bar was kept off
+        self._fills: deque[tuple[float, float]] = deque()
+        self._hit_at = self._pulse_at = -math.inf
+        self._drop: float | None = None      # a drop's new level, not yet read a second time
+        self._swords: list[list] = []        # [where, frames seen, last seen, dodged]
 
     # -------------------------------------------------------------- which boss
     @property
@@ -454,7 +488,7 @@ class Run:
                 return False                 # it only counts up: a misread
         self.boss, self.sure = n, True
         if not (self.closing or self.late):
-            self.reel_boss = n
+            self.reel_boss, self.reel_sure = n, True
         return True
 
     def reel_begins(self, now: float) -> None:
@@ -466,11 +500,80 @@ class Run:
         elif self._ended_at is None:
             self.reels += 1
         self._ended_at = None
-        self.reel_boss = self.boss
+        self.reel_boss, self.reel_sure = self.boss, self.sure
 
     def reel_ends(self, seen: float, caught: bool) -> None:
         """seen: when the reel was last on screen."""
         self._ended_at, self._end_boss, self.caught_last = seen, self.reel_boss, caught
+
+    # -------------------------------------------------------------- what this boss does
+    @property
+    def profile(self) -> Profile | None:
+        """What the boss on the line does, or None while its number isn't known."""
+        return PROFILES.get(self.reel_boss or 0)
+
+    def _may(self, what: str) -> bool:
+        """Can this boss do that to the reel? Any may while its number was not read."""
+        return not self.reel_sure or self.profile is None or bool(getattr(self.profile, what))
+
+    def note_progress(self, now: float, progress: float) -> None:
+        """Every progress reading of the reel: tells when an attack took some of it."""
+        fills = self._fills
+        self.progress = progress
+        while fills and now - fills[0][0] > 1.0:
+            fills.popleft()
+        top = max((p for t, p in fills if now - t <= HIT_S), default=progress)
+        if top - progress < HIT_DROP:
+            self._drop = None
+        elif self._drop is None:
+            self._drop = progress                # one reading may be wrong: the next one tells
+        elif now - self._hit_at >= HIT_APART_S:
+            self._hit_at, self.hits = now, self.hits + 1
+        if fills and progress - min(p for _t, p in fills) >= PULSE_RISE and fills[-1][1] < progress:
+            self._pulse_at = now
+        fills.append((now, progress))
+
+    def slowed(self, now: float) -> float | None:
+        """How fast the clicks move the bar while the boss has slowed it (a share of the usual), else None."""
+        p = self.profile
+        return p.slow if p is not None and p.slow and now - self._hit_at <= p.slow_s else None
+
+    def pulsing(self, now: float) -> bool:
+        """Progress just shot up and will be taken away again: full isn't caught yet."""
+        p = self.profile
+        return p is not None and self.reel_sure and now - self._pulse_at <= p.pulse_s
+
+    def widths(self) -> tuple[float, ...]:
+        """The bar's sizes this boss makes, track shares: read like that, they are real."""
+        p = self.profile
+        return () if p is None or not self.full or p.bar >= 0.95 else (self.full, self.full * p.bar)
+
+    def warned_by(self) -> set[str] | None:
+        """The bosses whose learned warnings count now. None: any, its number isn't known."""
+        return None if self.profile is None or not self.reel_sure else {boss_name(n) for n in self.profile.warnings}
+
+    def _room(self, half: float, now: float) -> float:
+        """How far the bar's middle may go off the fish so that the fish stays in the bar if the boss
+        strikes now."""
+        p = self.profile
+        if p is None:
+            return 1.0
+        if self.slowed(now) is not None:
+            return SLOWED_ROOM * half
+        coming = p.bar < 1 and now - self._hit_at >= p.rest_s and (self.progress is None or self.progress >= p.above - 0.05)
+        if not coming or not self.full:
+            return 1.0
+        return max(0.0, min(half, self.full / 2 * p.bar) - AWAY)
+
+    def _note_swords(self, view: View, now: float) -> None:
+        for x in swords(view):
+            old = next((s for s in self._swords if abs(s[0] - x) < 0.01), None)
+            if old is None:
+                self._swords.append([x, 1, now, False])
+            else:
+                old[1], old[2] = old[1] + 1, now
+        # The bar's edge or the fish line can hide one for a moment.
+        self._swords = [s for s in self._swords if now - s[2] <= 0.12]
 
     # -------------------------------------------------------------- reading
     def read(self, img: np.ndarray, track: Track, scale: float, r: ReelReading | None, now: float,
@@ -485,7 +588,7 @@ class Run:
         view = View(img, track, scale)
         tw = max(1.0, track.width)
         self.how, was_dark = "", self.dark
-        self.dark = read_blackout(view, self._outline())
+        self.dark = read_blackout(view, self._outline()) if self._may("dark") else None
         if self.dark is not None:
             if was_dark is None or self.dark.left is not None or self.dark.red:
                 self._dark_seen = now
@@ -497,8 +600,11 @@ class Run:
             ends = (None, None) if self.dark.left is None else \
                 (int(round(track.left + max(0.0, self.dark.left) * tw)), int(round(track.left + min(1.0, self.dark.right) * tw)))
             return ReelReading(track, track.left + at * tw, *ends)
-        self.pools = whirlpools(view) if self.boss in (None, CHARYBDIS) else []
-        self.meter = read_meter(view) if self.boss in (None, CHARYBDIS) else None
+        here = self.reel_boss in (None, CHARYBDIS)
+        self.pools = whirlpools(view) if here else []
+        self.meter = read_meter(view) if here else None
+        if self.profile is not None and self.profile.swords:
+            self._note_swords(view, now)
         if self.meter is not None and self.meter < 0.9:
             self._meter_seen = True
         elif not self._meter_seen:
@@ -509,15 +615,18 @@ class Run:
             self.width = right - left
             if not self.pools and self._frames % 5 == 0:
                 self.empty.learn(View(img, r.track, scale), fish, left, right)
-                self._widths.append(right - left)
-                self.full = float(np.median(self._widths))
+                p = self.profile
+                if not (self.full and p is not None and p.bar < 1
+                        and abs(right - left - self.full * p.bar) < 0.03 * self.full):     # that is its attack
+                    self._widths.append(right - left)
+                    self.full = float(np.median(self._widths))
             return r
         look = self.empty.look()
         if look is None:
             return r
         middle = None if last_bar is None else (last_bar - track.left) / tw
         fish = (r.fish_x - track.left) / tw if r is not None and r.exact and r.fish_x is not None else find_fish(view, self.pools)
-        bar = find_bar(view, look, self.width or self.full, middle, self.pools, self.full, fish)
+        bar = find_bar(view, look, self.width or self.full, middle, self.pools, self.full, fish, self._may("sand"))
         if bar is None and fish is None:
             return None
         self._note("sand" if bar is not None and bar[2] == "sand" else "hidden bar")
@@ -550,14 +659,14 @@ class Run:
         return GONE_SAND_S if self.seen_how.get("sand", 0) >= 10 and not self.closing else GONE_S
 
     # -------------------------------------------------------------- steering
-    def steer(self, fish: float, left: float, right: float, want: float) -> float:
+    def steer(self, fish: float, left: float, right: float, want: float, now: float = 0.0) -> float:
         """Where the bar's middle should go (track shares): `want`, unless this boss needs it elsewhere."""
         half = (right - left) / 2
         if self.dark is not None:
             return dark_target(self.dark.red, half)
         if self.meter is not None:
             self._backing_off = self.meter > (METER_LOW if self._backing_off else METER_HIGH)
-        elif self.boss != CHARYBDIS:
+        elif self.reel_boss != CHARYBDIS:
             self._backing_off = False
         if self._backing_off:
             for zones in ([*self.pools, (fish - 0.02, fish + 0.02)], [(fish - 0.02, fish + 0.02)]):
@@ -568,7 +677,16 @@ class Run:
             spot = clear_of(self.pools, want, half)
             if spot is not None and abs(spot - fish) <= half - AWAY:
                 return spot                 # off the whirlpool with the fish still in the bar
-        return want
+        for sword in self._swords:
+            if sword[1] < SWORD_FRAMES:
+                continue
+            spot = clear_of([(sword[0] - SWORD_HALF, sword[0] + SWORD_HALF)], want, half)
+            if spot is not None and abs(spot - fish) <= half - AWAY:
+                if abs(spot - want) > 1e-6 and not sword[3]:
+                    sword[3], self.dodged = True, self.dodged + 1
+                want = spot
+        room = self._room(half, now)
+        return min(max(want, fish - room), fish + room)
 
 
 # ------------------------------------------------------------------ the best run so far

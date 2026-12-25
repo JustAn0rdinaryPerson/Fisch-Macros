@@ -719,6 +719,8 @@ class WarningSpotter:
         self._bg: np.ndarray | None = None
         self._seen: list[_Seen] = []
         self._shape: tuple[int, int] | None = None
+        # The bosses whose warnings count, once it is known which boss this is. None: any boss's.
+        self.owners: set[str] | None = None
 
     def look(self, img, track_rows: tuple[int, int], track_x: tuple[int, int], scale: float, now: float) -> None:
         if img is None or getattr(img, "ndim", 0) != 3:
@@ -791,7 +793,7 @@ class WarningSpotter:
             self._all.append(Warning(f.zone, f.hue, f.sat, f.val, 0, 1))
         if any(w.matches(f.zone, f.hue, f.sat, f.val) for w in self.rod_looks):
             return None           # the rod's own effect: part of the reel, soaked in like the scene
-        f.known = next((k for k in self.known + self.learned if k.matches(f.zone, f.hue, f.sat, f.val)), None)
+        f.known = next((k for k in sorted(self.known, key=lambda k: not self._counts(k)) + self.learned if k.matches(f.zone, f.hue, f.sat, f.val)), None)
         if f.known is not None:
             f.known.seen += 1
         self._seen.append(f)
@@ -813,11 +815,14 @@ class WarningSpotter:
                 self.learned.append(w)
             w.hits += 1
 
+    def _counts(self, w: Warning) -> bool:
+        return self.owners is None or w.owner in self.owners
+
     def danger(self, now: float) -> tuple[float, float, Warning] | None:
         """The spot a trusted warning showing right now marks (track shares), if any."""
         best = None
         for s in self._seen:
-            if s.known is None or not s.known.trusted or now - s.first > WARN_LEAD[1] or now - s.last > 0.15:
+            if s.known is None or not s.known.trusted or not self._counts(s.known) or now - s.first > WARN_LEAD[1] or now - s.last > 0.15:
                 continue
             if s.zone not in ("above", "below"):
                 continue                  # side attacks sweep the whole reel: nowhere to dodge to

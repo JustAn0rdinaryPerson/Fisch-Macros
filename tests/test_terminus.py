@@ -6,7 +6,10 @@ import fakegame as fg
 import numpy as np
 import pytest
 
+from fisch_macro.core import bosses as bossbook
 from fisch_macro.core import live_engine, terminus, win32
+from fisch_macro.core.reel import BarModel, SmartController
+from fisch_macro.core.reeltrack import ReelTracker
 from fisch_macro.core.skills import View
 from fisch_macro.core.vision import ReelReading, Track
 from fisch_macro.ui.pages.terminus import describe, record_text
@@ -38,6 +41,12 @@ def learned():
         assert run.read(img, TRACK, 1.0, r, i / 60) is r
     assert run.empty.look() is not None and run.full == pytest.approx(0.42, abs=0.01)
     run.reel_begins(10.0)
+    return run
+
+
+def at_boss(run, n, sure=True):
+    run.boss = run.reel_boss = n
+    run.sure = run.reel_sure = sure
     return run
 
 
@@ -145,7 +154,7 @@ def test_a_pink_or_green_bar(bar, how):
 
 def test_a_whirlpool_over_the_bars_end():
     run = learned()
-    run.boss = terminus.CHARYBDIS
+    at_boss(run, terminus.CHARYBDIS)
 
     def pool(img):
         cv2.circle(img, (572 + int(0.22 * 776), 924), 32, (250, 210, 60), -1)
@@ -160,7 +169,7 @@ def test_a_whirlpool_over_the_bars_end():
 
 def test_backing_off_the_fish_while_the_pink_meter_is_high():
     run = learned()
-    run.boss = terminus.CHARYBDIS
+    at_boss(run, terminus.CHARYBDIS)
 
     def meter(share):
         def draw(img):
@@ -180,7 +189,7 @@ def test_backing_off_the_fish_while_the_pink_meter_is_high():
 @pytest.mark.parametrize("width", [0.42, 0.42 * terminus.HALF_BAR])
 @pytest.mark.parametrize("thick", [0.4, 0.75])
 def test_sand_over_the_reel(width, thick):
-    run = learned()
+    run = at_boss(learned(), 18)
 
     def sand(img):
         pale = np.linspace(0.9, 1.1, 1920)[None, :, None] * np.array((150, 185, 220.0))
@@ -205,7 +214,7 @@ def black(left, right, red=0):
 
 @pytest.mark.parametrize("red, side", [(0, 0.5), (1, 0.24), (-1, 0.76)])
 def test_the_black_screen(red, side):
-    run = learned()
+    run = at_boss(learned(), 24)
     r = run.read(black(0.3, 0.74, red), TRACK, 1.0, None, 11.0)
     _fish, left, right = shares(r)
     assert left == pytest.approx(0.3, abs=0.015) and right == pytest.approx(0.74, abs=0.015)
@@ -221,6 +230,134 @@ def test_an_ordinary_reading_is_left_alone():
     r = ReelReading(TRACK, 960, 800, 1126, 0.3, exact=True)
     assert run.read(halibut(0.29, 0.71, 0.5), TRACK, 1.0, r, 11.0) is r
     assert run.steer(0.5, 0.29, 0.71, 0.47) == 0.47
+
+
+# ------------------------------------------------------------------ getting ready for what a boss does
+def test_every_boss_has_a_profile():
+    assert sorted(terminus.PROFILES) == list(range(1, terminus.COUNT + 1))
+    known = {b.name for b in bossbook.catalog()}
+    for n, p in terminus.PROFILES.items():
+        assert p.expect and 0 < p.bar <= 1 and 0 <= p.above < 1
+        assert all(bossbook.boss_for_fish(terminus.boss_name(w)).name in known for w in p.warnings)
+        assert all(book_name(w) == terminus.boss_name(w) for w in p.warnings)     # what the book files them under
+
+
+def book_name(n):
+    return bossbook.boss_for_fish(terminus.boss_name(n)).name
+
+
+def test_the_fish_is_kept_where_a_smaller_bar_still_has_it():
+    run = at_boss(learned(), 12)                        # past 30% it leaves 30% of the bar
+    aim = lambda now: run.steer(0.5, 0.29, 0.71, 0.66, now) - 0.5
+    run.note_progress(10.0, 0.2)
+    assert aim(10.0) == pytest.approx(0.16)             # not yet: a harpoon's mark may pull the bar this far
+    run.note_progress(12.0, 0.5)
+    assert aim(12.0) < 0.3 * 0.21
+    for i, p in enumerate((0.33, 0.33)):                # it struck: nothing new for 4 s
+        run.note_progress(12.1 + i * 0.05, p)
+    assert run.hits == 1 and aim(13.0) == pytest.approx(0.16) and aim(16.5) < 0.3 * 0.21
+    at_boss(run, 16)
+    assert aim(16.5) == pytest.approx(0.16)
+
+
+def test_one_wrong_progress_reading_is_no_attack():
+    run = at_boss(learned(), 1)
+    for i, p in enumerate((0.5, 0.5, 0.3, 0.5, 0.5, 0.5)):
+        run.note_progress(10 + i * 0.05, p)
+    assert run.hits == 0 and run.slowed(10.3) is None
+    for i, p in enumerate((0.42, 0.40)):
+        run.note_progress(10.4 + i * 0.05, p)
+    assert run.hits == 1 and run.slowed(11) == 0.2 and run.slowed(14) is None
+
+
+def test_a_dragons_pulse_is_no_catch():
+    run = at_boss(learned(), 5)
+    for i in range(16):
+        run.note_progress(10 + i * 0.05, 0.7 + i * 0.017)
+    assert run.pulsing(11.0) and not run.pulsing(14.5)
+    assert not at_boss(run, 5, sure=False).pulsing(11.0)        # only when it is sure to be the dragon
+
+
+def test_a_known_smaller_bar_is_taken_at_once():
+    run = at_boss(learned(), 4)
+    assert run.widths() == pytest.approx((0.42, 0.21), abs=0.01)
+    for sizes, wide in ((run.widths(), 0.21), ((), 0.42)):
+        t = ReelTracker()
+        t.sizes = sizes
+        for i in range(20):
+            t.update(i * 0.03, 0.5, 0.3, 0.72)
+        for i in range(20, 22):
+            est = t.update(i * 0.03, 0.5, 0.3, 0.51)            # its left end where it was
+        assert est.bar_right - est.bar_left == pytest.approx(wide, abs=0.01)
+
+
+def test_a_boss_that_shrinks_the_bar_does_not_change_its_usual_width():
+    run = at_boss(learned(), 3)
+    for i in range(400):
+        r = ReelReading(TRACK, 960, 800, 800 + int(0.42 * 0.8 * 776), 0.6, exact=True)
+        run.read(halibut(0.294, 0.63, 0.5), TRACK, 1.0, r, 11 + i / 60)
+    assert run.full == pytest.approx(0.42, abs=0.01)
+
+
+def sword(img, at, wide=5):
+    x = 572 + int(at * 776)
+    cv2.rectangle(img, (x - wide // 2, 880), (x + wide // 2, 965), (42, 43, 170), -1)
+
+
+def test_the_bar_leaves_a_sword_before_it_strikes():
+    img = halibut(0.29, 0.71, 0.5, over=lambda i: (sword(i, 0.35), sword(i, 0.9)))
+    assert terminus.swords(View(img, TRACK)) == pytest.approx([0.35, 0.9], abs=0.004)
+    small = cv2.resize(img, (1280, 720), interpolation=cv2.INTER_AREA)
+    assert terminus.swords(View(small, Track(606, 627, 381, 899), 2 / 3)) == pytest.approx([0.35, 0.9], abs=0.006)
+    assert not terminus.swords(View(halibut(0.29, 0.71, 0.5, over=lambda i: sword(i, 0.35, 40)), TRACK))
+    good = ReelReading(TRACK, 960, 797, 1123, 0.3, exact=True)
+    for boss, moves in ((22, True), (25, True), (21, False)):
+        run = at_boss(learned(), boss)
+        for t in (11.0, 11.05):
+            run.read(img, TRACK, 1.0, good, t)
+        aim = run.steer(0.5, 0.29, 0.71, 0.5, 11.05)
+        assert (aim - 0.21 > 0.36) == moves and abs(aim - 0.5) < 0.21
+        assert run.dodged == moves
+        run.read(halibut(0.29, 0.71, 0.5), TRACK, 1.0, good, 11.3)
+        assert run.steer(0.5, 0.29, 0.71, 0.5, 11.3) == 0.5
+
+
+def test_a_sword_too_near_the_fish_is_not_worth_losing_it():
+    run = at_boss(learned(), 22)
+    good = ReelReading(TRACK, 960, 797, 1123, 0.3, exact=True)
+    for t in (11.0, 11.05):
+        run.read(halibut(0.29, 0.71, 0.5, over=lambda i: sword(i, 0.47)), TRACK, 1.0, good, t)
+    assert run.steer(0.5, 0.29, 0.71, 0.5, 11.05) == 0.5
+
+
+def test_only_this_bosss_warnings_count():
+    s = bossbook.WarningSpotter([bossbook.Warning("above", 20, 200, 200, 9, 10, owner=o)
+                                 for o in ("Unknown boss", "Helios Sunray")])
+    show = lambda: s._match(5.0, bossbook._Seen(5.0, 5.0, "above", (0.4, 0.5), 20, 200, 200))
+    for n, sure, there in ((20, True, True), (25, True, True), (22, True, False), (3, True, False), (3, False, True)):
+        s.owners = at_boss(terminus.Run(), n, sure).warned_by()
+        s._seen.clear()
+        show()
+        assert (s.danger(5.1) is not None) == there
+
+
+def test_a_slowed_bar_is_told_by_how_it_moves():
+    for real, told in ((0.2, 0.2), (1.0, 1.0)):
+        c = SmartController(BarModel(1.3, 1.3, 0.06))
+        x, v, held, changed, was = 0.5, 0.0, False, -9.0, []
+        for i in range(200):
+            now = i * 0.02
+            x, v = x + v * 0.02, v + (1.3 if (was[-3] if len(was) > 2 else False) else -1.3) * real * 0.02
+            c.slowed = 0.2 if now > 1 else None
+            c.learn = False
+            want = c.update(now, 0.5, x - 0.2, x + 0.2, held=held, changed_at=changed, acts_at=now)
+            was.append(held)
+            if want != held:
+                held, changed = want, now
+        assert c._pull == told and abs(x - 0.5) < 0.2
+        c.slowed = None
+        c.update(9.0, 0.5, 0.3, 0.7, held=held)
+        assert c._pull == 1.0
 
 
 # ------------------------------------------------------------------ the engine
@@ -319,6 +456,8 @@ def test_a_run_waits_for_roblox_instead_of_pausing(monkeypatch, tmp_path):
 def test_the_pages_words(tmp_path):
     assert "first boss" in describe({"boss": None, "reels": 0})
     assert describe({"boss": 7, "name": "Bloop Fish", "sure": True, "reels": 7}) == "Boss 7 of 25: Bloop Fish"
+    assert describe({"boss": 3, "name": "Scylla", "sure": True, "reels": 3, "expect": "it bites"}) \
+        == "Boss 3 of 25: Scylla. Watching for: it bites."
     (tmp_path / "t.json").write_text("[broken")
     assert record_text(terminus.Book(tmp_path / "t.json")) == "No runs yet."
 

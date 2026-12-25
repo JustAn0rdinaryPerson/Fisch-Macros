@@ -238,6 +238,9 @@ class SmartController:
         self.latency = latency
         self.held = False
         self.learn = True         # off while a boss attack has hold of the bar: nothing to learn from it
+        self.slowed: float | None = None    # a boss makes the clicks move the bar only this much as fast (a share)
+        self._pull_from: float | None = None
+        self._pull = 1.0                    # ... and how much they really do right now
         self._hist: list[tuple[float, float | None, float]] = []   # (time, bar center if it was read, fish)
         self._presses: list[tuple[float, bool]] = []        # (time, button down) of its latest changes
         self._free_since = -math.inf                        # when the bar last touched an end of the track
@@ -267,6 +270,30 @@ class SmartController:
             at = self._acted if changed_at is None else changed_at if changed_at > last else now
             self._presses = self._presses[-24:] + [(max(last, min(at, now)), held)]
 
+    def _weigh_pull(self, now: float) -> None:
+        """While a boss may have slowed the bar: is it really slow? What the bar just did tells. Its path is a
+        straight line once what the clicks did is taken out, with the right one of the two strengths."""
+        if self.slowed is None:
+            self._pull, self._pull_from = 1.0, None
+            return
+        if self._pull == 1.0 and self._pull_from is None:
+            self._pull, self._pull_from = self.slowed, now       # it is the likely one, so start with it
+        run = [(t, b) for t, b, _ in self._hist
+               if b is not None and t > max(self._free_since, self._pull_from or 0.0) and now - t <= PULL_LOOK_S]
+        if len(run) < 6 or run[-1][0] - run[0][0] < 0.6 * PULL_LOOK_S:
+            return
+        t = np.array([p[0] for p in run]) - run[0][0]
+        x = np.array([p[1] for p in run])
+        held = _held_motion(t, run[0][0], self._presses, self.model.delay)
+        moved = self.model.push * held - self.model.fall * (t * t / 2 - held)
+        off = {}
+        for pull in (1.0, self.slowed):
+            rest = x - pull * moved
+            off[pull] = float(np.sqrt(np.mean((rest - np.polyval(np.polyfit(t, rest, 1), t)) ** 2)))
+        other = self.slowed if self._pull == 1.0 else 1.0
+        if off[other] + 0.001 < 0.6 * off[self._pull]:
+            self._pull = other
+
     def _bar_at(self, now: float, center: float, half: float) -> tuple[float, float]:
         """(middle, speed) of the bar in the frame of `now`, the last one it was read in: the last frames without what the button did to them
         lie on a straight line, so a longer look back gives a steadier speed that is not a late one."""
@@ -278,13 +305,14 @@ class SmartController:
         t = np.array([p[0] for p in run]) - run[0][0]
         x = np.array([p[1] for p in run])
         held = _held_motion(t, run[0][0], self._presses, self.model.delay)
-        moved = self.model.push * held - self.model.fall * (t * t / 2 - held)
+        push, fall = self.model.push * self._pull, self.model.fall * self._pull
+        moved = push * held - fall * (t * t / 2 - held)
         slope = _slope(list(t), list(x - moved))
         # The speed at the end: the line's, plus what the button added since the first of these frames.
         eps = 1e-3
         ends = _held_motion(np.array([t[-1], t[-1] + eps]), run[0][0], self._presses, self.model.delay)
         fell = np.array([t[-1], t[-1] + eps]) ** 2 / 2 - ends
-        v = slope + float(self.model.push * (ends[1] - ends[0]) - self.model.fall * (fell[1] - fell[0])) / eps
+        v = slope + float(push * (ends[1] - ends[0]) - fall * (fell[1] - fell[0])) / eps
         here = float((x - moved).mean() + slope * (t[-1] - t.mean()) + moved[-1])
         return min(1 - half, max(half, here)), v
 
@@ -294,7 +322,7 @@ class SmartController:
         cuts = [start] + [at + delay for at, _ in self._presses if start < at + delay < end] + [end]
         for a, b in zip(cuts, cuts[1:]):
             down = next((d for at, d in reversed(self._presses) if at + delay <= a + 1e-9), self._presses[0][1])
-            acc, dt = (self.model.push if down else -self.model.fall), b - a
+            acc, dt = (self.model.push if down else -self.model.fall) * self._pull, b - a
             x, v = x + v * dt + acc * dt * dt / 2, v + acc * dt
             if x <= half or x >= 1 - half:
                 x, v = min(1 - half, max(half, x)), 0.0
@@ -315,6 +343,7 @@ class SmartController:
         self._hist = [h for h in self._hist if now - h[0] <= HISTORY_S] + [(now, center if bar_seen else None, fish)]
         if bar_seen:
             self._learn_bar()
+        self._weigh_pull(now)
         seen = next(((t, b) for t, b, _ in reversed(self._hist) if b is not None), None)
         if at_wall or seen is None:
             x, v, start = center, 0.0, now
@@ -353,7 +382,7 @@ class SmartController:
         # Where the bar comes to rest next to the fish once the button is turned against its motion.
         # Half the fish's speed: gliding along with it keeps the bar centered, but it can stop at any moment.
         rel = v - fish_v / 2
-        brake = max(0.1, self.gain) * (self.model.fall if rel > 0 else self.model.push)
+        brake = max(0.1, self.gain) * (self.model.fall if rel > 0 else self.model.push) * self._pull
         rest = x + rel * abs(rel) / (2 * brake)
         if self.held and rest > target + slack:
             self.held = False
@@ -393,6 +422,7 @@ SPEED_LOOK_S = 0.16      # the bar's speed comes from this much of its past
 FISH_LOOK_S = 0.1        # ... and the fish's from this much: it can turn at any moment
 FISH_SLOWS_S = 0.7       # a darting fish slows down over about this long (measured on recordings)
 HISTORY_S = 0.7
+PULL_LOOK_S = 0.35       # whether a boss has slowed the bar is told from this much of its past
 MEASURE_EVERY = 8        # frames
 MIN_SLACK = 0.006        # a tighter swing than this would only make for more clicks (track widths)
 
