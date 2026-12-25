@@ -241,6 +241,7 @@ class SmartController:
         self._hist: list[tuple[float, float | None, float]] = []   # (time, bar center if it was read, fish)
         self._presses: list[tuple[float, bool]] = []        # (time, button down) of its latest changes
         self._free_since = -math.inf                        # when the bar last touched an end of the track
+        self._learn_from = -math.inf                        # nothing up to then is learned from (a boss attack)
         self._acted = -math.inf                             # when the last answer was acted on
         self._measured = 0                                  # frames since push and fall were last measured
 
@@ -374,11 +375,14 @@ class SmartController:
         """Every few frames, measures push, fall and the delay on the last stretch the bar was free."""
         self._measured += 1
         if not self.learn:
-            self._free_since = self._hist[-1][0]        # nothing up to here counts as its own motion
+            # Only the learning leaves these frames out: the bar still moves in them, and steering without its
+            # speed brakes far too late and swings the bar past the fish.
+            self._learn_from = self._hist[-1][0]
             return
         if self._measured < MEASURE_EVERY:
             return
-        free = [(t, b) for t, b, _ in self._hist if b is not None and t > self._free_since]
+        since = max(self._free_since, self._learn_from)
+        free = [(t, b) for t, b, _ in self._hist if b is not None and t > since]
         if len(free) < 9 or not any(free[2][0] < at + self.model.delay < free[-3][0] for at, _ in self._presses):
             return                                      # both holding and letting go must show in it
         self._measured = 0

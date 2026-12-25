@@ -2,13 +2,13 @@
 
 25 boss fish reeled in a row. The normal loop fails there because it casts after every reel. `LiveEngine._terminus` only waits for a reel, plays it and waits for the next. The code for the challenge itself is in `fisch_macro/core/terminus.py`.
 
-## What the game does (seen on two players' videos)
+## What the game does (seen on two players' videos and the macro's first run)
 
 - After the item is used the first reel shows about 1 s later. There is no cast, shake or catch message.
 - After a boss the reel slides away and the next one shows about 1 s later. The hotbar stays hidden.
 - The hotbar can flash up for a frame or two in the middle of a reel, so it must be back for 0.35 s to end one.
-- A red bar at the top shows as each boss arrives. It is filled to n/25, which is how the boss number is read.
-- At the end the hotbar is back with a green "Terminus Challenge Complete!".
+- A red bar at the top shows between two bosses, for about 1.5 s, and is gone as the next reel settles. It fills up to n/25 in a short animation, which is how the boss number is read. Its red has as much blue as green in it. An orange scene right behind it doesn't, so the two don't run together.
+- At the end the hotbar is back with a green "Terminus Challenge Complete!", or a crimson "Terminus Challenge Failed." and how many bosses were beaten, "(2/25)".
 
 ## Bosses that hide the reel
 
@@ -23,5 +23,5 @@ The bar is found by what is not the empty track, whose look is learned during th
 
 ## Not known yet
 
-- What the screen looks like after a loss. It is taken as lost when the hotbar is back for 1.5 s without the message, when the counter starts over, or when no boss comes for 30 s. A picture is saved if debug screenshots are on.
-- Whether the steering is good enough for a full clear: it was checked on single video frames and drawn pictures only.
+- Whether the steering is good enough for a full clear. The first run was lost at boss 3: while a boss effect was on, the steering took the bar's speed as 0 and swung it past the fish (18.8 s outside the bar in one 61 s reel). With that fixed the same fish movements are followed in a simulation, not yet in the game.
+- How the bosses after Scylla behave under the macro. Those were only seen on videos.

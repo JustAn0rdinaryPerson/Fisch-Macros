@@ -12,7 +12,7 @@ The engine's Terminus run (live_engine._terminus) only ever reels. This module k
 The bar is found by what is NOT the empty track. The track's own look is learned during the run from the
 frames the usual readers read well (EmptyTrack); it hides the scene on most rods, so it hardly changes.
 
-Measured on two players' videos of full runs at 1920x1080; not yet on a run of the macro itself.
+Measured on two players' videos of full runs and on the macro's own first run (lost at boss 3), at 1920x1080.
 All sizes are 1080p px and scaled.
 """
 from __future__ import annotations
@@ -49,7 +49,7 @@ def boss_name(n: int | None) -> str:
 # ------------------------------------------------------------------ which boss is on
 COUNTER_X = (540, 1380)          # the counter's bar on screen, left and right end
 COUNTER_Y = (150, 215)           # ... and the rows it is looked for in
-COUNTER_PLAY = 16                # px its ends may be off (a smaller window)
+COUNTER_PLAY = 20                # px its ends may be off (it isn't the same size on every screen)
 
 
 def read_counter(img: np.ndarray, scale: float = 1.0) -> int | None:
@@ -65,7 +65,9 @@ def read_counter(img: np.ndarray, scale: float = 1.0) -> int | None:
     part = cv2.resize(img[y0:y1, x0:x1, :3], (COUNTER_X[1] - COUNTER_X[0] + 2 * pad, COUNTER_Y[1] - COUNTER_Y[0]),
                       interpolation=cv2.INTER_AREA).astype(np.int16)
     b, g, r = part[..., 0], part[..., 1], part[..., 2]
-    red = (r > 205) & (r - g > 140) & (r - b > 120)
+    # Its red has as much blue as green in it, also while it fades. An orange scene behind it (lava, crystals)
+    # is just as red but has hardly any blue, and would run into it.
+    red = (r > 140) & (r - g > 100) & (r - b > 90) & (b >= g - 6)
     wide = COUNTER_X[1] - COUNTER_X[0]
     lengths = []
     for row in range(red.shape[0]):
@@ -87,13 +89,19 @@ def read_counter(img: np.ndarray, scale: float = 1.0) -> int | None:
     return near if 1 <= near <= COUNT and abs(n - near) <= 0.3 else None
 
 
-def challenge_complete(img: np.ndarray, scale: float = 1.0) -> bool:
-    """The green "Terminus Challenge Complete!" in the lower middle of the whole game window."""
+def challenge_result(img: np.ndarray, scale: float = 1.0) -> str:
+    """"done" or "lost" by the words in the lower middle of the whole game window, "Terminus Challenge
+    Complete!" in green or "Terminus Challenge Failed." in crimson, or "" while neither is there."""
     h, w = img.shape[:2]
     part = img[int(h * 0.77):int(h * 0.84), int(w * 0.34):int(w * 0.67), :3].astype(np.int16)
     b, g, r = part[..., 0], part[..., 1], part[..., 2]
-    green = (g > 110) & (g - r > 50) & (g - b > 30)
-    rows, cols = green.sum(axis=1) >= 20 * scale, green.any(axis=0)
+    if _words((g > 110) & (g - r > 50) & (g - b > 30), scale):
+        return "done"
+    return "lost" if _words((r > 150) & (r - g > 100) & (r - b > 60) & (b - g > 20), scale) else ""
+
+
+def _words(color: np.ndarray, scale: float) -> bool:
+    rows, cols = color.sum(axis=1) >= 20 * scale, color.any(axis=0)
     # Writing: a few rows high, and as wide as the words. Something green in the scene fills more or less.
     return bool(8 * scale <= rows.sum() <= 40 * scale and 220 * scale <= cols.sum() <= 520 * scale)
 
@@ -379,6 +387,9 @@ def read_meter(view: View) -> float | None:
 
 # ------------------------------------------------------------------ one run through the challenge
 COUNTER_LOOKS_S = 3.5        # the counter is looked for this long into a reel
+AGAIN_S = 0.08               # ... this often
+READINGS = 2                 # the counter is believed once it reads the same this often in a row
+SLIDE_S = 0.8                # a new reel slides into its place for about 0.5 s; not waited for longer than this
 GONE_S = 0.6                 # a reel not seen for this long is over ...
 GONE_SAND_S = 2.5            # ... or this long when sand hid it
 DARK_BLIND_S = 1.5           # a black screen without any outline for this long isn't Skolopendra's
@@ -406,11 +417,14 @@ class Run:
         self._widths: deque[float] = deque(maxlen=60)
         self._ended_at: float | None = None
         self._end_boss: int | None = None    # the boss that reel was
+        self.reel_boss: int | None = None    # the boss of the reel on screen, or of the last one
         self._read = (0, 0)
         self.begin()
 
     def begin(self) -> None:
         self.width: float | None = self.full
+        self.closing = False                 # its progress is full: what comes next is the next boss's
+        self.late = False                    # too late in it for its own number to show: that is the next one's too
         self.dark: Blackout | None = None
         self.pools: list[tuple[float, float]] = []
         self.meter: float | None = None
@@ -426,11 +440,11 @@ class Run:
         return boss_name(self.boss)
 
     def note_counter(self, n: int | None) -> bool:
-        """A reading of the counter; believed once it is the same three times in a row. True: news."""
+        """A reading of the counter; believed once it is the same twice in a row. True: news."""
         if n is None:
             return False
         self._read = (n, self._read[1] + 1 if n == self._read[0] else 1)
-        if self._read[1] < 3 or (n == self.boss and self.sure):
+        if self._read[1] < READINGS or (n == self.boss and self.sure):
             return False
         if self.boss is not None and n < self.boss:
             if n == 1 and self.sure and self.boss > 2:
@@ -439,6 +453,8 @@ class Run:
             if self.sure or n < self.boss - 1:
                 return False                 # it only counts up: a misread
         self.boss, self.sure = n, True
+        if not (self.closing or self.late):
+            self.reel_boss = n
         return True
 
     def reel_begins(self, now: float) -> None:
@@ -450,10 +466,11 @@ class Run:
         elif self._ended_at is None:
             self.reels += 1
         self._ended_at = None
+        self.reel_boss = self.boss
 
     def reel_ends(self, seen: float, caught: bool) -> None:
         """seen: when the reel was last on screen."""
-        self._ended_at, self._end_boss, self.caught_last = seen, self.boss, caught
+        self._ended_at, self._end_boss, self.caught_last = seen, self.reel_boss, caught
 
     # -------------------------------------------------------------- reading
     def read(self, img: np.ndarray, track: Track, scale: float, r: ReelReading | None, now: float,
@@ -461,6 +478,10 @@ class Run:
         """The usual readers' reading `r` of this frame, or a better one when a boss's effect hid the reel from
         them. `track`: where the track is. last_bar: the bar's middle, in the picture's px."""
         self._frames += 1
+        if self.closing:
+            # Caught: soon there is no reel, and the readers below would make one out of the bare scene.
+            self.how, self.dark, self.pools = "", None, []
+            return r
         view = View(img, track, scale)
         tw = max(1.0, track.width)
         self.how, was_dark = "", self.dark
@@ -526,7 +547,7 @@ class Run:
     @property
     def gone_s(self) -> float:
         """How long the reel may be out of sight before it is over."""
-        return GONE_SAND_S if self.seen_how.get("sand", 0) >= 10 else GONE_S
+        return GONE_SAND_S if self.seen_how.get("sand", 0) >= 10 and not self.closing else GONE_S
 
     # -------------------------------------------------------------- steering
     def steer(self, fish: float, left: float, right: float, want: float) -> float:
