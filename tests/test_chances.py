@@ -132,6 +132,12 @@ def test_calculators_page(qapp, home, monkeypatch):
     c = page.chance_panel
     assert c.current_pool() == "Ocean"
     assert c.table.rowCount() > 10
+    c.enchant2.setCurrentIndex(c.enchant2.findData("Peppermint"))
+    c.enchant.setCurrentIndex(c.enchant.findData("Northstar"))       # fills both enchant slots
+    assert c.conditions().secondary_enchant == "" and not c.enchant2.isEnabled()
+    c.enchant.setCurrentIndex(0)
+    assert c.conditions().secondary_enchant == "Peppermint" and c.enchant2.isEnabled()
+    c.enchant2.setCurrentIndex(0)
     assert c.table.horizontalHeaderItem(4).text() == "Weather"
     shown = []
     monkeypatch.setattr(fishpics, "fetch_async", lambda image, done: shown.append(image))

@@ -43,6 +43,18 @@ def test_sovereign_switches_the_secondary_off_and_affixes_need_a_sovereign():
     assert any("Affixes only work" in n for n in normal.notes)
 
 
+def test_northstar_and_eldritch_fill_both_slots():
+    for name in ("Northstar", "Eldritch"):
+        c = rods.combine("Rapid Rod", name, "Overclocked")
+        assert [e.name for e in c.enchants] == [name] and not c.keeperbound
+        assert any("Overclocked is switched off" in n for n in c.notes)
+        # Settings saved while the app still offered it as a secondary enchant.
+        assert [e.name for e in rods.combine("Rapid Rod", "", name).enchants] == [name]
+        old = rods.combine("Rapid Rod", "Hasty", name)
+        assert [e.name for e in old.enchants] == ["Hasty"]
+        assert any("pick it as the main enchant" in n for n in old.notes)
+
+
 def test_hand_edited_settings_cant_build_impossible_setups():
     # Two affixes from one pillar, an affix in the main slot, a primary enchant as secondary.
     c = rods.combine("Rapid Rod", "Steady Crown", "", 0, ["Twisted", "Crested (affix)", ""])
@@ -56,9 +68,10 @@ def test_every_valid_setup_combines():
     rod = "Steady Rod"
     seconds = [""] + [e.name for e in rods.enchants("secondary")]
     for m in [""] + [e.name for e in rods.enchants("primary")]:
+        both = bool(m) and rods.find_enchant(m).fills_both
         for s in seconds:
             c = rods.combine(rod, m, s)
-            assert not c.keeperbound and len(c.enchants) == bool(m) + bool(s)
+            assert not c.keeperbound and len(c.enchants) == bool(m) + (bool(s) and not both)
     pillars = [[""] + [e.name for e in rods.affixes(p)] for p in rods.PILLARS]
     for sov in rods.enchants("sovereign"):
         for a in pillars[0]:

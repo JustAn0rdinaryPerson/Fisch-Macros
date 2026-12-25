@@ -48,7 +48,22 @@ def test_every_setup_is_legal():
             assert len(picked) <= 2
             assert picked[0].slot in ("primary", "both")
             if len(picked) == 2:
-                assert picked[1].slot in ("secondary", "both")
+                assert picked[0].slot == "primary" and picked[1].slot == "secondary"
+
+
+def test_northstar_and_eldritch_are_only_ever_suggested_alone():
+    """They fill both enchant slots, so no rod and no goal may pair them with another enchant."""
+    for names, _picked in gear.setups("Flimsy Rod", include_limited=True):
+        if {"Northstar", "Eldritch"} & set(names):
+            assert len(names) == 1, names
+    seen = set()
+    for rod in ("Flimsy Rod", "Santa's Wishkeeper"):
+        for g in gear.GOALS:
+            for s in gear.rank(rod, g.weights, include_limited=True, include_sovereign=False, top=10):
+                shown = {"Northstar", "Eldritch"} & (set(s.names) | set(s.alts))
+                assert not shown or len(s.names) == 1, (rod, g.key, s.title)
+                seen |= shown
+    assert "Northstar" in seen        # still suggested, on its own, where it is worth it
 
 
 def test_limited_filter():

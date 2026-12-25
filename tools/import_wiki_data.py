@@ -58,7 +58,8 @@ AFFIX_PILLARS = {
     "Twisted": "twisted", "Crested (affix)": "twisted",
     "Sanctified": "quest", "Sifting": "quest", "Unshakeable": "quest",
 }
-# The Enchanting page's "Type" column for limited and quest enchants that are not primary-only.
+# The Enchanting page's "Type" column for limited and quest enchants that are not primary-only. "Primary &
+# Secondary" there means the enchant takes up both slots (see the Eldritch Relic page), not that it fits either.
 SLOT_OVERRIDES = {
     "Peppermint": "secondary", "Ribboned": "secondary", "Vile": "secondary", "Beached": "secondary",
     "Eerie": "secondary", "Dune": "secondary", "Calor Vitae": "secondary", "Invincible": "secondary", "Crested": "secondary",
@@ -663,7 +664,8 @@ def main() -> None:
         "_retrieved": today,
         "_notes": "Only flat, always-on stat bonuses are numbers; chance, weather or streak effects stay in "
                   "the effect text. slot: primary, secondary (cosmic enchants, and limited or quest enchants the "
-                  "wiki lists as Secondary), both (fits either slot), sovereign (takes both slots) or affix "
+                  "wiki lists as Secondary), both (takes both slots, "
+                  "nothing fits next to it), sovereign (takes both slots, plus affixes) or affix "
                   "(only next to a sovereign enchant, one per pillar: twisted, quest or limited).",
         "enchants": e,
     }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

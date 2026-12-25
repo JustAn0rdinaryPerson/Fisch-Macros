@@ -138,12 +138,12 @@
         {
           "key": "enchant", "basic": true, "name": "Enchant", "type": "enchant", "default": "",
           "summary": "The main enchant on your rod, or its Sovereign enchant, if it has one.",
-          "details": "Enchants add to the rod's stats, for example Controlled gives a bigger reel bar and Hasty makes fish bite sooner. Sovereign enchants (Steady Crown, Immortal Might, Menacing Spirit and the rest, from a Sovereign Relic at the Statue of Sovereignty) are listed at the end: they take both enchant slots, so picking one switches the secondary enchant off and lets you pick up to three affixes instead. Leave it on None if the rod is not enchanted."
+          "details": "Enchants add to the rod's stats, for example Controlled gives a bigger reel bar and Hasty makes fish bite sooner. Sovereign enchants (Steady Crown, Immortal Might, Menacing Spirit and the rest, from a Sovereign Relic at the Statue of Sovereignty) are listed at the end: they take both enchant slots, so picking one switches the secondary enchant off and lets you pick up to three affixes instead. Northstar and Eldritch take both slots too, without affixes. Leave it on None if the rod is not enchanted."
         },
         {
           "key": "secondary_enchant", "basic": true, "name": "Secondary enchant", "type": "enchant2", "default": "",
           "summary": "A secondary enchant (cosmic, or a secondary event or quest enchant like Peppermint or Invincible), if your rod has one.",
-          "details": "Secondary enchants come from Cosmic Relics and some event and quest relics. Their stat bonuses add on top of the main enchant. A rod with a Sovereign enchant can't have one: the Sovereign enchant takes this slot too."
+          "details": "Secondary enchants come from Cosmic Relics and some event and quest relics. Their stat bonuses add on top of the main enchant. A rod with a Sovereign enchant, Northstar or Eldritch can't have one: those take this slot too."
         },
         {
           "key": "affix_twisted", "basic": true, "name": "Twisted pillar affix", "type": "affix", "default": "",

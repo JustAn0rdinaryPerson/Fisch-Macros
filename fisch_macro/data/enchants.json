@@ -1,7 +1,7 @@
 {
  "_source": "Official Fisch Wiki (fischipedia.org), Enchanting page. CC BY-SA.",
  "_retrieved": "2026-12-24",
- "_notes": "Only flat, always-on stat bonuses are numbers; chance, weather or streak effects stay in the effect text. slot: primary, secondary (cosmic enchants, and limited or quest enchants the wiki lists as Secondary), both (fits either slot), sovereign (takes both slots) or affix (only next to a sovereign enchant, one per pillar: twisted, quest or limited).",
+ "_notes": "Only flat, always-on stat bonuses are numbers; chance, weather or streak effects stay in the effect text. slot: primary, secondary (cosmic enchants, and limited or quest enchants the wiki lists as Secondary), both (takes both slots, nothing fits next to it), sovereign (takes both slots, plus affixes) or affix (only next to a sovereign enchant, one per pillar: twisted, quest or limited).",
  "enchants": [
   {
    "name": "Abyssal",

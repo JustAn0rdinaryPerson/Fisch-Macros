@@ -157,6 +157,8 @@ def test_sovereign_enchant_shows_the_affix_pickers(home, qapp):
     assert ctx.get("reel.dead_zone_px") == round(8 * (0.3 + 0.25) / 0.3)   # auto-tuned from the bar
     ctx.set("rod.enchant", "Hasty")
     assert not rows["rod.secondary_enchant"].isHidden() and rows["rod.affix_limited"].isHidden()
+    ctx.set("rod.enchant", "Northstar")               # fills both slots, and takes no affixes
+    assert rows["rod.secondary_enchant"].isHidden() and rows["rod.affix_limited"].isHidden()
     page.deleteLater()
 
 
