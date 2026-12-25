@@ -1,4 +1,5 @@
 """The Terminus challenge: only reeling, which boss is on, and the bosses that hide the reel."""
+import math
 import time
 
 import cv2
@@ -8,7 +9,7 @@ import pytest
 
 from fisch_macro.core import bosses as bossbook
 from fisch_macro.core import live_engine, terminus, win32
-from fisch_macro.core.reel import BarModel, SmartController
+from fisch_macro.core.reel import BOUNCE, BarModel, SmartController
 from fisch_macro.core.reeltrack import ReelTracker
 from fisch_macro.core.skills import View
 from fisch_macro.core.vision import ReelReading, Track
@@ -513,3 +514,27 @@ def test_the_session_of_a_run(monkeypatch, tmp_path):
     c.start()                                   # ordinary fishing afterwards casts again
     assert not c.terminus and not c.engine.terminus
     c.stop()
+
+
+def braked_at(calm, slowed=None):
+    """Where the bar's middle is when the steering first brakes on its way from 0.25 to a fish at 0.7."""
+    c = SmartController(BarModel(1.3, 1.3, 0.06), 0.63, 0.12)
+    c.calm, c.slowed, c.learn = calm, slowed, False
+    for i in range(80):
+        t = i * 0.02
+        x = 0.25 + 1.3 * (slowed or 1) * t * t / 2
+        if not c.update(t, 0.7, x - 0.17, x + 0.17, held=True, changed_at=-1.0, acts_at=t):
+            return x
+    return None
+
+
+def test_calm_steering_brakes_earlier_but_not_with_a_slowed_bar():
+    assert braked_at(terminus.CALM) < braked_at(None) - 0.03
+    assert braked_at(terminus.CALM, 0.43) == braked_at(None, 0.43)
+
+
+def test_the_bar_is_expected_to_bounce_off_the_end():
+    c = SmartController(BarModel(1.3, 1.3, 0.0))
+    c._presses = [(-math.inf, False)]
+    x, v = c._carry_on(0.21, -0.75, 0.0, 0.1, 0.17)
+    assert x == pytest.approx(0.17) and v == pytest.approx(BOUNCE * (0.75 + 1.3 * 0.1))

@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from fisch_macro.core import skills
-from fisch_macro.core.reel import BarModel, ChargeController, SmartController
+from fisch_macro.core.reel import BOUNCE, BarModel, ChargeController, SmartController
 from tests.test_live_engine import slow_clock  # noqa: F401 (a slower clock where the machine is slow)
 from tests.test_rod_games import px, run_engine, scene, view
 
@@ -72,7 +72,7 @@ def play(ctl, seed, push=2.2, fall=2.2, half=0.15, fps=60, lag=0.04, seconds=15,
         v += (push if real else -fall) / fps
         x += v / fps
         if not h <= x <= 1 - h:
-            x, v = min(max(x, h), 1 - h), 0.0
+            x, v = min(max(x, h), 1 - h), -BOUNCE * v          # as the game's bar does
         inside += abs(fish - x) <= h
     return inside / (seconds * fps), good, pieces
 

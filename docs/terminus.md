@@ -39,12 +39,14 @@ The bar is found by what is not the empty track, whose look is learned during th
 
 The second run was lost at boss 15, the Skeletal Leviathan: the fish was in the bar for only about half of the time after its whips. In a simulation on that fight's fish movements it is 46% as it was played, 59% when the smaller size is known, and 60% when the slower bar is known too.
 
+The steering brakes earlier in a Terminus run than on other fish (`terminus.CALM`), except while the bar is slowed. That costs more clicks (about 4.7 a second instead of 3.2), but in a simulation on the fish movements of 11 recorded reels the fish is out of the bar 5% of the time instead of 6.5%. The third run was lost at boss 13, the Colossus Reef Titan: a rampage 2 s into the reel left 9% progress, then the bar swung past the fish for 0.6 s, and bounced off the end of the track just as it had it back. The steering now knows, with every rod, that the bar bounces off an end with 0.55 of its speed (measured with the Halibut Harpoon).
+
 In a simulation on recorded fish movements, knowing about the freeze keeps the Frostwyrm in the bar for 87% of it instead of 83%.
 
 ## Not known yet
 
 - Whether the steering is good enough for a full clear. The first run was lost at boss 3: while a boss effect was on, the steering took the bar's speed as 0 and swung it past the fish (18.8 s outside the bar in one 61 s reel). With that fixed the same fish movements are followed in a simulation, not yet in the game.
 - How the bosses after Scylla behave under the macro. Those were only seen on videos.
-- Whether the challenge has a time limit: the second run ended about 10 minutes in, at boss 15. Its last 7 s weren't recorded.
+- Whether the challenge has a time limit. The second run ended about 10 minutes in, but the two after it were lost after 7 and 5 minutes with the progress at zero, so nothing points to one.
 - Bloop Fish's meter under the bar isn't read. In the video it only lost about a fifth over the whole reel.
 - Harps, orbs, tridents and beams have no reader of their own: they are only dodged once learned.
