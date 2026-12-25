@@ -5,6 +5,7 @@ needle falls and answers to Q and E the way it does in them.
 """
 import math
 import time
+from pathlib import Path
 
 import cv2
 import fakegame as fg
@@ -88,6 +89,14 @@ def test_a_reel_a_shake_button_or_a_scene_is_no_dial():
     for img in (fg.scene(), fg.dark_scene(), fg.reel(fg.scene(), 851, 960), fg.shake_button(fg.scene(), 960, 860),
                 fg.catch_message(fg.scene()), fg.castbound_reel(fg.castbound_scene(), 700, 900)):
         assert nuke.look_for(crop(img), X, 1080, TOP) is None
+
+
+@pytest.mark.parametrize("name", ["snow_and_rock", "catch_message"])
+def test_a_catch_over_snow_and_rock_is_no_dial(name):
+    """Two catches of Dec 25 that were taken for nukes. The macro then turned the camera to the land."""
+    img = cv2.imread(str(Path(__file__).parent / "fixtures" / "false_nukes" / f"{name}.png"))
+    assert nuke.find_dial(img, X, 1080, TOP) is not None         # its colors are in the right order...
+    assert nuke.look_for(img, X, 1080, TOP) is None              # ... but there is no red in them
 
 
 # ------------------------------------------------------------ balancing
@@ -179,6 +188,32 @@ def test_turns_half_way_round_without_a_compass():
     cam = Turner(10, 0.385)
     assert camera.turn_back(cam, None, cam.look, sleep=lambda s: None) is None
     assert abs(cam.heading - 190) < 2
+
+
+def test_never_turns_while_the_compass_is_hidden():
+    """A reel hides the compass, so nothing says that the camera moved at all."""
+    cam = Turner(30, 0.385)
+    assert camera.turn_back(cam, cam.look(), lambda: None, sleep=lambda s: None) is False
+    assert cam.heading == 30
+
+
+def test_one_spoiled_reading_of_the_compass_is_no_reason_to_turn():
+    cam, n = Turner(30, 0.385), iter(range(1000))
+    other = Turner(210, 0.385).look()
+    assert camera.turn_back(cam, cam.look(), lambda: cam.look() if next(n) else other, sleep=lambda s: None)
+    assert cam.heading == 30
+
+
+@pytest.mark.parametrize("hidden_after", [None, 8, 20])
+def test_puts_the_camera_back_where_it_was_when_the_search_fails(hidden_after):
+    """The compass never looks right again, or a reel comes up in the middle of the search and hides it."""
+    cam, n = Turner(30, 0.385), iter(range(1000))
+    blurred = np.random.default_rng(1).uniform(0, 60, cam.look().shape).astype(np.float32)
+
+    def look():
+        return None if hidden_after is not None and next(n) >= hidden_after else blurred
+    assert camera.turn_back(cam, cam.look(), look, sleep=lambda s: None) is False
+    assert abs((cam.heading - 30 + 180) % 360 - 180) < 1
 
 
 # ------------------------------------------------------------ in the engine

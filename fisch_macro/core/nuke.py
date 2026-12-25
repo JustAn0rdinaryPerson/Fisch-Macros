@@ -105,6 +105,19 @@ def find_dial(img: np.ndarray, x: float, height: float, top: float = 0.0) -> Dia
     return None if d is None else Dial(d.x / f, d.y / f, d.r / f, d.score)
 
 
+def red_ends(img: np.ndarray, d: Dial) -> bool:
+    """True if the dial is red at both ends. The search only compares its colors with each other, so shaded
+    snow and rock can have the right order. The caught fish covers the middle, not the ends."""
+    red = _redness(img)
+    h, w = red.shape
+    for side in (-1, 1):
+        v = [int(red[y, x]) for y, x in ((round(d.y - d.r * sy), round(d.x + side * d.r * sx)) for sx, sy in RED)
+             if 0 <= y < h and 0 <= x < w]
+        if not v or float(np.median(v)) < MIN_RED:
+            return False
+    return True
+
+
 def still_there(img: np.ndarray, d: Dial) -> bool:
     """True while the dial is still on screen where it was found (the fish may cover much of it)."""
     red = _redness(img)
@@ -151,7 +164,8 @@ def read_needle(img: np.ndarray, d: Dial) -> float | None:
 
 
 # ---------------------------------------------------------------- balancing
-MIN_SCORE = 18                # how sure the search has to be of a dial
+MIN_SCORE = 40                # how sure the search has to be of a dial: 95 to 190 on real ones, up to 28 on snow and rock
+MIN_RED = 40                  # both ends have to be really red (84 to 135 on dials, up to 25 on snow and rock)
 PRESS_AT = 6.0                # degrees off upright from which it presses
 PRESS_GAP_S = 0.05            # between presses, if one isn't enough
 PRESS_SHOWS_S = 0.11          # what a press did shows on screen within this long
@@ -256,7 +270,7 @@ def area(rect: tuple[int, int, int, int]) -> tuple[list[int], float, float]:
 def look_for(img: np.ndarray, x: float, height: float, top: float) -> Dial | None:
     """The dial, if one is on screen with its needle showing."""
     d = find_dial(img, x, height, top)
-    if d is None or d.score < MIN_SCORE or read_needle(img, d) is None:
+    if d is None or d.score < MIN_SCORE or not red_ends(img, d) or read_needle(img, d) is None:
         return None
     return d
 
