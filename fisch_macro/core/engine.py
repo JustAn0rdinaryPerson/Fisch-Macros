@@ -39,7 +39,10 @@ class FishingEngine(QObject):
 
     power_read = Signal(object)         # dict: a Sovereign-enchanted rod's power level (see LiveEngine._power)
 
+    terminus_news = Signal(object)      # dict: how a Terminus run is going (see LiveEngine._terminus)
+
     demo = False
+    terminus = False                    # a Terminus run: only reel, never cast (set before start)
     tuner = None                        # RodTuner with this rod's learned values, or None
 
     def configure(self, profile: dict) -> None:
@@ -170,6 +173,7 @@ class SessionController(QObject):
     calibration_progress = Signal(object)      # dict: how calibration is going (see calibration_info)
     reel_sample = Signal(object)        # the engine's reel frames, for the Reel tracking window
     power_read = Signal(object)         # the engine's power level readings and refills (dict)
+    terminus_news = Signal(object)      # the engine's Terminus run: which boss is on, how it ended (dict)
     start_blocked = Signal(object)      # list of health.Finding: why Start didn't start
 
     def __init__(self, engine: FishingEngine, get_profile, parent=None):
@@ -183,6 +187,7 @@ class SessionController(QObject):
         self.preflight = None            # callable () -> list of problems that stop real fishing starting
         self.tuner = None
         self.calibrating = False
+        self.terminus = False            # this session is a Terminus run (kept after it ends)
         self.goal_reached = False
         self.calibration_info: dict = {}
         self.stats = SessionStats()
@@ -206,7 +211,7 @@ class SessionController(QObject):
         old = self.engine
         if old is not None:
             for sig in (old.state_changed, old.catch_finished, old.activity, old.focus_lost, old.reel_sample,
-                        old.calibration_progress, old.power_read):
+                        old.calibration_progress, old.power_read, old.terminus_news):
                 try:
                     sig.disconnect()
                 except (RuntimeError, TypeError):
@@ -221,6 +226,7 @@ class SessionController(QObject):
         engine.reel_sample.connect(self.reel_sample)
         engine.calibration_progress.connect(self._on_calibration_progress)
         engine.power_read.connect(self.power_read)
+        engine.terminus_news.connect(self._on_terminus)
         engine.view_on = self._view_on
 
     def set_view(self, on: bool) -> None:
@@ -235,11 +241,12 @@ class SessionController(QObject):
     def toggle(self) -> None:
         self.stop("stopped by you") if self.running else self.start()
 
-    def start(self, calibrate: bool = False, watch: bool = False, full: bool = False) -> None:
+    def start(self, calibrate: bool = False, watch: bool = False, full: bool = False, terminus: bool = False) -> None:
         """Starts fishing. calibrate: a calibration run, which fishes until it catches
         learning.calibration_streak fish in a row (or learning.preset_check_streak for a rod started
         from a preset, unless full); watch: you reel the first few fish yourself while the macro only
-        watches."""
+        watches. terminus: a run through the Terminus challenge: it only reels, boss after boss, and
+        stops when the challenge is over."""
         if self.running:
             return
         name, profile = self.get_profile()
@@ -253,6 +260,7 @@ class SessionController(QObject):
                                  "streak": 0, "best": 0, "reels": 0, "preset": self.preset_check} if calibrate else {}
         if hasattr(self.engine, "calibration"):
             self.engine.calibration = {"watch": watch, "goal": self._calibration_target()} if calibrate else None
+        self.terminus = self.engine.terminus = terminus and not self.engine.demo
         self.engine.tuner = self.tuner
         self.stats = SessionStats(profile=name, rod=profile.get("rod", {}).get("name", ""))
         self.stats.resume_clock()
@@ -266,11 +274,17 @@ class SessionController(QObject):
                 log.exception("Couldn't start watching for Roblox closing or disconnecting")
         self.running, self.paused = True, False
         self._last_activity = time.time()
-        self._schedule_break()
+        if self.terminus:
+            self._next_break_at = None         # a break would lose the run
+        else:
+            self._schedule_break()
         self._clock.start()
         if calibrate and self.preset_check:
             log.info("Quick check of the preset (%s) with profile \"%s\": it fishes until it catches %d in a row",
                      self.tuner.state.preset.get("from", ""), name, self._calibration_target())
+        elif self.terminus:
+            log.info("Terminus run started with profile \"%s\": use the Terminus item now. The macro only reels, "
+                     "it never casts", name)
         elif calibrate:
             log.info("Calibration started with profile \"%s\": it learns this rod's reel and keeps going until "
                      "it catches %d fish in a row", name, self._calibration_target())
@@ -409,6 +423,14 @@ class SessionController(QObject):
             return
         self.calibration_info.update({k: v for k, v in info.items()})
         self.calibration_progress.emit(dict(self.calibration_info))
+
+    def _on_terminus(self, news: dict) -> None:
+        """News from a Terminus run. The engine has stopped reeling by itself when it says it is over."""
+        if not (self.running and self.terminus):
+            return
+        self.terminus_news.emit(news)
+        if news.get("over"):
+            self.stop(news.get("text", "the Terminus run is over"), goal=news["over"] == "done")
 
     def _on_catch(self, rec: CatchRecord) -> None:
         self.stats.record(rec)

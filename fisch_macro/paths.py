@@ -54,6 +54,11 @@ def learned_file() -> Path:
     return data_dir() / "learned.json"
 
 
+def terminus_file() -> Path:
+    """Your best Terminus run and the last one (see core/terminus.py)."""
+    return data_dir() / "terminus.json"
+
+
 def bestiary_shots_dir() -> Path:
     """One picture of each Bestiary page the last scan read (core/bookscan.py)."""
     return debug_dir() / "bestiary_scan"
