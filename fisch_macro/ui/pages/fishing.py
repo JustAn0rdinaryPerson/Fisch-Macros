@@ -327,11 +327,13 @@ class RodPage(Page):
 
     def _sync_enchant_rows(self, *_a) -> None:
         """A Sovereign enchant takes both enchant slots and opens the three affix pillars, so only the
-        pickers that fit the rod's setup are shown."""
+        pickers that fit the rod's setup are shown. Northstar and Eldritch fill both slots without affixes."""
         e = rods.find_enchant(self.ctx.get("rod.enchant"))
         keeperbound = e is not None and e.sovereign
         affixes = {f"rod.affix_{p}" for p in rods.PILLARS}
-        self._rod_block.off = affixes if not keeperbound else {"rod.secondary_enchant"}
+        self._rod_block.off = set() if keeperbound else affixes
+        if e is not None and e.fills_both:
+            self._rod_block.off = self._rod_block.off | {"rod.secondary_enchant"}
         self._rod_block.apply_view()
 
     def _refresh_banner(self, *_a) -> None:

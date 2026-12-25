@@ -70,6 +70,12 @@ class Enchant:
     def sovereign(self) -> bool:
         return self.slot == "sovereign"
 
+    @property
+    def fills_both(self) -> bool:
+        """Takes the primary and the secondary slot, so no other enchant fits: the Sovereign enchants, and the
+        ones the wiki lists as "Primary & Secondary" (Northstar and Eldritch)."""
+        return self.slot in ("both", "sovereign")
+
 
 @dataclass
 class Combined:
@@ -120,10 +126,11 @@ def rods() -> list[Rod]:
 
 @lru_cache(maxsize=8)
 def enchants(slot: str | None = None) -> list[Enchant]:
-    """Every enchant, or those that fit one slot: primary, secondary, sovereign or affix."""
+    """Every enchant, or those that fit one slot: primary, secondary, sovereign or affix. An enchant that fills
+    both slots (Northstar, Eldritch) is picked as the main one, so it counts as primary and never as secondary."""
     items = [Enchant(**_stats(e)) for e in _raw("enchants.json")["enchants"]]
-    if slot in ("primary", "secondary"):
-        return [e for e in items if e.slot in (slot, "both")]
+    if slot == "primary":
+        return [e for e in items if e.slot in ("primary", "both")]
     return [e for e in items if slot is None or e.slot == slot]
 
 
@@ -172,11 +179,15 @@ def infuse(value: float, percent: float) -> float:
 def pick(enchant: str = "", secondary: str = "", affix_names=()) -> tuple[list[Enchant], list[str]]:
     """The enchants a rod really has, from what the profile names, and notes about any that were left out.
 
-    A normal rod: a primary enchant plus a secondary one. A Keeperbound rod: one Sovereign enchant (it takes
-    both slots, so a secondary enchant is switched off) plus up to one affix from each of the three pillars.
+    A normal rod: a primary enchant plus a secondary one, or one enchant that fills both slots (Northstar,
+    Eldritch). A Keeperbound rod: one Sovereign enchant (it takes both slots, so a secondary enchant is switched
+    off) plus up to one affix from each of the three pillars.
     """
     main, second = find_enchant(enchant), find_enchant(secondary)
     notes: list[str] = []
+    if main is None and second is not None and second.slot == "both":
+        notes.append(f"{second.name} takes both enchant slots, so it counts as the main enchant.")
+        main, second = second, None
     if main is not None and main.slot not in ("primary", "both", "sovereign"):
         notes.append(f"{main.name} can't be a main enchant, so it was left out.")
         main = None
@@ -198,8 +209,13 @@ def pick(enchant: str = "", secondary: str = "", affix_names=()) -> tuple[list[E
         return picked, notes
     picked = [main] if main is not None else []
     if second is not None:
-        if second.slot in ("secondary", "both"):
+        if main is not None and main.fills_both:
+            notes.append(f"{main.name} takes both enchant slots, so {second.name} is switched off.")
+        elif second.slot == "secondary":
             picked.append(second)
+        elif second.slot == "both":
+            notes.append(f"{second.name} takes both enchant slots, so it can't go next to {main.name} and was left "
+                         f"out. If it is on your rod, pick it as the main enchant.")
         else:
             notes.append(f"{second.name} can't be a secondary enchant, so it was left out.")
     if any(find_enchant(n) for n in affix_names):

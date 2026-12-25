@@ -639,10 +639,18 @@ class ChancePanel(QWidget):
         self.passive.setVisible(bool(states))
         self.field_labels[self.passive].setVisible(bool(states))
 
+    def _second_enchant(self) -> str:
+        """The secondary enchant, or "" while the main one (Northstar, a Sovereign enchant...) fills both slots."""
+        main = rods.find_enchant(self.enchant.currentData() or "")
+        free = main is None or not main.fills_both
+        self.enchant2.setEnabled(free)
+        self.enchant2.setToolTip("" if free else f"{main.name} takes both enchant slots.")
+        return (self.enchant2.currentData() or "") if free else ""
+
     def conditions(self) -> chance.Conditions:
         return chance.Conditions(
             pool=self.current_pool(), rod=self.rod.currentData() or "",
-            enchant=self.enchant.currentData() or "", secondary_enchant=self.enchant2.currentData() or "",
+            enchant=self.enchant.currentData() or "", secondary_enchant=self._second_enchant(),
             bait=self.bait.currentData() or "", weather=self.weather.currentData(), time=self.time.currentData(),
             season=self.season.currentData(), server_luck=self.server.value(), extra_luck=self.extra.value(),
             abundance=self.abundance.currentData() or "", admin_event=self.admin.currentData() or "",

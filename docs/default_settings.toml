@@ -494,15 +494,16 @@ name = "Flimsy Rod"
 # Immortal Might, Menacing Spirit and the rest, from a Sovereign Relic at the
 # Statue of Sovereignty) are listed at the end: they take both enchant slots,
 # so picking one switches the secondary enchant off and lets you pick up to
-# three affixes instead. Leave it on None if the rod is not enchanted.
+# three affixes instead. Northstar and Eldritch take both slots too, without
+# affixes. Leave it on None if the rod is not enchanted.
 # Default "" (none).
 enchant = ""
 
 # Secondary enchant: A secondary enchant (cosmic, or a secondary event or
 # quest enchant like Peppermint or Invincible), if your rod has one. Secondary
 # enchants come from Cosmic Relics and some event and quest relics. Their stat
-# bonuses add on top of the main enchant. A rod with a Sovereign enchant can't
-# have one: the Sovereign enchant takes this slot too.
+# bonuses add on top of the main enchant. A rod with a Sovereign enchant,
+# Northstar or Eldritch can't have one: those take this slot too.
 # Default "" (none).
 secondary_enchant = ""
 

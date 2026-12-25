@@ -1,7 +1,7 @@
 """Gear guide: the Enchant finder and the accessory list.
 
-The Enchant finder ranks every enchant setup a rod can have (a main enchant plus a secondary one, or a
-Sovereign enchant plus up to one affix per pillar) for what the player wants the rod for. It does NOT copy
+The Enchant finder ranks every enchant setup a rod can have (a main enchant plus a secondary one, one
+enchant that fills both slots, or a Sovereign enchant plus up to one affix per pillar) for what the player wants the rod for. It does NOT copy
 anyone's "recommended enchants" lists (those go stale after patches): it works the ranking out from the
 numbers in rods.json and enchants.json, so it stays right whenever that data is updated.
 
@@ -444,9 +444,10 @@ def setups(rod_name: str, infusion: float = 0, include_limited: bool = False,
     seconds = [e for e in R.enchants("secondary") if ok(e)]
     for m in mains:
         out.append(([m.name], [m]))
+        if m.fills_both:
+            continue
         for s in seconds:
-            if s.name != m.name:
-                out.append(([m.name, s.name], [m, s]))
+            out.append(([m.name, s.name], [m, s]))
     if include_sovereign:
         pillars = [[None] + [a for a in R.affixes(p) if ok(a)] for p in R.PILLARS]
         for sov in R.enchants("sovereign"):

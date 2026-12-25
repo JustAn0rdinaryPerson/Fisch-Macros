@@ -73,6 +73,8 @@ class SetupRow(QFrame):
         tags = []
         if s.keeperbound:
             tags.append("Sovereign")
+        elif s.combined.enchants and s.combined.enchants[0].fills_both:
+            tags.append("fills both enchant slots")
         if s.limited:
             tags.append("limited event")
         self.title.setText(f"#{rank}  {s.title}" + (f"   ({', '.join(tags)})" if tags else ""))
@@ -100,7 +102,8 @@ class SetupRow(QFrame):
 class EnchantFinderPage(Page):
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "Enchant finder", "Pick a rod and what you want it for. The finder tries every enchant "
-                         "you can put on it (a main and a secondary enchant, or a Sovereign enchant with its affixes) "
+                         "you can put on it (a main and a secondary enchant, one that fills both slots, or a Sovereign "
+                         "enchant with its affixes) "
                          "and ranks them by the rod's and enchants' real stat numbers.", parent=parent)
         self._busy = False
 

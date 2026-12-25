@@ -136,7 +136,7 @@ Added during the build: pick the equipped rod, its enchant and secondary enchant
 | --- | --- | --- | --- |
 | Rod | Flimsy Rod | Every rod in `rods.json` | The fishing rod you have equipped in game. |
 | Enchant | None | Every primary enchant | The main enchant on your rod. |
-| Secondary enchant | None | Cosmic and secondary event or quest enchants | A secondary enchant, if the rod has one. Hidden for a Sovereign enchant, which takes both slots. |
+| Secondary enchant | None | Cosmic and secondary event or quest enchants | A secondary enchant, if the rod has one. Hidden for Sovereign enchants, Northstar and Eldritch, which take both slots. |
 | Twisted / Quest / Limited pillar affix | None | That pillar's affixes | Only with a Sovereign enchant: up to one affix per pillar. |
 | Tune settings to rod | On | On / Off | Updates casting, shake and reel settings when you change rod or enchant. |
 

@@ -89,8 +89,8 @@ def test_event_enchant_slots_and_infusion():
     from fisch_macro.core import rods
     secondary = {e.name for e in rods.enchants("secondary")}
     primary = {e.name for e in rods.enchants("primary")}
-    assert {"Peppermint", "Ribboned", "Northstar", "Eldritch"} <= secondary
-    assert "Peppermint" not in primary and {"Holiday", "Northstar", "Merry"} <= primary
+    assert {"Peppermint", "Ribboned"} <= secondary and not {"Northstar", "Eldritch"} & secondary
+    assert "Peppermint" not in primary and {"Holiday", "Northstar", "Eldritch", "Merry"} <= primary
     plain = rods.combine("Steady Rod", "", "Peppermint")
     infused = rods.combine("Steady Rod", "", "Peppermint", 20)
     base = rods.find_rod("Steady Rod")

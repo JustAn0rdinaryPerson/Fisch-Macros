@@ -35,11 +35,12 @@ Enchants (`enchants.json`) use the same stat fields plus `category` (regular, ex
 
 ## Enchant setups
 
-A rod is set up one of two ways (official wiki, [Enchanting](https://fischipedia.org/wiki/Enchanting)):
+A rod is set up one of three ways (official wiki, [Enchanting](https://fischipedia.org/wiki/Enchanting)):
 
 | Setup | Main enchant | Secondary | Affixes |
 | --- | --- | --- | --- |
-| Normal | one `primary` (or `both`) enchant | one `secondary` (or `both`) enchant | none |
+| Normal | one `primary` enchant | one `secondary` enchant | none |
+| Both slots | one `both` enchant (Northstar or Eldritch) | none: it takes both slots | none |
 | Keeperbound | one `sovereign` enchant (from a Sovereign Relic) | none: the Sovereign enchant takes both slots | up to three, one per pillar |
 
 The Statue of Sovereignty's affix pillars (Keeper Level 4) each hold one relic, so a Keeperbound rod can carry up to one affix from each `pillar`:
@@ -48,7 +49,7 @@ The Statue of Sovereignty's affix pillars (Keeper Level 4) each hold one relic, 
 - `quest`: Sanctified, Sifting or Unshakeable (Song of the Deep, Dune or Invincible Relic)
 - `limited`: one event affix, such as Spooky, Festive or Valentine's
 
-Fishing setup > Rod shows the secondary picker for a normal rod and the three affix pickers for a Keeperbound one, so every valid setup can be picked and nothing else. If the settings file names an impossible setup, `combine()` leaves out what doesn't fit and says why. The stats assume the Sovereign enchant works at full power. Home > Auto Relic tracks the real power level (see `fisch_macro/core/power.py`).
+Fishing setup > Rod shows the secondary picker for a normal rod, the three affix pickers for a Keeperbound one, and neither for Northstar or Eldritch, so every valid setup can be picked and nothing else. If the settings file names an impossible setup, `combine()` leaves out what doesn't fit and says why. The stats assume the Sovereign enchant works at full power. Home > Auto Relic tracks the real power level (see `fisch_macro/core/power.py`).
 
 ## Rod passives
 
