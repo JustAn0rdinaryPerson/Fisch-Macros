@@ -16,6 +16,8 @@ class Profile:
     rest_s: float = 0.0                  # no new attack for this long after one
     slow: float = 0.0                    # the clicks move the bar only this much as fast after an attack ...
     slow_s: float = 0.0                  # ... for this long
+    small_slow: float = 0.0              # ... and only this much as fast while its attack has the bar smaller
+    red: bool = False                    # the progress bar turns dark red: progress runs backwards for 4 s
     pulse_s: float = 0.0                 # progress shoots up and is taken away again within this long
     warnings: tuple[int, ...] = ()       # it warns before it strikes: learned warnings of these bosses count
     swords: bool = False                 # red swords stand on the track before they strike
@@ -41,7 +43,7 @@ PROFILES: dict[int, Profile] = {
     13: Profile("rare rampage that takes half the progress", 0.85, rest_s=8),
     14: Profile("it throws the bar to one side for 1.4 s", rest_s=6),
     15: Profile("past 40% progress its whip halves the bar and the progress; it can turn the progress around for 4 s",
-                0.5, above=0.4, rest_s=6),
+                0.5, above=0.4, rest_s=6, small_slow=0.43, red=True),
     16: Profile("nothing known about its attacks yet"),
     17: Profile("whirlpools on the track, and a pink meter that must not fill", pools=True),
     18: Profile("half a bar, and sand over the reel", sand=True),

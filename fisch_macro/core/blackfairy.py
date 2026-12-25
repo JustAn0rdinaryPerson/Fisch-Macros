@@ -233,6 +233,10 @@ class SoulJudgement:
         if self._done or knife.line is None:
             return None
         self._trail = [(t, x) for t, x in self._trail if now - t <= TRAIL_S] + [(now, knife.line)]
+        # The next frame comes as late as the last ones did: on a slow computer, or while something else is
+        # working, waiting for a frame that should come sooner lets the line run past the hole.
+        times = [t for t, _ in self._trail]
+        frame_s = max([frame_s] + [b - a for a, b in zip(times, times[1:])])
         wait = self._wait(now)
         if wait is None or wait > frame_s:
             return None

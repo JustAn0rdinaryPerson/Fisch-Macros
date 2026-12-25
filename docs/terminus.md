@@ -29,11 +29,15 @@ The bar is found by what is not the empty track, whose look is learned during th
 |---|---|
 | Shrinks the bar | A harpoon mark or a dodge may pull the bar off the fish only as far as the smaller bar would still have it, unless the boss just struck and is resting. The known smaller size is taken after two frames instead of being rebuilt to the usual one |
 | Freezes the bar (Frostwyrm) | Steers with a fifth of the usual bar strength for 3.1 s after a hit, as long as the bar's path fits that better than the usual one |
+| Whips the bar half as big (Skeletal Leviathan) | For those 3 s the clicks also move it only 0.43 as fast (measured), so it is steered like that while it is small |
+| Turns the progress around (Skeletal Leviathan) | The dark red progress bar is read. The macro stays on the fish: that costs 2.4% a second, the fish outside costs 12% |
 | Progress pulse (Colossal Ethereal Dragon) | Full is not taken for caught during the pulse |
 | Takes most of the progress | Never taken for a new reel: in a run the next reel comes after a second of nothing |
 | Red swords (Legionnaire Lamprey, Olympian Devil) | A sword stands on the track for up to a second before it strikes. The bar leaves it if the fish can stay inside |
 | Other warnings (Wyvern, the Olympus bosses) | Things that show before a hit are noted under the boss's name (`BossBook`). From two hits on, that boss's own warnings are dodged. Those of other bosses are not |
 | Sand, black screen, whirlpools | Only looked for on the bosses that have them |
+
+The second run was lost at boss 15, the Skeletal Leviathan: the fish was in the bar for only about half of the time after its whips. In a simulation on that fight's fish movements it is 46% as it was played, 59% when the smaller size is known, and 60% when the slower bar is known too.
 
 In a simulation on recorded fish movements, knowing about the freeze keeps the Frostwyrm in the bar for 87% of it instead of 83%.
 
@@ -41,6 +45,6 @@ In a simulation on recorded fish movements, knowing about the freeze keeps the F
 
 - Whether the steering is good enough for a full clear. The first run was lost at boss 3: while a boss effect was on, the steering took the bar's speed as 0 and swung it past the fish (18.8 s outside the bar in one 61 s reel). With that fixed the same fish movements are followed in a simulation, not yet in the game.
 - How the bosses after Scylla behave under the macro. Those were only seen on videos.
-- What to do while the Skeletal Leviathan turns the progress around: whether the fish should be left then. The macro stays on the fish.
+- Whether the challenge has a time limit: the second run ended about 10 minutes in, at boss 15. Its last 7 s weren't recorded.
 - Bloop Fish's meter under the bar isn't read. In the video it only lost about a fifth over the whole reel.
 - Harps, orbs, tridents and beams have no reader of their own: they are only dodged once learned.

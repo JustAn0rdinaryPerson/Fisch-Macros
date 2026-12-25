@@ -265,6 +265,18 @@ def test_the_gain_tells_the_middle_from_the_rest():
     assert judge.centers == 1
 
 
+@pytest.mark.parametrize("gap", [1 / 60, 1 / 30, 1 / 20, 0.07])
+@pytest.mark.parametrize("way", [1, -1])
+def test_slow_frames_still_press_on_the_middle(gap, way):
+    for first in np.linspace(0, gap, 12, endpoint=False):
+        judge, t, wait = bf.SoulJudgement(), float(first), None
+        while wait is None and t < 1.4:
+            wait = judge.update(t, bf.Knife(way * (335 * t - 235)), 1 / 60)      # it asks for 60 a second
+            t += gap
+        assert wait is not None
+        assert abs(335 * (t - gap + wait + bf.PRESS_LEAD_S) - 235) <= bf.CENTER_HALF
+
+
 def test_a_waiting_press_is_dropped_when_the_reel_ends():
     taps = []
     p = bf.Presser(taps.append)
