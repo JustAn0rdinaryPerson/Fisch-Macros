@@ -31,6 +31,7 @@ from fisch_macro.ui.pages.health import HealthPage
 from fisch_macro.ui.pages.history import HistoryPage
 from fisch_macro.ui.pages.appraise import appraise_page
 from fisch_macro.ui.pages.power import power_page
+from fisch_macro.ui.pages.terminus import terminus_page
 from fisch_macro.ui.pages.info import AboutPage, general_page, hotkeys_page, look_page, safety_page
 from fisch_macro.ui.pages.profiles import ProfilesPage
 from fisch_macro.ui.pages.progress import BestiaryProgressPage, MasteryProgressPage, RodsProgressPage
@@ -43,7 +44,7 @@ log = logging.getLogger("fisch_macro")
 # The sidebar: a few sections, each with its pages as tabs. Help sits apart at the bottom.
 SECTIONS = [
     ("home", "Home", [("Dashboard", DashboardPage), ("Auto Appraise", appraise_page),
-                      ("Auto Relic", power_page)]),
+                      ("Auto Relic", power_page), ("Terminus", terminus_page)]),
     ("fishing", "Fishing setup", [("Rod", RodPage), ("Cast, shake & reel", TuningPage),
                                   ("Calibration", CalibrationPage), ("Detection", DetectionPage),
                                   ("Boss fights", BossesPage), ("Health check", HealthPage)]),

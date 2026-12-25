@@ -423,7 +423,8 @@ class AppContext(QObject):
 
     def _session_ended(self, stats, reason: str) -> None:
         self.alert_discord(stats, reason)
-        self.history.add(stats, reason, demo=self.controller.engine.demo)
+        if not self.controller.terminus:         # its bosses aren't counted as catches: nothing to keep
+            self.history.add(stats, reason, demo=self.controller.engine.demo)
         self.history_changed.emit()
         self.learned_changed.emit()
         if self.store.get("screenshots.auto_clean"):

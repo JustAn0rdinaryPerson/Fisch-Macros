@@ -23,7 +23,7 @@ from datetime import datetime
 
 from fisch_macro import __version__, paths
 from fisch_macro.core import bosses, camera, catchinfo, interactions, invui, power, recorder, reellook, refill, relics, rods, trackview, vision, win32, worth
-from fisch_macro.core import blackfairy, musicgame, nuke, reeldesign, skills
+from fisch_macro.core import blackfairy, musicgame, nuke, reeldesign, skills, terminus
 from fisch_macro.core.calibration import ReelLearner
 from fisch_macro.core import castlook
 from fisch_macro.core.castlook import CastLearner
@@ -249,6 +249,7 @@ class LiveEngine(FishingEngine):
         self._refill_again = 0.0                # not before this time (time.monotonic)
         self._enchant_at = 0.0                  # when the last relic was taken
         self._enchant_gap = 0.0                 # the game's cooldown between relics, once seen
+        self._terminus_run: terminus.Run | None = None   # only while a Terminus run is on
         self._refilling = False                 # part way: the inventory may be open and the rod put away
 
     # ------------------------------------------------------------ controls
@@ -349,6 +350,9 @@ class LiveEngine(FishingEngine):
             region, scale = watch_region(self._get)
             log.info("Watching the screen at x %d, y %d, %d x %d (sizes scaled x%.2f)", *region, scale)
             self._start_learner()
+            if self.terminus:
+                self._terminus(grabber)
+                return
             if self.calibration and self.calibration.get("watch"):
                 self._watch_reels(grabber)
             first = True
@@ -374,6 +378,104 @@ class LiveEngine(FishingEngine):
             self._grabber = None
             if grabber:
                 grabber.close()
+
+    # ------------------------------------------------------------ the Terminus challenge
+    def _terminus(self, grabber: Grabber) -> None:
+        """25 boss fish in a row (core/terminus.py): waits for each boss's reel and plays it. The only thing it
+        ever sends is the left button, and only while a reel is on screen."""
+        run = self._terminus_run = terminus.Run()
+        self._nuke_blind = True                 # its keys would do something else in there
+        self._hotbar_hides = True               # a reel is only taken as one while the hotbar is away
+        self._terminus_say(run)
+        log.info("Terminus run: waiting for the first boss")
+        bar_since = None                        # the hotbar is on screen since then
+        ended = time.monotonic()
+        try:
+            while True:
+                try:
+                    if self._paused.is_set():
+                        time.sleep(0.1)
+                        if self._stop.is_set():
+                            return
+                        ended, bar_since = time.monotonic(), None
+                        continue
+                    self._check()
+                    if self._state is not MacroState.WAITING:
+                        self._go(MacroState.WAITING)
+                    tol, _shake, fish_color = self._colors()
+                    img, region, scale = self._frame(grabber)
+                    now = time.monotonic()
+                    if run.note_counter(terminus.read_counter(img, scale)):
+                        self._terminus_say(run)
+                    if run.restarted:
+                        self._terminus_over(run, "lost", img)
+                        return
+                    reel = self._sure_reel(grabber, self._find_reel(img, fish_color, tol, scale, region), fish_color, tol)
+                    if reel is not None:
+                        run.reel_begins(time.monotonic())
+                        self._terminus_say(run)
+                        self._reel(grabber, 0.0, reel, region, scale)
+                        ended, bar_since = time.monotonic(), None
+                        if run.restarted:
+                            self._terminus_over(run, "lost", self._last_frame)
+                            return
+                        continue
+                    if run.reels:
+                        there = vision.hotbar_shown(img, (0, 0), (region[2], region[3]), scale)
+                        bar_since = (bar_since or now) if there else None
+                        if there and terminus.challenge_complete(img, scale):
+                            self._terminus_over(run, "done", img)
+                            return
+                        if (bar_since is not None and now - bar_since >= terminus.HOTBAR_END_S) \
+                                or now - ended >= terminus.NEXT_BOSS_S:
+                            won = run.boss == terminus.COUNT and run.caught_last
+                            self._terminus_over(run, "done" if won else "lost", img)
+                            return
+                    time.sleep(1 / 30)
+                except _Interrupted:
+                    self.input.release_all()
+                    self.rec.stop()
+                    time.sleep(FOCUS_POLL_S)
+                    ended, bar_since = time.monotonic(), None
+        finally:
+            self._terminus_run = None
+
+    def _terminus_say(self, run: terminus.Run, **more) -> None:
+        self.activity.emit()
+        self.terminus_news.emit({"boss": run.boss, "name": run.name, "sure": run.sure, "reels": run.reels, **more})
+
+    def _terminus_over(self, run: terminus.Run, how: str, img) -> None:
+        """The challenge is over. The session stops when the app hears of it."""
+        self.input.release_all()
+        if run.restarted:
+            run.boss = run.lost_at
+        at = f"boss {run.boss}, {run.name}" if run.boss else "a boss whose number was not read"
+        beaten = terminus.COUNT if how == "done" else max(0, (run.boss or 1) - 1)
+        text = "Terminus challenge complete" if how == "done" else f"Terminus run lost at {at}"
+        terminus.Book(paths.terminus_file()).add(beaten, how, run.boss)
+        if how != "done" and img is not None:
+            self._save_debug("terminus lost", img)      # nobody has shown us what a loss looks like yet
+        log.info("%s", text)
+        self._terminus_say(run, over=how, text=text)
+
+    def _terminus_counter(self, grabber: Grabber, run: terminus.Run, region: list[int], scale: float) -> None:
+        """Reads the boss counter in the first seconds of a reel, when it is still up."""
+        h = min(region[3], int(230 * scale))
+        if run.note_counter(terminus.read_counter(grabber.grab([region[0], region[1], region[2], h]), scale)):
+            log.info("Terminus: boss %d of %d, %s", run.boss, terminus.COUNT, run.name)
+            self._terminus_say(run)
+
+    def _terminus_reeled(self, run: terminus.Run, caught: bool, reel_s: float, seen: float | None = None) -> None:
+        """One boss's reel is over. Bosses aren't counted as catches: only the run counts."""
+        run.reel_ends(time.monotonic() if seen is None else seen, caught)
+        self.rec.end_reel(caught, "" if caught else "terminus boss")
+        if not caught:
+            self._save_debug("terminus reel over")
+        log.info("Terminus: the reel of %s is over after %.1f s%s%s", run.name or "a boss", reel_s,
+                 "" if caught else " (its progress was not read as full)",
+                 "".join(f", {k} in {n} frames" for k, n in run.seen_how.items()))
+        self._ended_at = time.monotonic()
+        self._terminus_say(run)
 
     # ------------------------------------------------------------ reel look
     def _start_learner(self) -> None:
@@ -1590,6 +1692,11 @@ class LiveEngine(FishingEngine):
                   first.track.left, first.track.right, first.track.top, first.track.bottom, first.fish_x,
                   first.bar_left, first.bar_right, None if first.progress is None else f"{first.progress:.2f}")
         timeout = self._p("reel", "timeout_s", 45)
+        run = self._terminus_run
+        if run is not None:
+            timeout = max(timeout, terminus.TIMEOUT_S)
+        hotbar_since = None                         # Terminus: the hotbar is on screen since then
+        next_count = 0.0                            # ... and when to look at the boss counter again
         fps = max(15, min(144, self._p("detection", "fps", 60)))
         params = self.tuner.reel_params(None) if self.tuner else {
             "sensitivity": self._p("reel", "sensitivity", 0.5), "prediction": self._p("reel", "prediction", 0.2),
@@ -1675,7 +1782,7 @@ class LiveEngine(FishingEngine):
         busy: list[float] = []                      # seconds each frame took to grab, read and act on
         origin = (roi[0] - region[0], roi[1] - region[1])
         learner = self.learner
-        recording = learner is not None and learner.wanted and not self._dual()
+        recording = learner is not None and learner.wanted and not self._dual() and run is None
         if recording and not resumed:
             learner.start_reel()
         last_fish = last_bar = None
@@ -1697,11 +1804,28 @@ class LiveEngine(FishingEngine):
                 now = time.monotonic()
                 if now - start > timeout:
                     self.input.mouse_up()
+                    if run is not None:
+                        self._terminus_reeled(run, False, now - start)
+                        return
                     self._finish(False, "reel timeout", now - start, shake_s)
                     return
+                if run is not None and now - start < terminus.COUNTER_LOOKS_S and now >= next_count:
+                    next_count = now + 0.15
+                    self._terminus_counter(grabber, run, region, scale)
+                    if run.restarted:
+                        break
+                    now = time.monotonic()
                 tall = grabber.grab([roi[0], roi[1] - extra, roi[2], roi[3] + extra])
                 img = tall[extra:]
-                if self._reel_over(img, origin, region, scale):
+                over = self._reel_over(img, origin, region, scale)
+                if run is not None:
+                    hotbar_since = (hotbar_since or now) if over else None
+                    if over and now - hotbar_since < terminus.FLASH_S:
+                        # In there the hotbar can flash up for a frame or two in the middle of a reel.
+                        self.input.set_held(False)
+                        time.sleep(1 / fps)
+                        continue
+                if over:
                     self.input.mouse_up()
                     log.debug("The hotbar is back %.1f s in: the fish is off the line, no more clicks (last readings %s)",
                               now - start, trail.recent())
@@ -1722,6 +1846,10 @@ class LiveEngine(FishingEngine):
                 r, looked = self._read_reel(img, scale, origin, known, lambda: vision.find_reel(
                     img, fish_color, tol, scale, known, hint, style=style, background=bg), last_fish, last_bar,
                     region=region)
+                if run is not None:
+                    r = run.read(img, known, scale, r, now, last_bar)
+                    if run.how:
+                        follow.resize_until = now + BOSS_RESIZE_S      # these bosses also change the bar's size
                 effect = boss is not None and boss.effect_on(now)
                 if recording and not effect:
                     # Not while a boss attack is shrinking or throwing the bar: calibration would
@@ -1750,7 +1878,7 @@ class LiveEngine(FishingEngine):
                     est = follow.update(now, None, None, None)
                     if est is None:
                         self.input.set_held(False)
-                        if now - last_seen >= REEL_GONE_S:
+                        if now - last_seen >= (REEL_GONE_S if run is None else run.gone_s):
                             break
                 else:
                     if r.progress is not None and last_fill is not None and NEW_REEL_FROM <= last_fill < NEAR_FULL \
@@ -1832,7 +1960,8 @@ class LiveEngine(FishingEngine):
                     if not self._hotbar_hides and r.bar_found:
                         bare = 0 if vision.hotbar_shown(img, origin, (region[2], region[3]), scale) else bare + 1
                         self._hotbar_hides = bare >= HOTBAR_BARE_FRAMES
-                    progress.append((now, 1.0 if r.progress is None else r.progress))
+                    if run is None or r.progress is not None:
+                        progress.append((now, 1.0 if r.progress is None else r.progress))
                     if r.progress is not None:
                         fill = r.progress
                     trail.add(now - start, r.progress)
@@ -1899,6 +2028,8 @@ class LiveEngine(FishingEngine):
                         if smart:
                             skill.acc = min(ctl.model.push, ctl.model.fall)
                         aim = skill.steer(now, est.fish, est.bar_left, est.bar_right, aim)
+                    if run is not None:
+                        aim = run.steer(est.fish, est.bar_left, est.bar_right, aim)
                     aim_px = t_.left + aim * tw
                     reversed_ = flip_at is not None and fill >= flip_at     # hold moves the bar left now
                     self.rec.note(aim=aim, reversed=reversed_, beat=ctl.beat if rhythm else None)
@@ -1988,6 +2119,10 @@ class LiveEngine(FishingEngine):
         elif boss_reel is not None and boss_reel.events and boss_reel.verdict == "normal":
             log.info("Effects on the reel (%s) on a fish filling at an ordinary speed (%s): the rod's own "
                      "effects, not a boss", boss_reel.summary(), boss_reel.speed_text())
+        if run is not None:
+            # Another boss comes by itself: nothing to wait for, to count or to learn from.
+            self._terminus_reeled(run, ok, reel_s, last_seen)
+            return
         if busy:
             log.debug("Steering: %.0f frames a second, %.0f ms from seeing the reel to pressing (slowest %.0f ms), "
                       "button changed %d times on the fish", looks / max(0.1, now - start), 1000 * sorted(busy)[len(busy) // 2],
@@ -2444,6 +2579,9 @@ class LiveEngine(FishingEngine):
     def _finish(self, ok: bool, reason: str, reel_s: float, shake_s: float,
                 report: ReelReport | None = None, centered: float | None = None,
                 boss: tuple[bosses.BossReel, bosses.WarningSpotter | None] | None = None) -> None:
+        if self._terminus_run is not None:
+            self._terminus_reeled(self._terminus_run, ok, reel_s)
+            return
         recorded = self.rec.end_reel(ok, reason)
         self._settle(force=True)              # the catch before this one goes first
         self._rod_ok()                        # a bite came, so the rod is in hand
