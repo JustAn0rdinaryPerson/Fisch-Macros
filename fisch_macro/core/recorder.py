@@ -85,6 +85,7 @@ class Recorder:
         self._writer: Writer | None = None
         self._last: Take | None = None      # the last reel, held back until it is known what came after it
         self._cast: bool | None = None      # the macro cast since the last reel (None: can't tell)
+        self.uncast = False                 # every reel comes by itself now (a Terminus run): no cast is missing
 
     # ------------------------------------------------------------ any thread's checks
     @property
@@ -194,7 +195,7 @@ class Recorder:
         if t is None or t.kind != "reel":
             if not any(readings):
                 return
-            alone = self._cast is False     # a fish is on, but the macro never cast for it
+            alone = self._cast is False and not self.uncast     # a fish is on, but the macro never cast for it
             if alone and self._last is not None:
                 self._last.info["instant_cast"] = True      # its last clicks are what cast
                 alone = False

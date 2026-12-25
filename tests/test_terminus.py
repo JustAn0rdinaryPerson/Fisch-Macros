@@ -58,6 +58,46 @@ def test_the_counter_tells_the_boss(n):
     assert terminus.read_counter(cv2.resize(img, (1280, 720), interpolation=cv2.INTER_AREA), 2 / 3) == n
 
 
+@pytest.mark.parametrize("n", (1, 2, 3, 14, 25))
+def test_the_counter_over_an_orange_scene_and_while_it_fades(n):
+    """The first run: a bar 864 px wide, right in front of glowing orange crystals."""
+    img = np.full((1080, 1920, 3), (5, 92, 204), np.uint8)
+    cv2.rectangle(img, (528, 160), (1391, 181), (20, 12, 45), -1)
+    for color in ((36, 22, 231), (30, 25, 165)):
+        cv2.rectangle(img, (528, 160), (527 + int(864 * n / 25), 181), color, -1)
+        assert terminus.read_counter(img) == n
+
+
+@pytest.mark.parametrize("words, color, is_", (("Complete!", (80, 200, 60), "done"), ("Failed.", (102, 47, 207), "lost")))
+def test_the_words_at_the_end(words, color, is_):
+    img = fg.scene()
+    assert terminus.challenge_result(img) == ""
+    cv2.putText(img, f"Terminus Challenge {words}", (740, 880), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
+    assert terminus.challenge_result(img) == is_
+    small = cv2.resize(img, (1280, 720), interpolation=cv2.INTER_AREA)
+    assert terminus.challenge_result(small, 2 / 3) == is_
+
+
+def test_a_caught_boss_is_not_read_out_of_the_bare_scene():
+    run = learned()
+    run.closing = True
+    assert run.read(halibut(0.3, 0.5, 0.45, (200, 60, 230)), TRACK, 1.0, None, 11.0) is None and not run.how
+
+
+def test_the_counter_between_two_reels_is_the_next_boss():
+    run = terminus.Run()
+    run.reel_begins(0)
+    for _ in range(2):
+        run.note_counter(2)
+    run.closing = True                          # caught; the counter comes up before the reel is gone
+    for n in (2, 2, 3, 3):                      # it fills up from the last boss's number
+        run.note_counter(n)
+    assert (run.boss, run.reel_boss) == (3, 2)
+    run.reel_ends(20.0, True)
+    run.reel_begins(21.5)
+    assert (run.boss, run.sure, run.reel_boss) == (3, True, 3)
+
+
 def test_a_red_scene_is_no_counter():
     img = np.full((1080, 1920, 3), (20, 120, 230), np.uint8)
     assert terminus.read_counter(img) is None
@@ -249,6 +289,31 @@ def test_a_lost_run_names_the_boss(monkeypatch, tmp_path):
     assert news[-1]["over"] == "lost" and "boss 6, Ancient Goldwraith" in news[-1]["text"]
     book = terminus.Book(tmp_path / "terminus.json")
     assert book.best == 5 and "lost at boss 6, Ancient Goldwraith" in record_text(book)
+
+
+def test_the_words_end_a_lost_run_at_once(monkeypatch, tmp_path):
+    bare, bar, reel, _flash, _full = bosses()
+    lost = bare.copy()                          # no hotbar: only the words tell
+    cv2.putText(lost, "Terminus Challenge Failed.", (740, 880), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (102, 47, 207), 2)
+    _eng, news = play(monkeypatch, tmp_path, [(1.2, counter(reel.copy(), 3)), (2.0, reel), (99, lost)], 6)
+    assert news[-1]["over"] == "lost" and "boss 3, Scylla" in news[-1]["text"]
+
+
+def test_a_run_waits_for_roblox_instead_of_pausing(monkeypatch, tmp_path):
+    """Start is pressed in the app, so Roblox isn't focused yet. The first run paused itself there."""
+    _bare, bar, reel, _flash, _full = bosses()
+    lost = []
+    focus = live_engine.LiveEngine.start
+
+    def start(eng):
+        eng.focus_lost.connect(lambda: lost.append(1))
+        since = time.monotonic()
+        monkeypatch.setattr(win32, "foreground_roblox", lambda: 1 if time.monotonic() - since > 0.8 else None)
+        focus(eng)
+    monkeypatch.setattr(live_engine.LiveEngine, "start", start)
+    eng, news = play(monkeypatch, tmp_path, [(2.5, counter(reel.copy(), 6)), (99, bar)], 8)
+    assert not lost and eng.input.down_times[0] - FakeGrabber.started > 0.7
+    assert news[-1]["over"] == "lost" and news[-1]["reels"] == 1
 
 
 def test_the_pages_words(tmp_path):

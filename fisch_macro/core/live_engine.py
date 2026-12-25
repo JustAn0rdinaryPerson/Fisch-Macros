@@ -323,7 +323,10 @@ class LiveEngine(FishingEngine):
             if not self._focus_reported:
                 self._focus_reported = True
                 log.warning("Roblox is not the focused window, so no input is sent.")
-                self.focus_lost.emit()
+                # A Terminus run is started from the app, so Roblox isn't focused yet, and the next boss doesn't
+                # wait for anyone to press Pause again: it carries on by itself once Roblox is.
+                if self._terminus_run is None:
+                    self.focus_lost.emit()
             raise _Interrupted
         self._focus_reported = False
         self._watch_for_nuke()
@@ -386,9 +389,11 @@ class LiveEngine(FishingEngine):
         run = self._terminus_run = terminus.Run()
         self._nuke_blind = True                 # its keys would do something else in there
         self._hotbar_hides = True               # a reel is only taken as one while the hotbar is away
+        self.rec.uncast = True                  # and every reel comes without a cast
         self._terminus_say(run)
         log.info("Terminus run: waiting for the first boss")
         bar_since = None                        # the hotbar is on screen since then
+        top, sliding = None, 0.0                # where the reel's track was in the last frame, and since when it is up
         ended = time.monotonic()
         try:
             while True:
@@ -411,6 +416,11 @@ class LiveEngine(FishingEngine):
                         self._terminus_over(run, "lost", img)
                         return
                     reel = self._sure_reel(grabber, self._find_reel(img, fish_color, tol, scale, region), fish_color, tol)
+                    top, was = None if reel is None else reel.track.top, top
+                    sliding = now if was is None else sliding
+                    if reel is not None and (was is None or abs(top - was) > 2 * scale) and now - sliding < terminus.SLIDE_S:
+                        time.sleep(1 / 60)
+                        continue                # still sliding in: played from here it would be lost again
                     if reel is not None:
                         run.reel_begins(time.monotonic())
                         self._terminus_say(run)
@@ -421,11 +431,12 @@ class LiveEngine(FishingEngine):
                             return
                         continue
                     if run.reels:
+                        result = terminus.challenge_result(img, scale)
+                        if result:
+                            self._terminus_over(run, result, img)
+                            return
                         there = vision.hotbar_shown(img, (0, 0), (region[2], region[3]), scale)
                         bar_since = (bar_since or now) if there else None
-                        if there and terminus.challenge_complete(img, scale):
-                            self._terminus_over(run, "done", img)
-                            return
                         if (bar_since is not None and now - bar_since >= terminus.HOTBAR_END_S) \
                                 or now - ended >= terminus.NEXT_BOSS_S:
                             won = run.boss == terminus.COUNT and run.caught_last
@@ -439,6 +450,7 @@ class LiveEngine(FishingEngine):
                     ended, bar_since = time.monotonic(), None
         finally:
             self._terminus_run = None
+            self.rec.uncast = False
 
     def _terminus_say(self, run: terminus.Run, **more) -> None:
         self.activity.emit()
@@ -454,12 +466,12 @@ class LiveEngine(FishingEngine):
         text = "Terminus challenge complete" if how == "done" else f"Terminus run lost at {at}"
         terminus.Book(paths.terminus_file()).add(beaten, how, run.boss)
         if how != "done" and img is not None:
-            self._save_debug("terminus lost", img)      # nobody has shown us what a loss looks like yet
+            self._save_debug("terminus lost", img)
         log.info("%s", text)
         self._terminus_say(run, over=how, text=text)
 
     def _terminus_counter(self, grabber: Grabber, run: terminus.Run, region: list[int], scale: float) -> None:
-        """Reads the boss counter in the first seconds of a reel, when it is still up."""
+        """Reads the boss counter while a reel is on (or closing)."""
         h = min(region[3], int(230 * scale))
         if run.note_counter(terminus.read_counter(grabber.grab([region[0], region[1], region[2], h]), scale)):
             log.info("Terminus: boss %d of %d, %s", run.boss, terminus.COUNT, run.name)
@@ -471,7 +483,7 @@ class LiveEngine(FishingEngine):
         self.rec.end_reel(caught, "" if caught else "terminus boss")
         if not caught:
             self._save_debug("terminus reel over")
-        log.info("Terminus: the reel of %s is over after %.1f s%s%s", run.name or "a boss", reel_s,
+        log.info("Terminus: the reel of %s is over after %.1f s%s%s", terminus.boss_name(run.reel_boss) or "a boss", reel_s,
                  "" if caught else " (its progress was not read as full)",
                  "".join(f", {k} in {n} frames" for k, n in run.seen_how.items()))
         self._ended_at = time.monotonic()
@@ -1697,6 +1709,7 @@ class LiveEngine(FishingEngine):
             timeout = max(timeout, terminus.TIMEOUT_S)
         hotbar_since = None                         # Terminus: the hotbar is on screen since then
         next_count = 0.0                            # ... and when to look at the boss counter again
+        beaten = False                              # ... and it already shows the next boss
         fps = max(15, min(144, self._p("detection", "fps", 60)))
         params = self.tuner.reel_params(None) if self.tuner else {
             "sensitivity": self._p("reel", "sensitivity", 0.5), "prediction": self._p("reel", "prediction", 0.2),
@@ -1809,12 +1822,20 @@ class LiveEngine(FishingEngine):
                         return
                     self._finish(False, "reel timeout", now - start, shake_s)
                     return
-                if run is not None and now - start < terminus.COUNTER_LOOKS_S and now >= next_count:
-                    next_count = now + 0.15
-                    self._terminus_counter(grabber, run, region, scale)
-                    if run.restarted:
-                        break
-                    now = time.monotonic()
+                if run is not None:
+                    run.closing = finish.done
+                    run.late = now - start >= terminus.COUNTER_LOOKS_S
+                    # Later on it only shows once this boss is beaten and the next one comes.
+                    if now >= next_count and (not run.late or run.closing or run.how):
+                        next_count = now + terminus.AGAIN_S
+                        self._terminus_counter(grabber, run, region, scale)
+                        if run.restarted:
+                            break
+                        if run.late and run.sure and run.boss != run.reel_boss:
+                            log.debug("The counter shows the next boss: this reel is over")
+                            closing = beaten = True
+                            break
+                        now = time.monotonic()
                 tall = grabber.grab([roi[0], roi[1] - extra, roi[2], roi[3] + extra])
                 img = tall[extra:]
                 over = self._reel_over(img, origin, region, scale)
@@ -2121,7 +2142,7 @@ class LiveEngine(FishingEngine):
                      "effects, not a boss", boss_reel.summary(), boss_reel.speed_text())
         if run is not None:
             # Another boss comes by itself: nothing to wait for, to count or to learn from.
-            self._terminus_reeled(run, ok, reel_s, last_seen)
+            self._terminus_reeled(run, ok or beaten, reel_s, last_seen)
             return
         if busy:
             log.debug("Steering: %.0f frames a second, %.0f ms from seeing the reel to pressing (slowest %.0f ms), "

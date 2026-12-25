@@ -1,5 +1,6 @@
 """Boss fights during the reel: the wiki list, spotting attacks, learning warnings, dodging, the book."""
 import json
+import math
 
 import numpy as np
 import pytest
@@ -288,6 +289,26 @@ def test_smart_controller_learns_nothing_while_told_not_to():
         x = max(0.11, min(0.89, x + v * DT))
         t += DT
     assert model.push == pytest.approx(2.2) and model.fall == pytest.approx(2.2)
+
+
+def test_the_bar_is_steered_just_as_well_while_nothing_is_learned():
+    """During a boss's attack nothing is learned, but the bar still moves: with its speed taken as 0 the
+    macro braked too late and swung the bar past the fish, over and over (first Terminus run)."""
+    def outside(learn):
+        ctl = SmartController(BarModel(1.3, 1.3, 0.0))
+        ctl.learn = learn
+        t, x, v, out = 0.0, 0.5, 0.0, 0
+        for i in range(600):
+            fish = 0.5 + 0.2 * math.sin(t * 1.5)
+            ctl.update(t, fish, x - 0.19, x + 0.19)
+            v += (1.3 if ctl.held else -1.3) * DT
+            x += v * DT
+            if not 0.19 < x < 0.81:
+                x, v = min(0.81, max(0.19, x)), 0.0
+            out += abs(fish - x) > 0.1
+            t += DT
+        return out
+    assert outside(False) <= outside(True) + 6 <= 60
 
 
 # ------------------------------------------------------------------ the book
