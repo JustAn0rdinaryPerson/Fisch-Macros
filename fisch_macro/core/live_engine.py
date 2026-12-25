@@ -2067,7 +2067,7 @@ class LiveEngine(FishingEngine):
                     if run is not None:
                         aim = run.steer(est.fish, est.bar_left, est.bar_right, aim, now)
                         if smart:
-                            ctl.slowed = run.slowed(now)
+                            ctl.slowed, ctl.calm = run.slowed(now), terminus.CALM
                     aim_px = t_.left + aim * tw
                     reversed_ = flip_at is not None and fill >= flip_at     # hold moves the bar left now
                     self.rec.note(aim=aim, reversed=reversed_, beat=ctl.beat if rhythm else None)

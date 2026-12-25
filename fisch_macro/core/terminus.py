@@ -444,6 +444,8 @@ HIT_DROP = 0.035             # this much progress gone ...
 HIT_S = 0.3                  # ... within this long is an attack
 HIT_APART_S = 0.8            # what goes on dropping for this long is still the same one
 PULSE_RISE = 0.1             # this much more progress within a second is a dragon's pulse
+CALM = 0.3                   # brake this early on the way to the fish: more clicks, but the bar swings past it less
+#                              (simulated on 11 recorded reels: 5% of the time off the fish instead of 6.5%)
 SLOWED_ROOM = 0.35           # how far off the bar's middle the fish may be while the bar is slowed (share of half)
 SWORD_HALF = 0.013           # a sword's reach to each side, track shares
 SWORD_FRAMES = 2             # it is believed once it was seen this often

@@ -79,6 +79,8 @@ DELAYS = tuple(round(0.02 * i, 2) for i in range(9))        # the delays tried w
 PUSH_RANGE = (0.3, 12.0)
 WALL = 0.004           # how close to an end of the track (in track widths) counts as pinned there
 
+BOUNCE = 0.55          # the bar comes back off an end of the track this much as fast (measured 50 times, Halibut Harpoon)
+
 
 class BarModel:
     """Learns how your rod's bar moves while you fish: how hard holding pushes it right and how
@@ -239,6 +241,7 @@ class SmartController:
         self.held = False
         self.learn = True         # off while a boss attack has hold of the bar: nothing to learn from it
         self.slowed: float | None = None    # a boss makes the clicks move the bar only this much as fast (a share)
+        self.calm: float | None = None      # brake this early instead (like `gain`), except while slowed
         self._pull_from: float | None = None
         self._pull = 1.0                    # ... and how much they really do right now
         self._hist: list[tuple[float, float | None, float]] = []   # (time, bar center if it was read, fish)
@@ -325,7 +328,7 @@ class SmartController:
             acc, dt = (self.model.push if down else -self.model.fall) * self._pull, b - a
             x, v = x + v * dt + acc * dt * dt / 2, v + acc * dt
             if x <= half or x >= 1 - half:
-                x, v = min(1 - half, max(half, x)), 0.0
+                x, v = min(1 - half, max(half, x)), -BOUNCE * v
         return x, v
 
     def _follow(self, now: float, fish: float, bar_left: float, bar_right: float, held: bool | None,
@@ -382,7 +385,8 @@ class SmartController:
         # Where the bar comes to rest next to the fish once the button is turned against its motion.
         # Half the fish's speed: gliding along with it keeps the bar centered, but it can stop at any moment.
         rel = v - fish_v / 2
-        brake = max(0.1, self.gain) * (self.model.fall if rel > 0 else self.model.push) * self._pull
+        gain = self.gain if self.calm is None or self.slowed is not None else min(self.gain, self.calm)
+        brake = max(0.1, gain) * (self.model.fall if rel > 0 else self.model.push) * self._pull
         rest = x + rel * abs(rel) / (2 * brake)
         if self.held and rest > target + slack:
             self.held = False
