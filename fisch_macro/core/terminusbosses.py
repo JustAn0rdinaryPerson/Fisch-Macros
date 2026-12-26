@@ -21,6 +21,7 @@ class Profile:
     pulse_s: float = 0.0                 # progress shoots up and is taken away again within this long
     warnings: tuple[int, ...] = ()       # it warns before it strikes: learned warnings of these bosses count
     swords: bool = False                 # red swords stand on the track before they strike
+    marks: tuple[str, ...] = ()          # attacks that mark their place on the track first (terminus.MARKS_S)
     sand: bool = False                   # sand covers the reel, and the bar is bitten in half
     dark: bool = False                   # black screen
     pools: bool = False                  # whirlpools on the track, and a pink meter that must not fill
@@ -47,12 +48,13 @@ PROFILES: dict[int, Profile] = {
     16: Profile("nothing known about its attacks yet"),
     17: Profile("whirlpools on the track, and a pink meter that must not fill", pools=True),
     18: Profile("half a bar, and sand over the reel", sand=True),
-    19: Profile("a trident from above and a whirlpool from the side", warnings=(19, 25)),
-    20: Profile("a harp falls from above, then a beam of light", warnings=(20, 25)),
-    21: Profile("orbs and lightning from above", warnings=(21, 25)),
-    22: Profile("red swords stand on the track for a moment before they strike", warnings=(22, 25), swords=True),
-    23: Profile("wisps make the bar bigger or smaller, and a beam strikes it", warnings=(23, 25)),
+    19: Profile("a trident from above and a whirlpool from the side", warnings=(19, 25), marks=("trident",)),
+    20: Profile("a harp falls from above, then a beam of light", warnings=(20, 25), marks=("harp",)),
+    21: Profile("orbs and lightning from above", warnings=(21, 25), marks=("lightning",)),
+    22: Profile("red swords on the track, arrows from the side, spears from above", warnings=(22, 25), swords=True,
+                marks=("spear",)),
+    23: Profile("wisps make the bar bigger or smaller, and a beam strikes it", warnings=(23, 25), marks=("beam",)),
     24: Profile("the screen goes black and one half of the reel glows red", dark=True),
     25: Profile("everything the last Olympus bosses did, and it pulls the bar aside", warnings=(*OLYMPUS, 25),
-                swords=True),
+                swords=True, marks=("trident", "spear", "lightning", "beam", "harp")),
 }

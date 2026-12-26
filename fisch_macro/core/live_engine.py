@@ -489,7 +489,8 @@ class LiveEngine(FishingEngine):
                  "" if caught else " (its progress was not read as full)",
                  "".join(f", {k} in {n} frames" for k, n in run.seen_how.items())
                  + (f", {run.hits} attacks took progress" if run.hits else "")
-                 + (f", bar kept off {run.dodged} swords" if run.dodged else ""))
+                 + (f", bar kept off {run.dodged} attacks" if run.dodged else "")
+                 + "".join(f", {n} {k} marks" for k, n in run.marked.items()))
         self._ended_at = time.monotonic()
         self._terminus_say(run)
 
@@ -1791,6 +1792,7 @@ class LiveEngine(FishingEngine):
             log.info("Playing this rod's own game too: %s", skill.name)
         if bell:
             log.info("Jinglestar: pressing at an even pace to ring the bell")
+        high = False                                # the part far above the reel is grabbed for a boss's harps
         start = last_seen = last_t = time.monotonic()
         frames = inside = by_look = looks = 0       # looks: every frame grabbed, read or not
         centered: list[float] = []
@@ -1841,6 +1843,10 @@ class LiveEngine(FishingEngine):
                             closing = beaten = True
                             break
                         now = time.monotonic()
+                if run is not None and run.looks_up and not high:
+                    # A harp hangs far above the reel before it falls.
+                    high = True
+                    extra = max(extra, min(int(-terminus.HARP_ROWS[0] * scale) - above, roi[1] - region[1]))
                 tall = grabber.grab([roi[0], roi[1] - extra, roi[2], roi[3] + extra])
                 img = tall[extra:]
                 over = self._reel_over(img, origin, region, scale)
@@ -1873,6 +1879,8 @@ class LiveEngine(FishingEngine):
                     img, fish_color, tol, scale, known, hint, style=style, background=bg), last_fish, last_bar,
                     region=region)
                 if run is not None:
+                    if high and run.looks_up:
+                        run.look_up(tall, replace(known, top=known.top + extra, bottom=known.bottom + extra), scale, now)
                     r = run.read(img, known, scale, r, now, last_bar)
                     if run.how:
                         follow.resize_until = now + BOSS_RESIZE_S      # these bosses also change the bar's size
@@ -2067,7 +2075,7 @@ class LiveEngine(FishingEngine):
                     if run is not None:
                         aim = run.steer(est.fish, est.bar_left, est.bar_right, aim, now)
                         if smart:
-                            ctl.slowed, ctl.calm = run.slowed(now), terminus.CALM
+                            ctl.slowed, ctl.calm = run.slowed(now), None if run.leaving else terminus.CALM
                     aim_px = t_.left + aim * tw
                     reversed_ = flip_at is not None and fill >= flip_at     # hold moves the bar left now
                     self.rec.note(aim=aim, reversed=reversed_, beat=ctl.beat if rhythm else None)
