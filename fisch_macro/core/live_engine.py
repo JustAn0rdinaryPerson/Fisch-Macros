@@ -2053,7 +2053,7 @@ class LiveEngine(FishingEngine):
                     if boss is not None:
                         if smart:
                             boss.push, boss.fall = ctl.model.push, ctl.model.fall
-                            ctl.learn = not effect and (run is None or run.slowed(now) is None)
+                            ctl.learn = not effect and (run is None or (run.slowed(now) is None and not run.locked(now)))
                         boss.update(now, raw[0], raw[1], raw[2], self.input.mouse_held,
                                     r.progress if r is not None else None)
                         if dodge:

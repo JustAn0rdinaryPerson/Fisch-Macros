@@ -187,6 +187,86 @@ def test_backing_off_the_fish_while_the_pink_meter_is_high():
     assert abs(aims[1] - 0.5) > 0.21 and abs(aims[2] - 0.5) > 0.21
 
 
+def strip(share, left=0.29, right=0.71):
+    """Bloop Fish's meter: a thin strip right under the bar, red from its left, the rest pale."""
+    def draw(img):
+        a, b = 572 + int(left * 776), 572 + int(right * 776)
+        cv2.rectangle(img, (a - 1, 948), (b + 1, 955), (15, 10, 20), -1)
+        cv2.rectangle(img, (a, 949), (b, 954), (235, 235, 235), -1)
+        if share:
+            cv2.rectangle(img, (a, 949), (a + int((b - a) * share), 954), (72, 70, 250), -1)
+    return draw
+
+
+def bloop(run, share, now, progress, inside=True):
+    """One frame of the fight: what the macro reads, and where it wants the bar."""
+    left, right, fish = 0.29, 0.71, 0.5 if inside else 0.8
+    good = ReelReading(TRACK, 572 + fish * 776, 572 + int(left * 776), 572 + int(right * 776), progress, exact=True)
+    run.read(halibut(left, right, fish, over=strip(share)), TRACK, 1.0, good, now)
+    run.note_progress(now, progress)
+    return run.steer(fish, left, right, fish, now)
+
+
+@pytest.mark.parametrize("scale", (1.0, 2 / 3))
+@pytest.mark.parametrize("share", (0.05, 0.3, 0.75, 1.0))
+def test_reading_the_meter_under_bloop_fishs_bar(share, scale):
+    img = halibut(0.29, 0.71, 0.45, over=strip(share))
+    size = (int(1920 * scale), int(1080 * scale))
+    img = cv2.resize(img, size, interpolation=cv2.INTER_AREA)
+    track = Track(*(int(round(v * scale)) for v in (909, 940, 572, 1348)))
+    assert terminus.read_break(View(img, track, scale), 0.29, 0.71) == pytest.approx(share, abs=0.03)
+    bare = cv2.resize(halibut(0.29, 0.71, 0.45), size, interpolation=cv2.INTER_AREA)
+    assert terminus.read_break(View(bare, track, scale), 0.29, 0.71) is None
+
+
+def fight(refills):
+    """Its meter runs low at 60% progress. Returns (run, seconds the bar was kept off the fish)."""
+    run = at_boss(learned(), terminus.BLOOP)
+    now, progress, level, off = 20.0, 0.60, 0.12, 0.0
+    while now < 34:
+        away = abs(bloop(run, level, now, progress) - 0.5) > 0.21
+        progress = progress - 0.12 * 0.05 if away else progress + 0.01 * 0.05
+        level = max(0.03, min(1.0, level + (0.01 if away and refills else -0.0005)))
+        off += 0.05 * away
+        now += 0.05
+    return run, off
+
+
+def test_letting_the_fish_out_when_bloop_fishs_meter_is_nearly_empty():
+    run, off = fight(refills=True)
+    assert run.dips >= 1 and run.dips_help is True
+    assert 0.4 < off / run.dips <= terminus.DIP_S + 0.1        # each costs about a tenth of the progress
+
+
+def test_a_dip_that_does_not_refill_the_meter_is_the_last():
+    run, off = fight(refills=False)
+    assert run.dips == 1 and run.dips_help is False and off <= terminus.DIP_S + 0.1
+    run.reel_begins(60.0)
+    assert run.dips_help is False                               # remembered for the rest of the run
+
+
+@pytest.mark.parametrize("boss, sure, progress, level", [
+    (7, True, 0.92, 0.05),       # nearly caught
+    (7, True, 0.2, 0.05),        # too little to spare
+    (7, True, 0.6, 0.4),         # the meter is fine
+    (7, False, 0.6, 0.05),       # its number wasn't read
+    (8, True, 0.6, 0.05),        # another boss
+])
+def test_no_dip_when_it_does_not_pay(boss, sure, progress, level):
+    run = at_boss(learned(), boss, sure)
+    assert all(bloop(run, level, 20 + i / 20, progress) == 0.5 for i in range(60)) and not run.dips
+
+
+def test_the_clicks_teach_nothing_while_bloop_fish_has_locked_them():
+    run = at_boss(learned(), terminus.BLOOP)
+    for i in range(20):
+        bloop(run, 0.05, 20 + i / 20, 0.9)
+    assert not run.locked(21.0)
+    bloop(run, 0.05, 21.0, 0.54)
+    bloop(run, 0.05, 21.05, 0.54)
+    assert run.locked(21.1) and run.locked(23.9) and not run.locked(24.2)
+
+
 @pytest.mark.parametrize("width", [0.42, 0.42 * terminus.HALF_BAR])
 @pytest.mark.parametrize("thick", [0.4, 0.75])
 def test_sand_over_the_reel(width, thick):
