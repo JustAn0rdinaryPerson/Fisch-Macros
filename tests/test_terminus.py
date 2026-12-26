@@ -234,15 +234,15 @@ def fight(refills):
 
 def test_letting_the_fish_out_when_bloop_fishs_meter_is_nearly_empty():
     run, off = fight(refills=True)
-    assert run.dips >= 1 and run.dips_help is True
+    assert run.dips >= 1 and run.dips_failed == 0
     assert 0.4 < off / run.dips <= terminus.DIP_S + 0.1        # each costs about a tenth of the progress
 
 
-def test_a_dip_that_does_not_refill_the_meter_is_the_last():
+def test_dips_that_do_not_refill_the_meter_stop_after_the_second():
     run, off = fight(refills=False)
-    assert run.dips == 1 and run.dips_help is False and off <= terminus.DIP_S + 0.1
+    assert run.dips == run.dips_failed == 2 and off <= 2 * terminus.DIP_S + 0.2
     run.reel_begins(60.0)
-    assert run.dips_help is False                               # remembered for the rest of the run
+    assert run.dips_failed == 0                                 # the next reel starts afresh
 
 
 @pytest.mark.parametrize("boss, sure, progress, level", [
@@ -567,6 +567,58 @@ def test_a_slowed_bar_is_told_by_how_it_moves():
         c.slowed = None
         c.update(9.0, 0.5, 0.3, 0.7, held=held)
         assert c._pull == 1.0
+
+
+# ------------------------------------------------------------------ a thrown bar
+def throw(regrip, side, seconds=4.0, lock_s=0.8, dt=0.055, n=16):
+    """A boss throws the bar to `side` (1 right). The game then ignores the button until it changes again after
+    the lock. The button already is what brings the bar back. Returns (seconds until the bar turned, clicks)."""
+    run = at_boss(terminus.Run(), n)
+    x, v, half, want = 0.5, 0.0, 0.1, side < 0
+    held, game, changed = want, side > 0, -1.0
+    t = clicks = 0
+    while t < seconds:
+        for _ in range(11):
+            v += (1.3 if game else -1.3) * dt / 11
+            x += v * dt / 11
+            if not half <= x <= 1 - half:
+                x, v = min(1 - half, max(half, x)), -0.55 * v
+        t += dt
+        if t > lock_s and game == want:
+            return t, clicks
+        press = want
+        if regrip and run.regrip(t, x - half, x + half, held, changed, 0.09):
+            press, clicks = not want, clicks + 1
+        if press != held:
+            held, changed = press, t
+            if t > lock_s:
+                game = held
+    return None, clicks
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_a_thrown_bar_is_clicked_back(side):
+    """Dec 26, Ancestral Abaia: thrown to the right with the button let go, the bar stayed there until the end."""
+    assert throw(False, side)[0] is None
+    back, clicks = throw(True, side)
+    assert back is not None and back < 1.4 and clicks <= 4
+
+
+def test_only_bosses_that_throw_the_bar_get_extra_clicks():
+    assert throw(True, 1, n=15) == (None, 0)
+
+
+@pytest.mark.parametrize("held", [True, False])
+def test_a_bar_that_answers_is_left_alone(held):
+    run = at_boss(terminus.Run(), 14)
+    for i in range(12):                      # braking counts as answering, and so does bouncing off an end
+        t = i * 0.055
+        x = 0.5 + (-0.5 * t + 0.65 * t * t if held else 0.5 * t - 0.65 * t * t)
+        assert not run.regrip(t, x - 0.1, x + 0.1, held, -1.0, 0.09)
+    run.begin()
+    for i in range(20):                      # held at the right end, or let go at the left one: it belongs there
+        left = 0.8 if held else 0.0
+        assert not run.regrip(5 + i * 0.055, left, left + 0.2, held, -1.0, 0.09)
 
 
 # ------------------------------------------------------------------ the engine

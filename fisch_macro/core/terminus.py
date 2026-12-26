@@ -492,7 +492,8 @@ DIP_S = 1.5                  # ... in no more than this long
 DIP_FROM, DIP_TO = 0.30, 0.85    # only with this much progress: less can't be spared, more is nearly caught
 DIP_CALM_S = 4.0             # not this soon after a jump in progress, which drains it for a while
 DIP_WORKED = 0.05            # it refilled at least this much ...
-DIP_WAIT_S = 3.0             # ... within this long after the dip, or dips don't help
+DIP_WAIT_S = 3.0             # ... within this long after the dip, or that dip failed
+DIP_FAILS = 2                # this many failed in a row: the strip must be read wrong, no more in this reel
 BREAK_DROP = 0.12            # its running out takes 40% of the progress, far more than a fish outside does
 LOCK_S = 3.0                 # after it ran out the clicks do nothing for this long
 
@@ -537,6 +538,45 @@ def read_red(view: View) -> tuple[bool, float | None]:
 
 
 RED_STEP = 8.0
+
+
+# ------------------------------------------------------------------ a bar that was thrown aside
+GRIP_LOOK_S = 0.22           # the bar's path is judged over this long ...
+GRIP_FRAMES = 4              # ... and at least this many readings
+GRIP_AGAINST = 0.35          # speeding up against the button at least this much (track widths/s2; it does 1.3 with it)
+GRIP_END = 0.02              # this near an end of the track the bar rests on it
+GRIP_STILL = 0.012           # it moved no further than this: it is stuck there
+
+
+class Grip:
+    """Does the bar still answer the button? A boss that throws it aside (Ancient Kraken, Ancestral Abaia) also
+    decides for the button, and the game goes on with that until the button changes again: one that already is
+    the way the macro wants it does nothing. So then the button has to be clicked once more."""
+
+    def __init__(self):
+        self._path: deque[tuple[float, float, bool]] = deque()     # (time, bar's middle, at an end)
+        self.clicks = 0
+
+    def lost(self, now: float, left: float, right: float, held: bool, changed_at: float, delay: float) -> bool:
+        """left, right: the bar as read in this frame, track shares. held: the button pushes it right, since
+        `changed_at`. True: click again now. delay: how long the bar takes to answer."""
+        self._path.append((now, (left + right) / 2, left <= GRIP_END or right >= 1 - GRIP_END))
+        while now - self._path[0][0] > GRIP_LOOK_S + 0.1:
+            self._path.popleft()
+        run = [p for p in self._path if p[0] > changed_at + delay]
+        if len(run) < GRIP_FRAMES or run[-1][0] - run[0][0] < 0.7 * GRIP_LOOK_S:
+            return False
+        run = [p for p in run if now - p[0] <= GRIP_LOOK_S]
+        xs = [p[1] for p in run]
+        if all(p[2] for p in run):
+            stuck = max(xs) - min(xs) <= GRIP_STILL and (left <= GRIP_END) == held
+        elif any(p[2] for p in run):
+            return False                     # it bounced off the end: that turns it around as well
+        else:
+            pull = 2 * np.polyfit([p[0] - now for p in run], xs, 2)[0] if len(run) >= GRIP_FRAMES else 0.0
+            stuck = pull < -GRIP_AGAINST if held else pull > GRIP_AGAINST
+        self.clicks += stuck
+        return bool(stuck)
 
 
 # ------------------------------------------------------------------ one run through the challenge
@@ -584,7 +624,6 @@ class Run:
         self.reel_sure = False               # ... and its number was read
         self._read = (0, 0)
         self.dips = 0                        # times the fish was let out to refill Bloop Fish's meter
-        self.dips_help: bool | None = None   # ... and whether that refilled it. None: not tried yet
         self.begin()
 
     def begin(self) -> None:
@@ -601,6 +640,8 @@ class Run:
         self._frames = 0
         self.progress: float | None = None
         self.hits = 0                        # attacks that took progress
+        self.grip = Grip()
+        self._threw_at = -math.inf           # the bar last went against the button
         self.leaving = False         # on its way off a marked spot: no time for calm steering
         self.dodged = 0                      # attacks the bar was kept off
         self._fills: deque[tuple[float, float]] = deque()
@@ -609,6 +650,7 @@ class Run:
         self._swords: list[list] = []        # [where, frames seen, last seen, dodged]
         self._marks: list[list] = []         # [attack, from, to, first seen, last seen, frames seen, dodged]
         self.marked: dict[str, int] = {}     # how often each attack's mark was seen
+        self.dips_failed = 0                 # dips in a row that did not refill Bloop Fish's meter
         self.breaking: float | None = None   # how full Bloop Fish's meter is
         self._breaks: deque[float] = deque(maxlen=5)
         self._broke_at = -math.inf           # it ran out
@@ -700,9 +742,23 @@ class Run:
         """Bloop Fish's meter ran out: the bar was thrown aside and the clicks do nothing for a moment."""
         return now - self._broke_at <= LOCK_S
 
+    def regrip(self, now: float, left: float, right: float, held: bool, changed_at: float, delay: float) -> bool:
+        """Did this boss take the bar out of the button's hands, so that it must be clicked again? See Grip."""
+        if not self._may("throws") or not self.grip.lost(now, left, right, held, changed_at, delay):
+            return False
+        if now - self._threw_at > 1.0:
+            log.debug("The bar goes against the button: clicking again (bar %.2f-%.2f, button %s)",
+                      left, right, "held" if held else "let go")
+        self._threw_at = now
+        return True
+
+    def thrown(self, now: float) -> bool:
+        """The bar went against the button a moment ago."""
+        return now - self._threw_at <= 0.5
+
     def _dipping(self, now: float) -> bool:
-        """Should the fish be let out of the bar for a moment, to refill Bloop Fish's meter? Losing progress
-        refills it, by the wiki. Not proven on a recording, so one dip that doesn't help is the last."""
+        """Should the fish be let out of the bar for a moment, to refill Bloop Fish's meter? Giving up progress
+        is what refills it (confirmed by a player)."""
         if self.reel_boss != BLOOP or not self.reel_sure:
             return False
         if self._dip is not None:
@@ -715,14 +771,14 @@ class Run:
         if self._dip_check is not None:
             over, level = self._dip_check
             if self.breaking is not None and self.breaking - level >= DIP_WORKED:
-                self.dips_help, self._dip_check = True, None
+                self.dips_failed, self._dip_check = 0, None
             elif now - over > DIP_WAIT_S:
-                self.dips_help, self._dip_check = False, None
+                self.dips_failed, self._dip_check = self.dips_failed + 1, None
             else:
                 return False
             log.info("Bloop Fish: letting the fish out %s its meter (%.2f, was %.2f)",
-                     "refilled" if self.dips_help else "did not refill", self.breaking or 0, level)
-        if self.dips_help is False or self.breaking is None or self.breaking > BREAK_LOW or self.progress is None:
+                     "did not refill" if self.dips_failed else "refilled", self.breaking or 0, level)
+        if self.dips_failed >= DIP_FAILS or self.breaking is None or self.breaking > BREAK_LOW or self.progress is None:
             return False
         if not DIP_FROM <= self.progress <= DIP_TO or now - self._jump_at < DIP_CALM_S or now - self._hit_at < DIP_CALM_S:
             return False
