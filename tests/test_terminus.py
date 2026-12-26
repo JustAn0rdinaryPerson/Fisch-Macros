@@ -403,6 +403,103 @@ def test_the_bar_leaves_a_sword_before_it_strikes():
         assert run.steer(0.5, 0.29, 0.71, 0.5, 11.3) == 0.5
 
 
+BLUE, ORANGE, GREY, YELLOW = (184, 102, 50), (75, 103, 188), (96, 74, 81), (102, 180, 181)
+
+
+def patch(img, a, b, color):
+    img[909:940, 572 + int(a * 776):572 + int(b * 776)] = color
+
+
+def draw(kind, img):
+    """The mark of an attack that lands at 0.42 to 0.52 or so."""
+    if kind == "trident":
+        patch(img, 0.44, 0.50, BLUE)
+    elif kind == "spear":
+        patch(img, 0.44, 0.50, ORANGE)
+    elif kind == "lightning":
+        patch(img, 0.40, 0.54, GREY)
+        patch(img, 0.46, 0.48, YELLOW)
+    elif kind == "beam":
+        for x in (0.40, 0.54):
+            cv2.line(img, (572 + int(x * 776), 0), (572 + int(x * 776), 1079), (190, 70, 185), 6)
+    else:
+        x = 572 + int(0.47 * 776)
+        cv2.rectangle(img, (x - 100, 330), (x + 100, 440), (22, 140, 216), -1)
+
+
+@pytest.mark.parametrize("scale", (1.0, 2 / 3))
+@pytest.mark.parametrize("kind, a, b", [("trident", 0.44, 0.50), ("spear", 0.44, 0.50), ("lightning", 0.40, 0.54),
+                                        ("beam", 0.40, 0.54), ("harp", 0.41, 0.53)])
+def test_reading_where_an_attack_will_land(kind, a, b, scale):
+    img = halibut(0.29, 0.71, 0.6, over=lambda i: draw(kind, i))
+    bare = halibut(0.29, 0.71, 0.6)
+    img, bare = (cv2.resize(i, (int(1920 * scale), int(1080 * scale)), interpolation=cv2.INTER_AREA) for i in (img, bare))
+    track = Track(*(int(round(v * scale)) for v in (909, 940, 572, 1348)))
+    every = ("trident", "spear", "lightning", "beam")
+    if kind == "harp":
+        assert terminus.harp(View(img, track, scale)) == pytest.approx((a, b), abs=0.012)
+    else:
+        (name, x, z), = terminus.marks(View(img, track, scale), every)
+        assert name == kind and (x, z) == pytest.approx((a, b), abs=0.012)
+    assert not terminus.marks(View(bare, track, scale), every) and terminus.harp(View(bare, track, scale)) is None
+
+
+def face(kind, boss, fish, half=0.21, shown=0.6):
+    """The bar follows the steering while an attack is marked and lands. Returns (run, [(time, bar's middle)])."""
+    run, ctl = at_boss(learned(), boss), SmartController(BarModel(1.3, 1.3, 0.06), 0.63, 0.12)
+    ctl.learn, ctl.calm = False, terminus.CALM
+    x, v, held, changed, path = fish, 0.0, False, -9.0, []
+    for i in range(150):
+        now = 20 + i * 0.02
+        img = halibut(x - half, x + half, fish, over=(lambda i_: draw(kind, i_)) if 0.4 <= now - 20 <= 0.4 + shown else None)
+        r = ReelReading(TRACK, 572 + fish * 776, 572 + int((x - half) * 776), 572 + int((x + half) * 776), 0.5, exact=True)
+        if kind == "harp":
+            run.look_up(img, TRACK, 1.0, now)
+        run.read(img, TRACK, 1.0, r, now)
+        aim = run.steer(fish, x - half, x + half, fish, now)
+        ctl.calm = None if run.leaving else terminus.CALM
+        want = ctl.update(now, aim, x - half, x + half, held=held, changed_at=changed, acts_at=now)
+        if want != held:
+            held, changed = want, now
+        v += (1.3 if held else -1.3) * 0.02
+        x += v * 0.02
+        path.append((now - 20.4, x))
+    return run, path
+
+
+@pytest.mark.parametrize("kind, boss", [("trident", 19), ("lightning", 21), ("beam", 23), ("harp", 20), ("trident", 25)])
+def test_the_bar_is_away_when_a_heavy_attack_lands(kind, boss):
+    run, path = face(kind, boss, 0.55)
+    lands = terminus.MARKS_S[kind]
+    a, b = (0.40, 0.54) if kind in ("lightning", "beam") else (0.44, 0.50) if kind == "trident" else (0.41, 0.53)
+    at = [x for t, x in path if abs(t - lands) < 0.06]
+    assert all(x - 0.21 > b - 0.01 or x + 0.21 < a + 0.01 for x in at), at
+    assert run.dodged == 1
+    assert sum(abs(x - 0.55) > 0.21 for t, x in path) * 0.02 < 0.9       # and soon back on the fish
+    assert abs(path[-1][1] - 0.55) < 0.21
+
+
+def test_a_light_attack_is_not_worth_losing_the_fish():
+    run, path = face("spear", 22, 0.47)
+    assert all(abs(x - 0.47) < 0.21 for _t, x in path) and not run.dodged
+
+
+def test_only_what_costs_more_than_the_fish_is_worth_leaving_it_for():
+    run = terminus.Run()
+    worth = lambda kind, beyond: run._worth_it([kind], 0.5 + 0.2 + beyond, 0.5, 0.2)
+    assert worth("harp", 0.15) and worth("lightning", 0.05) and worth("beam", 0.0)
+    assert not worth("beam", 0.05) and not worth("lightning", 0.15) and not worth("harp", 0.4)
+
+
+def test_marks_only_count_for_the_bosses_that_make_them():
+    for boss, sure in ((7, True), (24, True), (19, False)):
+        run = at_boss(learned(), boss, sure)
+        good = ReelReading(TRACK, 572 + 0.47 * 776, 800, 1126, 0.3, exact=True)
+        for i in range(60):
+            run.read(halibut(0.29, 0.71, 0.47, over=lambda im: draw("trident", im)), TRACK, 1.0, good, 20 + i / 40)
+            assert run.steer(0.47, 0.29, 0.71, 0.47, 20 + i / 40) == 0.47
+
+
 def test_a_sword_too_near_the_fish_is_not_worth_losing_it():
     run = at_boss(learned(), 22)
     good = ReelReading(TRACK, 960, 797, 1123, 0.3, exact=True)

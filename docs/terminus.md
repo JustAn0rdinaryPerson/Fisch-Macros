@@ -50,4 +50,15 @@ In a simulation on recorded fish movements, knowing about the freeze keeps the F
 - How the bosses after Scylla behave under the macro. Those were only seen on videos.
 - Whether the challenge has a time limit. The second run ended about 10 minutes in, but the two after it were lost after 7 and 5 minutes with the progress at zero, so nothing points to one.
 - Whether letting the fish out for a moment refills Bloop Fish's red strip. The official wiki says losing progress refills it; a recording shows it refilling for about 8 s after it ran out and took progress, but in the one short loss before that it did not rise. So one try that doesn't refill it is the last of that run.
-- Harps, orbs, tridents and beams have no reader of their own: they are only dodged once learned.
+- Marked attacks (`terminus.marks`, `terminus.harp`) are read for the bosses that make them (19 to 23 and 25). Times and sizes were measured on one video, two or three attacks of each kind:
+
+  | Attack | What shows where it lands | Lands after |
+  | --- | --- | --- |
+  | Trident | blue patch on the track | 1.5 s |
+  | Spear | orange patch on the track | 1.5 s |
+  | Lightning | grey band with a yellow core on the track | 1.4 s |
+  | Beam | two thin purple lines above the track | 1.1 s |
+  | Harp | golden harp far above the reel | 1.0 s |
+
+  The bar leaves the marked spot with the fish still in it if it can. Otherwise it lets go of the fish only when the hit costs more than that (`Run._worth_it`; the costs are rough). A spear is never worth it.
+- No reader yet: the blue orbs, the wave of the Tidecrasher Archon, arrows from the side, and being pulled to one side. They are only dodged if learned.

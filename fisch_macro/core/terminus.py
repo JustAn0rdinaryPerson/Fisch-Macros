@@ -184,6 +184,85 @@ def swords(view: View) -> list[float]:
     return out
 
 
+# ------------------------------------------------------------------ where the Olympus bosses will strike
+# What marks the place on the track, and how long after the mark first shows the attack lands there
+# (measured frame by frame on a video of a full run).
+MARKS_S = {"trident": 1.5, "spear": 1.5, "lightning": 1.4, "beam": 1.1, "harp": 1.0}
+MARK_SEEN_S = {"lightning": 0.25}        # ... seen this long: the bar flashes in the same color when it is hit
+# What being hit costs, as a share of all progress. Seen on video, only a few hits each; the trident is a guess.
+HEAVY = {"harp": 0.18, "lightning": 0.12, "beam": 0.08, "trident": 0.08}
+OUTSIDE_COST = 0.12          # ... and what each second with the fish outside the bar costs
+MARK_MAX = 0.26              # wider than this (track shares) it is no mark: the bar flashing, a wave, a rod's own look
+MARK_MIN = 0.018
+BEAM_W = (92, 124)           # the two purple lines of a beam to come are this far apart, px at 1080p
+MARK_PUSH = 1.3              # how hard the bar can be pushed, track widths/s2: how long getting away takes
+MARK_SPARE_S = 0.3           # ... and this much longer, for frames and clicks that come late
+HARP_ROWS = (-640, -430)     # where a harp hangs before it falls, rows from the track's top
+HARP_W = (130, 270)          # its width, px at 1080p
+HARP_HALF = 0.062            # it lands on this much of the track to each side of its middle
+MARK_EARLY_S = 1.0           # the bar goes out of the way this long before the attack lands
+MARK_AFTER_S = 0.25          # ... and stays away this long after
+
+
+def marks(view: View, kinds: tuple[str, ...]) -> list[tuple[str, float, float]]:
+    """The places marked for an attack now: (attack, from, to), track shares."""
+    half = view.half
+    row = view.part(-half, half, 6, 25).astype(np.float32).mean(axis=0)
+    b, g, r = row[:, 0], row[:, 1], row[:, 2]
+    looks = {
+        "trident": (g - r > 20) & (b > 140) & (b - g > 40),                            # blue
+        "spear": (r > 140) & (r - g > 55) & (r - b > 35) & (g > 65),                   # orange
+        "lightning": (np.abs(r - g) < 22) & (b - r < 48) & (r > 68),                   # grey-yellow
+    }
+    least = {"lightning": 0.08}
+    n, out = len(row), []
+    for kind in kinds:
+        if kind == "beam":
+            out += [(kind, max(0.0, a / n), min(1.0, z / n)) for a, z in _beams(view)]
+            continue
+        if kind not in looks:
+            continue                                           # a harp shows far above: see harp()
+        for a, z in _bridged(_runs(looks[kind]), 14):          # the fish line can cross it
+            if least.get(kind, MARK_MIN) * n <= z - a <= MARK_MAX * n and a > 8 and z < n - 8:
+                out.append((kind, a / n, z / n))
+    return out
+
+
+def _beams(view: View) -> list[tuple[int, int]]:
+    """Two thin purple lines, straight up from the track to the top of the screen: a beam will fill the
+    space between them. In px from the track's left end; it can reach a little past the ends."""
+    out = 40
+    half = view.half + out
+    votes = np.zeros(2 * half, np.float32)
+    bands = [(y, y + 14) for y in range(-200, -20, 18)]
+    for y0, y1 in bands:
+        band = view.part(-half, half, y0, y1).astype(np.float32).mean(axis=0)
+        purple = band[:, 0] - band[:, 1]                       # blue over green
+        smooth = np.convolve(np.pad(purple, 3, "edge"), np.full(7, 1 / 7), "valid")
+        # A line is more purple than what is 12 px to both its sides.
+        side = np.maximum(np.roll(smooth, 12), np.roll(smooth, -12))
+        line = (smooth - side > 7) & (band[:, 0] > 70)
+        votes += np.convolve(line, np.ones(5), "same") > 0
+    lines = [(a + z) // 2 - out for a, z in _runs(votes >= 0.6 * len(bands)) if z - a <= 24 and a > 14 and z < 2 * half - 14]
+    return [(a, z) for i, a in enumerate(lines) for z in lines[i + 1:] if BEAM_W[0] <= z - a <= BEAM_W[1]]
+
+
+def harp(view: View) -> tuple[float, float] | None:
+    """Where the harp hanging far above the reel will land (track shares), or None. `view` must reach up to it."""
+    out, step = 120, 8
+    half = view.half + out
+    part = view.part(-half, half, *HARP_ROWS)[step // 2::step, step // 2::step].astype(np.float32)
+    b, g, r = part[..., 0], part[..., 1], part[..., 2]
+    gold = (r >= 150) & (r <= 223) & (g > 0.54 * r) & (g < 0.8 * r) & (b < 95)
+    count = gold.sum(axis=0)
+    runs = _bridged(_runs(count >= 2), 9)                      # something of the scene can be behind it
+    runs = [(a, z) for a, z in runs if HARP_W[0] <= (z - a) * step <= HARP_W[1] and count[a:z].sum() >= 60]
+    if len(runs) != 1:
+        return None
+    middle = ((runs[0][0] + runs[0][1]) / 2 * step - out) / (2 * view.half)
+    return max(0.0, middle - HARP_HALF), min(1.0, middle + HARP_HALF)
+
+
 def _bridged(runs: list[tuple[int, int]], gap: int) -> list[tuple[int, int]]:
     out: list[tuple[int, int]] = []
     for a, z in runs:
@@ -522,11 +601,14 @@ class Run:
         self._frames = 0
         self.progress: float | None = None
         self.hits = 0                        # attacks that took progress
-        self.dodged = 0                      # swords the bar was kept off
+        self.leaving = False         # on its way off a marked spot: no time for calm steering
+        self.dodged = 0                      # attacks the bar was kept off
         self._fills: deque[tuple[float, float]] = deque()
         self._hit_at = self._pulse_at = -math.inf
         self._drop: float | None = None      # a drop's new level, not yet read a second time
         self._swords: list[list] = []        # [where, frames seen, last seen, dodged]
+        self._marks: list[list] = []         # [attack, from, to, first seen, last seen, frames seen, dodged]
+        self.marked: dict[str, int] = {}     # how often each attack's mark was seen
         self.breaking: float | None = None   # how full Bloop Fish's meter is
         self._breaks: deque[float] = deque(maxlen=5)
         self._broke_at = -math.inf           # it ran out
@@ -686,6 +768,41 @@ class Run:
         # The bar's edge or the fish line can hide one for a moment.
         self._swords = [s for s in self._swords if now - s[2] <= 0.12]
 
+    @property
+    def looks_up(self) -> bool:
+        """Does this boss show something far above the reel?"""
+        return self.reel_sure and self.profile is not None and "harp" in self.profile.marks
+
+    def look_up(self, tall: np.ndarray, track: Track, scale: float, now: float) -> None:
+        """`tall` reaches further up than what read() gets; `track`: where the track is in it."""
+        at = harp(View(tall, track, scale))
+        self._note_marks([] if at is None else [("harp", *at)], now)
+
+    def _due(self, now: float) -> list[list]:
+        """The attacks that will land in a moment, by their marks."""
+        return [m for m in self._marks if m[5] >= SWORD_FRAMES and m[4] - m[3] >= MARK_SEEN_S.get(m[0], 0.0)
+                and now - m[3] >= MARKS_S[m[0]] - MARK_EARLY_S]
+
+    @staticmethod
+    def _worth_it(mark: list, spot: float, fish: float, half: float) -> bool:
+        """Does being hit cost more than leaving the fish for as long as getting to `spot` and back takes?"""
+        beyond = max(0.0, abs(spot - fish) - half)
+        return OUTSIDE_COST * (MARK_AFTER_S + 0.1 + 2 * math.sqrt(2 * beyond / MARK_PUSH)) < HEAVY[mark[0]]
+
+    def _note_marks(self, seen: list[tuple[str, float, float]], now: float) -> None:
+        for kind, a, z in seen:
+            old = next((m for m in self._marks if m[0] == kind and a < m[2] + 0.01 and z > m[1] - 0.01
+                        and now - m[3] <= MARKS_S[kind]), None)
+            if old is None:
+                self._marks.append([kind, a, z, now, now, 1, False])
+                continue
+            old[1], old[2], old[4], old[5] = min(old[1], a), max(old[2], z), now, old[5] + 1
+            if old[5] == SWORD_FRAMES:
+                self.marked[kind] = self.marked.get(kind, 0) + 1
+        # The marks fade before the attack lands: they are remembered until it has. One frame alone is a glitch.
+        self._marks = [m for m in self._marks if now - m[3] <= MARKS_S[m[0]] + MARK_AFTER_S
+                       and (m[5] >= SWORD_FRAMES or now - m[4] <= 0.2)]
+
     # -------------------------------------------------------------- reading
     def read(self, img: np.ndarray, track: Track, scale: float, r: ReelReading | None, now: float,
              last_bar: float | None = None) -> ReelReading | None:
@@ -716,6 +833,8 @@ class Run:
         self.meter = read_meter(view) if here else None
         if self.profile is not None and self.profile.swords:
             self._note_swords(view, now)
+        if self.profile is not None and self.profile.marks and self.reel_sure:
+            self._note_marks(marks(view, self.profile.marks), now)
         if self.meter is not None and self.meter < 0.9:
             self._meter_seen = True
         elif not self._meter_seen:
@@ -783,6 +902,7 @@ class Run:
     def steer(self, fish: float, left: float, right: float, want: float, now: float = 0.0) -> float:
         """Where the bar's middle should go (track shares): `want`, unless this boss needs it elsewhere."""
         half = (right - left) / 2
+        self.leaving = False
         if self.dark is not None:
             return dark_target(self.dark.red, half)
         if self.meter is not None:
@@ -809,6 +929,29 @@ class Run:
             if spot is not None and abs(spot - fish) <= half - AWAY:
                 if abs(spot - want) > 1e-6 and not sword[3]:
                     sword[3], self.dodged = True, self.dodged + 1
+                want = spot
+        due = self._due(now)
+        if due:
+            zones = [(m[1] - 0.012, m[2] + 0.012) for m in due]
+            spot = clear_of(zones, want, half)
+            if spot is None or abs(spot - fish) > half - AWAY:
+                # Not with the fish in the bar: only for what costs more than that, by the shortest way and no
+                # sooner than getting there takes.
+                due = [m for m in due if m[0] in HEAVY]
+                spot = clear_of([(m[1] - 0.012, m[2] + 0.012) for m in due], fish, half) if due else None
+                if spot is not None and not any(self._worth_it(m, spot, fish, half) for m in due):
+                    spot = None
+                if spot is not None:
+                    way = 2 * math.sqrt(abs(spot - fish) / MARK_PUSH) + MARK_SPARE_S
+                    if min(m[3] + MARKS_S[m[0]] for m in due) - now > way:
+                        spot = None
+            if spot is not None:
+                for m in due:
+                    if not m[6] and want - half < m[2] and want + half > m[1]:
+                        m[6], self.dodged = True, self.dodged + 1
+                self.leaving = abs(spot - want) > 1e-6
+                if abs(spot - fish) > half - AWAY:
+                    return spot
                 want = spot
         # With the fish out of the bar only getting it back counts: each second costs what six inside give.
         room = 0.0 if not left <= fish <= right else self._room(half, now)
