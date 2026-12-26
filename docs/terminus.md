@@ -16,7 +16,7 @@ The bar is found by what is not the empty track, whose look is learned during th
 
 | Boss | What happens | What the macro does |
 |---|---|---|
-| Bloop Fish | A red strip under the bar drains while progress is gained and the fish moves. Empty: 40% of the progress gone, the bar thrown aside, no control for 3 s | Reads the strip. At 10% or less, with 30 to 85% progress, it lets the fish out until a tenth of the progress is gone, to refill the strip. Learns nothing from its clicks while they are locked |
+| Bloop Fish | A red strip under the bar drains while progress is gained and the fish moves. Empty: 40% of the progress gone, the bar thrown aside, no control for 3 s | Reads the strip. At 10% or less, with 30 to 85% progress, it lets the fish out until a tenth of the progress is gone, to refill the strip (giving up progress is what refills it, a player confirmed). After two tries in a row that don't refill it, it stops for that reel. Learns nothing from its clicks while they are locked |
 | Veiled Charybdis | Whirlpools on the bar, a second pink meter that must not fill | Fills in the hidden end, stays off whirlpools while the fish is still in the bar, backs off the fish from 70% to 40% |
 | Photic Terrosunder | Sand over everything, bar bitten in half | Looks for the step at each end of the bar, a bar's width (or half) apart |
 | Styx Angler, Olympian Devil | The bar glows pink (small) or green (big) | Takes any color that isn't the track's |
@@ -34,6 +34,7 @@ The bar is found by what is not the empty track, whose look is learned during th
 | Turns the progress around (Skeletal Leviathan) | The dark red progress bar is read. The macro stays on the fish: that costs 2.4% a second, the fish outside costs 12% |
 | Progress pulse (Colossal Ethereal Dragon) | Full is not taken for caught during the pulse |
 | Takes most of the progress | Never taken for a new reel: in a run the next reel comes after a second of nothing |
+| Throws the bar aside (Bloop Fish, Elder Mossjaw, Ancient Kraken, Ancestral Abaia, Olympian Devil) | The game decides for the button then and goes on with that until the button changes again, so holding on or staying off it does nothing. When the bar goes against the button for a moment, or rests on the wrong end of the track, the button is clicked once more, until the bar answers (`terminus.Grip`) |
 | Red swords (Legionnaire Lamprey, Olympian Devil) | A sword stands on the track for up to a second before it strikes. The bar leaves it if the fish can stay inside |
 | Other warnings (Wyvern, the Olympus bosses) | Things that show before a hit are noted under the boss's name (`BossBook`). From two hits on, that boss's own warnings are dodged. Those of other bosses are not |
 | Sand, black screen, whirlpools | Only looked for on the bosses that have them |
@@ -46,14 +47,15 @@ In a run the bar is steered until the reel is gone, also at 98 to 100% progress.
 
 The sixth run was lost at boss 15 again: the second whip left 23%, the small, slow bar needed 1.3 s to the fish, bounced off the end of the track and lost it again by a few pixels until the progress was gone. A slowed bar now brakes before the end when it would come back too far. Over many simulated whips that changes next to nothing (the fish is inside for 50 to 61% of them either way); most of the loss is the whip itself.
 
+The seventh, eighth and ninth run (one version later) were lost at boss 15, 14 and 16. The Ancestral Abaia, seen live for the first time, takes about a tenth of the progress, throws the bar to one side, and makes the bar smaller by an eighth of its usual size about every 6 s. After its last throw the bar stood at the right end for 4.5 s, although the button was let go: progress went from 50% to nothing. After its two throws to the left the bar only came back once the button was pressed anew. The Ancient Kraken threw the bar 1.7 s into the reel, with 20% progress, and it never came back either. That is what `terminus.Grip` is for; it is tested on a simulated throw, not in the game yet.
+
 In a simulation on recorded fish movements, knowing about the freeze keeps the Frostwyrm in the bar for 87% of it instead of 83%.
 
 ## Not known yet
 
 - Whether the steering is good enough for a full clear. The first run was lost at boss 3: while a boss effect was on, the steering took the bar's speed as 0 and swung it past the fish (18.8 s outside the bar in one 61 s reel). With that fixed the same fish movements are followed in a simulation, not yet in the game.
-- How the bosses after Scylla behave under the macro. Those were only seen on videos.
+- How the bosses after the Ancestral Abaia behave under the macro. Those were only seen on videos.
 - Whether the challenge has a time limit. The second run ended about 10 minutes in, but the two after it were lost after 7 and 5 minutes with the progress at zero, so nothing points to one.
-- Whether letting the fish out for a moment refills Bloop Fish's red strip. The official wiki says losing progress refills it; a recording shows it refilling for about 8 s after it ran out and took progress, but in the one short loss before that it did not rise. So one try that doesn't refill it is the last of that run.
 - Marked attacks (`terminus.marks`, `terminus.harp`) are read for the bosses that make them (19 to 23 and 25). Times and sizes were measured on one video, two or three attacks of each kind:
 
   | Attack | What shows where it lands | Lands after |

@@ -490,6 +490,7 @@ class LiveEngine(FishingEngine):
                  "".join(f", {k} in {n} frames" for k, n in run.seen_how.items())
                  + (f", {run.hits} attacks took progress" if run.hits else "")
                  + (f", bar kept off {run.dodged} attacks" if run.dodged else "")
+                 + (f", clicked again {run.grip.clicks} times for a thrown bar" if run.grip.clicks else "")
                  + "".join(f", {n} {k} marks" for k, n in run.marked.items()))
         self._ended_at = time.monotonic()
         self._terminus_say(run)
@@ -2063,7 +2064,8 @@ class LiveEngine(FishingEngine):
                     if boss is not None:
                         if smart:
                             boss.push, boss.fall = ctl.model.push, ctl.model.fall
-                            ctl.learn = not effect and (run is None or (run.slowed(now) is None and not run.locked(now)))
+                            ctl.learn = not effect and (run is None or (
+                                run.slowed(now) is None and not run.locked(now) and not run.thrown(now)))
                         boss.update(now, raw[0], raw[1], raw[2], self.input.mouse_held,
                                     r.progress if r is not None else None)
                         if dodge:
@@ -2119,6 +2121,10 @@ class LiveEngine(FishingEngine):
                         # and reeling on its own instead of going through the steps.
                         want = False
                     was_held = self.input.mouse_held
+                    if run is not None and r is not None and r.bar_found and left_s is not None and run.regrip(
+                            now, left_s, right_s, was_held != reversed_, self.input.changed_at,
+                            ctl.model.delay if smart else 0.09):
+                        want = not was_held     # for one frame; the next one puts it back
                     self.input.set_held(want)
                     if rhythm and self.input.mouse_held != was_held:
                         beats.append((self.input.changed_at - start, left_px <= fish_px <= right_px, fill))
