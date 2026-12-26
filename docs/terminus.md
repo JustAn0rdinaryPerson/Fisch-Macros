@@ -42,6 +42,10 @@ The second run was lost at boss 15, the Skeletal Leviathan: the fish was in the 
 
 The steering brakes earlier in a Terminus run than on other fish (`terminus.CALM`), except while the bar is slowed. That costs more clicks (about 4.7 a second instead of 3.2), but in a simulation on the fish movements of 11 recorded reels the fish is out of the bar 5% of the time instead of 6.5%. The third run was lost at boss 13, the Colossus Reef Titan: a rampage 2 s into the reel left 9% progress, then the bar swung past the fish for 0.6 s, and bounced off the end of the track just as it had it back. The steering now knows, with every rod, that the bar bounces off an end with 0.55 of its speed (measured with the Halibut Harpoon).
 
+In a run the bar is steered until the reel is gone, also at 98 to 100% progress. The ordinary loop lets go there, so that no click casts again. Bosses were often not caught yet at 98%. In the third, fourth and sixth run the bar was let go then, the fish got out, and the progress slipped back to about 90% several times. The Bloop Fish and the Awakened Omnithal struck in that time too, and were down to 44% and 53%.
+
+The sixth run was lost at boss 15 again: the second whip left 23%, the small, slow bar needed 1.3 s to the fish, bounced off the end of the track and lost it again by a few pixels until the progress was gone. A slowed bar now brakes before the end when it would come back too far. Over many simulated whips that changes next to nothing (the fish is inside for 50 to 61% of them either way); most of the loss is the whip itself.
+
 In a simulation on recorded fish movements, knowing about the freeze keeps the Frostwyrm in the bar for 87% of it instead of 83%.
 
 ## Not known yet

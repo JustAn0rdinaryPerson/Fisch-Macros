@@ -1830,7 +1830,7 @@ class LiveEngine(FishingEngine):
                     self._finish(False, "reel timeout", now - start, shake_s)
                     return
                 if run is not None:
-                    run.closing = finish.done
+                    run.closing = finish.full and not finish.false_alarm and not run.pulsing(now)
                     run.late = now - start >= terminus.COUNTER_LOOKS_S
                     # Later on it only shows once this boss is beaten and the next one comes.
                     if now >= next_count and (not run.late or run.closing or run.how):
@@ -2013,8 +2013,10 @@ class LiveEngine(FishingEngine):
                     fish_s, left_s, right_s = share(r.fish_x), share(r.bar_left), share(r.bar_right)
                     was_done = finish.done
                     full = finish.update(r.progress, now)
-                    if full and run is not None and run.pulsing(now):
-                        finish.done = full = False      # the boss takes it back in a moment: keep the fish in the bar
+                    if full and run is not None:
+                        # Bosses are often not caught at 98%, and take progress back when the fish gets out then.
+                        # Letting go is only for not casting again, which can't happen in the challenge.
+                        finish.done = full = False
                     if full:
                         # All but caught: stop pressing and let the reel close by itself.
                         self.input.set_held(False)
