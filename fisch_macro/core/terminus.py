@@ -404,6 +404,39 @@ def read_meter(view: View) -> float | None:
     return end / n
 
 
+# ------------------------------------------------------------------ Bloop Fish's break meter
+BLOOP = 7
+BREAK_ROWS = (41, 45)        # the thin strip right under the bar, rows from the track's top
+BREAK_LOW = 0.10             # it is about to run out
+DIP_COST = 0.10              # this much progress is given up to refill it ...
+DIP_S = 1.5                  # ... in no more than this long
+DIP_FROM, DIP_TO = 0.30, 0.85    # only with this much progress: less can't be spared, more is nearly caught
+DIP_CALM_S = 4.0             # not this soon after a jump in progress, which drains it for a while
+DIP_WORKED = 0.05            # it refilled at least this much ...
+DIP_WAIT_S = 3.0             # ... within this long after the dip, or dips don't help
+BREAK_DROP = 0.12            # its running out takes 40% of the progress, far more than a fish outside does
+LOCK_S = 3.0                 # after it ran out the clicks do nothing for this long
+
+
+def read_break(view: View, left: float, right: float) -> float | None:
+    """How full the red strip under the bar is (it is as wide as the bar and moves with it), or None when no
+    red is seen at its left end. left, right: the bar, track shares."""
+    half = view.track.width / view.scale / 2
+    x0, x1 = (int(round((2 * v - 1) * half)) for v in (left, right))
+    if x1 - x0 < 40:
+        return None
+    part = view.part(x0, x1, *BREAK_ROWS).astype(np.float32).mean(axis=0)
+    b, g, r = part[:, 0], part[:, 1], part[:, 2]
+    red = (r >= 170) & (r - g >= 90) & (r - b >= 90)
+    runs = _bridged(_runs(red), 14)              # the fish line hides a little of it
+    if not runs or runs[0][0] > 10:
+        return None
+    beside = view.part(x0 - 14, x0 - 6, *BREAK_ROWS).astype(np.float32).mean(axis=(0, 1))
+    if np.abs(part[runs[0][0]:runs[0][0] + 6].mean(axis=0) - beside).max() < 25:
+        return None                              # the same red goes on beside the bar: a red scene
+    return min(1.0, runs[0][1] / len(red))
+
+
 # ------------------------------------------------------------------ Skeletal Leviathan's red progress
 PROGRESS = (-209, 209, 71, 75)   # the progress bar: left, right (from the reel's middle), rows (from the track's top)
 
@@ -471,6 +504,8 @@ class Run:
         self.reel_boss: int | None = None    # the boss of the reel on screen, or of the last one
         self.reel_sure = False               # ... and its number was read
         self._read = (0, 0)
+        self.dips = 0                        # times the fish was let out to refill Bloop Fish's meter
+        self.dips_help: bool | None = None   # ... and whether that refilled it. None: not tried yet
         self.begin()
 
     def begin(self) -> None:
@@ -492,6 +527,13 @@ class Run:
         self._hit_at = self._pulse_at = -math.inf
         self._drop: float | None = None      # a drop's new level, not yet read a second time
         self._swords: list[list] = []        # [where, frames seen, last seen, dodged]
+        self.breaking: float | None = None   # how full Bloop Fish's meter is
+        self._breaks: deque[float] = deque(maxlen=5)
+        self._broke_at = -math.inf           # it ran out
+        self._dip_level = 0.0
+        self._jump_at = -math.inf            # progress last jumped up
+        self._dip: tuple[float, float] | None = None     # (since when, progress then)
+        self._dip_check: tuple[float, float] | None = None   # (dip over at, the meter's level before it)
 
     # -------------------------------------------------------------- which boss
     @property
@@ -554,8 +596,13 @@ class Run:
             self._drop = progress                # one reading may be wrong: the next one tells
         elif now - self._hit_at >= HIT_APART_S:
             self._hit_at, self.hits = now, self.hits + 1
+            if self.breaking is not None and self.breaking <= BREAK_LOW and top - progress >= BREAK_DROP:
+                self._broke_at, self._dip = now, None
+                log.info("Bloop Fish: its meter ran out, progress %.2f to %.2f", top, progress)
         if fills and progress - min(p for _t, p in fills) >= PULSE_RISE and fills[-1][1] < progress:
             self._pulse_at = now
+        if fills and progress - min(p for _t, p in fills) >= 0.05:
+            self._jump_at = now
         fills.append((now, progress))
 
     def slowed(self, now: float) -> float | None:
@@ -566,6 +613,41 @@ class Run:
         if p.small_slow and self.full and self.width and self.width < (1 + p.bar) / 2 * self.full:
             return p.small_slow
         return p.slow if p.slow and now - self._hit_at <= p.slow_s else None
+
+    def locked(self, now: float) -> bool:
+        """Bloop Fish's meter ran out: the bar was thrown aside and the clicks do nothing for a moment."""
+        return now - self._broke_at <= LOCK_S
+
+    def _dipping(self, now: float) -> bool:
+        """Should the fish be let out of the bar for a moment, to refill Bloop Fish's meter? Losing progress
+        refills it, by the wiki. Not proven on a recording, so one dip that doesn't help is the last."""
+        if self.reel_boss != BLOOP or not self.reel_sure:
+            return False
+        if self._dip is not None:
+            since, level = self._dip
+            if now - since < DIP_S and self.progress is not None and level - self.progress < DIP_COST:
+                return True
+            self._dip, self._dip_check = None, (now, self._dip_level)
+            log.debug("Bloop Fish: fish back into the bar, progress %.2f after %.1f s", self.progress or 0, now - since)
+            return False
+        if self._dip_check is not None:
+            over, level = self._dip_check
+            if self.breaking is not None and self.breaking - level >= DIP_WORKED:
+                self.dips_help, self._dip_check = True, None
+            elif now - over > DIP_WAIT_S:
+                self.dips_help, self._dip_check = False, None
+            else:
+                return False
+            log.info("Bloop Fish: letting the fish out %s its meter (%.2f, was %.2f)",
+                     "refilled" if self.dips_help else "did not refill", self.breaking or 0, level)
+        if self.dips_help is False or self.breaking is None or self.breaking > BREAK_LOW or self.progress is None:
+            return False
+        if not DIP_FROM <= self.progress <= DIP_TO or now - self._jump_at < DIP_CALM_S or now - self._hit_at < DIP_CALM_S:
+            return False
+        self._dip, self._dip_level, self.dips = (now, self.progress), self.breaking, self.dips + 1
+        log.info("Bloop Fish: its meter is at %.2f, letting the fish out for a moment (progress %.2f)",
+                 self.breaking, self.progress)
+        return True
 
     def pulsing(self, now: float) -> bool:
         """Progress just shot up and will be taken away again: full isn't caught yet."""
@@ -646,6 +728,12 @@ class Run:
         if good and (r.exact or not self._disagrees(view, r)):
             left, right, fish = ((v - r.track.left) / max(1.0, r.track.width) for v in (r.bar_left, r.bar_right, r.fish_x))
             self.width = right - left
+            if self.reel_boss == BLOOP and self.reel_sure:
+                level = read_break(View(img, r.track, scale), left, right)
+                if level is not None:
+                    self._breaks.append(level)
+                    if len(self._breaks) >= 3:
+                        self.breaking = float(np.median(self._breaks))
             if not self.pools and self._frames % 5 == 0:
                 self.empty.learn(View(img, r.track, scale), fish, left, right)
                 p = self.profile
@@ -701,6 +789,10 @@ class Run:
             self._backing_off = self.meter > (METER_LOW if self._backing_off else METER_HIGH)
         elif self.reel_boss != CHARYBDIS:
             self._backing_off = False
+        if self._dipping(now):
+            spot = clear_of([(fish - 0.02, fish + 0.02)], (left + right) / 2, half)
+            if spot is not None:
+                return spot
         if self._backing_off:
             for zones in ([*self.pools, (fish - 0.02, fish + 0.02)], [(fish - 0.02, fish + 0.02)]):
                 spot = clear_of(zones, (left + right) / 2, half)

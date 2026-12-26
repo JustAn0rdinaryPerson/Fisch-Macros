@@ -16,6 +16,7 @@ The bar is found by what is not the empty track, whose look is learned during th
 
 | Boss | What happens | What the macro does |
 |---|---|---|
+| Bloop Fish | A red strip under the bar drains while progress is gained and the fish moves. Empty: 40% of the progress gone, the bar thrown aside, no control for 3 s | Reads the strip. At 10% or less, with 30 to 85% progress, it lets the fish out until a tenth of the progress is gone, to refill the strip. Learns nothing from its clicks while they are locked |
 | Veiled Charybdis | Whirlpools on the bar, a second pink meter that must not fill | Fills in the hidden end, stays off whirlpools while the fish is still in the bar, backs off the fish from 70% to 40% |
 | Photic Terrosunder | Sand over everything, bar bitten in half | Looks for the step at each end of the bar, a bar's width (or half) apart |
 | Styx Angler, Olympian Devil | The bar glows pink (small) or green (big) | Takes any color that isn't the track's |
@@ -48,5 +49,5 @@ In a simulation on recorded fish movements, knowing about the freeze keeps the F
 - Whether the steering is good enough for a full clear. The first run was lost at boss 3: while a boss effect was on, the steering took the bar's speed as 0 and swung it past the fish (18.8 s outside the bar in one 61 s reel). With that fixed the same fish movements are followed in a simulation, not yet in the game.
 - How the bosses after Scylla behave under the macro. Those were only seen on videos.
 - Whether the challenge has a time limit. The second run ended about 10 minutes in, but the two after it were lost after 7 and 5 minutes with the progress at zero, so nothing points to one.
-- Bloop Fish's meter under the bar isn't read. In the video it only lost about a fifth over the whole reel.
+- Whether letting the fish out for a moment refills Bloop Fish's red strip. The official wiki says losing progress refills it; a recording shows it refilling for about 8 s after it ran out and took progress, but in the one short loss before that it did not rise. So one try that doesn't refill it is the last of that run.
 - Harps, orbs, tridents and beams have no reader of their own: they are only dodged once learned.
