@@ -355,6 +355,15 @@ class SmartController:
             x, v = self._bar_at(start, seen[1], half)
         return x, v, start, half
 
+    def _too_hard(self, x: float, v: float, fish: float, half: float, slack: float) -> bool:
+        """Would a bar pressed on into the right end (positions and speeds are mirrored for the left one) come
+        back off it so far that the fish is out again? A bar a boss has slowed takes a second to return then."""
+        acc = min(self.model.push, self.model.fall) * self._pull
+        room = max(0.0, 1 - fish - slack)                        # it can come back this far with the fish inside
+        hardest = math.sqrt(2 * acc * room) / BOUNCE             # ... from hitting the end this fast
+        way = max(0.0, 1 - half - x)
+        return v > 0 and v * v + 2 * acc * way > hardest ** 2 and v * v >= 2 * acc * max(0.0, fish - half + slack - x)
+
     def update(self, now: float, fish: float, bar_left: float, bar_right: float, held: bool | None = None,
                changed_at: float | None = None, acts_at: float | None = None, bar_seen: bool = True) -> bool:
         """All positions in track widths (0 = left end, 1 = right end), read from the frame grabbed at
@@ -377,11 +386,11 @@ class SmartController:
         # holds the bar still for free. So lean into the end instead of hovering just off it, which
         # costs a click every few frames.
         if target <= half + slack:
-            self.held = False
-            return False
+            self.held = self._pull < 1 and self._too_hard(1 - x, -v, 1 - target, half, slack)
+            return self.held
         if target >= 1 - half - slack:
-            self.held = True
-            return True
+            self.held = not (self._pull < 1 and self._too_hard(x, v, target, half, slack))
+            return self.held
         # Where the bar comes to rest next to the fish once the button is turned against its motion.
         # Half the fish's speed: gliding along with it keeps the bar centered, but it can stop at any moment.
         rel = v - fish_v / 2

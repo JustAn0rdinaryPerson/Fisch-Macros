@@ -629,6 +629,17 @@ def test_a_run_reels_boss_after_boss_and_never_casts(monkeypatch, tmp_path):
     assert (book.best, book.clears) == (25, 1)
 
 
+def test_a_boss_at_98_percent_is_still_steered(monkeypatch, tmp_path):
+    """Dec 25: the bar was let go at 98%, the reel stayed open, the fish got out and the boss took it all back."""
+    _bare, bar, reel, _flash, _full = bosses()
+    nearly = [fg.reel(fg.scene(), 700, 1100, progress=p) for p in (0.9, 0.95, 1.0)]
+    left = fg.reel(fg.scene(), 600, 760, progress=1.0)             # the fish is out on the right: hold
+    frames = [(1.2, counter(reel.copy(), 6)), (1.8, reel), (2.0, nearly[0]), (2.2, nearly[1]), (2.6, nearly[2]),
+              (3.6, left), (99, bar)]
+    eng, _news = play(monkeypatch, tmp_path, frames, 8)
+    assert [t for t in eng.input.down_times if 2.6 < t - FakeGrabber.started < 3.2]
+
+
 def test_a_lost_run_names_the_boss(monkeypatch, tmp_path):
     _bare, bar, reel, _flash, _full = bosses()
     _eng, news = play(monkeypatch, tmp_path, [(1.2, counter(reel.copy(), 6)), (2.0, reel), (99, bar)], 8)
@@ -715,3 +726,27 @@ def test_the_bar_is_expected_to_bounce_off_the_end():
     c._presses = [(-math.inf, False)]
     x, v = c._carry_on(0.21, -0.75, 0.0, 0.1, 0.17)
     assert x == pytest.approx(0.17) and v == pytest.approx(BOUNCE * (0.75 + 1.3 * 0.1))
+
+
+def lands(soft):
+    """A bar a whip made small and slow comes in fast to a fish near the right end. Frames with the fish inside."""
+    c = SmartController(BarModel(1.3, 1.3, 0.06), 0.72, 0.12)
+    c.slowed, c.learn, c._pull, c._pull_from = 0.43, False, 0.43, 0.0
+    if not soft:
+        c._too_hard = lambda *_a: False
+    x, v, held, changed, inside = 0.70, 0.62, True, -1.0, 0
+    for i in range(75):
+        now = i * 0.02
+        want = c.update(now, 0.92, x - 0.095, x + 0.095, held=held, changed_at=changed, acts_at=now)
+        if want != held:
+            held, changed = want, now
+        v += (0.56 if held else -0.56) * 0.02
+        x += v * 0.02
+        if x > 0.905:
+            x, v = 0.905, -BOUNCE * v
+        inside += abs(x - 0.92) <= 0.095
+    return inside
+
+
+def test_a_slowed_bar_does_not_hit_the_end_so_hard_that_it_loses_the_fish():
+    assert lands(True) > lands(False)
